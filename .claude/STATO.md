@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 07:55 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 08:55 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c, quella della 0.8 a 68e93e6f).
 
 ## Da dove si riparte
@@ -26,11 +26,12 @@ numero, come le raccolte. `feature/last-home-menu` non si unisce: c'è già in u
 
 ### La 0.8.1, in preparazione
 
-L'utente, il 28 dicembre alle 07:30: «Se hai già qualcosa di pronto rilascia la 0.8.1». Promesso il link per le 09:00 UTC se le prove vanno bene; quello che non è pronto resta fuori, e glielo si dice.
+L'utente, il 28 dicembre alle 07:30: «Se hai già qualcosa di pronto rilascia la 0.8.1». Promesso il link verso le 09:20 UTC (le macchine di GitHub sono piene); quello che non è pronto resta fuori, e glielo si dice.
 `release/v0.8.1` (da `release/v0.8.0`; `docs/releases/v0.8.1.md` dice cosa c'è): Spotify si apre sui suoi risultati e un'app di musica lenta è aspettata (`fix/music-opens`), un giorno pieno detto tutto (al più 60 impegni), «Nessun
 calendario» (`fix/own-calendars`), «Oggi» e «Mese» a ogni misura (`feature/nine-sizes`, e senza lastra il mese subito sotto il numero), il meno (`feature/nine-edit`), il colore della foto (`feature/nine-colour`), quello che
 salvavano le prove della 0.8.0 (`feature/saved-0.8`). Resta fuori, per la 0.9.0, la parte nuova dell'editor che fa posto (7bc20e7c). L'elenco di F-Droid rifatto alle 02:50 è uguale a quello che c'è. Le corse intere: `release/v0.8.1` con Android 15,
-`try/v0.8.1-17` con Android 17. Poi: la rilettura (workflow `eight-one.js`), la Release a mano, il link; dopo la pubblicazione `check-release.sh`, `saved.sh`, e in `main`. L'unione della 0.9.0 ce l'ha già dentro (48b93b1c).
+`try/v0.8.1-17` con Android 17. **Il commit è 1853e6c1**: Build 52251306121 e Release a mano 52252222762 verdi (firmata, niente pubblicato), riletta da uno che non l'ha scritta (nessun errore nel codice). Mancano solo le due corse intere, 52251308269 (Android 15) e 52251311103 (Android 17):
+si leggono `checks.txt` e `crash.txt`, si guardano le foto di Oggi, Mese ed editor, e si dà il link. Dopo la pubblicazione `check-release.sh`, `saved.sh`, e in `main`. L'unione della 0.9.0 ce l'ha già dentro (48b93b1c).
 
 ### Le pagine su GitHub
 
@@ -46,14 +47,17 @@ nome nuovo; la pagina di Plancia la unisce l'utente, perché ogni push sul suo `
 1. **La ricerca che ricorda**: chiusa per errore si ritrova com'era, e uno sceglie per quanto; sotto le app più usate, le ultime ricerche, «ben rappresentate, non brutte» (`feature/search-keeps`).
 2. **Gli impegni**: quelli ancora da fare per primi, sotto una riga «Mostra gli appuntamenti passati» che apre l'elenco; se non ce n'è da fare, l'ultimo passato con «passato» in arancione, in evidenza (`feature/events-past`).
 3. **La musica che si trova**: «non funziona (provato Spotify e Xonos)», e poi «in Spotify mi interessa di più» (`feature/music-found`). Spotify non lascia cercare dentro di sé alle altre app: si apre sui suoi risultati, e
-   dentro myGlass rispondono i servizi che l'utente ha già aperto in **myCar**. Xonos: la modifica del 25 dicembre che gli fa conoscere myGlass (`claude/myglass-ricerca`) non è mai stata unita, l'ultima Xonos pubblicata è del 4 novembre; la squadra la prova col vero Music Assistant.
+   dentro myGlass rispondono i servizi che l'utente ha già aperto in **myCar**. **Xonos, trovata la causa**: aspettava il servizio più lento (fino a 8 s) e myGlass smetteva dopo 3 s; poi mandava anche album e cartelle. Corretto in
+   `claude/myglass-ricerca` di quel repository (b7f253b, provato col vero Music Assistant 2.10.8: 2 s, solo canzoni). Da sola una squadra ci mette adesso la seconda metà (le canzoni dei servizi lenti dopo quelle della libreria, senza un altro tocco: gli extra `AGAIN`, `MORE`, `ALL`) e la
+   versione 0.1.60 (`xonos-rest.js`, dalle 08:31); poi la unisce l'utente, perché ogni push sul suo `main` pubblica. La metà di myGlass è in `feature/music-found`.
 4. **«Ho rilevato myCar, vuoi che includa gli account registrati su myCar anche su myGlass?»**: brani e film cercati coi servizi di myCar, e una scheda in sovraimpressione, a fuoco, «nel modo più figo possibile»
    (`feature/found-app`). Deciso: gli accessi restano in myCar, che risponde solo a myGlass (stessa firma); a myGlass non arrivano cookie, token o password, né un permesso di rete in più. La porta di myCar sta
    sul ramo `claude/porta-myglass` di quel repository (workflow `mycar-door.js`, dalle 07:02; la sessione ci può scrivere dal 28 dicembre), e la unisce l'utente. **Lì le modifiche le scrive solo Fable 5.2**: è la regola dell'utente nel suo `CLAUDE.md`. Il patto fra le due app nasce in `now/mycar/patto.md` della scratchpad, poi va in `docs/SOURCES.md`.
    **Spotify dentro myGlass: due strade, chiesto all'utente alle 07:14** (hai Premium? quale preferisci?): leggere la pagina web col suo accesso in myCar, che le regole di Spotify non permettono a un programma, o la strada ufficiale (Web API, Client ID
    personale, Premium, una configurazione fatta una volta). Il coordinatore consiglia la seconda; stanno tutte e due dietro lo stesso patto, e la pagina non si legge mai senza un suo sì. Aprire Spotify sui risultati non chiede niente, e sta nella 0.9.0 comunque.
-5. **Per la 1.0.0**: la voce nella ricerca («attiva un timer», «dove è Caterina»), la strada più pulita. Studio e prova in `docs/voice-1.0`, `compiti/design-1.0-voice.md`. Da cui si parte: ascoltano le orecchie che ci sono già sul telefono, senza
-   rete (il riconoscimento di myCar, o quello scelto in Android); la testa è la ricerca com'è; i timer vanno all'orologio del telefono, il resto a Home Assistant con Plancia. I permessi nuovi (microfono, sveglie) si chiedono allora.
+5. **Per la 1.0.0**: la voce nella ricerca («attiva un timer», «dove è [nome]»), la strada più pulita. **Studiata e provata** (09:03): `compiti/design-1.0-voice.md`, prove su `ci/try-voice-out`. In breve: ascolta il riconoscimento vocale scelto nel telefono
+   (`SpeechRecognizer`), non myGlass; oggi su GrapheneOS è Whisper, lento; quello di myCar capisce cinque frasi su cinque in un terzo di secondo, e va offerto da myCar a tutto il telefono come `RecognitionService` (legarsi a lui direttamente funziona, ma Android non accende il pallino
+   verde: scartato). La testa è la ricerca com'è, più quattro regole senza permessi (dove è qualcuno, accendi/spegni, timer, sveglia); una frase detta non fa partire niente da sola. I permessi da chiedere all'utente quando si comincia: microfono (`RECORD_AUDIO`) e sveglie (`SET_ALARM`).
 
 L'utente, il 27 dicembre alle 19:12 UTC: quello che scrive diventa una nota o un impegno. Il piano e la strada consigliata (le note in Home Assistant con Plancia, gli
 impegni nell'app calendario) sono in `compiti/release-0.9.md`; il disegno, fatto, in `compiti/design-0.9.md` (mandato all'utente alle 20:46 UTC: quello che ne dice vale più di quello che c'è scritto). Le fondamenta:
