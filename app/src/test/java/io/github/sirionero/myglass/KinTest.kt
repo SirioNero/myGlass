@@ -6,7 +6,6 @@ import io.github.sirionero.myglass.search.Can
 import io.github.sirionero.myglass.search.CarHello
 import io.github.sirionero.myglass.search.CarService
 import io.github.sirionero.myglass.search.CarState
-import io.github.sirionero.myglass.search.HouseLine
 import io.github.sirionero.myglass.search.Kin
 import io.github.sirionero.myglass.search.KinApp
 import io.github.sirionero.myglass.search.Moment
@@ -159,14 +158,13 @@ class KinTest {
         assertEquals(Can.Added, carCan(true, hello(state = CarState.Ready)))
         assertEquals(Can.Added, carCan(true, hello(version = CAR_PACT + 1, state = CarState.Ready)))
 
-        assertEquals(Can.Answer, houseCan(HouseLine.Free, its = true))
-        assertEquals("on in a copy, and not allowed here", Can.Answer, houseCan(HouseLine.Copied, its = true))
-        for (line in listOf(HouseLine.On, HouseLine.Silent, HouseLine.Shut, HouseLine.Outdated, HouseLine.UpdateMe, HouseLine.Refuses)) {
-            assertEquals(line.name, Can.Added, houseCan(line, its = true))
+        assertEquals(Can.Answer, houseCan(door = true, chosen = false, granted = false))
+        assertEquals("on in a copy, and not allowed here", Can.Answer, houseCan(door = true, chosen = true, granted = false))
+        assertEquals("allowed once, and turned off since", Can.Answer, houseCan(door = true, chosen = false, granted = true))
+        assertEquals("on, whatever it says now", Can.Added, houseCan(door = true, chosen = true, granted = true))
+        for (chosen in listOf(true, false)) for (granted in listOf(true, false)) {
+            assertNull("a version before its door: the switch of the house says it", houseCan(door = false, chosen, granted))
         }
-        assertNull("a version before its door: the switch of the house says it", houseCan(HouseLine.UpdateIt, its = true))
-        assertNull(houseCan(HouseLine.Absent, its = true))
-        for (line in HouseLine.entries) assertNull("the house of another app", houseCan(line, its = false))
 
         assertEquals(Can.Answer, musicCan(listed = true, on = false))
         assertEquals(Can.Added, musicCan(listed = true, on = true))
@@ -190,5 +188,21 @@ class KinTest {
         assertEquals("at the frame of 120 Hz that the drawing has", 39, ceil((Motion.FOUND_SIGNS + touch) / (1000.0 / 120)).toInt())
         val most = (touch..1000L).maxOf { along(Motion.Arrive, it) }
         assertEquals("past their place by a hair, and back", 1.9f, (most - 1f) * Motion.FoundApart.value, 0.2f)
+    }
+
+    @Test
+    fun `what was asked stays on the phone, in no copy and in no backup`() {
+        val code = File("src/main/java/io/github/sirionero/myglass/search/Family.kt").readText()
+        assertTrue(code.contains("File(context.noBackupFilesDir, \"asked.json\")"))
+        assertFalse(File("src/main/java/io/github/sirionero/myglass/Backup.kt").readText().contains("asked.json"))
+    }
+
+    @Test
+    fun `the door of myCar is asked only for what the card needs, and never over the network`() {
+        val door = File("src/main/java/io/github/sirionero/myglass/search/KinDoor.kt").readText()
+        val calls = Regex("""\.call\("(\w+)"""").findAll(door).map { it.groupValues[1] }.toSet()
+        assertEquals(setOf("hello", "allow"), calls)
+        assertTrue(door.contains("acquireUnstableContentProviderClient"))
+        assertTrue(door.contains("const val MEDIA = \"io.github.sirionero.myglass.MEDIA\""))
     }
 }

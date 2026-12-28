@@ -156,15 +156,14 @@ internal fun carCan(door: Boolean, hello: CarHello?): Can? = when {
 }
 
 /**
- * What Plancia can do, as the house that is kept is ([HouseLine]), when that is Plancia ([its]): free to turn on, or already on.
- * A version before its door is said by the switch of the house, in the page, and not here; and a house that is another app's is
- * that app's.
+ * What Plancia can do, with its [door] or without: added where the house is [chosen] and was allowed here for it ([granted]),
+ * whatever it says now; else free to turn on, also where it was on in a copy. A version before its door is said by the switch of
+ * the house, in the page, and not here.
  */
-internal fun houseCan(line: HouseLine, its: Boolean): Can? = when {
-    !its -> null
-    line == HouseLine.Free || line == HouseLine.Copied -> Can.Answer
-    line == HouseLine.Absent || line == HouseLine.UpdateIt -> null
-    else -> Can.Added
+internal fun houseCan(door: Boolean, chosen: Boolean, granted: Boolean): Can? = when {
+    !door -> null
+    chosen && granted -> Can.Added
+    else -> Can.Answer
 }
 
 /** What Xonos can do: nothing where it isn't [listed] among the music apps, as one that lets nobody look in it isn't. */
