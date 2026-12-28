@@ -250,7 +250,7 @@ jobs:
 
   publish:
     needs: [apks, emulator]
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
