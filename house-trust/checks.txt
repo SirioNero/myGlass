@@ -1,0 +1,3 @@
+ok        house-copy: a copy made with the house on is put back: the house is off until somebody turns it on here
+ok        house-fails: an app that never answers, dies, throws something or has far too much is said not to answer, or cut, and myGlass is there all the time
+ok        house-trust-quiet: nor is anything of the house there after an app that failed and a copy. 1284 lines of myGlass, and none has any of 24 words; nor any of its 6 files

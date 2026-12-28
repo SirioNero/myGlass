@@ -1,0 +1,200 @@
+{
+ "theme": "light",
+ "photos": {
+  "light": "night.png"
+ },
+ "home": {
+  "tiles": [
+   {
+    "id": "5fb4653b-4382-4449-885c-61a61313d8a5",
+    "widget": {
+     "name": {
+      "en": "Big clock",
+      "it": "Orologio grande"
+     },
+     "w": 4,
+     "base": {
+      "ground": "auto"
+     },
+     "parts": [
+      {
+       "kind": "text",
+       "x": 0.022,
+       "y": 0.13,
+       "w": 0.87,
+       "h": 0.1,
+       "text": "{WEEKDAY} {DATE}",
+       "colour": "accent",
+       "weight": 600,
+       "tap": "calendar"
+      },
+      {
+       "kind": "text",
+       "x": 0.008,
+       "y": 0.255,
+       "w": 0.89,
+       "h": 0.68,
+       "text": "{time}",
+       "weight": 300,
+       "tap": "alarms"
+      }
+     ]
+    },
+    "w": 4,
+    "h": 2
+   },
+   {
+    "id": "85fdde90-552b-439e-a415-181ac752afaa",
+    "widget": {
+     "name": {
+      "en": "Battery",
+      "it": "Batteria"
+     },
+     "base": {
+      "ground": "auto"
+     },
+     "parts": [
+      {
+       "kind": "ring",
+       "x": 0.15,
+       "y": 0.15,
+       "w": 0.7,
+       "h": 0.7,
+       "colour": "accent",
+       "thick": 0.2
+      },
+      {
+       "kind": "text",
+       "x": 0.27,
+       "y": 0.4225,
+       "w": 0.46,
+       "h": 0.155,
+       "text": "{battery}",
+       "weight": 400,
+       "align": "centre"
+      }
+     ]
+    },
+    "row": 2,
+    "w": 2,
+    "h": 2
+   },
+   {
+    "id": "e8d23975-818d-4cd2-b4e6-d4f07e65c5e3",
+    "widget": {
+     "name": {
+      "en": "Today",
+      "it": "Oggi"
+     },
+     "base": {
+      "ground": "auto"
+     },
+     "parts": [
+      {
+       "kind": "date",
+       "x": 0.0,
+       "y": 0.0,
+       "w": 1.0,
+       "h": 1.0,
+       "measure": "day",
+       "colour": "accent",
+       "tap": "calendar"
+      }
+     ]
+    },
+    "col": 2,
+    "row": 2,
+    "w": 2,
+    "h": 2
+   },
+   {
+    "id": "a2176cb8-3df4-4e30-84b0-c5f836f51342",
+    "app": "com.android.calendar/com.android.calendar.AllInOneActivity#0",
+    "row": 4
+   },
+   {
+    "id": "2a5b7339-abae-45f7-b36e-a8af1f3cb3ac",
+    "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+    "col": 1,
+    "row": 4
+   },
+   {
+    "id": "a3204937-6900-4cf4-bbfd-1ffba4a24f3d",
+    "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+    "col": 2,
+    "row": 4
+   },
+   {
+    "id": "b92f77b6-4845-41c2-a3ae-0b4ac037288c",
+    "app": "com.android.gallery3d/com.android.gallery3d.app.GalleryActivity#0",
+    "col": 3,
+    "row": 4
+   },
+   {
+    "id": "49ddbc93-efcc-4d2b-aa83-489076246d3e",
+    "app": "com.android.settings/com.android.settings.Settings#0",
+    "row": 5
+   },
+   {
+    "id": "e8c43c15-417e-4446-b43f-904e0d2167ea",
+    "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+    "col": 1,
+    "row": 5
+   },
+   {
+    "id": "a-made-one",
+    "widget": {
+     "name": {
+      "it": "Fatto a mano",
+      "en": "Made by hand"
+     },
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Prova"
+      },
+      {
+       "kind": "ring",
+       "y": 0.45,
+       "h": 0.45,
+       "colour": "accent"
+      }
+     ]
+    },
+    "page": 1,
+    "w": 2,
+    "h": 2
+   },
+   {
+    "id": "a-folder",
+    "folder": {
+     "apps": [
+      "com.android.quicksearchbox/com.android.quicksearchbox.SearchActivity#0",
+      "com.android.stk/com.android.stk.StkMain#0"
+     ],
+     "name": "Insieme"
+    },
+    "page": 1,
+    "col": 3
+   },
+   {
+    "id": "a-guest",
+    "guest": {
+     "id": 3,
+     "provider": "com.android.deskclock/com.android.alarmclock.DigitalAppWidgetProvider#0"
+    },
+    "page": 1,
+    "row": 4,
+    "w": 3,
+    "h": 2
+   }
+  ],
+  "dock": [
+   "com.android.dialer/com.android.dialer.main.impl.MainActivity#0",
+   "com.android.messaging/com.android.messaging.ui.conversationlist.ConversationListActivity#0",
+   "org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity#0",
+   "com.android.camera2/com.android.camera.CameraLauncher#0"
+  ]
+ },
+ "ready": true
+}

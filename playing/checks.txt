@@ -1,0 +1,10 @@
+ok        playing-asked: the widget of what plays asks at once whether it may know that; with Non ora it says what is missing, and after a no on Android's page the question says what can be done
+ok        playing-allowed: allowed there it has the song, who plays it and the cover, and Android brings myGlass no notification for that
+ok        playing-keys: its keys ask the app that plays, and it changes when the app does; beside them the app opens, and is not counted
+ok        playing-alone: the access taken back is what the widget says, and not that nothing plays; allowed again for it, a search that had looked among the notifications stays off, and Android brings none
+ok        playing-last: with the app closed it says which one it was, and only a finger on its key has that go on
+ok        playing-spoiled: a song with no title, one of ten thousand letters, an enormous cover, an address in the place of one and what can't be read take nothing down. of ten thousand letters it says 339
+ok        playing-still: a song that says all the time where it is has nothing drawn again, and away from the Home nothing is followed. 0 frames in twelve seconds of a song that said forty-eight times where it was; who asks for what plays, and who follows it: (8, 5) with the Home, (7, 4) without, (8, 5) back on it
+ok        playing-measures: while it plays, and the list of the apps moves, the Home is not worked out again and no shader is made. 14 frames: the Home worked out again 0 times and its tiles 0, 7 panes of glass drawn, 0 shaders made
+ok        playing-keeps: one cover is kept, no larger than it is shown. one picture of 1.00 MB
+ok        playing-quiet: nothing of what has played is in what myGlass wrote in the log, nor in its files. 545 lines of myGlass, and none has any of 7 words; nor in the 5 files that it has
