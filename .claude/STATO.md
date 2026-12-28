@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 02:08 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 02:46 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -24,51 +24,34 @@ sulla tastiera del telefono nessuna prova l'ha visto (nell'emulatore i tasti di 
 
 ### La 0.8.0
 
-Il disegno è `compiti/design-0.8.md`, il piano e le domande all'utente `compiti/release-0.8.md`. L'utente, il 27 dicembre alle 17:00 UTC: «Attiva
-altri agenti con opus 5.5 Max». Undici squadre (sviluppatore, poi revisore e direttore artistico insieme, poi i ritocchi), poi tre lettori e tre occhi
-sull'unione come un'app sola, e un ultimo giro di correzioni in quattro rami (`feature/last-…`).
+**Pronta: aspetta che l'utente la pubblichi** dal ramo `release/v0.8.0` (a29a53ea), che è in `main` com'è, con un'unione sola (dee8b766):
+`https://github.com/SirioNero/myGlass/releases/new?tag=v0.8.0&target=release%2Fv0.8.0&title=myGlass%200.8.0`. Il disegno è `compiti/design-0.8.md`, il piano e le domande
+all'utente `compiti/release-0.8.md`. Se l'utente chiede una correzione prima di pubblicarla, il ramo va avanti (mai riscritto) e si rifanno solo i gruppi toccati.
 
-**`try/v0.8.0-next` è l'unione**, e `versionName` è già 0.8.0: quello che si prova è quello che esce. Ha tutti i rami fin dove sono arrivati, coi conflitti
-risolti; a 5f4b05ec la Build è verde e nel banco anche i test (1366). Il coordinatore ha riletto tutto il codice dell'app cambiato dalla 0.7.0. Le ultime cose
-entrate: un posto appena permesso (il calendario, dalla riga dei risultati) si aspetta fino a 3 s, o la giornata chiesta finiva sotto a tutto (`patience` in
-`search/Groups.kt`); nel benvenuto i nomi delle app sono scritti e «Comincia» si legge intero su ogni schermo, anche coi caratteri più grandi.
+**Le prove sul codice che esce** (5f4b05ec: dopo cambiano solo un'attesa nelle prove e il testo delle novità).
+- Release con Android 15, tutto (52206067631, `try/v0.8.0-whole`): 254 giusti su 263, nessuna app caduta, nessun numero peggiore di quelli della 0.7.0. Gli altri: gli otto di `focus`, perché il file dell'emulatore è arrivato rovinato e non è mai partito, e `space-hidden`, che Android 15 non può fare (con Android 17 è verde).
+- `focus` con Android 15 (52208711414, `try/v0.8.0-mend`): gli otto che mancavano, tutti giusti.
+- Release con Android 17: tutto a 66b5947a (52199418196), 260 su 263; i tre `not seen` rifatti e giusti; i gruppi toccati dopo rifatti a 5f4b05ec (52206069856), 76 su 76, con
+  l'aggiornamento dalla 0.7.0 (`published`, `published-photo`); `messages-seen space-pin` (52206840185) verde.
+- Le app vere con Android 17 (52194391477): 21 su 21. Nel banco 1366 test.
+- La Release a mano su `release/v0.8.0` (52209783880): riuscita. versionCode 800, il certificato di sempre, si installa sopra la 0.7.0, i permessi di `apk_guard.txt` (uno nuovo, il calendario); non pubblica niente.
+- Tre direttori artistici sulle 569 foto finali e su quelle della release: può uscire, niente da correggere prima. Quello che resta per dopo (il meno che copre la prima lettera di
+  «Oggi» mentre si modifica la Home, e altre piccolezze) si raccoglie in `compiti/after-0.8.md` con `eight-after.js`.
+
+**Dopo la pubblicazione**: `compiti/check-release.sh v0.8.0`, `published published-photo` su `main`, `compiti/saved.sh v0.8.0`, poi `compiti/after-0.8.md`.
 
 Le scelte fatte nelle unioni: la mezza giornata che Aspetto mostra vale solo in Aspetto, il benvenuto ha quella del telefono; l'accento di un tema acceso
 dalla foto vince su quello girato (`home/Stands.kt`); una cosa della Home dice le notifiche o cosa suona, mai tutte e due; nell'app amica il lettore da cui si
 cerca è `Records` e quello che suona è `Player`; `notices_label` nomina messaggi, pallini, cosa suona; il PIN dello spazio privato si scrive coi tasti di una
-tastiera (`write_pin`), come in `main`; quello che sta fra le righe della ricerca lo conta `arrivals` (`Groups.kt`), non il `rowKeys` di `feature/polish-search`;
-una cartella chiusa ha sempre il pallino e mai il numero, come le raccolte (direttore artistico). `feature/last-home-menu` non si unisce: nell'unione c'è già
-in un altro modo.
-
-**Ancora al lavoro**, alle 02:08: tre direttori artistici sulle foto finali (`eight-final.js`, parte `eyes`), e le ultime corse di chi ha ritoccato il benvenuto e i
-menu. Tutti gli altri hanno finito, riletture comprese.
-
-**Le corse intere.**
-- Release con Android 15 (52195145381, a e72fcb48): finita, 259 controlli giusti su 261, nessuna app caduta, e nessun numero peggiore di quelli della 0.7.0.
-  I due che mancano: `events-themes`, sbagliato in sé e corretto dopo, e `space-hidden`, che Android 15 non può fare.
-- Release con Android 17 (52199418196, a 66b5947a): finita, 260 su 263, nessuna app caduta. I tre `not seen`: `search-files-rtl`, sbagliato in sé e corretto dopo
-  (con Android 15 ora è verde); `space-pin`, le raccolte tornate un attimo dopo i 20 s che il controllo aspettava (ora 45); `messages-themes`, l'emulatore fermo prima
-  delle foto coi caratteri al 200%. Una corsa di prima (52187957976, a d31f0ca7) aveva dato cinque rossi, tutti spiegati e corretti.
-- I gruppi con le app vere, Android 17 (52194391477): 21 su 21.
-- Le foto del debug (52200950830, a 198dc034): finite, 569. Quelle del README rifatte da lì: cambiavano solo la cucina e la ricerca, e sono nell'unione.
-- In corso, sul codice finale (5f4b05ec): tutti i controlli con Android 15 (52206067631, `try/v0.8.0-whole`), i gruppi toccati con Android 17 (52206069856,
-  `try/v0.8.0-mend-17`), `messages-seen space-pin` con Android 17 (52206835828, `try/v0.8.0-whole-17`), e le foto del benvenuto (52205910599, `try/v0.8.0-mend-debug`).
-- `memory-welcome` è verde (all'utente era stato detto che la 0.8.0 non esce finché non lo è): 27,5 MB sulla scheda grafica col benvenuto aperto, erano 40,
-  e il limite è 33.
-- L'elenco di F-Droid, richiesto alle 01:39: identico a quello che c'è già.
-
-**Per chiudere**: quelle corse verdi; quello che dicono i tre direttori artistici corretto, e rifatti solo i gruppi toccati; quel commit in `main` con un'unione sola
-(quello che si è provato è quello che entra); `release/v0.8.0` da quel commit; Release a mano; il link all'utente.
-La prova della Release sull'unione è già riuscita (52188535331, a 3c37333c: stessa chiave, si installa sopra la 0.7.0, un permesso nuovo solo, il calendario;
-non pubblica niente). Vicino alla mezzanotte degli emulatori gli impegni finti cambiano giorno a metà delle prove: le corse partono dopo. Quello che i lettori
-hanno lasciato per dopo si raccoglie in `compiti/after-0.8.md` quando la 0.8.0 è fuori.
+tastiera (`write_pin`); quello che sta fra le righe della ricerca lo conta `arrivals` (`Groups.kt`); una cartella chiusa ha sempre il pallino e mai il numero, come le
+raccolte (direttore artistico). `feature/last-home-menu` non si unisce: c'è già in un altro modo.
 
 ### La 0.9.0
 
 L'utente, il 27 dicembre alle 19:12 UTC: quello che scrive diventa una nota o un impegno. Il piano e la strada consigliata (le note in Home Assistant con Plancia, gli
 impegni nell'app calendario) sono in `compiti/release-0.9.md`; il disegno, fatto, in `compiti/design-0.9.md` (mandato all'utente alle 20:46 UTC: quello che ne dice vale più di quello che c'è scritto). Le fondamenta:
 la porta di Plancia che scrive (`claude/myglass-note` in quel repository, 319b6f5, da unire dall'utente, perché pubblica una versione; il patto in `docs/notes-pact` qui, 8de34ec1) è finita, riletta e corretta; il giorno e l'ora scritti a parole
-(`feature/written-dates`, 37dadb72) sono finiti, riletti e corretti; il disegno ha anche gli stati di una nota («forse scritta» e gli altri). La base è `try/v0.9.0-next` (8715e19a, verde nel banco): l'unione della 0.8.0 più quei due, da riunire con quella finale. Le due squadre delle righe nella ricerca (l'impegno, `feature/new-events`; la nota,
+(`feature/written-dates`, df903a7c) sono finiti, riletti due volte e corretti; il disegno ha anche gli stati di una nota («forse scritta» e gli altri). La base è `try/v0.9.0-next` (7bef97c9, verde nel banco): la 0.8.0 com'è a 7592d751 più quei due, da riunire con quella finale. Le due squadre delle righe nella ricerca (l'impegno, `feature/new-events`; la nota,
 `feature/notes`) sono partite alle 00:18, con un secondo lettore delle date; le macchine di GitHub le usano solo quando la 0.8.0 non ne ha più bisogno (il coordinatore lo dice con un file nella sua cartella di lavoro).
 
 ## Come si lavora
