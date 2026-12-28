@@ -1,0 +1,40 @@
+house
+     73 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+    144 s  house-on
+    228 s  house-act
+     27 s  house-over
+     66 s  house-hand
+      3 s  house-quiet
+      3 s  the logs, at the end
+    512 s  all of house: 688 s before the 1200 s after which no other check starts
+
+players-bad
+     68 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      2 s  before its checks, the friend is installed as a music app, which is on for the search
+    375 s  player-bad
+     47 s  player-stays
+      4 s  players-bad-quiet
+      4 s  the logs, at the end
+    501 s  all of players-bad: 699 s before the 1200 s after which no other check starts
+
+events
+     73 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the friend is installed, as the only map of the phone
+     48 s  events-unasked
+     53 s  events-asked
+     31 s  events-card
+      9 s  events-map
+     47 s  events-open
+     26 s  events-change
+     46 s  events-off
+      3 s  events-quiet
+      3 s  the logs, at the end
+    306 s  all of events: 894 s before the 1200 s after which no other check starts
+
+   1402 s  the whole run, from the start of the build to the publishing of this
