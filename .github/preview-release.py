@@ -19456,10 +19456,10 @@ TOGETHER_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark",
 # The new events of together-new, each among the recent searches: where two apps open one and nobody chose; of two hours; one
 # that is already in the calendar, by the words of its title; and one in English.
 NEW_TOGETHER = {"newday": TOGETHER, "hours": "riunione domani dalle 9 alle 11", "both": "cena sabato", "english": "dinner tomorrow at 7:30pm"}
-# Which of them each look has: all in the first, the card where two apps open it and the one under the event in all. With more the
-# group took longer than nine minutes with Android 17 (28 December 2026).
+# Which of them each look has: all in the first, the card where two apps open it in all, and the one with the events in all but light,
+# where together-new-high has it. With more the group took longer than nine minutes with Android 17 (28 December 2026).
 NEW_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0, ("newday", "hours", "both", "english")), ("dark", "dark", None, 1.0, ("newday", "both")),
-             ("light", "light", None, 1.0, ("newday", "both")), ("letters-200", "light", "night.png", 2.0, ("newday", "both")))
+             ("light", "light", None, 1.0, ("newday",)), ("letters-200", "light", "night.png", 2.0, ("newday", "both")))
 # Words that are all of the name of what is found write no event (namedIn): the titles of those in the calendar have more. Four to
 # come, on the next four Saturdays, and two of the Saturdays before: «cena sabato» has the card of the first, two rows, «Mostra altri»
 # and the row of those over, and under them the card of a new event.
@@ -19776,7 +19776,7 @@ def together_page(looks):
 def together_new_high():
     """«cena sabato», from its recent search, with the keyboard: the events found are the card of the first, two rows, «Mostra altri»
     and the row of those over, and the card of a new event is where the order of the groups has it. Where it ends, from the top: under
-    the events it may end at PLAN_HIGH dp at the most; over them it is the first thing under the field."""
+    the events it may end at PLAN_HIGH dp at the most; over them, as Group has it now, it is right over the events."""
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
     opens_empty("With events on four Saturdays to come and two over")
     from_recent(NEW_TOGETHER["both"])

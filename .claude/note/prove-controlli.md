@@ -676,7 +676,8 @@
     tastiera la scheda nuova sta sopra gli impegni, e sotto di loro non potrebbe finire più giù di 520 dp dall'alto, `PLAN_HIGH`:
     sotto finiva a 575, e il gruppo `Plan` è andato sopra `Events`; foto `together-new-high-1`), `together-new-themes` (foto
     `together-new-<tema>-<cosa>-1…`: la scheda col segno `NewDay` e «Si apre nel calendario» di un'ora, `newday`, e quella di
-    «cena sabato» con le cene sotto, `both`, nei quattro temi; di due ore, `hours`, e in inglese, `english`, sopra la foto). Le
+    «cena sabato» con le cene sotto, `both`, sopra la foto, in Scuro e al 200%, che in Chiaro è `together-new-high`; di due ore,
+    `hours`, e in inglese, `english`, sopra la foto). Le
     parole che sono tutto il nome di un impegno trovato non scrivono un impegno nuovo (`namedIn`): per questo le cene hanno un
     nome più lungo di «Cena sabato».
   - `agenda`, il widget degli impegni (`widget.md`) su un telefono nuovo, dove nessuno ha permesso il calendario. La shell scrive
