@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -156,6 +157,8 @@ fun GuestTile(
     } else {
         null
     }
+    // Whether it has nothing behind it: then its button is on the corner of its box.
+    var nude = false
     Box(
         corner
             .gliding(glide)
@@ -198,6 +201,7 @@ fun GuestTile(
             if (there) {
                 val behind = paneBehind(guest, guests, place, tone, round)
                 val pane = behind.pane
+                nude = pane == null
                 if (pane != null) Box(inside.glass(pane, theme.under(pane)))
                 Spacer(inside.graphicsLayer { }.thread(round, state.editing && !framed && pane == null))
                 val told = if (framed) frame.told?.takeIf { it.w != tile.w || it.h != tile.h } else null
@@ -210,7 +214,11 @@ fun GuestTile(
             }
         }
         if (arc != null && !framed) Arc(round, arc)
-        if (state.editing && !framed) MinusButton(label, remove = remove)
+        // As on a widget of myGlass: none while a frame is up ([TileBox]).
+        if (state.editing) {
+            val at = minusOf(tile, size, 0.dp, names = false, nude = nude)
+            MinusButton(label, Modifier.offset(at.x, at.y), { frame.buttons }, hidden = state.sizing != null, remove = remove)
+        }
     }
 }
 

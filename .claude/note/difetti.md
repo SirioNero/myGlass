@@ -48,7 +48,6 @@
 - «Oggi» e «Mese» rimpiccioliti a 2×1 o a 1×1, e nella griglia 6×8, hanno l'etichetta e la riga del mese alte 5–7 dp: non si
   leggono. Sono disegnati per 2×2, e si rimpiccioliscono con la loro cella (era così anche nella 0.7.0; il numero si legge, e
   non tocca mai il resto). Ci vogliono impaginazioni per misura, come quelle dell'Agenda (`AgendaLayout`): dopo la 0.8.0.
-- In «Modifica Home» il meno copre la prima lettera di Oggi, Mese e Agenda senza lastra (`minusOf` in `home/Minus.kt`).
 - Nell'editor una parte nuova di «In riproduzione» o dell'Agenda nasce grande quanto il widget, sopra le altre (`newPart`).
 - Salvato di nuovo dall'editor, un widget dell'Agenda o di «In riproduzione» rifà la domanda del permesso dopo un «Non ora».
 - Con le lettere grandi l'Agenda dice «Fino a venerdì 25» senza «Domani» di un impegno di più giorni interi che comincia domani.

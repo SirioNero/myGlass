@@ -13429,8 +13429,9 @@ def resize_leave():
                 raise Unseen(f"the page of the Home did not turn. On the screen: {words()}")
 
     def beside():
-        # The middle of the disc, 11 dp in from the corner. Of the button uiautomator only says what the icons over it leave
-        # out: the middle of that is 6 dp lower, and 20 dp from there a finger is still on the button.
+        # Where the middle of its disc is without a frame: 11 dp in from the corner, 7 on a widget with nothing behind it. While
+        # the frame is up no tile has one, and nothing says where it was: a finger 20 dp from there, on the icons over it, was on
+        # the button when it was still there with the frame.
         x, y = other[0] + dp(11), other[1] + dp(11) - dp(20)
         touch("swipe", x, y, x, y, 60)
 
