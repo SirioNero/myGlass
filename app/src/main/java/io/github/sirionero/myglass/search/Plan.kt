@@ -57,6 +57,12 @@ val Written.shown: Boolean
 fun Written.heading(): String = title.replaceFirstChar { it.titlecase() }
 
 /**
+ * Whether it repeats. Then its card does not say that the calendar app opens it filled in, but that the repetition is to be looked at
+ * there: Etar takes the rule, Fossify Calendar opens it once (ricerca-scrivere.md).
+ */
+val Written.repeats: Boolean get() = every != null
+
+/**
  * What the page of a new event of the calendar app receives: what was written ([Written.extras]), with the title of the card; but of
  * one all day not the midnights in UTC that Android writes in its calendar, which the calendar apps read each in its own way. Of its
  * first day and of its last a moment that is that day both in UTC and on the clock of the phone ([zone]), and no midnight, which some

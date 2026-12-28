@@ -69,7 +69,13 @@ internal fun PlanCard(searching: Searching, one: Found.Plan, apps: List<AppEntry
     val to = one.to
     // Its icon as in the list of the apps, where it has one there; its name as Android says it.
     val entry = remember(to.app, apps) { to.app?.let { app -> apps.firstOrNull { it.pin == null && it.component.packageName == app && it.user == Process.myUserHandle() } } }
-    val opens = if (to.name != null) stringResource(R.string.find_plan_opens, to.name) else stringResource(R.string.find_plan_opens_any)
+    // Of what repeats, that the repetition is to be looked at there: some calendar apps don't take it.
+    val opens = when {
+        written.repeats && to.name != null -> stringResource(R.string.find_plan_opens_repeats, to.name)
+        written.repeats -> stringResource(R.string.find_plan_opens_any_repeats)
+        to.name != null -> stringResource(R.string.find_plan_opens, to.name)
+        else -> stringResource(R.string.find_plan_opens_any)
+    }
     val spoken = stringResource(R.string.find_plan_spoken, title, aloud, opens)
     val does = if (to.name != null) stringResource(R.string.find_open_in, to.name) else stringResource(R.string.events_open)
     val quiet = keyboardAway()

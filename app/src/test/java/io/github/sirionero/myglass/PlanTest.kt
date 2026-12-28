@@ -28,6 +28,7 @@ import io.github.sirionero.myglass.search.given
 import io.github.sirionero.myglass.search.heading
 import io.github.sirionero.myglass.search.namedIn
 import io.github.sirionero.myglass.search.numbersKept
+import io.github.sirionero.myglass.search.repeats
 import io.github.sirionero.myglass.search.said
 import io.github.sirionero.myglass.search.shown
 import io.github.sirionero.myglass.search.wholeName
@@ -157,6 +158,14 @@ class PlanTest {
         assertEquals(listOf("Venerdì 3${held}dicembre 2027,", "alle 20:00"), pieces("cena il 3 dicembre alle 20", italian))
         // A day with no number, and all day, break as they are.
         assertEquals(listOf("Ogni martedì,", "tutto il giorno"), italian.said(Written("x", LocalDate.of(2026, 12, 29), every = Repeat(ChronoUnit.WEEKS), by = Clue.Date), LocalDate.parse(sunday.take(10)), rome).map { it.numbersKept() })
+    }
+
+    @Test
+    fun `what repeats is told apart, as some calendar apps open it once`() {
+        assertTrue(written("palestra ogni martedì alle 18")!!.repeats)
+        assertTrue(Written("riunione", LocalDate.of(2027, 1, 12), begin = LocalTime.of(9, 0), every = Repeat(ChronoUnit.MONTHS), by = Clue.Date).repeats)
+        assertFalse(written("dentista martedì alle 15")!!.repeats)
+        assertFalse(written("ferie dal 12 al 16 gennaio")!!.repeats)
     }
 
     @Test
