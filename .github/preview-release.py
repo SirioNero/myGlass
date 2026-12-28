@@ -11179,10 +11179,13 @@ def head_themes(looks):
     put_photos()
     first, larger, said = settings(), "settings put system font_scale {}", []
     try:
+        # The size of the letters of each look, and back as Android has them after one twice as large: Carta comes after that.
+        scale = 1.0
         for name, id, behind, letters, kinds in looks:
-            if letters > 1:
+            if letters != scale:
                 adb("shell", larger.format(letters))
                 time.sleep(3)
+                scale = letters
             start_with({**first, "theme": id, "photo": behind})
             for kind in kinds:
                 typed, there = HEAD_KINDS[kind]
