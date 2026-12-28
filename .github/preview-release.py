@@ -13897,6 +13897,7 @@ def door_heard():
         "search": re.findall(rf"The door is asked by {me}: search in (\S+), \d+ letters, ([0-9a-f]{{64}})", log),
         "stop": re.findall(rf"The door is asked by {me}: (stop)", log),
         "art": re.findall(rf"The door gives the art (\S+) to {me}", log),
+        "icon": re.findall(rf"The door gives the icon (\S+) to {me}", log),
         "opened": re.findall(r"The friend opens (\S+ \S+ [0-9a-f]{64}, (?:by name|as a browser))", log),
     }
 
@@ -13939,7 +13940,8 @@ def car_rows():
     """Each service of myCar has one row, and never two: Spotify, whose app is the friend, is the row of the friend, by its name and
     without the button that plays at once, as the friend is off for the search; SoundCloud, which has no app here, has a row by its
     name. Both say that their songs come here, with myCar; RaiPlay is under «Da guardare», and its videos come here; Deezer, which
-    only gives its page, opens on its results. myCar is asked nothing: not as the search opens, nor for a letter, nor with Go."""
+    only gives its page, opens on its results, and its icon, which the door has not yet, is asked for again. myCar is asked nothing:
+    not as the search opens, nor for a letter, nor with Go."""
     before = door_heard()
     rows = send_to(WIND)[0], car_row("SoundCloud"), car_row("Deezer")
     look_for(WIND, LISTEN, *rows)
@@ -13951,6 +13953,10 @@ def car_rows():
     if not wait(*rows, within=10):
         raise Wrong(f"the rows of the services of myCar are not all there. On the screen: {words()}")
     picture("car-rows-listen")
+    # An icon that myCar did not give is asked again while its row is there, as myCar fetches one when it is asked for it; one that
+    # it gave is drawn from then on, and not asked for again.
+    if not until(lambda: door_since(before)["icon"].count("deezer") >= 2, 10) or door_since(before)["icon"].count("soundcloud") > 1:
+        raise Wrong(f"the icons of the services were asked for {door_since(before)['icon']}, while the row of Deezer was there")
     said = {text: len(boxes_of(text)) for text in (CAR_HERE, OPENS_RESULTS, car_row("Spotify"), PLAY_NOW, ANSWERS_HERE)}
     if said != {CAR_HERE: 2, OPENS_RESULTS: 1, car_row("Spotify"): 0, PLAY_NOW: 0, ANSWERS_HERE: 0}:
         raise Wrong(f"under the rows of the services there is not what each does, once: {said}")
@@ -20890,7 +20896,7 @@ STEPS = [
     ("players-themes", "pictures of the row of a music app with its button that plays at once, of what it found under it and of its card on the page, light over a dark photo, dark, on white panels and over the photo with letters twice as large; over the photo also of the row while the app is asked, when it did not answer in time, when it found nothing, with more songs than three, before and after Mostra altri, and while it looks in its other services too, before the rest comes under its first songs", players_themes),
     # The songs and films that myCar finds in its services, with the friend as myCar and as the app of its Spotify, off for the search.
     group("car-songs", OPENED, A_CAR, A_PLAYER, CAR_YES),
-    ("car-rows", "each service of myCar has one row, never two: Spotify that of the friend, its app, without the button that plays at once; SoundCloud one by its name; both say that their songs come here with myCar, RaiPlay is under «Da guardare», Deezer opens on its results; myCar is asked nothing while the search opens, for a letter, or with Go", car_rows),
+    ("car-rows", "each service of myCar has one row, never two: Spotify that of the friend, its app, without the button that plays at once; SoundCloud one by its name; both say that their songs come here with myCar, RaiPlay is under «Da guardare», Deezer opens on its results, and the icon that the door has not yet is asked for again while its row is there; myCar is asked nothing while the search opens, for a letter, or with Go", car_rows),
     ("car-hello", "in a new life of the process myCar is asked what it has at the first letter of a search, once: not as the search opens, nor for the letters after it, nor at the first letter of the next search", car_hello),
     ("car-songs", "a touch on the row of a service asks myCar once: three songs and «Mostra altri» come under the row with the covers that myCar gives, nothing over them moves, and «Tutti i risultati» is last; a cover not at its door is not asked for", car_songs),
     ("car-open", "a touch on a song opens its address in the app of its service, by name, where that is on the phone, else as the phone opens it; so do «Tutti i risultati» and the row of Deezer, which opens its page at once; the words are among the recent searches", car_open),
