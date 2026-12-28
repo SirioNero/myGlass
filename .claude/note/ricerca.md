@@ -272,12 +272,16 @@
   campo finché uno non lo toglie, anche dopo che è andato.
   - Dove vanno si sceglie solo con un dito, nella pagina "Ricerca", in «Scrivi le note in» (`NotesBlock`, dopo le app di
     musica): «Nessun posto», com'è all'inizio; gli elenchi della casa, solo con Casa accesa e permessa a quella stessa app, due
-    dello stesso nome come «Spesa» e «Spesa (2)» (`namesOf`); «Un elenco di casa» dove la sua app non li permette ancora, che la
-    apre; le app di note. Il blocco c'è solo se c'è qualcosa da scegliere o da dire (`choosable`). La scelta è in `search.json`
-    (`Choices.notes`: `house`, il pacchetto, o vuota per nessun posto) e va nelle copie; la concessione è in
-    `no_backup/granted.json` (`NotesTo` in `Grants`): l'app con la sua firma e, di un elenco, l'id, il nome dato dalla fonte,
-    quello mostrato e quante lettere prende. Da una copia torna la scelta e basta: la pagina dice «Era scelto nella copia:
-    sceglilo qui», e la riga non c'è finché un dito non sceglie (`copiedNotes`, `keptNotes`). Spenta Casa, andata l'app o
+    dello stesso nome come «Spesa» e «Spesa (2)» (`namesOf`); «Un elenco di casa» dove la sua app non li permette ancora e
+    nessun elenco è scelto, che la apre; le app di note. Dove la casa non permette l'elenco scelto (le note spente, o una casa di
+    prima delle note) il suo chip resta acceso, ed è il solo elenco: una scelta con niente di acceso sembra rotta. Sotto i chip
+    una frase sola per dove vanno: di quell'elenco, dove si accende o che la casa va aggiornata per lui, e non cosa farebbe un
+    tocco (`listChips`, `opensHouse`, `notesSays`, con test). Il blocco c'è solo se c'è qualcosa da scegliere o da dire
+    (`choosable`). La scelta è in `search.json` (`Choices.notes`: `house`, il pacchetto, o vuota per nessun posto) e va nelle
+    copie; la concessione è in `no_backup/granted.json` (`NotesTo` in `Grants`): l'app con la sua firma e, di un elenco, l'id,
+    il nome dato dalla fonte, quello mostrato e quante lettere prende. Da una copia torna la scelta e basta: la pagina dice
+    «Nella copia le note andavano in un elenco di casa: ripeti la scelta qui.», o col nome dell'app (`copiedTo`), e la riga
+    non c'è finché un dito non sceglie (`copiedNotes`, `keptNotes`). Spenta Casa, andata l'app o
     tornata con un'altra firma, non resta niente. Gli elenchi la pagina li chiede quando si apre e quando si torna lì
     (`RESUMED`), solo a una fonte che ha detto `notes`: un elenco che ha cambiato nome lo prende senza dire niente, uno che non
     c'è più non è più scelto.
@@ -285,7 +289,9 @@
     F-Droid (`fdroid.tsv`, la categoria "Note"): nessun elenco scritto a mano. Conta quello che Android dà, cioè quello che è
     acceso adesso: `enabled` di un'attività dice il manifest, e un'app che la accende dopo (l'amica) sparirebbe. Si apre col
     testo, col suo componente, solo quella scelta e firmata come allora, mai con la scelta di Android; con `SEND` se lo prende,
-    come le altre righe che aprono un'app, e la ricerca si chiude.
+    come le altre righe che aprono un'app, e la ricerca si chiude. Finché l'app non è davanti la riga resta lì e dice lo stesso:
+    la apre solo il primo tocco, di un dito o di chi si fa leggere lo schermo (`Jotting.opens`), finché non cambiano le parole o
+    la ricerca non si chiude: un'app come Notally fa una nota nuova ogni volta che si apre col testo.
   - La riga (`Group.Jot`, dopo le app da scaricare e prima del web; `Found.Jot`) c'è per due parole o più senza un'app o un
     conto in cima (`writes`), e solo con un posto scelto; per un elenco, solo se la fonte non ha detto di non avere le note
     (`Gate`). Le sue parole sono gli stati di `JotRow`, un `when` senza `else` per ogni risposta: «Scrivo…», «Scritta in Note»
@@ -294,8 +300,15 @@
     SHA-256, in memoria), «Riprova tra poco». Quello che si sa prima del tocco lo dice prima (`Before`): troppo lunga, la fonte
     che non accetta questa myGlass, o che non lo permette ancora, e lì il tocco apre la sua app. «L’elenco non c’è più» apre la
     pagina. La riga vale un tocco come quella del web (`Knock`), Annulla come i tasti della casa; le parole cambiano sfumando
-    (`Motion.STAND`), e dopo il primo tocco non si abbassa più: niente si sposta sotto il dito. Coi caratteri grandi il titolo
-    ha tre righe, o il nome del posto si taglierebbe, e Annulla sta sotto il titolo, nell'altezza che la riga ha già. Per chi
+    (`Motion.STAND`), e dopo il primo tocco non si abbassa più: niente si sposta sotto il dito. Quello a cui è arrivata
+    («Scritta» con Annulla, l'altezza, le righe) lo tengono i risultati, fuori dall'elenco, che dimentica una riga uscita di
+    vista (`Jotting`, in `SearchResults`, per le stesse parole verso lo stesso posto); mai `rememberSaveable`, che metterebbe le
+    parole in quello che Android salva di una schermata. Coi caratteri grandi il titolo
+    ha tre righe, o il nome del posto si taglierebbe, e Annulla sta sotto il titolo, nell'altezza che la riga ha già. Sotto il
+    titolo, prima del tocco, due righe (`LINES_BEFORE`: «Elenco di casa, con Plancia» al 200% non sta in una); dopo, quelle che
+    il titolo lascia libere di quante i due ne avevano al tocco (`linesAfter`, con `onTextLayout`), e sopra Annulla quello che va
+    al posto del titolo ha lo spazio dei due meno quello di Annulla (`linesOverAnnul`): una riga del titolo è più alta di una
+    sotto, e la riga non cresce. Verso un'app, due righe. Al 100% è tutto una riga. Per chi
     si fa leggere lo schermo è una cosa sola, «titolo. riga», che si rilegge da sé quando cambia (`liveRegion`), e Annulla un
     tasto suo, che dice cosa toglie e da dove: le parole si tolgono a chi legge una per una, non con la colonna, che coi
     caratteri grandi ha dentro anche Annulla.
