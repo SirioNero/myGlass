@@ -10810,7 +10810,8 @@ def plan_themes():
 # The head of the voice (design-1.0-head.md; ricerca-scrivere.md, ricerca-casa.md): four sentences that the search understands. A
 # timer or an alarm has a card first after a sum, which only a finger gives to the clock that it names: the friend is that clock
 # (.Clock, which asks for nothing, turned on with pm enable), and says on its screen what it was given, which is only numbers, with
-# the names of all of it. .ClockAsks wants SET_ALARM, as the clock of the emulators does, and that the card only opens. «accendi X»
+# the names of all of it. .ClockAsks wants a permission of its own, which myGlass never asks for, and that the card only opens; the
+# clock of the emulators wants SET_ALARM, which myGlass has, and starts the timer that its card gives it. «accendi X»
 # and «dove si trova X» look for X among the things and the people of the house, the friend's, with the button of the verb in the
 # accent. Nothing typed has an accent, nor an apostrophe: `input text` can't type the first, and the second is in the unit tests.
 TIMER, ALARM, CLOCK_ROW, CLOCK_GROUP = "Nuovo timer", "Nuova sveglia", "Timer e sveglie", "Clock"
@@ -10824,8 +10825,9 @@ CLOCK_KEPT = {"minuti", "sveglia", "svegliami"}
 
 
 def friend_clock():
-    """The friend is a clock that asks for nothing, beside the clock of the emulators, which asks for SET_ALARM: myGlass, which has
-    not that, may ask only the friend. The clock of the phone is that of Rome."""
+    """The friend is a clock that asks for nothing, beside the clock of the emulators, which asks for SET_ALARM: myGlass has that, and
+    may ask both, and the card names the friend, which comes first by its name while neither has been opened from myGlass. The clock
+    of the phone is that of Rome."""
     if not re.search(rf"^package:{re.escape(FRIENDLY)}$", adb("shell", "pm", "list", "packages", FRIENDLY), re.M):
         put_app(FRIEND, "the friend")
     adb("shell", "pm", "enable", FRIEND_CLOCK)
@@ -10961,16 +10963,17 @@ def head_nothing():
 
 
 def head_asks():
-    """A clock that wants SET_ALARM, which myGlass has not, is only opened: the card says so, «Si apre Friend: lì lo avvii tu», and a
-    touch opens the friend as the list of the apps does, with nothing given to it. So with the clock of the emulators, the only one
-    then: its card names it, and a touch opens it."""
+    """A clock that wants a permission which myGlass has not, the friend's own (.ClockAsks), is only opened: the card says so, «Si apre
+    Friend: lì lo avvii tu», and a touch opens the friend as the list of the apps does, with nothing given to it. The clock of the
+    emulators wants SET_ALARM, which myGlass has: alone, its card says that it starts the timer, and a touch gives it the timer, which
+    it starts, and opens on."""
     typed = "timer 10 minuti"
     adb("shell", "pm", "disable", FRIEND_CLOCK)
     adb("shell", "pm", "enable", FRIEND_ASKS)
     adb("shell", "pm", "disable-user", "--user", "0", CLOCK[1])
     try:
         adb("shell", "am", "force-stop", FRIENDLY)
-        mark = "The check touches the card of a clock that wants SET_ALARM"
+        mark = "The check touches the card of a clock that wants a permission of its own"
         adb("shell", "log", "-t", "Friend", shlex.quote(mark))
         card = clock_tapped(typed, TIMER, FRIENDLY)
         wanted = f"{TIMER}: 10 minuti. Si apre Friend: lì lo avvii tu"
@@ -10987,20 +10990,45 @@ def head_asks():
         if not re.search(rf"START u0 \{{act=android\.intent\.action\.MAIN cat=\[android\.intent\.category\.LAUNCHER\][^\n]*cmp={re.escape(FRIENDLY)}/", after):
             raise Wrong(f"the friend is in front, and Android has not written that it was opened as the list of the apps does: {after[-400:]}")
         back_from(FRIENDLY)
-        # The clock of the emulators, alone.
+        # The clock of the emulators, alone, which myGlass may ask: the card names it, and a touch gives it the timer.
         adb("shell", "pm", "disable", FRIEND_ASKS)
         adb("shell", "pm", "enable", CLOCK[1])
+        look_for(typed, TIMER, within=30)
+        if not on_screen(lambda: clock_said(TIMER), 20):
+            raise Wrong(f"with the clock of the emulators alone, {typed} has no card of a timer. On the screen: {words()}")
+        picture("head-asks-clock-card")
+        mark = "The check touches the card of the clock of the emulators"
+        adb("shell", "log", "-t", "Friend", shlex.quote(mark))
         card = clock_tapped(typed, TIMER, CLOCK[1])
-        wanted = f"{TIMER}: 10 minuti. Si apre {CLOCK[0]}: lì lo avvii tu"
+        wanted = f"{TIMER}: 10 minuti. Lo avvia {CLOCK[0]}"
         if card != wanted:
             raise Wrong(f"with the clock of the emulators alone the card says {card!r}, and not {wanted!r}")
+        # It starts the timer, which is to ring in ten minutes: Android keeps that for it, as an alarm of its own.
+        ringing = lambda: re.search(r"TIMER_EXPIRED\s+type=\S+ origWhen=\+(?:(\d+)m)?(\d+)s", adb("shell", "dumpsys", "alarm"))
+        until(ringing, 15)
         picture("head-asks-clock")
-        leave(CLOCK[1])
+        log = adb("shell", "logcat", "-d", "-s", "Friend", "ActivityTaskManager")
+        if mark not in log:
+            raise Unseen("what Android has written since the touch is not in the log any more")
+        after = log.rpartition(mark)[2]
+        if not re.search(rf"START u0 \{{act=android\.intent\.action\.SET_TIMER[^\n]*cmp={re.escape(CLOCK[1])}/", after):
+            raise Wrong(f"{CLOCK[0]} is in front, and Android has not written that it was asked for a timer: {after[-400:]}")
+        rings = ringing()
+        if not rings:
+            theirs = [line.strip() for line in adb("shell", "dumpsys", "alarm").splitlines() if "deskclock" in line][:12]
+            raise Wrong(f"{CLOCK[0]} was asked for a timer, and Android keeps no timer of it: {theirs}. On the screen: {words()}")
+        left = int(rings[1] or 0) * 60 + int(rings[2])
+        if not 480 < left <= 600:
+            raise Wrong(f"{CLOCK[0]} was asked for a timer of 600 seconds, and it rings in {left}")
+        shown = [said for names, _ in screen() for said in names if re.search(r"\d:\d\d", said)][:4]
     finally:
+        # The timer is not to ring in the checks that follow: a clock stopped by force has none of its alarms any more.
+        leave(CLOCK[1])
+        adb("shell", "am", "force-stop", CLOCK[1])
         adb("shell", "pm", "enable", CLOCK[1])
         adb("shell", "pm", "disable", FRIEND_ASKS)
         adb("shell", "pm", "enable", FRIEND_CLOCK)
-    return f"{TIMER}: «Si apre Friend: lì lo avvii tu», and the friend opened with nothing; {card!r}, and it opened"
+    return f"{TIMER}: «Si apre Friend: lì lo avvii tu», and the friend opened with nothing; {card!r}, and it rings in {left} s, showing {shown}"
 
 
 def head_quiet():
@@ -21648,7 +21676,7 @@ STEPS = [
     ("head-timer", "«timer di 10 minuti» has the card of a new timer under its title and over the web, said in one sentence; Go opens nothing and leaves it; a touch gives the friend 600 seconds, to show, and nothing else", head_timer),
     ("head-alarm", "«sveglia alle 7» and «svegliami alle 6:45» have the card of a new alarm, today or tomorrow, and no new event; a touch gives the friend the hour and the minutes, and nothing else", head_alarm),
     ("head-nothing", "a timer at an hour and an alarm on a later day have no card of a clock; «sveglia Ottavio alle 7» is a new event", head_nothing),
-    ("head-asks", "a clock that wants SET_ALARM is only opened, with nothing given to it, and its card says so: the friend, and then the clock of the emulators", head_asks),
+    ("head-asks", "a clock that wants a permission which myGlass has not, the friend's own, is only opened, with nothing given to it, and its card says so; the clock of the emulators, which wants SET_ALARM, starts the timer, and opens on it", head_asks),
     # The last one: it is about all that was typed before it.
     ("head-quiet", "nothing of what was typed is in what myGlass wrote in the log, nor of a timer or an alarm in its files", head_quiet),
     group("head-house", OPENED, A_HOUSE, CLOCK_FRIEND),

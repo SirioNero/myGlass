@@ -9,6 +9,12 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
+    <!-- What .ClockAsks wants: a permission of its own, which only an app with its key may have, and which myGlass never asks
+         for. By the name of each package, so that the friend and the stranger may be on the same phone. -->
+    <permission
+        android:name="${applicationId}.CLOCK"
+        android:protectionLevel="signature" />
+
     <application
         android:allowBackup="false"
         android:icon="@drawable/friend"
@@ -60,7 +66,8 @@
 
         <!-- A clock, for the card of a timer or an alarm in the search: what sets one, as AlarmClock documents it. There is none until a
              check turns it on (pm enable), and then it says on its screen what it was given, which is only numbers. .Clock wants
-             nothing; .ClockAsks wants SET_ALARM, as the clock of Android does, which myGlass has not: that one the card only opens. -->
+             nothing; .ClockAsks wants a permission of its own, which myGlass has not: that one the card only opens. The clock of
+             Android wants SET_ALARM, which myGlass has. -->
         <activity-alias
             android:name=".Clock"
             android:enabled="false"
@@ -76,7 +83,7 @@
             android:name=".ClockAsks"
             android:enabled="false"
             android:exported="true"
-            android:permission="com.android.alarm.permission.SET_ALARM"
+            android:permission="${applicationId}.CLOCK"
             android:targetActivity=".FriendActivity">
             <intent-filter>
                 <action android:name="android.intent.action.SET_TIMER" />
