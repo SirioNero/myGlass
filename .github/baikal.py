@@ -488,8 +488,8 @@ def summary(made):
     by_uid = {}
     for one in made.times:
         by_uid.setdefault(one[7], []).append(one)
-    probe = lambda kind: [{"title": by_uid[u][0][3], "place": by_uid[u][0][4], "begin": by_uid[u][0][0], "end": by_uid[u][0][1], "shown": by_uid[u][0][5]}
-                          for u in kinds.get(kind, [])]
+    probe = lambda kind: [{"title": by_uid[u][0][3], "place": by_uid[u][0][4], "begin": by_uid[u][0][0], "end": by_uid[u][0][1], "shown": by_uid[u][0][5],
+                           "collection": by_uid[u][0][6], "uid": u} for u in kinds.get(kind, [])]
     events = [one for one in made.objects if one[0] in CALENDARS]
     # What DAVx5 brings as it comes, which leaves out what ended more than 90 days ago.
     since = midnight(today) - 90 * 86400
@@ -510,9 +510,10 @@ def summary(made):
         "weekday": {"word": WEEKDAYS[(today + dt.timedelta(days=2)).weekday()],
                     "shown": [[one[3], one[0], one[1], one[2], one[4], one[6]] for one in on_day(today + dt.timedelta(days=2))]},
         "per_day": {d: len(v) for d, v in sorted(days.items())},
-        # Every time of the year before and the year after, for the checks: [begin, end, whole days, title, place, to be seen, collection].
-        "every_time": [list(one[:7]) for one in sorted(made.times, key=lambda one: (one[0], one[1])) if year_back - 35 * 86400 <= one[0] < year_on + 35 * 86400],
-        "probes": {kind: probe(kind) for kind in ("once", "place", "accent", "months-ago", "two-years-ago", "three-years-ago", "tomorrow-hidden",
+        # Every time of the year before and the year after, for the checks: [begin, end, whole days, title, place, to be seen, collection,
+        # uid], where the file of the event is the uid with .ics.
+        "every_time": [list(one) for one in sorted(made.times, key=lambda one: (one[0], one[1])) if year_back - 35 * 86400 <= one[0] < year_on + 35 * 86400],
+        "probes": {kind: probe(kind) for kind in ("once", "place", "accent", "months-ago", "two-years-ago", "three-years-ago", "tomorrow", "tomorrow-hidden",
                                                   "birthday-tomorrow", "gym", "standup", "walk")},
         "training_events": sum(1 for one in made.objects if one[0] == "casa" and re.search(r"SUMMARY:Allenamento", one[2])),
         "training_times_in_the_year_before_and_after": sum(1 for one in shown if one[3] and one[3].startswith("Allenamento") and year_back <= one[0] < year_on),
