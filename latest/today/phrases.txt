@@ -1,0 +1,15 @@
+«attiva un timer di dieci minuti»: house [], people [], names [], written nothing
+«dov'è Caterina»: house [], people [], names [], written nothing
+«accendi la luce in cucina»: house [], people [], names [], written nothing
+«dentista martedì alle quindici»: house [], people [], names [], written «dentista» 2026-12-29 15:00 by Hour, card shown
+«metti la sveglia alle sette»: house [], people [], names [], written «metti la sveglia» 2026-12-29 07:00 by Hour, card shown
+«Attiva un timer di dieci minuti.»: house [], people [], names [], written nothing
+«Dov'è Caterina?»: house [], people [], names [], written nothing
+«Accendi la luce in cucina.»: house [], people [], names [], written nothing
+«Dentista martedì alle 15.»: house [], people [], names [], written «Dentista.» 2026-12-29 15:00 by Hour, card shown
+«Metti la sveglia alle 7.»: house [], people [], names [], written «Metti la sveglia.» 2026-12-29 07:00 by Hour, card shown
+«Caterina»: house [], people [Caterina], names [the contact Caterina Bianchi], written nothing
+«luce in cucina»: house [Luce cucina, Plafoniera], people [], names [], written nothing
+«la luce in cucina»: house [Luce cucina, Plafoniera], people [], names [], written nothing
+«timer»: house [], people [], names [its action Avvia timer], written nothing
+«sveglia»: house [], people [], names [its action Nuova sveglia], written nothing
