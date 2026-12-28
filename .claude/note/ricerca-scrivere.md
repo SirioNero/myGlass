@@ -39,8 +39,10 @@
 
 ## La scheda «Nuovo impegno»
 
-- `Group.Plan`, titolo «Nuovo impegno», tra le righe che vengono dalle sole parole (`Search.last`, come il web) e subito prima
-  del web: sotto tutto quello che il telefono trova. Cambia e se ne va con la lettera, anche se una risposta lenta non è ancora
+- `Group.Plan`, titolo «Nuovo impegno», tra le righe che vengono dalle sole parole (`Search.last`, come il web): subito sotto
+  tutto quello che il telefono trova, sopra le righe delle app di musica e video, le app da scaricare e il web (chi scrive
+  «dentista martedì alle 15» cerca l'impegno, `Group`). Sopra «Da scaricare» non conta come una cosa che il telefono ha trovato
+  (`few`): sotto di lei le app da scaricare sono tre, come senza. Cambia e se ne va con la lettera, anche se una risposta lenta non è ancora
   arrivata (`ofNow` in `Groups.kt`). Arriva invece come ogni riga nuova, con quello che le fonti lente hanno trovato in tempo
   (`gather`: al più 150 ms dopo la lettera, mezzo secondo dove un elenco è ancora da leggere, 3 s per un posto appena
   permesso), e il web sotto di lei scende: entrata con la lettera, la spingerebbero giù le risposte lente che arrivano sopra di

@@ -297,8 +297,8 @@
     `MusicApps` cambiano ognuno nella sua parte). Da una copia torna spenta, e la pagina dice che era accesa; se l'app non c'è
     più o ha un'altra firma non resta niente (`keptPlayers`).
   - Ogni app accesa ha una riga sua (`Found.Listen`, `ListenRow` in `PlayerBlock.kt`), nel gruppo di quello che suona
-    (`VIDEOS` in `PlayerPages.kt`): «Da ascoltare» e «Da guardare» (`INSIDE` in `Groups.kt`), subito prima di «Da scaricare», e
-    senza app da scaricare prima di «Sul web». Fatta delle sole parole, come il web, c'è dal primo fotogramma e non si sposta
+    (`VIDEOS` in `PlayerPages.kt`): «Da ascoltare» e «Da guardare» (`INSIDE` in `Groups.kt`), sotto la scheda «Nuovo impegno»
+    dove c'è, subito prima di «Da scaricare», e senza app da scaricare prima di «Sul web». Fatta delle sole parole, come il web, c'è dal primo fotogramma e non si sposta
     (`insideRows` e `withInside` in `Listen.kt`, con test: con altre parole sono quelle delle parole di adesso, il resto resta
     com'era); sopra «Da scaricare» non conta come qualcosa che il telefono ha trovato (`few`); dei video ce n'è una, poi «Mostra
     altri». La riga: l'icona vera dell'app (o la nota, o il film), «Cerca “maestrale” in Spotify» in Body, con le parole tagliate

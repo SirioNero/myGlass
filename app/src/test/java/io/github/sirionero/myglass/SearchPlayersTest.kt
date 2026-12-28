@@ -300,6 +300,19 @@ class SearchPlayersTest {
     }
 
     @Test
+    fun `the card of a new event is right under what the phone found, over the rows inside the music and video apps`() {
+        val found = Answers(listOf(section(Group.Files, "f"), section(Group.Plan, "e"), section(Group.Downloads, "d"), section(Group.Web, "w")))
+        val inside = listOf(section(Group.Listen, "xonos"), section(Group.Watch, "youtube"))
+        assertEquals(
+            "Files[f] Plan[e] Listen[xonos] Watch[youtube] Downloads[d] Web[w]",
+            pieces(emptyList(), found.withInside(inside), emptyList()).joinToString(" ") { it.said() },
+        )
+        // Without anything that the phone found it is at the top.
+        val words = Answers(listOf(section(Group.Plan, "e"), section(Group.Web, "w"))).withInside(inside)
+        assertEquals("Plan[e] Listen[xonos] Watch[youtube] Web[w]", pieces(emptyList(), words, emptyList()).joinToString(" ") { it.said() })
+    }
+
+    @Test
     fun `Go skips the rows inside the music and video apps, and opens what is under them, as it did under «Search … in:»`() {
         val typed = "ricetta tiramisù"
         val inside = insideRows(typed, listOf(PlayerApp(mine, "org.example.Browse", "Friend", searches = "org.example.Search")))
