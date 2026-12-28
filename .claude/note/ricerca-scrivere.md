@@ -11,7 +11,7 @@
 - `search/Written.kt` è puro, senza Android, coi test: `WrittenTest` (le regole), `WrittenPhrasesTest` (quasi trecento frasi per
   lingua, di impegni e no), `WrittenExtrasTest` (quello che riceve il calendario, anche quando l'ora salta), `WrittenSpeedTest`.
   Le parole dei giorni sono quelle di `Days.kt` (`DAYS_AFTER`, `WEEKDAYS`): una sola lista per la ricerca degli impegni e per
-  questa. La riga «Nuovo impegno» non c'è ancora.
+  questa. La scheda «Nuovo impegno», che fa vedere quello che si è capito, è più sotto.
 
 ## Per chi fa la riga
 
@@ -30,11 +30,53 @@
   `CalendarContract`, Long, Boolean e String). Di uno tutto il giorno, come Android li scrive (`impegni.md`): le mezzanotti UTC
   del primo giorno e del giorno dopo l'ultimo. Una fine non scritta è un'ora dopo l'inizio, un'ora vera anche dove l'ora salta:
   senza, qualche app calendario la mette all'ora in cui si apre. `ends` di quella resta null, perché la riga non dica una fine.
+  La scheda non la dà così com'è al calendario: le dà `given` (sotto).
 - Per dire quando nella riga: `begins(zone)` e `ends(zone)` in millisecondi, per un `Event` di `events/` e le sue parole
   (`said`, `Words`): le stesse degli impegni che ci sono già.
 - La riga non deve comparire quando quello che si è scritto è tutto il nome di una cosa trovata (un'app, una canzone, un
   contatto): «Saturday in the Park» è una canzone, ma qui è un impegno di sabato. Le parole della ricerca degli impegni
   («impegni domani») qui non scrivono niente.
+
+## La scheda «Nuovo impegno»
+
+- `Group.Plan`, titolo «Nuovo impegno», tra le righe che vengono dalle sole parole (`Search.last`, come il web) e subito prima
+  del web: sotto tutto quello che il telefono trova. C'è con la lettera e se ne va con la lettera, anche se una risposta lenta
+  non è ancora arrivata (`ofNow` in `Groups.kt`). Vuole quattro cose: `writes` (`Writes.kt`: almeno due parole, e in cima né
+  un'app né un conto: chi cerca un'app non vede una riga in più), un impegno capito e da far vedere (`shown`), l'interruttore
+  acceso e un'app che apre un impegno nuovo. Non c'è se quello che si è scritto è tutto il nome di una cosa trovata (`namedIn`:
+  un'app, un'azione, una conversazione, un contatto, un impegno o il suo luogo, una cosa di casa, una canzone, un'app da
+  scaricare), tra quello che c'è adesso e le risposte arrivate in tempo; una che tarda va in fondo, e la scheda resta: niente si
+  sposta sotto il dito. Le regole sono in `search/Plan.kt`, pura (`PlanTest`).
+- `shown`: con un'ora (`Hour`) o una data col mese (`Date`) sempre; con un giorno da solo (`Weekday`, `FromToday`, `DayNumber`)
+  solo se la prima parola del titolo, tolti gli articoli, è sempre un impegno (`ALWAYS`: dentista, medico, visita, esame,
+  riunione, cena, pranzo, compleanno, palestra, chiamata…, e le inglesi), e nessuna è una cosa che si cerca (meteo, orari,
+  treni, cinema, farmacia); con quanto spesso da solo (`Often`) mai. «Appuntamento» non c'è: con lui Written cerca gli impegni.
+- Com'è (`PlanCard.kt`), sorella di quella di un impegno trovato (`EventCard.kt`), senza fondo: a sinistra l'icona dell'app che lo
+  apre, 40 dp, o il segno `NewDay` dove sarà Android a chiedere quale; il titolo con la maiuscola (`heading`, al più due righe);
+  quando (`PlanWords.said`, a pezzi interi: «Martedì 29, alle 15:00», «Domani, lunedì 28, 09:00 – 10:00», «Martedì 12 – sabato
+  16 gennaio», «Ogni martedì, alle 18:00», l'anno solo oltre sei mesi), con le parole dei giorni di `events/`; e «Si apre in
+  %1$s, già riempito», o «nel calendario». Per TalkBack è un nodo solo, un tasto che dice «Apri in %1$s»: «Nuovo impegno:
+  Dentista, martedì 29 dicembre, alle 15:00. Si apre in Calendario, già riempito» (`aloud`, con la data intera). Premuta come le
+  altre righe; un tocco conta mezzo secondo dopo che è arrivata (`seesDown`, `cameFor`).
+- Vai non la apre e non la evidenzia mai (`byGo` falso): quando è la prima Vai abbassa la tastiera e basta, e il web resta sotto.
+- Chi la apre (`EventInsert.kt`): `Intent.ACTION_INSERT` su `CalendarContract.Events.CONTENT_URI`, col tipo scritto
+  (`vnd.android.cursor.dir/event`: così non conta chi risponde a `getType`). Android si chiede a ogni apertura della ricerca, in
+  `warm`, lontano dal main thread, come per i browser: l'app che Android apre, o l'unica; con più app e nessuna scelta, nessuna,
+  e il tocco fa scegliere ad Android. Il nome è quello dell'app, l'icona quella dell'elenco. L'Intent ha il componente dell'app
+  che la scheda nomina, e di nessun'altra. Se non ce n'è nessuna non c'è la scheda, e nella pagina "Ricerca" non c'è la riga. Se
+  l'app rifiuta o non c'è più lo dice un avviso, come per le altre righe (`sayNotOpened`: nel log solo il tipo dell'errore), e la
+  ricerca resta con quello che c'è scritto; aperta, la ricerca si chiude come per ogni risultato. Nessuna voce nuova in
+  `<queries>`: le app calendario si vedono già per la loro icona (MAIN/LAUNCHER).
+- Cosa riceve (`given` in `Plan.kt`): gli `extras` di Written, col titolo della scheda. Di uno di tutto il giorno non le mezzanotti
+  in UTC: le app calendario le leggono ognuna a modo suo, in UTC o sull'orologio, e una fine a mezzanotte come il giorno prima o
+  come quello (sotto, in «Cosa sbaglia»). Gli si dà un momento del primo giorno e uno dell'ultimo che sono quel giorno sia in UTC
+  sia sull'orologio del telefono, e a nessuna mezzanotte: mezzogiorno in UTC meno metà della distanza da UTC (a Roma d'inverno le
+  11:30 in UTC, le 12:30 sull'orologio). Così ognuna ha quei giorni, comunque li legga.
+- «Nuovi impegni» nella pagina "Ricerca", prima di "Sul web": accesa dall'inizio (`FROM_THE_START`), in `search.json` col nome
+  `Plan`, e quindi nella copia; sotto dice chi la apre («Come “dentista martedì alle 15”: Calendario si apre già riempito, solo
+  se tocchi la riga»). Spenta, la scheda non c'è.
+- Sull'APK la provano `plan` (l'amica come calendario, che dice tutto quello che le arriva), `plan-seen` (le foto) e, solo col
+  nome, `apps-calendars` (i calendari veri): `prove-controlli.md`.
 
 ## Cosa capisce
 
