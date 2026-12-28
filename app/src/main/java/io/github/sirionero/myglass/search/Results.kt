@@ -98,8 +98,11 @@ internal val ROW_SIDE = 16.dp
 internal val ROW_GAP = 12.dp
 internal val ROW_TEXT = ROW_SIDE + MARK + ROW_GAP
 
-/** What the slow sources that were [on] found for the words [of]; it is [whole] when all of them have answered, and everything had been read. */
-private class Tail(val of: String, val on: Set<Group>, val found: Answers<Found>, val whole: Boolean)
+/**
+ * What the slow sources that were [on] found for the words [of]; it is [whole] when all of them have answered, and everything had been
+ * read. The groups [made] of the words alone (Search.last) were shown with it.
+ */
+private class Tail(val of: String, val on: Set<Group>, val found: Answers<Found>, val whole: Boolean, val made: Set<Group> = emptySet())
 
 /** What the page showed in the frame before: what was [typed], and the group that was [first]. */
 private class Shown(var typed: String, var first: Group?)
@@ -151,8 +154,9 @@ fun SearchResults(
     LaunchedEffect(typed, apps, on, ready) {
         val patience = if (search.hasRead(on, typed)) PATIENCE else READING
         var whole = false
+        val made = last.mapTo(HashSet()) { it.group }
         fun found(all: Answers<Found>) {
-            tail = Tail(typed, on, all, whole)
+            tail = Tail(typed, on, all, whole, made)
         }
         gather(
             search.slow(typed, on), last, patience, search.aside(typed, on),
@@ -165,12 +169,9 @@ fun SearchResults(
             show = ::found,
         )
     }
-    // Until the slow sources have answered, what they found for the letter before stays there, with the words of now.
-    val under = remember(tail, last, on) {
-        val ofNow = { old: Section<Found> -> last.firstOrNull { it.group == old.group } ?: old }
-        val found = tail.found.without(tail.on - on)
-        Answers(found.first.map(ofNow), found.late.map(ofNow))
-    }
+    // Until the slow sources have answered, what they found for the letter before stays there, with the words of now: what is made of
+    // them alone and is not there any more, as a row that writes them somewhere, goes with the letter.
+    val under = remember(tail, last, on) { tail.found.without(tail.on - on).ofNow(last, tail.made) }
     val answered = tail.of == typed && tail.whole
     val best = firstOf(now, under.waited, all = answered) { it.byGo }
     val sight = remember { InSight() }
