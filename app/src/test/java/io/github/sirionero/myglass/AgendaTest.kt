@@ -405,6 +405,26 @@ class AgendaTest {
         assertEquals(Offset(8f, 8f), own.agenda(all, Size(361f, 215f), Stand(bare = true), phone = 1f).at)
     }
 
+    /**
+     * The page of the widgets shows one with no pane through a window as large as it is on the Home, which moves its parts in as a
+     * pane that comes does: there 4×2 is 362 by 218, and leaves 330 by 186.
+     */
+    @Test
+    fun `in the window of the page of the widgets it is laid out as on a pane, with the events that it has on the Home`() {
+        val all = Part(PartKind.Agenda, 0f, 0f, 1f, 1f)
+        // The coffee, the dentist, and the dinner of tomorrow under its day.
+        val sample = listOf(planned("Caffè con Elena"), planned("Dentista"), dayRow("2026-12-24"), planned("Cena della vigilia"))
+        for (stand in listOf(Stand(), Stand(bare = true))) {
+            val shown = Base(ground = Ground.Auto).agenda(all, Size(330f, 186f), stand, phone = 1f, framed = true)
+            assertEquals("not as far in again", Offset.Zero, shown.at)
+            assertEquals("nor larger", listOf(330f, 186f, 1f), shown.layout.run { listOf(wide, high, letters) })
+            assertEquals(listOf(0f, 48f, 96f, 122f), shown.layout.lines(sample).map { it.top })
+            assertEquals("the line of a calendar, 3 by 33", Rect(100f, 2f, 103f, 35f), shown.layout.stroke(0f))
+        }
+        // Laid out as right on the wallpaper in the same room, the dinner had no room.
+        assertEquals(2, Base(ground = Ground.Auto).agenda(all, Size(330f, 186f), Stand(), phone = 1f).layout.lines(sample).count { it.listed is Listed.Planned })
+    }
+
     @Test
     fun `the first moment of the seventh day after is where it ends, whatever the zone`() {
         for (zone in listOf(rome, newYork, ZoneOffset.UTC)) {
