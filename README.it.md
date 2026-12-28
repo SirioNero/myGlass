@@ -12,13 +12,13 @@
   Una Home di vetro per GrapheneOS.
 </p>
 
-<p align="center">Software libero (AGPL-3.0) · niente root, niente ADB · niente pubblicità, tracciamento o Google Play Services · la rete solo per i risultati del web che chiedi · Android 13 o successivo</p>
+<p align="center">Software libero (AGPL-3.0)&nbsp;· niente root, niente ADB&nbsp;· niente pubblicità, tracciamento o Google Play Services&nbsp;· la rete solo per i risultati del web che chiedi&nbsp;· Android 13 o successivo</p>
 
 <p align="center">
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/SirioNero/myGlass"><b>Aggiungi a Obtainium</b></a>
-  &nbsp;·&nbsp; <a href="https://github.com/SirioNero/myGlass/releases/latest"><b>Scarica l'APK</b></a>
-  &nbsp;·&nbsp; <a href="#cosa-esce-dal-telefono">Cosa esce dal telefono</a>
-  &nbsp;·&nbsp; <a href="#offri-un-liquore-a-binks">Offri un liquore a Binks</a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/SirioNero/myGlass"><b>Aggiungi&nbsp;a&nbsp;Obtainium</b></a>&nbsp;&nbsp;·&nbsp;
+  <a href="https://github.com/SirioNero/myGlass/releases/latest"><b>Scarica&nbsp;l'APK</b></a>&nbsp;&nbsp;·&nbsp;
+  <a href="#cosa-esce-dal-telefono">Cosa&nbsp;esce&nbsp;dal&nbsp;telefono</a>&nbsp;&nbsp;·&nbsp;
+  <a href="#offri-un-liquore-a-binks">Offri&nbsp;un&nbsp;liquore&nbsp;a&nbsp;Binks</a>
 </p>
 
 ## Una ricerca sola

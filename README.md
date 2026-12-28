@@ -12,13 +12,13 @@
   A glass Home screen for GrapheneOS.
 </p>
 
-<p align="center">Free software (AGPL-3.0) · no root, no ADB · no ads, no tracking, no Google Play Services · the network only for the web results you ask for · Android 13 or newer</p>
+<p align="center">Free software (AGPL-3.0)&nbsp;· no root, no ADB&nbsp;· no ads, no tracking, no Google Play Services&nbsp;· the network only for the web results you ask for&nbsp;· Android 13 or newer</p>
 
 <p align="center">
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/SirioNero/myGlass"><b>Add to Obtainium</b></a>
-  &nbsp;·&nbsp; <a href="https://github.com/SirioNero/myGlass/releases/latest"><b>Download the APK</b></a>
-  &nbsp;·&nbsp; <a href="#what-leaves-the-phone">What leaves the phone</a>
-  &nbsp;·&nbsp; <a href="#pour-binks-a-sake">Pour Binks a sake</a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/SirioNero/myGlass"><b>Add&nbsp;to&nbsp;Obtainium</b></a>&nbsp;&nbsp;·&nbsp;
+  <a href="https://github.com/SirioNero/myGlass/releases/latest"><b>Download&nbsp;the&nbsp;APK</b></a>&nbsp;&nbsp;·&nbsp;
+  <a href="#what-leaves-the-phone">What&nbsp;leaves&nbsp;the&nbsp;phone</a>&nbsp;&nbsp;·&nbsp;
+  <a href="#pour-binks-a-sake">Pour&nbsp;Binks&nbsp;a&nbsp;sake</a>
 </p>
 
 ## One search
