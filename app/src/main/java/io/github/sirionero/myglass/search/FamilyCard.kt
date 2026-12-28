@@ -463,7 +463,14 @@ private fun CardContent(family: Family, kin: KinCard?, about: List<KinApp>, apps
             for (app in about) KinRow(app, apps)
         }
         Spacer(Modifier.height(16.dp))
-        val stays = if (one != null) stringResource(R.string.found_private_one, one.label) else stringResource(R.string.found_private_more)
+        // Before the yes, how myCar does it: it reads the web page of each service, which their rules don't provide for.
+        val car = about.firstOrNull { it.kin == Kin.Car }
+        val stays = when {
+            one != null && car != null -> stringResource(R.string.found_private_car, one.label)
+            one != null -> stringResource(R.string.found_private_one, one.label)
+            car != null -> stringResource(R.string.found_private_more_car, car.label)
+            else -> stringResource(R.string.found_private_more)
+        }
         Say(stays, Type.Small, theme.soft, align = TextAlign.Center)
         Spacer(Modifier.height(20.dp))
         AddButton(done, add)

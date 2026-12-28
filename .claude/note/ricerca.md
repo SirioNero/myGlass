@@ -19,7 +19,9 @@
   nell'emulatore): dalla Home si bussa solo finché la scheda può venire per lei, dalla pagina Ricerca e dopo un sì sempre
   (`Family.look`). I servizi che myCar elenca si accendono nella
   ricerca con le risposte, che sono della squadra della musica. Gli accessi restano in myCar: myGlass non riceve cookie,
-  token, password, nomi di account.
+  token, password, nomi di account. Dove c'è myCar la scheda dice prima del sì anche come fa: legge la pagina web di ogni
+  servizio, e le regole dei servizi, anche di Spotify, non lo prevedono (`found_private_car`; con altre app, in breve,
+  `found_private_more_car`), nella stessa riga piccola e tenue, senza avvisi.
 - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
   focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
   dietro lo sfondo sfocato e scurito (`Veil`). Quanto lo dice `darkBehind` (`glass/Cover.kt`, pura, con test): 8% di nero
