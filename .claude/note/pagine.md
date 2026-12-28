@@ -34,7 +34,11 @@
   - Cosa c'è sotto quello che si disegna ha tre stati (`Under`, in `LocalUnder`, `ui/Kit.kt`): lo sfondo, un piano, un
     vetro. Un tasto quieto è di vetro solo sullo sfondo. Lo dicono `Page` e `Card`; un vetro fatto con `.glass()` che
     ha dentro un tasto dice «sotto c'è un vetro» (`LocalUnder provides Under.Glass`), e `Field` ha `onGlass`, che dice
-    chi lo chiama.
+    chi lo chiama. Quello che si sceglie in un `Field` ha il colore del suo cursore, l'accento del tema: le maniglie piene, e
+    sotto le lettere al 40% (`TextSelectionColors`): la ricerca riaperta ha tutte le sue parole scelte (`ricerca.md`).
+  - Nella pagina "Ricerca" «Tieni la ricerca» e «Ultime ricerche» sono come «Scrivi le note in»: un `Block`, le `Chips` coi
+    tempi, sotto una riga di `Small` nel grigio del testo; «Dimentica» delle ultime, quando ce n'è qualcuna, è un `Chip` sotto
+    quella riga, non accanto: i tempi sono già una riga piena.
   - Un gruppo di una pagina è un `Block`: su un piano il titolo (`GroupTitle`, un'intestazione per TalkBack) e lo
     spazio, sullo sfondo la `Card` di sempre. Sopra un titolo ci sono 32 dp; 16 sopra quello del primo gruppo di una
     sezione (`opens`), o il titolo della sezione starebbe a metà tra quello che lo precede e quello che annuncia. Le

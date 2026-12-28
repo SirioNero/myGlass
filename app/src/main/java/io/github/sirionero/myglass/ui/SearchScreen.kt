@@ -34,6 +34,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -50,6 +51,7 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.EngineTrouble
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.HouseLine
+import io.github.sirionero.myglass.search.KEEPS
 import io.github.sirionero.myglass.search.NotLearned
 import io.github.sirionero.myglass.search.NoteHouse
 import io.github.sirionero.myglass.search.Notes
@@ -57,12 +59,14 @@ import io.github.sirionero.myglass.search.NotesSays
 import io.github.sirionero.myglass.search.Outcome
 import io.github.sirionero.myglass.search.Place
 import io.github.sirionero.myglass.search.PlayerLine
+import io.github.sirionero.myglass.search.RECENT_DAYS
 import io.github.sirionero.myglass.search.Search
 import io.github.sirionero.myglass.search.SearchEngine
 import io.github.sirionero.myglass.search.Sources
 import io.github.sirionero.myglass.search.choosable
 import io.github.sirionero.myglass.search.copiedNotes
 import io.github.sirionero.myglass.search.copiedTo
+import io.github.sirionero.myglass.search.fresh
 import io.github.sirionero.myglass.search.listChips
 import io.github.sirionero.myglass.search.looks
 import io.github.sirionero.myglass.search.namesOf
@@ -437,6 +441,8 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
         // them. In the results too the music apps come under all the rest.
         PlayersBlock(search, sight = players)
         NotesBlock(search, sources, sight = about == Group.Jot)
+        KeepBlock(search)
+        RecentBlock(search)
         val opened = context.myGlass.apps.opened
         val some by opened.now.collectAsStateWithLifecycle()
         Block(stringResource(R.string.find_most)) {
@@ -456,4 +462,48 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
         BackHandler { why = false }
         NoCalendar { why = false }
     }
+}
+
+/** For how long a search alone closed without reaching anything is found again: "No" lets go of the one that is kept now. */
+@Composable
+private fun KeepBlock(search: Search) {
+    val chosen by search.choices.now.collectAsStateWithLifecycle()
+    Block(stringResource(R.string.search_keep)) {
+        Chips {
+            for (minutes in KEEPS) Chip(keepWord(minutes), chosen.keep == minutes, choice = true) { search.choices.change { it.copy(keep = minutes) } }
+        }
+        Say(stringResource(R.string.search_keep_detail), Type.Small, LocalTheme.current.soft)
+    }
+}
+
+/** For how long the words that reached something stay under the apps opened more: "No" forgets those there are, as "Forget" does. */
+@Composable
+private fun RecentBlock(search: Search) {
+    val chosen by search.choices.now.collectAsStateWithLifecycle()
+    val all by search.recents.all.collectAsStateWithLifecycle()
+    val some = remember(all, chosen.recent) { all.fresh(search.recents.now(), chosen.recent).isNotEmpty() }
+    Block(stringResource(R.string.find_recent)) {
+        Chips {
+            for (days in RECENT_DAYS) Chip(daysWord(days), chosen.recent == days, choice = true) { search.choices.change { it.copy(recent = days) } }
+        }
+        Say(stringResource(R.string.search_recent_detail), Type.Small, LocalTheme.current.soft)
+        if (some) Chip(stringResource(R.string.search_forget), false) { search.recents.forget() }
+    }
+}
+
+/** So many minutes, or hours where they are whole ones; none is "No". */
+@Composable
+private fun keepWord(minutes: Int): String = when {
+    minutes <= 0 -> stringResource(R.string.search_none)
+    minutes % 60 == 0 -> pluralStringResource(R.plurals.search_hours, minutes / 60, minutes / 60)
+    else -> pluralStringResource(R.plurals.search_minutes, minutes, minutes)
+}
+
+/** So many days, or weeks, or months of 30 days, where they are whole ones; none is "No". */
+@Composable
+private fun daysWord(days: Int): String = when {
+    days <= 0 -> stringResource(R.string.search_none)
+    days % 30 == 0 -> pluralStringResource(R.plurals.search_months, days / 30, days / 30)
+    days % 7 == 0 -> pluralStringResource(R.plurals.search_weeks, days / 7, days / 7)
+    else -> pluralStringResource(R.plurals.search_days, days, days)
 }
