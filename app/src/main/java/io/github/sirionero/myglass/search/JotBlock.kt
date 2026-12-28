@@ -178,13 +178,11 @@ private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.
             kept.least = with(density) { kept.high.toDp() }
         }
         when (val does = row.touch(before)) {
-            is JotDoes.Note -> {
-                notes.note(to, does.text) { answer ->
-                    row.noted(answer)
-                    kept.state = row.state
-                }
-                // A note reaches somewhere, and is never among the recent searches.
-                searching.reached(null)
+            is JotDoes.Note -> notes.note(to, does.text) { answer ->
+                row.noted(answer)
+                kept.state = row.state
+                // A note that went reaches somewhere, and is never among the recent searches; one that failed has reached nothing.
+                if (row.state.wrote) searching.wrote(does.text)
             }
             // There the person allows it, or connects again: back from there the words are still in the field.
             JotDoes.OpenSource -> search.keeper.app()?.let { app -> runCatching { context.startActivity(app) }.onSuccess { searching.sources.leaving() } }

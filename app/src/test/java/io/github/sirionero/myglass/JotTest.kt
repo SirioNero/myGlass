@@ -34,6 +34,7 @@ import io.github.sirionero.myglass.search.linesOverAnnul
 import io.github.sirionero.myglass.search.look
 import io.github.sirionero.myglass.search.offers
 import io.github.sirionero.myglass.search.threeWords
+import io.github.sirionero.myglass.search.wrote
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -186,6 +187,25 @@ class JotTest {
     }
 
     private fun failed(line: JotLine) = JotLook(JotMark.Check, JotTitle.Written, line, soft = false, JotTouch.Nothing, Annul.Ready, failed = true)
+
+    @Test
+    fun `only a line that went, or may have, has the search reach somewhere`() {
+        for (outcome in Outcome.entries) {
+            val row = row(text = "words for ${outcome.name}")
+            row.touch(null)
+            assertFalse("while it is written nothing is known", row.state.wrote)
+            row.noted(Noted(outcome, "u1"))
+            val went = outcome in setOf(Outcome.Done, Outcome.Sent, Outcome.Silent, Outcome.Unknown, Outcome.Ok, Outcome.Late)
+            assertEquals("$outcome", went, row.state.wrote)
+        }
+        val refuses = row()
+        refuses.touch(null)
+        refuses.noted(Noted(Outcome.Done, "u1", refuses = true))
+        assertFalse("a source that refuses has written nothing", refuses.state.wrote)
+        assertFalse(row().state.wrote)
+        assertTrue("taken out once more is not knowing: what went stays reached", Jotted.Maybe(out = true).wrote)
+        assertTrue(Jotted.Kept(Why.TooLate).wrote)
+    }
 
     @Test
     fun `an answer that nobody waits for any more changes nothing`() {

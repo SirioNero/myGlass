@@ -64,6 +64,15 @@ internal class Keeping(
         return alive
     }
 
+    /**
+     * A line of these [words] was written once their search was closed, as its answer comes late: the search reached somewhere, and is not
+     * to be found again. One kept for other words stays.
+     */
+    @Synchronized
+    fun spent(words: String) {
+        if (left?.words?.trim() == words.trim()) leave(null)
+    }
+
     /** It is not to be found again: "No" was chosen on the page of the search. */
     @Synchronized
     fun forget() = leave(null)
