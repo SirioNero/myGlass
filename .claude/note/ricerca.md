@@ -121,7 +121,10 @@
 - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, conversazioni, pagine.
   `Search.slow` (contatti, impegni, musica, file, app da scaricare) lavora su altri thread e si ferma alla lettera dopo: chi
   risponde entro 150 ms, o entro mezzo secondo dove un elenco è ancora da leggere (la prima ricerca, quella dopo un minuto
-  di riposo, una fonte appena accesa: `Search.hasRead`), sta al suo posto, nell'ordine di `Group`; chi tarda va in fondo a
+  di riposo: `Search.hasRead`), sta al suo posto, nell'ordine di `Group`. Un posto appena permesso, con le stesse parole già
+  scritte, si aspetta fino a 3 s (`patience` in `Groups.kt`): chi ha detto sì vuole quello, e intanto le righe di prima restano.
+  Il calendario del telefono può dover ancora partire, e la prima volta conta tutto quello che si ripete in due anni: con
+  Android 15 ci ha messo 997 ms, e la giornata chiesta finiva sotto a tutto (`events-asked`). Chi tarda va in fondo a
   tutto, anche sotto le proposte, nell'ordine in cui arriva (`gather`, `Answers` e `pieces` in `Groups.kt`). Niente di
   quello che è sullo schermo si sposta sotto il dito, e nessuna riga dice di aspettare. Sotto la pagina "Ricerca", dove
   nessuno vede le righe, va al suo posto anche chi tarda (`among`): con qualcosa di scritto la apre la riga che propone SMS
