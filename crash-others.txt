@@ -1,0 +1,48 @@
+--- agenda ---
+--------- beginning of crash
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: FATAL EXCEPTION: main
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: Process: com.android.calendar, PID: 1925
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: java.lang.NullPointerException: getString(...) must not be null
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at com.android.calendar.widget.CalendarAppWidgetModel.buildFromCursor(CalendarAppWidgetModel.kt:236)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at com.android.calendar.widget.CalendarAppWidgetService$CalendarFactory$Companion.buildAppWidgetModel(CalendarAppWidgetService.kt:628)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at com.android.calendar.widget.CalendarAppWidgetService$CalendarFactory.buildAppWidgetModel(CalendarAppWidgetService.kt:0)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at com.android.calendar.widget.CalendarAppWidgetService$CalendarFactory.onLoadComplete(CalendarAppWidgetService.kt:502)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at com.android.calendar.widget.CalendarAppWidgetService$CalendarFactory.onLoadComplete(CalendarAppWidgetService.kt:134)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at android.content.Loader.deliverResult(Loader.java:157)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at android.content.CursorLoader.deliverResult(CursorLoader.java:117)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at android.content.CursorLoader.deliverResult(CursorLoader.java:47)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at android.content.AsyncTaskLoader.dispatchOnLoadComplete(AsyncTaskLoader.java:274)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at android.content.AsyncTaskLoader$LoadTask.onPostExecute(AsyncTaskLoader.java:97)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at android.os.AsyncTask.finish(AsyncTask.java:771)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at android.os.AsyncTask.-$$Nest$mfinish(Unknown Source:0)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at android.os.AsyncTask$InternalHandler.handleMessage(AsyncTask.java:788)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+12-23 09:41:00.026  1925  1925 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: FATAL EXCEPTION: main
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: Process: com.android.calendar, PID: 2988
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: java.lang.NullPointerException: getString(...) must not be null
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at com.android.calendar.widget.CalendarAppWidgetModel.buildFromCursor(CalendarAppWidgetModel.kt:236)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at com.android.calendar.widget.CalendarAppWidgetService$CalendarFactory$Companion.buildAppWidgetModel(CalendarAppWidgetService.kt:628)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at com.android.calendar.widget.CalendarAppWidgetService$CalendarFactory.buildAppWidgetModel(CalendarAppWidgetService.kt:0)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at com.android.calendar.widget.CalendarAppWidgetService$CalendarFactory.onLoadComplete(CalendarAppWidgetService.kt:502)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at com.android.calendar.widget.CalendarAppWidgetService$CalendarFactory.onLoadComplete(CalendarAppWidgetService.kt:134)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at android.content.Loader.deliverResult(Loader.java:157)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at android.content.CursorLoader.deliverResult(CursorLoader.java:117)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at android.content.CursorLoader.deliverResult(CursorLoader.java:47)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at android.content.AsyncTaskLoader.dispatchOnLoadComplete(AsyncTaskLoader.java:274)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at android.content.AsyncTaskLoader$LoadTask.onPostExecute(AsyncTaskLoader.java:97)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at android.os.AsyncTask.finish(AsyncTask.java:771)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at android.os.AsyncTask.-$$Nest$mfinish(Unknown Source:0)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at android.os.AsyncTask$InternalHandler.handleMessage(AsyncTask.java:788)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+12-23 09:41:02.314  2988  2988 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
