@@ -1,0 +1,13 @@
+ok        search-people: somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone
+ok        search-files: a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder; held, its row is seen beside its menu. The text opened in com.android.htmlviewer, and the photo that Android has only among the files in com.android.gallery3d; held, its row was 0.659 sharp
+ok        search-files-rtl: in a language written from the right the menu of a file held begins where its row does, on the right, all on the screen. In Hebrew the menu of Calcolo bolletta.txt, at [481, 456, 853, 507], is from the right and on the screen: Show its folder at [486, 794, 985, 845], Share at [486, 668, 985, 719]
+ok        search-options: the page that opens from the field turns a source off and on, and the results follow
+ok        search-taken-back: Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too
+ok        search-most: the search opens with the apps opened more, also when they are only two, and nothing else; the list pulled up has none over it
+ok        messages-themes: pictures of the text messages and of the notifications, in the same places
+ok        limited: where Android keeps myGlass from the messages the search says what can be done, and from there they can be allowed
+ok        notes-off: with the notifications turned off Android does not bring them to myGlass, and they are not found; turned on again they are, with no question
+ok        messages-gone: a minute after the search was left for another app, nothing of what people wrote is in the memory of myGlass
+ok        messages-taken-back: Android takes both back while they are on the screen: their rows go, those of the notifications come back by themselves when it lets myGlass in again, and then it finds the rest, and says what is not allowed any more
+ok        notes-spoiled: a notification that nobody else can read takes nothing down, and the others are found, also when myGlass starts with it there. What myGlass met there: BadParcelableException
+ok        messages-more-quiet: nor is anything of that there after the notifications turned off, a minute away, both taken back and one that nobody can read. 900 lines of myGlass, and none has any of 26 words; nor is it in any of its 5 files

@@ -1,0 +1,39 @@
+search-allowed
+     82 s  before this script: the emulator made and started
+     54 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     82 s  search-people
+    216 s  search-files
+     49 s  search-files-rtl
+     57 s  search-options
+     51 s  search-taken-back
+     32 s  search-most
+     11 s  the logs, at the end
+    569 s  all of search-allowed: 631 s before the 1200 s after which no other check starts
+
+messages-seen
+     77 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+      4 s  before its checks, somebody is put in the address book, with a number
+    208 s  messages-themes
+     76 s  limited
+      5 s  the logs, at the end
+    335 s  all of messages-seen: 865 s before the 1200 s after which no other check starts
+
+messages-more
+     86 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+      6 s  before its checks, text messages come, the friend writes, and the search looks in both, allowed from the shell
+     51 s  notes-off
+     96 s  messages-gone
+     54 s  messages-taken-back
+     67 s  notes-spoiled
+      4 s  messages-more-quiet
+      5 s  the logs, at the end
+    356 s  all of messages-more: 844 s before the 1200 s after which no other check starts
+
+   1428 s  the whole run, from the start of the build to the publishing of this
