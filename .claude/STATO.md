@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 04:45 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 04:31 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -65,7 +65,7 @@ la porta di Plancia che scrive (`claude/myglass-note` in quel repository, 319b6f
 **Le rifiniture** (dalle 03:30, `nine-finish.js`): dall'elenco di quello che i lettori della 0.8.0 hanno lasciato (`compiti/after-0.8.md`: 426 punti letti, 122 ancora veri) quattro squadre piccole prendono i più in vista, dopo che il direttore artistico ha deciso le misure:
 `feature/nine-edit` (il meno che copre la prima lettera, l'editor), `feature/nine-sizes` («Oggi» e «Mese» a ogni misura), `feature/nine-words` (i testi della pagina Ricerca, la prima lettera appena aperta; nasce da `try/v0.9.0-both`), `feature/nine-colour` (il colore della foto, uguale su ogni telefono). Poi un revisore e il direttore artistico su tutto,
 e un ramo solo, `feature/nine-finish`, che le mette insieme. Quello che resta si guarda dopo la 0.9.0. Il disegno delle misure è finito alle 04:27: «Oggi» e «Mese»
-diventano una parte che si impagina da sé, come l'Agenda (un foglio dei bozzetti è stato mandato all'utente alle 04:47); da lì sono partite `nine-edit` e `nine-sizes`.
+diventano una parte che si impagina da sé, come l'Agenda (un foglio dei bozzetti è stato mandato all'utente alle 04:30); da lì sono partite `nine-edit` e `nine-sizes`.
 
 **Per farla uscire**: quando le squadre hanno finito, tutto in `try/v0.9.0-both`; le foto delle novità una accanto all'altra (`nine-together.js`); `versionName` 0.9.0 e `docs/releases/v0.9.0.md`; le corse intere con Android 15 e 17; `release/v0.9.0`, la Release a mano, il link.
 
