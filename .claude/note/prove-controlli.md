@@ -206,7 +206,9 @@
     minuti: `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
     contatto e un file che si aprono, e la cartella del file, dal menu del file tenuto, dove la sua riga si vede nitida
     attraverso la lastra, e nessuna riga del menu le sta sopra; col tasto Vai si apre anche una foto in una cartella con
-    `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-options` (una
+    `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-files-rtl` (myGlass
+    in ebraico, che Android dispone da destra, con le parole inglesi: il menu del file tenuto comincia a destra, dove comincia
+    la sua riga, ed è tutto nello schermo; messo da destra finiva quasi tutto fuori, `search-files-rtl-menu.png`), `search-options` (una
     fonte spenta e riaccesa dalla pagina "Ricerca"; con qualcosa di scritto in fondo al campo c'è solo la X; il web spento
     toglie la sua riga, e resta quella che chiede i risultati del web, che è una fonte a sé),
     `search-taken-back` (Android toglie i due permessi mentre quello che hanno trovato è sullo schermo, e per farlo chiude
