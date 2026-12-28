@@ -67,7 +67,9 @@
   non la prende (sotto), e per chi la usa quella riga è la sola cosa che evita un impegno salvato una volta sola. Per TalkBack
   è un nodo solo, un tasto che dice «Apri in %1$s»: «Nuovo impegno:
   Dentista, martedì 29 dicembre, alle 15:00. Si apre in Calendario, già riempito» (`aloud`, con la data intera). Premuta come le
-  altre righe; un tocco conta mezzo secondo dopo che è arrivata (`seesDown`, `cameFor`).
+  altre righe; un tocco conta mezzo secondo dopo che è arrivata (`seesDown`, `cameFor`), e mezzo secondo dopo quello che l'ha
+  aperta (`ran`): il secondo di due tocchi svelti apriva una seconda pagina dello stesso impegno, mentre veniva la prima, e chi
+  le salvava tutte e due ne aveva due.
 - Vai non la apre e non la evidenzia mai (`byGo` falso): quando è la prima Vai abbassa la tastiera e basta, e il web resta sotto.
 - Chi la apre (`EventInsert.kt`): `Intent.ACTION_INSERT` su `CalendarContract.Events.CONTENT_URI`, col tipo scritto
   (`vnd.android.cursor.dir/event`: così non conta chi risponde a `getType`). Android si chiede a ogni apertura della ricerca, in
@@ -86,8 +88,8 @@
 - «Nuovi impegni» nella pagina "Ricerca", prima di "Sul web": accesa dall'inizio (`FROM_THE_START`), in `search.json` col nome
   `Plan`, e quindi nella copia; sotto dice chi la apre, con le parole della scheda («Come “dentista martedì alle 15”: si apre in
   Calendario, già riempito, solo se tocchi la riga»; senza un nome «nel calendario»: `PlanTest`). Spenta, la scheda non c'è.
-- Sull'APK la provano `plan` (l'amica come calendario, che dice tutto quello che le arriva), `plan-seen` (le foto) e, solo col
-  nome, `apps-calendars` (i calendari veri): `prove-controlli.md`.
+- Sull'APK la provano `plan` (l'amica come calendario, che dice tutto quello che le arriva), `plan-seen` (le foto), `plan-more`
+  (due tocchi svelti, una pagina) e, solo col nome, `apps-calendars` (i calendari veri): `prove-controlli.md`.
 
 ## Cosa capisce
 

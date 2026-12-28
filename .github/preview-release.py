@@ -10565,6 +10565,35 @@ def plan_quiet():
     return f"{said}; nor any of its {len(files)} files"
 
 
+def plan_twice():
+    """Two quick touches on the card of a new event, as a finger in a hurry, before the calendar is in front: Android is asked to open
+    the page of a new event once, and the person has one page to save, and not two. The calendar, the friend, starts cold."""
+    typed, title, *_ = plan_written()["hour"]
+    adb("shell", "am", "force-stop", FRIENDLY)
+    look_for(typed, PLAN, within=30, read=False)
+    if not on_screen(plan_said, 20):
+        raise Wrong(f"{typed} has no card of a new event. On the screen: {words()}")
+    _, box = plan_said()
+    # A touch counts on the card half a second after it came where it is.
+    time.sleep(1)
+    mark = "The check touches the card of a new event twice"
+    adb("shell", "log", "-t", "Friend", shlex.quote(mark))
+    gap = two_touches(centre(box))
+    if not until(lambda: front() == FRIENDLY, 30) or not on_screen(lambda: (new_event_given() or [None])[0] == title, 15):
+        raise Wrong(f"two quick touches on the card have not opened the page of a new event: in front there is {front()}. On the screen: {words()}")
+    time.sleep(3)
+    log = adb("shell", "logcat", "-d", "-s", "Friend", "ActivityTaskManager")
+    if mark not in log:
+        raise Unseen("what Android has written since the two touches is not in the log any more")
+    opened = re.findall(rf"START u0 \{{act=android\.intent\.action\.INSERT [^\n]*cmp={re.escape(FRIENDLY)}/", log.rpartition(mark)[2])
+    if not opened:
+        raise Unseen(f"the friend is in front, and Android has not written that it was asked to open it: {log[-300:]}")
+    if len(opened) > 1:
+        soon(gap)
+        raise Wrong(f"two quick touches on the card, the second {gap} ms after the first, have opened the page of a new event {len(opened)} times")
+    return f"two touches, the second {gap} ms after the first: the page of a new event opened once"
+
+
 # Where the pictures of the card of a new event are taken: Chiaro, Chiaro over a dark photo, Scuro, and over that photo with letters
 # twice as large.
 # Each kind of new event under Chiaro; over the photo one hour, and under Scuro more days, as in the design; with the large letters the
@@ -19826,6 +19855,9 @@ STEPS = [
     ("plan-quiet", "nothing of what was typed for a new event is in what myGlass wrote in the log, nor in its files", plan_quiet),
     group("plan-seen", OPENED),
     ("plan-themes", "pictures of the card of a new event, with the keyboard and without, of one hour, all day, more days and every Tuesday: light, light over a dark photo, dark, and there with letters twice as large", plan_themes),
+    # A group of its own, as plan has no room for one more.
+    group("plan-more", OPENED, NEW_EVENTS_FRIEND),
+    ("plan-twice", "two quick touches on the card of a new event, before the calendar is in front, open the page of a new event once", plan_twice),
     # The widget of the events: asked for when it is put on the Home, as a new phone does; then with the calendar allowed.
     group("agenda", OPENED, MY_EVENTS, A_CALENDAR),
     ("agenda-asked", "the widget of the events asks at once whether it may read the calendar; with Non ora it says what is missing, nothing is read, and a touch asks again", agenda_asked),
