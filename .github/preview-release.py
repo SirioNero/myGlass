@@ -9096,10 +9096,13 @@ def events_quiet():
 
 
 def an_agenda():
-    """The events are in the calendar, and the search looks there: allowed by the short way."""
+    """The events are in the calendar, and the search looks there: allowed by the short way. Then the Home is waited for: a tenth
+    of a second after myGlass was started again pidof did not find it, twice in four of these, and health() took that for a
+    process that had ended, with nothing in the crash log (27 December 2026)."""
     some_events()
     adb("shell", f"pm grant {APP} android.permission.READ_CALENDAR")
     looks_in(groups={"Events": True})
+    home()
 
 
 # How many events of the long calendar repeat every week: each has some 105 times in the two years that the search reads.
@@ -9188,10 +9191,18 @@ def events_from_the_right(saved):
     myGlass starts with [saved]. Where Android doesn't give it the language nothing is seen; where it does, and the arrow is on the
     right, the card did not turn around."""
     language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+    # The pill of the search is touched where it is in Italian, across from the other side: «Search» is also the name of Android's
+    # own search app, on the Home, and a touch on the first «Search» opened that.
+    home()
+    pill = find("Cerca")
+    if not pill:
+        raise Unseen(f"the Home has no pill of the search. On the screen: {words()}")
+    wide = int(re.findall(r"(\d+)x\d+", adb("shell", "wm", "size"))[-1])
+    at = (wide - centre(pill)[0], centre(pill)[1])
 
     def search(typed):
         go(lambda: touch("keyevent", "KEYCODE_HOME"), SEARCH_EN, within=20)
-        go(lambda: find(SEARCH_EN) and tap(SEARCH_EN), FIELD_EN)
+        go(lambda: touch("swipe", *(at * 2), 60), FIELD_EN)
         field = find(FIELD_EN)
         type_in(typed)
         return field

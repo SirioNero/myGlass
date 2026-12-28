@@ -482,7 +482,8 @@
     `events-off` (spenti dalla pagina col permesso ancora dato: niente si trova, e dal riavvio nessuna lettura, nemmeno
     quando il calendario cambia), `events-quiet` (nessuna parola degli impegni o di quello che è stato cercato nel log o nei
     file di myGlass).
-  - `events-more`, cogli impegni già accesi e permessi: `events-many` (20 impegni settimanali, più di 2.000 volte in due
+  - `events-more`, cogli impegni già accesi e permessi (`an_agenda`, che poi aspetta la Home: un decimo di secondo dopo il
+    riavvio `pidof` non trovava myGlass, e `health` lo prendeva per un processo finito): `events-many` (20 impegni settimanali, più di 2.000 volte in due
     anni: si trovano, e accanto all'esito ci sono quante volte e in quanti ms le ha lette, come lo dice il log; le app si
     trovano per le loro lettere), `events-long` (un titolo di 10.000 lettere e un luogo di 2.000: la scheda ne dice le prime,
     alta come una scheda, e myGlass resta lo stesso processo; uno senza titolo dice «Senza titolo»), `events-taken-back`
@@ -493,9 +494,10 @@
     destra a sinistra e coi caratteri al 200%). Da destra a sinistra (`events-themes-right-to-left-*`, `events_from_the_right`)
     myGlass è in ebraico, come in `folder-mirrored`: non ne ha le parole, e sono le inglesi, coi giorni. «Forza layout da destra a
     sinistra» (`debug.force_rtl`) le avrebbe lasciate italiane, ma con le lingue dell'app cambiate l'emulatore non ha girato
-    myGlass (27 dicembre 2026). Lì la linea del calendario deve stare a destra del testo, dentro la riga, e la freccia della
-    scheda a sinistra: se è a destra il controllo è `FAIL`; se Android non dà la lingua, `not seen`. Le foto coi caratteri al
-    200% si fanno lo stesso.
+    myGlass (27 dicembre 2026). La pillola della ricerca si tocca dov'è in italiano, dall'altra parte: «Search» è anche il nome
+    dell'app di ricerca di Android, sulla Home, e un tocco sul primo «Search» apriva quella. Lì la linea del calendario deve
+    stare a destra del testo, dentro la riga, e la freccia della scheda a sinistra: se è a destra il controllo è `FAIL`; se
+    Android non dà la lingua, `not seen`. Le foto coi caratteri al 200% si fanno lo stesso.
   - `agenda`, il widget degli impegni (`widget.md`) su un telefono nuovo, dove nessuno ha permesso il calendario. La shell scrive
     nel calendario degli impegni (`agenda_ready`, con `an_event` di `events`) una colazione cominciata da venti minuti, un pranzo
     domani e un compleanno di tutto il giorno dopo. `agenda-asked` (dalla pagina Widget arriva sulla Home e myGlass chiede subito;
