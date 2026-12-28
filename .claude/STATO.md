@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 02:46 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 02:56 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -38,7 +38,7 @@ all'utente `compiti/release-0.8.md`. Se l'utente chiede una correzione prima di 
 - Tre direttori artistici sulle 569 foto finali e su quelle della release: può uscire, niente da correggere prima. Quello che resta per dopo (il meno che copre la prima lettera di
   «Oggi» mentre si modifica la Home, e altre piccolezze) si raccoglie in `compiti/after-0.8.md` con `eight-after.js`.
 
-**Dopo la pubblicazione**: `compiti/check-release.sh v0.8.0`, `published published-photo` su `main`, `compiti/saved.sh v0.8.0`, poi `compiti/after-0.8.md`.
+`main` con dentro la 0.8.0 compila (Build 52211941135). **Dopo la pubblicazione**: `compiti/check-release.sh v0.8.0`, `published published-photo` su `main`, `compiti/saved.sh v0.8.0`. L'elenco di quello che resta (`compiti/after-0.8.md`) si vaglia dalle 02:48 sul ramo `docs/after-0.8`.
 
 Le scelte fatte nelle unioni: la mezza giornata che Aspetto mostra vale solo in Aspetto, il benvenuto ha quella del telefono; l'accento di un tema acceso
 dalla foto vince su quello girato (`home/Stands.kt`); una cosa della Home dice le notifiche o cosa suona, mai tutte e due; nell'app amica il lettore da cui si
@@ -51,8 +51,8 @@ raccolte (direttore artistico). `feature/last-home-menu` non si unisce: c'è gi�
 L'utente, il 27 dicembre alle 19:12 UTC: quello che scrive diventa una nota o un impegno. Il piano e la strada consigliata (le note in Home Assistant con Plancia, gli
 impegni nell'app calendario) sono in `compiti/release-0.9.md`; il disegno, fatto, in `compiti/design-0.9.md` (mandato all'utente alle 20:46 UTC: quello che ne dice vale più di quello che c'è scritto). Le fondamenta:
 la porta di Plancia che scrive (`claude/myglass-note` in quel repository, 319b6f5, da unire dall'utente, perché pubblica una versione; il patto in `docs/notes-pact` qui, 8de34ec1) è finita, riletta e corretta; il giorno e l'ora scritti a parole
-(`feature/written-dates`, df903a7c) sono finiti, riletti due volte e corretti; il disegno ha anche gli stati di una nota («forse scritta» e gli altri). La base è `try/v0.9.0-next` (7bef97c9, verde nel banco): la 0.8.0 com'è a 7592d751 più quei due, da riunire con quella finale. Le due squadre delle righe nella ricerca (l'impegno, `feature/new-events`; la nota,
-`feature/notes`) sono partite alle 00:18, con un secondo lettore delle date; le macchine di GitHub le usano solo quando la 0.8.0 non ne ha più bisogno (il coordinatore lo dice con un file nella sua cartella di lavoro).
+(`feature/written-dates`, df903a7c) sono finiti, riletti due volte e corretti; il disegno ha anche gli stati di una nota («forse scritta» e gli altri). La base è `try/v0.9.0-next` (1a203b3e): la 0.8.0 com'è uscita più quei due. Le due squadre delle righe nella ricerca (l'impegno, `feature/new-events`; la nota,
+`feature/notes`) sono partite alle 00:18, con un secondo lettore delle date, e dalle 02:33 provano negli emulatori. **I due rami sono già insieme in `try/v0.9.0-both`** (4f07e306, 1466 test nel banco), con gli scontri risolti: aggiungono righe negli stessi elenchi. Nell'unione il controllo `apps-work` torna nel suo gruppo (in `feature/notes` era finito in `apps-notes`), e la pagina Ricerca dice in una frase sola dove va quello che si scrive (`search_private`). Dopo la rilettura di ognuno si guardano le due cose una accanto all'altra.
 
 ## Come si lavora
 
