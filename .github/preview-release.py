@@ -9768,22 +9768,27 @@ def own_calendar():
     step("ok", lambda: press("OK", exact=True, name="own-53-synced"))
     time.sleep(5)
     provider("with the sync on, before anything else is saved")
-    step("new", lambda: (note(f"card: {plan_tapped(hour, OWN_CALENDAR)}"), page("own-54-new")))
-    step("save", lambda: save("own-55-saved"))
-    time.sleep(5)
-    provider("after an event saved with the sync on, as the page comes")
-    step("tomorrow", lambda: asks("domani", "own-56-tomorrow"))
     # The old one is taken to the calendar of the phone by hand: its page, its calendar, the other one.
     step("month", lambda: (adb("shell", "monkey", "-p", OWN_CALENDAR, "-c", "android.intent.category.LAUNCHER", "1"), page("own-70-month")))
     step("its day", lambda: press("29 Dicembre", name="own-71-day"))
     step("the old one again", lambda: press("Riunione", name="own-72-old"))
     step("its calendar", lambda: press("Calendario locale", exact=True, name="own-73-calendars"))
-    step("that of the phone", lambda: press(theirs, exact=True, last=True, name="own-74-calendar-chosen"))
+    step("that of the phone", lambda: press(f"{theirs} (", name="own-74-calendar-chosen"))
     step("save it again", lambda: save("own-75-saved"))
     time.sleep(5)
     provider("after the old one was taken to the calendar of the phone")
-    step("tomorrow again", lambda: asks("domani", "own-76-tomorrow"))
-    step("agenda", lambda: agenda("own-77-agenda"))
+    step("tomorrow", lambda: asks("domani", "own-76-tomorrow"))
+    # And a new one after that: which calendar has its page by itself?
+    step("new", lambda: (note(f"card: {plan_tapped(hour, OWN_CALENDAR)}"), page("own-77-new")))
+    if box_with("Calendario locale", exact=True):
+        step("its calendar", lambda: press("Calendario locale", exact=True, name="own-78-calendars"))
+        step("that of the phone", lambda: press(f"{theirs} (", name="own-79-calendar-chosen"))
+    step("save", lambda: save("own-80-saved"))
+    time.sleep(5)
+    provider("after a new one")
+    step("tomorrow again", lambda: asks("domani", "own-81-tomorrow"))
+    step("and one more", lambda: (note(f"card: {plan_tapped(plan_written()['day'][0], OWN_CALENDAR)}"), page("own-82-new")))
+    step("agenda", lambda: agenda("own-83-agenda"))
     return f"{len(said)} lines: see own.txt"
 
 
