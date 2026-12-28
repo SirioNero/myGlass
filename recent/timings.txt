@@ -1,0 +1,10 @@
+recent
+     74 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     81 s  recent-enters
+     32 s  recent-shown
+     29 s  recent-again
+     46 s  recent-menu
+      8 s  the logs, at the end
+    267 s  all of recent: 933 s before the 1200 s after which no other check starts
