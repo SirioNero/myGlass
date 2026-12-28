@@ -296,7 +296,7 @@ jobs:
   emulator:
     name: ${{ matrix.myglass }} ${{ matrix.xonos }} ${{ matrix.server }} on ${{ matrix.api }}
     needs: [plan, apks, nine]
-    if: always() && needs.plan.result == 'success' && needs.apks.result == 'success'
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.apks.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     permissions:
