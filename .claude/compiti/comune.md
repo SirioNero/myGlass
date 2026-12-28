@@ -57,6 +57,8 @@ comando che scrive tanto tieni il fondo.
     la sincronizzazione, e gli impegni nuovi restano lì finché nella pagina di un impegno non tocca «Calendario locale» e sceglie
     l'altro (corsa 52227551906): fatto una volta, i nuovi ci vanno da sé, e quello vecchio spostato così myGlass lo trova subito
     (52229726349). Finché non lo fa myGlass ha un calendario da leggere, vuoto, e dice «Niente in programma»: di più non può sapere.
+    Tolta Etar e riavviato il telefono il calendario resta, con quello che ha dentro (52233210178). All'utente i passi sono andati
+    con le foto, il 28 dicembre alle 06:08.
 - **Per chi ritocca la nota** (`feature/notes`), dal direttore artistico, oltre a quello che c'è nel compito: in inglese, sotto «Make it
   a note», «Choose first where they go» diventa «First choose where notes go»; e due foto che mancano: la pagina «Ricerca» come la
   vedrà l'utente la prima volta (la casa con le note spente e niente scelto: «Nessun posto» acceso, «Un elenco di casa» e una frase

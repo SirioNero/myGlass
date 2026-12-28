@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 05:20 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 06:06 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -33,8 +33,9 @@ l'unione in `release/v0.8.0` (se non è ancora pubblicata; se no nella 0.9.0), R
 la «Sincronizzazione CalDAV» su un telefono senza account non basta: «Non é stato trovato nessun calendario sincronizzabile» (corsa 52222479638).
 Con un calendario sul telefono spuntato lì myGlass trova gli impegni nuovi (52224570464), ma chi in Fossify aveva già salvato qualcosa ha ancora
 «Calendario locale» scelto (52227551906): lo cambia in un impegno, e da lì i nuovi vanno da sé nell'altro, e quello spostato si trova subito (52229726349). Si sta
-provando che il calendario resti senza Etar e dopo un riavvio (52233210178, `try/fossify-sync-17`): poi all'utente vanno i passi, con le foto.
-Il disegno è finito alle 04:53, e il codice si sta scrivendo.
+provato che il calendario resta senza Etar e dopo un riavvio (52233210178, `try/fossify-sync-17`): all'utente i passi sono andati con le foto alle 06:08.
+Il codice è scritto (d373529b, riletto dal coordinatore), i gruppi nuovi `events-none` ed `events-none-seen` sono verdi con Android 15 (52232614621); girano gli altri gruppi
+toccati con Android 15 e 17, poi la rilettura e il direttore artistico.
 
 Per il resto è pronta, dal ramo `release/v0.8.0` (a29a53ea), che è in `main` com'è, con un'unione sola (dee8b766):
 `https://github.com/SirioNero/myGlass/releases/new?tag=v0.8.0&target=release%2Fv0.8.0&title=myGlass%200.8.0`. Il disegno è `compiti/design-0.8.md`, il piano e le domande
@@ -78,6 +79,8 @@ la porta di Plancia che scrive (`claude/myglass-note` in quel repository, 319b6f
 e un ramo solo, `feature/nine-finish`, che le mette insieme. Quello che resta si guarda dopo la 0.9.0. Il disegno delle misure è finito alle 04:27: «Oggi» e «Mese»
 diventano una parte che si impagina da sé, come l'Agenda (un foglio dei bozzetti è stato mandato all'utente alle 04:30); da lì sono partite `nine-edit` e `nine-sizes`.
 `nine-colour` ha finito alle 05:15 (20229576, 45 su 45 con Android 15 e con 17): una foto dà lo stesso colore su ogni telefono, e i temi scuri girati hanno un accento loro.
+`nine-words` ha finito alle 06:01 (56a0b8a8, 49 su 49 con tutte e due): la pagina Ricerca su una riga o due per voce; un'app di musica che dice di no resta al suo posto, più
+chiara (è la strada scelta, il commit è a sé: 361f7740); in ogni gruppo un tasto o un tocco tenuto oltre 4 secondi è un errore.
 
 **Per farla uscire**: quando le squadre hanno finito, tutto in `try/v0.9.0-both`; le foto delle novità una accanto all'altra (`nine-together.js`); `versionName` 0.9.0 e `docs/releases/v0.9.0.md`; le corse intere con Android 15 e 17; `release/v0.9.0`, la Release a mano, il link.
 
