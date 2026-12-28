@@ -168,6 +168,12 @@ internal class ShelfFit(val side: Dp, val icon: Dp, val margin: Dp, val drawn: D
      */
     fun middle(at: Int): Dp = (side + ACROSS) * (at / 2) + x(at % 2) + icon / 2
     val pitch: Dp get() = icon + margin
+
+    /**
+     * How large the icons of those apps are: as these, where these are smaller than in the list, and never larger than there. In
+     * a place [pitch] wide, one as large as in the list would be cut to it, and drawn narrower than it is high.
+     */
+    val spaced: Dp get() = minOf(icon, drawn)
 }
 
 /** As large as the icons of the list, where that leaves a margin that is neither too small nor too large for them. */
@@ -263,8 +269,8 @@ internal fun rememberCollections(apps: List<AppEntry>, settled: () -> Boolean): 
 
 /**
  * The collections, two or more side by side as the Home has columns, and after them the private space, whose apps are in
- * [cols] columns as in the list: each as [app] shows one of them. The collections go up behind the [field], which ends so far
- * down, as the apps of the list do; [opening] opens one.
+ * [cols] columns as in the list: each as [app] shows one of them, with an icon as large as it is told. The collections go up
+ * behind the [field], which ends so far down, as the apps of the list do; [opening] opens one.
  */
 @Composable
 internal fun Collections(
@@ -277,7 +283,7 @@ internal fun Collections(
     opening: Opening,
     field: () -> Int,
     modifier: Modifier,
-    app: @Composable (AppEntry) -> Unit,
+    app: @Composable (AppEntry, Dp) -> Unit,
 ) {
     val space by LocalContext.current.myGlass.apps.privateSpace.collectAsState()
     val across = maxOf(2, cols / 2)
@@ -295,7 +301,7 @@ internal fun Collections(
             verticalArrangement = Arrangement.spacedBy(DOWN),
         ) {
             items(shelves, key = { it.gathering.name }) { Shelf(it, fit, hands, opening, field) }
-            privateSpace(space, across * 2, SPACE_ROWS, past = 0.dp, shelves = fit) { app(it) }
+            privateSpace(space, across * 2, SPACE_ROWS, past = 0.dp, shelves = fit) { app(it, fit.spaced) }
         }
     }
 }

@@ -22,9 +22,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
@@ -647,10 +649,14 @@ internal fun Touched(
     val lit = pressed || searching.holds(one)
     var bounds by remember { mutableStateOf(Rect.Zero) }
     val ground = if (lit) theme.ink.copy(alpha = 0.14f) else if (best) theme.marked else Color.Transparent
-    // As with an app that is held: the keyboard goes, or the menu could open behind it.
+    val keyboard = WindowInsets.ime
+    val density = LocalDensity.current
+    // As with an app that is held: the keyboard goes, or the menu could open behind it. Whether it was there says how far down
+    // the pane will go.
     val ask = {
+        val up = keyboard.getBottom(density) > 0
         quiet()
-        searching.held = Searching.Held(one, bounds)
+        searching.held = Searching.Held(one, bounds, up)
     }
     val said = if (spoken) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
     // A finger that came down less than half a second after the row came where it is was on its way to something else: to the

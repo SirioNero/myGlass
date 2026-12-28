@@ -207,7 +207,9 @@
     minuti: `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
     contatto e un file che si aprono, e la cartella del file, dal menu del file tenuto, dove la sua riga si vede nitida
     attraverso la lastra, e nessuna riga del menu le sta sopra; col tasto Vai si apre anche una foto in una cartella con
-    `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-options` (una
+    `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-files-rtl` (myGlass
+    in ebraico, che Android dispone da destra, con le parole inglesi: il menu del file tenuto comincia a destra, dove comincia
+    la sua riga, ed è tutto nello schermo; messo da destra finiva quasi tutto fuori, `search-files-rtl-menu.png`), `search-options` (una
     fonte spenta e riaccesa dalla pagina "Ricerca"; con qualcosa di scritto in fondo al campo c'è solo la X; il web spento
     toglie la sua riga, e resta quella che chiede i risultati del web, che è una fonte a sé),
     `search-taken-back` (Android toglie i due permessi mentre quello che hanno trovato è sullo schermo, e per farlo chiude
@@ -463,7 +465,11 @@
     numero, sotto Chiaro e Scuro, col solo pallino e di vetro esagonali; e senza pallini quando non sono scelti).
   - `dots-space`: `dots-space` (l'amica messa anche nello spazio privato, `pm install-existing`, e scritta lì, `am broadcast --user`:
     nel vetro dello spazio dice quante ne ha, e nient'altro ne dice; bloccato, niente dice una notifica, né in fondo all'elenco né
-    sulla Home; riaperto, di quello che Android ha tolto non è rimasto niente. Se Android le tiene, la riga lo dice).
+    sulla Home; riaperto, di quello che Android ha tolto non è rimasto niente. Se Android le tiene, la riga lo dice),
+    `space-collections-large` (foto: l'elenco in raccolte con le icone al 130%, dove le raccolte hanno le loro più piccole di
+    quelle dell'elenco, e le app dello spazio sotto di loro grandi come quelle, ognuna nel suo posto,
+    `space-collections-large-end.png`; l'orologio dello spazio tenuto, con la copia sollevata dal suo posto e grande così,
+    `space-collections-large-held.png`. Con l'icona dell'elenco era più larga del suo posto, e stretta a lui).
   - `events`, gli impegni del calendario (`impegni.md`), con l'amica come mappa del telefono. Gli impegni li scrive la shell
     in un calendario solo del telefono (`some_events`): un caffè in corso, che finisce entro mezzanotte anche se è fatto la
     sera tardi, un dentista e una cena domani, un dentista di 40 giorni fa, il tennis ogni settimana, tre giorni di ferie.

@@ -6497,6 +6497,45 @@ def search_files():
     return f"The text opened in {viewer}, and the photo that Android has only among the files in {gallery}; held, its row was {sharp:.3f} sharp"
 
 
+def search_files_rtl():
+    """The menu of the file, with myGlass in Hebrew, which Android lays out from the right: the list goes as the phone, and the
+    menu begins where the row does, on the right, all of it on the screen. Placed from the right, where MenuCard says its place
+    from the left, it was mostly out of it, on the right. myGlass has no words of that language: they are the English ones."""
+    language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+    folder, share = "Show its folder", "Share"
+    home()
+    try:
+        language("he-IL")
+        if not wait(SEARCH_EN, within=40):
+            raise Unseen(f"in Hebrew the Home did not come back, in English. On the screen: {words()}")
+        go(lambda: find(SEARCH_EN) and tap(SEARCH_EN), FIELD_EN)
+        field = find(FIELD_EN)
+        for again in (False, True):
+            if again:
+                touch("swipe", *centre(field) * 2, 60)
+                time.sleep(3)
+            type_in("bolle")
+            if on_screen(lambda: not find(FIELD_EN), 12):
+                break
+        if not wait(TEXT, within=30):
+            raise Unseen(f"in Hebrew bolle did not find {TEXT}. On the screen: {words()}")
+        go(lambda: find(TEXT) and tap(TEXT, ms=900), folder, share, fault=Wrong)
+        picture("search-files-rtl-menu")
+        row, menu = find(TEXT), {name: find(name) for name in (folder, share)}
+        touch("keyevent", "KEYCODE_BACK")
+    finally:
+        language("it-IT")
+        wait("Cerca", within=40)
+    # What uiautomator says is cut to the screen: a row of the menu that goes on out of it ends at its edge.
+    out = [f"{name} at {box}" for name, box in menu.items() if not box or box[0] < dp(4) or box[2] > 1080 - dp(4)]
+    if out:
+        raise Wrong(f"in a language written from the right the menu of {TEXT} is not all on the screen: {', '.join(out)}. See search-files-rtl-menu.png")
+    left = [f"{name} at {box}" for name, box in menu.items() if box[0] < 1080 - box[2]]
+    if left:
+        raise Wrong(f"in a language written from the right the menu of {TEXT}, at {row}, begins on the left: {', '.join(left)}. See search-files-rtl-menu.png")
+    return f"In Hebrew the menu of {TEXT}, at {row}, is from the right and on the screen: {', '.join(f'{name} at {box}' for name, box in menu.items())}"
+
+
 def looks():
     """Where the search looks, as it is saved: only what was changed."""
     try:
@@ -16752,6 +16791,35 @@ def dots_space():
             f"locked, Android kept the notifications of the space ({sorted(noticed_by(FRIENDLY, space_user))}), and open again the friend says them; locked, nothing said them")
 
 
+def space_collections_large():
+    """With the icons as large as they can be, the collections have theirs smaller than those of the list, and the apps of the
+    private space under them are as large as theirs: each in its place, as round as on the Home, and lifted from there as large
+    when it is held. With the icons of the list they were wider than their place, and cut to it, narrower than high. To be
+    looked at in space-collections-large-end.png and space-collections-large-held.png."""
+    first = settings()
+    start_with({**first, "collections": True, "iconSize": 1.3})
+    try:
+        title = space_glass()
+        if title and find(SPACE_OPEN):
+            tap(SPACE_OPEN)
+            on_screen(space_in_sight, 30)
+        clocks = in_glass(find(SPACE_NAME) or title) if title else []
+        if not clocks:
+            raise Unseen(f"with the collections and the icons at 130%, at the end of the list there is not the private space with its clock. On the screen: {words()}")
+        picture("space-collections-large-end")
+        for _ in range(3):
+            touch("swipe", *centre(clocks[0]) * 2, 900)
+            if wait("Informazioni app", within=10):
+                break
+        else:
+            raise Wrong(f"held under the collections, with the icons at 130%, the clock of the space did not open its menu. On the screen: {words()}")
+        picture("space-collections-large-held")
+        back()
+    finally:
+        start_with(first)
+    return f"With the icons at 130% the clock of the space is at {clocks[0]} under the collections, and held it has its menu"
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -16900,6 +16968,7 @@ STEPS = [
     group("search-allowed", OPENED),
     ("search-people", "somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone", search_people),
     ("search-files", "a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder; held, its row is seen beside its menu", search_files),
+    ("search-files-rtl", "in a language written from the right the menu of a file held begins where its row does, on the right, all on the screen", search_files_rtl),
     ("search-options", "the page that opens from the field turns a source off and on, and the results follow", search_options),
     ("search-taken-back", "Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too", search_taken_back),
     ("search-most", "the search opens with the apps opened more, also when they are only two, and nothing else; the list pulled up has none over it", search_most),
@@ -17043,6 +17112,7 @@ STEPS = [
     ("dots-window", "pictures of the window of the icons in Aspetto, whose second and fourth icon have a dot as they are chosen, 3 and 12 with the number, light, dark and of glass, and none with none chosen", dots_window),
     group("dots-space", OPENED, A_SPACE, A_FRIEND),
     ("dots-space", "the friend in the private space says in its glass how many it has there, and nothing else says any; locked, nothing says one, in the list or on the Home, and open again nothing stayed of what Android took away", dots_space),
+    ("space-collections-large", "with the icons as large as they can be, the apps of the private space under the collections are as large as their icons, each in its place, and held are lifted from there", space_collections_large),
     # The events of the calendar, which the search reads only for who allows it: a new phone does not.
     group("events", OPENED, A_MAP),
     ("events-unasked", "on a new phone the events are off: nothing of the calendar is found, Android asks nothing, and myGlass does not read it, not even when it starts; for the words of a day they are offered first", events_unasked),
