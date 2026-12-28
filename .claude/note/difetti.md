@@ -42,6 +42,9 @@
 - Così la riga di un'app di musica che si apre sui suoi risultati: Spotify si apre con un tocco su `spotify:search:<parole>`, e
   Android lo scrive nel suo log di sistema. Con Android 15 e 17 ci mette solo lo schema; con 13 e 14 non è stato guardato: se lì
   scrive quello che segue, ci sono le parole cercate (`resultsFor` in `search/PlayerPages.kt`).
+- Con Android 17 (emulatore) WindowManager scrive nel log di sistema, a livello V, `capturedLink=` con l'indirizzo intero di una
+  pagina aperta nel browser: quindi le parole di «Cerca sul web», di «Tutti i risultati in …» e di un servizio che si apre sui
+  risultati. Non lo scrive myGlass, si legge solo con ADB; sul telefono vero non è stato guardato.
 - Sulla lastra le parti dei widget di serie entrano di 16 dp per lato (`Base.inset`). In 6×8 un widget largo una cella ha
   così 16,6 dp di contenuto, e Oggi lì è solo «23», di 15 dp. La correzione intera, sulla lastra 8 dp invece di 16 e le lettere
   di ogni parte ricalcolate, sposterebbe ogni widget, anche quelli fatti da chi lo usa: rimandata dopo la 0.8.0 (27 dicembre

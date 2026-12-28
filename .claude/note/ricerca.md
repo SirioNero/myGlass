@@ -30,6 +30,7 @@
   myCar la va a prendere solo quando è già `ready` (la sua porta, `GlassDoor`), e la scheda viene solo quando non lo è (`ask`, o
   `off`) e se ne va 600 ms dopo il sì. Richiederla dopo qualche secondo, come fanno le righe, lì non porterebbe niente: ha l'icona
   solo una myCar che l'ha già, per una tessera mostrata in auto, e le altre mostrano l'iniziale (visto con myCar vera, Android 17).
+  La chiede `Family.icon`, come le righe, e la sua risposta vuota non le fa tacere dopo il sì (sotto, «I servizi di myCar»).
   Quella e la frase di quello che fa un'app sola vanno
   a capo a righe pari (`LineBreak.Heading`, come il titolo di «In riproduzione»; e così il titolo della riga sulla pagina
   Ricerca, `FamilyRow`, dove «Xonos» restava solo sotto): andando a capo dove finiva la riga, «risponde.» e
@@ -416,7 +417,16 @@
     porta o l'iniziale, e la chiave `mycar <id>` (`PlayerApp.key`), firmata come myCar, che è quindi l'app delle ultime ricerche.
     L'icona myCar la va a prendere la prima volta che gliela si chiede, e ce l'ha qualche secondo dopo: finché la riga c'è la si
     richiede dopo 3 e altri 10 secondi (`askedAgain` con `ICON_AGAIN` di `PlayerBlock.kt`), o la prima ricerca dopo il sì avrebbe
-    solo lettere.
+    solo lettere. Ogni domanda sveglia myCar, che va sul sito di quel servizio: così una che non arriva mai (YouTube, nelle prove)
+    `Family.icon` la chiede alla porta solo nei 30 secondi dopo la prima risposta vuota (`ICON_TRIES`: tengono i tentativi delle
+    righe anche con la porta lenta, 8 s), e poi non per un'ora (`ICON_REST`; `iconDue` e `iconMissed` in `CarSongs.kt`, con
+    test), e la riga ha l'iniziale; se no il sito vedrebbe il momento di ogni ricerca, senza che nessuno abbia toccato niente. Il
+    segno è per servizio, non per misura, solo in memoria, sull'orologio che va dall'accensione; se ne va quando l'icona arriva, e
+    tutti col sì della scheda o con l'interruttore riacceso, dopo che la porta l'ha saputo: lì myCar comincia appena a prenderle.
+    Una risposta chiesta prima di quel momento non segna niente (`cleared`): le domande vanno su `Dispatchers.IO`, più righe
+    insieme, e quella vuota della scheda, che prima del sì ha solo le icone che myCar ha già, farebbe tacere le righe dopo.
+    Controllo `car-rows`: quella di Deezer, che l'amica non dà mai, si chiede due volte con la riga sullo schermo, e la ricerca
+    dopo, passati i 30 secondi, non la chiede.
     In ogni gruppo vengono prima quelli che portano qui quello che trovano, poi gli altri, ognuno per nome: conta quello che sanno
     fare (`answers` del servizio, se no `browses` dell'app), non se hanno appena detto di no, così in una ricerca aperta niente si
     sposta. Per nome soltanto, dei video si vedeva RaiPlay, che si apre sui risultati, e YouTube stava dietro «Mostra altri».
