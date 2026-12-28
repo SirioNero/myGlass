@@ -53,7 +53,7 @@ internal fun toAsk(apps: List<KinApp>, asked: Asked): List<KinApp> = toAdd(apps)
 /** Who the row at the top of the page of the search is about, which opens the card again: those that can be added, asked or not. */
 internal fun toAdd(apps: List<KinApp>): List<KinApp> = apps.filter { it.can == Can.Answer }.sortedBy { it.kin }
 
-/** A myCar before its door, which only the page says is to be updated, and only to who opens it: the Home says nothing of it. */
+/** A myCar before its door: only the page says that this version of it doesn't answer, to who opens it; the Home says nothing of it. */
 internal fun toUpdate(apps: List<KinApp>): KinApp? = apps.firstOrNull { it.kin == Kin.Car && it.can == Can.Older }
 
 /** The card has gone, whichever way: what it was [about] is never asked again by itself. A yes too, which turned them on. */

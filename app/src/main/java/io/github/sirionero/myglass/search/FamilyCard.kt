@@ -593,7 +593,7 @@ private fun AddButton(done: Boolean, add: () -> Unit) {
 /**
  * The row at the top of the page of the search, while one of the family is there and not added: their icons one over the other,
  * who they are and that they can answer; a touch opens the card about them again. Where myCar is there without its door, the
- * page says to update it, and nothing else does.
+ * page says that this version of it doesn't answer, and nothing else does.
  */
 @Composable
 internal fun FamilyRow() {

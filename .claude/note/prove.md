@@ -333,7 +333,10 @@
   `cache/oat_primary/x86_64/base.art`, che scrive ART) o legge quello che c'è lì e trova quello che non c'è. Chi cade non
   trova niente: fino al 26 dicembre 2026 `messages-quiet` su Android 15 passava senza aver letto quei file, e una volta
   è caduto con una lista vuota (51997987073). I file si leggono qui (`kept_by`; `messages-quiet` li copia in un momento e
-  ne guarda i byte), e il `grep` dell'emulatore resta solo come testimone (`messages-quiet.txt`). La finestra della
+  ne guarda i byte), e il `grep` dell'emulatore resta solo come testimone (`messages-quiet.txt`). Dalla 0.9.0 un file può avere quello che è
+  stato scritto, uno solo: `no_backup/recent.json`, le ultime ricerche. Casa, impegni e app di musica lo guardano con una regola sola
+  (`kept_nowhere`): lì ci sono solo parole che qualcuno ha scritto (`all_typed`), e niente di quello che è stato trovato; per messaggi, note,
+  impegni nuovi e widget nemmeno quelle. La finestra della
   tastiera resta al suo posto da due a quattro secondi dopo che non si vede
   più: un dito che scende lì nel frattempo è suo, myGlass non lo riceve mai, e lo dice solo il log di Android
   (`Touched window was removed: … InputMethod`; `dumpsys input` dice chi ha il tocco). Nella Preview di debug la

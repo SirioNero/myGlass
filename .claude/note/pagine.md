@@ -74,7 +74,7 @@
 - In cima alla pagina Ricerca (`FamilyRow` in `search/FamilyCard.kt`), finché un'app della famiglia (myCar, Plancia,
   Xonos) è trovata e non aggiunta: le loro icone da 32 dp, una sopra l'altra di 10, con un anello di 2 dp del colore della
   pagina, «Ho trovato myCar, Plancia e Xonos», sotto «Possono rispondere nella ricerca», e la freccia; un tocco riapre la
-  stessa scheda sopra la pagina. Di una myCar senza porta dice solo che va aggiornata. La scheda copre la Home e non è una
+  stessa scheda sopra la pagina. Di una myCar senza porta dice solo che quella versione non risponde. La scheda copre la Home e non è una
   pagina: è una lastra sola, e il suo tasto «Aggiungi alla ricerca» è l'accento pieno, la sola cosa da fare; «Non ora» è
   alto 48 dp e senza fondo. Per TalkBack la scheda ha il suo titolo (`paneTitle`) e viene prima, le icone non si leggono,
   la Home sotto è muta finché c'è un po' di scheda (`Quiet` di `Stage`), e Indietro è «Non ora».

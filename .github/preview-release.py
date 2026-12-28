@@ -5761,13 +5761,18 @@ MORE_FILES, FILES_TOO = "Cerca anche tra file e musica", "Cerca anche nei file"
 CLEAR, OPTIONS = "Cancella", "Impostazioni della ricerca"
 
 
+# All that was typed since the group began, one after the other: the recent searches may have this, and nothing else (kept_nowhere).
+all_typed = ""
+
+
 def type_in(text):
     """A letter for each command: all those of one command have the time of the first, and as the emulator takes some
     two seconds for each, Android throws away the last ones, which are more than ten seconds old. Long words go in pieces
     of LETTERS, each in a call of its own: one call for thirty letters lasts longer than a minute, and adb is waited for
     no longer than that."""
-    global seen
+    global seen, all_typed
     seen = None
+    all_typed += text
     for at in range(0, len(text), LETTERS):
         adb("shell", "; ".join(f"input text {shlex.quote(letter.replace(' ', '%s'))}" for letter in text[at:at + LETTERS]))
 
@@ -9783,15 +9788,12 @@ def events_off():
 
 
 def events_quiet():
-    """Nothing of the events, nor what was typed for them, is in what myGlass has written in the log, or in any of its files."""
+    """Nothing of the events, nor what was typed for them, is in what myGlass has written in the log, or in any of its files, but the
+    words among the recent searches (kept_nowhere)."""
     said, files = nothing_told(EVENT_WORDS), kept_by(APP)
     if f"data/user/0/{APP}/files/search.json" not in files:
         raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
-    ways = [word.lower().encode(way) for word in EVENT_WORDS for way in ("utf-8", "utf-16-le")]
-    kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways)]
-    if kept:
-        raise Wrong(f"there is something of the events in {kept}")
-    return f"{said}; nor any of its {len(files)} files"
+    return f"{said}; {kept_nowhere(EVENT_WORDS, files, 'the events')}"
 
 
 def an_agenda():
@@ -11967,18 +11969,35 @@ def house_refuses():
 
 def house_quiet():
     """Nothing of the house is anywhere: none of its names and rooms, of what plays there, of who lives there and where they
-    are, nor what was typed for them, is in what myGlass has written in the log, or in any of its files."""
+    are, nor what was typed for them, is in what myGlass has written in the log, or in any of its files, but the words among the
+    recent searches (kept_nowhere)."""
     house = (VERANDA, LOFT, LAMP, WARM, BLIND, SLOW_LAMP, PLUG, *OUTSIDE, "giardino", "perimetro", "zenzero")
     secret = {word for name in (*house, KITCHEN, ISLAND, SHELF, SPEAKER, THERMOMETER, TUNE, RADIO, RADIO_TUNE, *LIVING, GYM, *WHERE) for word in name.split()[-1:]}
     said, files = nothing_told(secret), kept_by(APP)
     if f"data/user/0/{APP}/files/search.json" not in files:
         raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
+    return f"{said}; {kept_nowhere(secret, files, 'the house')}"
+
+
+def kept_nowhere(secret, files, what):
+    """None of these words, of [what], is in these files of myGlass, but where it says that some are: no_backup/recent.json has the
+    searches that took somebody somewhere (search/Recall.kt), the words as they were typed and what they reached by its kind. So
+    there are only words that were typed, and nothing of what was found with them. What there is to say of it."""
+    recent = RECENT_FILE.lstrip("/")
     # As the most of the files write them, and as Android's own way of keeping things does.
     ways = [word.lower().encode(way) for word in secret for way in ("utf-8", "utf-16-le")]
-    kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways)]
+    kept = [name for name, inside in files.items() if name != recent and any(word in inside.lower() for word in ways)]
     if kept:
-        raise Wrong(f"there is something of the house in {kept}")
-    return f"{said}; nor any of its {len(files)} files"
+        raise Wrong(f"there is something of {what} in {kept}")
+    rows = json.loads(files.get(recent) or b"[]")
+    others = [row["words"] for row in rows if row["words"].lower() not in all_typed.lower()]
+    if others:
+        raise Wrong(f"the recent searches have words that nobody typed: {others}")
+    rest = json.dumps([{**row, "words": ""} for row in rows], ensure_ascii=False).lower()
+    found = sorted(word for word in secret if word.lower() in rest)
+    if found:
+        raise Wrong(f"with the recent searches there is {found}, of {what}")
+    return f"nor any of its {len(files)} files" + (f", but {len(rows)} recent searches as they were typed" if rows else "")
 
 
 def kept_by(app):
@@ -13577,16 +13596,12 @@ def player_copy():
 
 def players_quiet():
     """Nothing of what was typed for the music apps, nor of what they found, is in what myGlass wrote in the log, or in any of
-    its files: nothing of it goes on the disk."""
+    its files, but the words among the recent searches (kept_nowhere)."""
     secret = {WIND, *BAD_WINDS.values(), *(title.split()[0].lower() for title in SONGS), "zefiro"}
     said, files = nothing_told(secret), kept_by(APP)
     if f"data/user/0/{APP}/files/search.json" not in files:
         raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
-    ways = [word.lower().encode(way) for word in secret for way in ("utf-8", "utf-16-le")]
-    kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways)]
-    if kept:
-        raise Wrong(f"there is something of the music apps in {kept}")
-    return f"{said}; nor any of its {len(files)} files"
+    return f"{said}; {kept_nowhere(secret, files, 'the music apps')}"
 
 
 # What players_themes looks at: as house_themes, on a light, a dark and a white ground, and there with letters twice as large.
@@ -19685,7 +19700,7 @@ STEPS = [
     ("house-over", "of two quick touches the first sends a menu away, and the second does nothing to the lamp that was under it", house_over),
     ("house-hand", "a button that says something else while a finger is on it does what it said when the finger came down", house_hand),
     # The last one: it is about all that was typed and found before it.
-    ("house-quiet", "nothing of the house is in what myGlass wrote in the log, nor in its files", house_quiet),
+    ("house-quiet", "nothing of the house is in what myGlass wrote in the log, nor in its files, but the words typed among the recent searches", house_quiet),
     # Apart, as all of it would take longer than a group is meant to.
     group("house-trust", OPENED, A_HOUSE),
     ("house-copy", "a copy made with the house on is put back: the house is off until somebody turns it on here", house_copy),
@@ -19751,7 +19766,7 @@ STEPS = [
     ("player-now", "at the end of the row of an app that plays at once what it finds, a round button with room for a finger, heard by itself; a touch opens the app told to play the words at once, of any kind, and asks it nothing else", player_now),
     ("player-copy", "a copy made with a music app on is put back: the app is off, the page says that it was on, and it is asked nothing until somebody turns it on there", player_copy),
     # The last one: it is about all that was typed and found before it.
-    ("players-quiet", "nothing that was typed for the music apps, nor what they found, is in what myGlass wrote in the log, nor in its files", players_quiet),
+    ("players-quiet", "nothing that was typed for the music apps, nor what they found, is in what myGlass wrote in the log, nor in its files, but the words typed among the recent searches", players_quiet),
     # Apart, as with the others it would take longer than a group is meant to.
     group("players-bad", OPENED, A_PLAYER_ON),
     ("player-bad", "a music app that answers with what nobody knows or lets nobody in then opens its own search with the words from its row, which says so, and the page too; one that never answers is said to be asked, then not to have answered in time, for those words, and its row stays for a second touch, which asks it again; one that dies while its cover is read, or has one far too large, has its songs without it; myGlass is there all the time", player_bad),
@@ -19821,7 +19836,7 @@ STEPS = [
     ("events-change", "an event that changes in the calendar while it is found changes on the screen, with nothing typed", events_change),
     ("events-off", "turned off with the calendar still allowed, nothing is found, and the calendar is not read when myGlass starts, nor while somebody types, nor when it changes", events_off),
     # The last one: it is about all that was typed and found before it.
-    ("events-quiet", "nothing of the events is in what myGlass wrote in the log, nor in its files", events_quiet),
+    ("events-quiet", "nothing of the events is in what myGlass wrote in the log, nor in its files, but the words typed among the recent searches", events_quiet),
     group("events-more", OPENED, AN_AGENDA),
     ("events-many", "with more than 2,000 times of events the apps are found for their letters, and the log says how long the calendar took", events_many),
     ("events-long", "an event of 10,000 letters is a card like the others, and one with no title says so; myGlass is the same all the time", events_long),
@@ -19838,7 +19853,7 @@ STEPS = [
     ("events-past-series", "of one every week the card is the next time, and under the row of those over only the last that was", events_past_series),
     ("events-past-yesterday", "one all of yesterday is Passato, and says Ieri with nothing of how long ago", events_past_yesterday),
     # The last one: it is about all that was typed and found before it.
-    ("events-past-quiet", "nothing of the events that are over is in what myGlass wrote in the log, nor in its files", events_quiet),
+    ("events-past-quiet", "nothing of the events that are over is in what myGlass wrote in the log, nor in its files, but the words typed among the recent searches", events_quiet),
     group("events-past-more", OPENED, A_MAP, PAST_EVENTS),
     ("events-past-talkback", "who has the screen read hears the row of those over as a button with their number, which opens, and then closes; a card over begins with Passato and how long ago", events_past_talkback),
     ("events-past-far", "with 6,400 events in eight years those over up to five years back are read beside the year and take less, the row has as many as ended in five years, and it opens", events_past_far),
