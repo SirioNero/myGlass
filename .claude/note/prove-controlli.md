@@ -572,7 +572,8 @@
     giorni e quello di 400, non quello di sei anni fa), `events-past-years` (il commercialista: «Passato, un anno fa.» col suo
     anno, e sotto gli altri due, con i loro), `events-past-series` (il tennis: la scheda è la prossima volta, e sotto la riga
     dei passati solo l'ultima, di 5 giorni fa, col nome del giorno), `events-past-yesterday` (il trasloco di ieri: «Passato.
-    Trasloco. Ieri, tutto il giorno», da solo), `events-past-quiet` (come `events-quiet`, con le parole di questi).
+    Trasloco. Ieri, tutto il giorno», da solo), `events-past-quiet` (come `events-quiet`, con le parole di questi). È durato da 300
+    a 374 s con Android 15, da 313 a 322 s con la 17 (28 dicembre 2026).
   - `events-past-more`, con l'amica installata (il suo `Reader.kt`) e gli stessi impegni: `events-past-talkback` (l'amica, come
     TalkBack, sente «Mostra gli impegni passati, 4» come un bottone che apre: `android.widget.Button` tra i generi del nodo che si
     preme e dei suoi figli, perché Compose mette il ruolo e il nome su due nodi che inventa dentro di lui, e `click,expand`; premuta
@@ -580,13 +581,17 @@
     settimana fa.» e «Mostra gli altri impegni passati, 2» è un bottone che apre: `read_and_told`. Il 28 dicembre, prima che
     l'amica salisse al genitore, diceva `android.view.View -`: il nodo inventato col nome), `events-past-far` (6.400 impegni scritti con `sqlite3` nel database del
     calendario, uno ogni 12 ore da otto anni fa a un anno avanti, e tolte le volte che Android aveva calcolato, che rifà alla
-    prima ricerca, che non si conta, poi `settle`: tre ricerche di «zibaldone», ognuna con myGlass appena ripartito, e quella di
-    mezzo della lettura più indietro deve durare meno di quella di mezzo dell'anno, se no la prima risposta l'ha aspettata; la riga dei passati dice quanti ne sono finiti negli ultimi cinque anni, uno più o uno meno; aperta, myGlass
-    è lo stesso processo. Accanto all'esito, di ogni ricerca, quante volte in quanti ms e quanti impegni in quanti ms;
-    `events-past-far.txt` è quello che ha detto `sqlite3`), `events-past-more-quiet` (come `events-quiet`).
+    prima ricerca, che non si conta, poi `settle`: tre ricerche di «zibaldone», ognuna con myGlass appena ripartito; la riga dei
+    passati dice quanti ne sono finiti negli ultimi cinque anni, uno più o uno meno, anche dove più indietro arriva dopo l'anno
+    e la prima risposta è andata con l'anno solo; aperta, myGlass è lo stesso processo. Accanto all'esito quante volte più
+    indietro è arrivato dopo l'anno e, di ogni ricerca, quante volte in quanti ms e quanti impegni in quanti ms;
+    `events-past-far.txt` è quello che ha detto `sqlite3`. Non vuole che più indietro duri meno dell'anno: con Android 15, che
+    serve una lettura alla volta, non succede mai; che la prima risposta non lo aspetti lo prova `EventsBeforeTest`, `impegni.md`),
+    `events-past-more-quiet` (come `events-quiet`). È durato da 157 a 271 s con Android 15, da 189 a 199 s con la 17.
   - `events-past-seen`: `events-past-themes` (foto `events-past-<tema>-<cosa>`: `open` la riga chiusa sotto il dentista di
     domani, `fold` aperta, con anni diversi, `past` l'oculista, passato, `series` il tennis aperto, `yesterday` il trasloco; sotto
-    Chiaro sopra una foto scura, Scuro, Carta e coi caratteri al 200%).
+    Chiaro sopra una foto scura, Scuro, Carta e coi caratteri al 200%). Con venti foto è durato da 494 a 497 s con Android 15, da
+    484 a 511 s con la 17.
   - `plan`, un impegno nuovo scritto nella ricerca (`ricerca-scrivere.md`), con l'amica sola app che apre la pagina di un impegno
     nuovo: la sua (`.NewEvents`, spenta finché un controllo non la accende con `pm enable`) dice sullo schermo tutto quello che le
     arriva, e quella del calendario dell'emulatore è spenta. L'orologio è quello di Roma, a un'ora da UTC: in UTC un giorno
