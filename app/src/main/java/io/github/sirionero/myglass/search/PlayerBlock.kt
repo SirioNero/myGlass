@@ -80,6 +80,9 @@ private const val WAITS = 0.4f
 /** How round the cover of a song is. */
 private val COVER_ROUND = 8.dp
 
+/** How long after it was asked, and then after that, the icon of a service that myCar did not have yet is asked again. */
+private val ICON_AGAIN = listOf(3_000L, 10_000L)
+
 /**
  * The row that looks for what was typed inside a music or video app that is on ([Found.Listen]): its icon, «Search “…” in Spotify»,
  * and under it what a touch does, or what the app is doing. One that opens on its own results opens there with the words; one that
@@ -202,11 +205,12 @@ private fun said(heard: Heard?, label: String, via: String, here: String): Strin
 
 /**
  * The row of words alone under the songs of a service of myCar, or in their place, that opens all of its results: as «Show more»,
- * with the rule of the rows that send the words out ([knock]), as these go with it to the service.
+ * with the rule of the rows that send the words out ([knock]), as these go with it to the service. On two lines, with large
+ * letters, it keeps some room over and under them.
  */
 @Composable
 private fun AllResults(knock: Knock, said: String, run: () -> Unit) =
-    WebRow(knock, does = null, run = run, high = RowHeight, vertical = 0.dp) {
+    WebRow(knock, does = null, run = run, high = RowHeight, vertical = 6.dp) {
         Spacer(Modifier.width(MARK))
         Say(said, Type.Small.copy(fontWeight = FontWeight.Medium), LocalTheme.current.ink, Modifier.weight(1f), lines = 2)
     }
@@ -226,13 +230,17 @@ private fun InsideMark(app: PlayerApp, apps: List<AppEntry>) {
     }
 }
 
-/** A service of myCar without its app: the icon that the door gives of it, away from the screen, or until then its first letter. */
+/**
+ * A service of myCar without its app: the icon that the door gives of it, away from the screen, or until then its first letter. myCar
+ * fetches it the first time it is asked for it, and has it a few seconds later: so in the first search after the yes the rows had
+ * their letters only. While the row is there it is asked again, after [ICON_AGAIN].
+ */
 @Composable
 private fun CarMark(service: CarService) {
     val theme = LocalTheme.current
     val side = with(LocalDensity.current) { MARK.roundToPx() }
     val icon by produceState<ImageBitmap?>(null, service.id, side) {
-        value = withContext(Dispatchers.IO) { Family.there?.icon(service, side)?.held(Keeps.Icons)?.asImageBitmap() }
+        value = askedAgain(ICON_AGAIN) { withContext(Dispatchers.IO) { Family.there?.icon(service, side)?.held(Keeps.Icons)?.asImageBitmap() } }
     }
     val shape = RoundedCornerShape(12.dp)
     Box(Modifier.size(MARK).clip(shape).background(if (icon == null) theme.hint else Color.Transparent), Alignment.Center) {
