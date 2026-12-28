@@ -110,8 +110,8 @@ Stanze e persone vogliono Plancia 0.1.46 o successiva.
 
 ## Inoltre
 
-- **Tutte le tue app** in un elenco solo o in raccolte. Lo spazio privato di Android è in fondo: si apre col suo blocco,
-  e finché è chiuso niente dice cosa c'è dentro.
+- **Tutte le tue app** in un elenco solo o in raccolte. Lo spazio privato di Android (da Android 15) è in fondo: si apre
+  col suo blocco, e finché è chiuso niente dice cosa c'è dentro.
 - **"Aggiungi a schermata Home"**, in un browser o in un'altra app, arriva a myGlass: un sito, un contatto, un widget.
   E le azioni di un'app si portano sulla Home.
 - **Tutto in un file**: la Home, i tuoi widget, i temi, le foto e le scelte, da conservare o da portare su un altro telefono.

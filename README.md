@@ -111,8 +111,8 @@ Rooms and people need Plancia 0.1.46 or newer.
 
 ## Also
 
-- **All your apps** in one list or in collections. Android's private space is at the end: it opens with its own lock,
-  and while it is closed nothing says what is in it.
+- **All your apps** in one list or in collections. Android's private space (Android 15 and newer) is at the end: it
+  opens with its own lock, and while it is closed nothing says what is in it.
 - **"Add to Home screen"**, in a browser or in another app, reaches myGlass: a site, a contact, a widget. And the actions
   of an app can be carried to the Home.
 - **Everything in one file**: the Home, your widgets, themes, photos and choices, to keep or to take to another phone.
