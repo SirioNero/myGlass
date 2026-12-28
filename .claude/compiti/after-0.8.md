@@ -14,8 +14,11 @@ Prima i più in vista.
    punti della cornice accanto (`MinusTest`: 17,8 dp contro 17, nella Home di partenza); o la prima riga di quei tre a 16 dp dal
    bordo, perdendo la riga in comune con la copertina. Decide `estetica`. Occhio, sulle foto (`edit-large`).
 2. **Oggi e Mese piccoli non si leggono**: a 2×1, a 1×1 e nella griglia 6×8 etichetta e mese sono alti 5–7 dp (anche nella
-   0.7.0). Un'impaginazione per misura, come `AgendaLayout.Form`: etichetta mai sotto 11 dp, mese mai sotto 12, a una cella solo
-   «MER 23». Occhio, sulle foto `oneoff-date-*`.
+   0.7.0). Un'impaginazione per misura: etichetta mai sotto 11 dp, mese mai sotto 12, a una cella solo «MER 23». Le strade sono
+   due, e decide l'utente: una parte nuova che si impagina da sé, come `agenda` (`AgendaLayout.Form`), e l'editor non apre più
+   Oggi e Mese pezzo per pezzo; o misure per cella nei dati, contro quello che `docs/WIDGETS.md` dice oggi («a widget keeps its
+   look at any size»). In tutte e due `docs/WIDGETS.md` da riscrivere, e le copie 0.8.0 di `3-date.json` e `5-month.json` in
+   `before/` (`widget.md`). Occhio, sulle foto `oneoff-date-*`.
 3. **Il mese di Oggi sta sospeso**: senza lastra 33,1 dp dall'etichetta al numero e 47,6 dal numero al mese (1,44: la regola
    arriva a 1,5), e il mese a 38 dp dalle icone sotto; sulla lastra il fondo è sfalsato di 16 dp da quello di «In riproduzione».
    Con `Base.inset` a 8 dp (`difetti.md`), in `3-date.json` il mese sulla riga dell'ultima di «In riproduzione» o a circa 28 dp
