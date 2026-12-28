@@ -1,0 +1,1 @@
+ok        plan-twice: two quick touches on the card of a new event, before the calendar is in front, open the page of a new event once. two touches, the second 219 ms after the first: the page of a new event opened once
