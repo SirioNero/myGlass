@@ -76,6 +76,16 @@ fun <T> Answers<T>.among(arrived: List<Section<T>>): Answers<T> =
 fun <T> Answers<T>.without(off: Set<Group>): Answers<T> =
     if (off.isEmpty()) this else Answers(first.filter { it.group !in off }, late.filter { it.group !in off })
 
+/**
+ * What the slow sources found for the words before, until they answer for these, with the rows that are made of the words alone as
+ * they are now ([last], as the web): one of the groups that were [made] so and is not there any more goes with the letter that took it
+ * away, and does not wait for the slow sources. What they found stays as it was.
+ */
+fun <T> Answers<T>.ofNow(last: List<Section<T>>, made: Set<Group>): Answers<T> {
+    fun now(old: Section<T>) = last.firstOrNull { it.group == old.group } ?: old.takeIf { it.group !in made }
+    return Answers(first.mapNotNull(::now), late.mapNotNull(::now))
+}
+
 /** What is on the pane, one thing under the other. */
 sealed interface Piece<out T> {
     class Rows<out T>(val section: Section<T>) : Piece<T>
