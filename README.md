@@ -156,7 +156,7 @@ will have to look for new versions yourself.
 myGlass uses the network for one thing only: when you tap “Show results from the web”, it sends what you typed to
 Wikipedia and shows its first results. *Search on the web* hands the words to your browser, which looks with its own
 search engine or with the one you write in the search settings: myGlass has none of its own. In the same way a tap on
-*Search “…” in* a music or video app, or in an app store, hands the words to that app, which may send them to its
+*Search “…” in* a music or video app, or an app store, hands the words to that app, which may send them to its
 services; for a store that doesn't take them, they are copied, to paste there. With Plancia, a command for your house,
 or a note that you write in one of its lists, goes to Plancia, which sends it to your Home
 Assistant; the rest of what you type stays here. A new event goes to your calendar app, and a note to your notes app,

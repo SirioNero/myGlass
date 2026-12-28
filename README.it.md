@@ -155,7 +155,7 @@ nuove dovrai cercarle tu.
 myGlass usa la rete per una cosa sola: quando tocchi “Mostra risultati dal web”, manda quello che hai scritto a
 Wikipedia e mostra i suoi primi risultati. *Cerca sul web* passa le parole al browser, che cerca col suo motore di
 ricerca o con quello che scrivi nelle impostazioni della ricerca: myGlass non ne ha uno suo. Allo stesso modo un tocco
-su *Cerca “…” in* un'app di musica, di video o in un negozio di app passa le parole a quell'app, che può mandarle ai
+su *Cerca “…” in* un'app di musica, di video o un negozio di app passa le parole a quell'app, che può mandarle ai
 suoi servizi; a un negozio che non le prende le lascia copiate, da incollare lì. Con Plancia, i comandi per la casa e
 le note che scrivi nei suoi elenchi vanno a Plancia, che li manda al tuo Home
 Assistant; il resto di quello che scrivi resta qui. Un impegno nuovo passa all'app calendario, e una nota all'app di
