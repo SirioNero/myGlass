@@ -5556,7 +5556,8 @@ def renewed(tiles):
     for tile in tiles:
         name = next((name for name, old in before.items() if tile.get("widget") and like(tile["widget"], old)), None)
         if name:
-            found[tile["id"]] = name, json.loads((WIDGETS / name).read_text())
+            # What one is now is in the file of its name without the age: 3-date.0.7.0.json was 3-date.json (keptOf in widget/Stock.kt).
+            found[tile["id"]] = name, json.loads((WIDGETS / f"{name.partition('.')[0]}.json").read_text())
     return found
 
 
