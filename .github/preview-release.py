@@ -12601,6 +12601,8 @@ def players_said():
             if not under_row(typed, *SONGS, *MORE_SONGS) or len(boxes_of(SONGS[1])) != 1:
                 missing.append(f"{like}: the rest is not under its first songs, each song once")
     player_is("player")
+    # As it was found: the friend opened to be another app has its screen in front, and the search is to be there again.
+    look_for(WIND, send_to(WIND)[0])
     return missing
 
 
