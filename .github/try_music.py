@@ -11,9 +11,13 @@ there, after how long; and a touch on a song, and whether it plays, after how lo
                 that the network no longer reaches.
 
 The states, one after the other: Xonos never opened since the phone started (its process not there), Xonos just opened, Xonos
-left for ten minutes (cached, and frozen by Android where it freezes), the server not reachable. For each, a picture
-(music-<state>-<n>.png), a line in previews/music.txt with what was seen and when, and the lines of Xonos and of Android
-about it, in previews/music-log.txt. What is looked for, and what plays, is made up (music_server.py): nothing of a person.
+left alone ($IDLE_MINUTES, ten if not said; cached and frozen by Android where it freezes, or else frozen from here), the
+server not reachable, the server back, and the server stopped and started again at the touch (as Xonos does with its server
+on the phone). A second touch and a third come when the first brings no songs. For each, a picture (music-<state>-<n>.png), a
+line in previews/music.txt with what was seen and when (uiautomator reads the screen in one to three seconds: the times are
+at most that much late; the Xonos with the fix writes its own time in the log, "myGlass: N brani in M ms"), and the lines of
+Xonos and of Android about it, in previews/music-log.txt. What is looked for, and what plays, is made up (music_server.py):
+nothing of a person.
 
 It begins from what preview-release.py does for a group, whose functions it uses: an emulator with root, myGlass as the Home,
 in Italian."""

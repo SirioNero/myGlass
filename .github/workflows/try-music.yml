@@ -6,8 +6,11 @@ name: Try music
 # ci/preview-<branch>, a folder for each job: music.txt says what was seen and when, music-log.txt what Xonos and Android
 # wrote, the pictures are beside them.
 #
-# What is tried is in the matrix of `emulator`, and which Xonos in `xonos`: the published one (its Release), or one built
-# here from a branch of its repository (`ref`), signed with a key that goes with the machine. A push of this branch runs it.
+# What is tried is in the matrix of `emulator`: which Xonos (`published`, the APK of the Release XONOS_RELEASE; `branch`, built
+# here from XONOS_REF of its repository and signed with a key that goes with the machine), which server (`fast`, the songs
+# only; `slow6`, a service more that takes 6 s to answer each search), which Android. A push of this branch runs it: about
+# 20 minutes with the published Xonos, 5 more to build one, 10 less with IDLE_MINUTES at 0. Another branch ci/try-music-<x>
+# runs beside it, with its results in ci/preview-ci-try-music-<x>.
 on:
   push:
     branches: ["ci/try-music", "ci/try-music-*"]
@@ -148,7 +151,7 @@ jobs:
         # Which Xonos: that of its Release, or that built from XONOS_REF.
         xonos: ["published"]
         # The server: fast (the songs only), or slow6 (a service more that takes 6 s to answer each search).
-        server: ["slow6"]
+        server: ["fast", "slow6"]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
