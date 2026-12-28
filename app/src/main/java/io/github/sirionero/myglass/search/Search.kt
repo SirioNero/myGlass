@@ -279,6 +279,7 @@ class Search private constructor(private val context: Context) {
                 if (state.value == 0) {
                     repeat(30) { for (typed in listOf("warm up", "3,5 km in mi")) now(typed, list, Group.entries.toSet()) }
                     repeat(30) { writtenIn("cena domani alle 20", System.currentTimeMillis(), ZoneId.systemDefault(), Locale.getDefault()) }
+                    repeat(30) { for (typed in listOf("timer di 10 minuti", "sveglia alle 7", "dov'è Anna")) errand(typed) }
                     state.value = 1
                 }
                 if (now != named) part { more(list) }.join()
