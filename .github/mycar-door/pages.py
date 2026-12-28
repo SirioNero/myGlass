@@ -30,6 +30,7 @@ class Tab:
     def __init__(self, ws_url):
         u = urllib.parse.urlparse(ws_url)
         self.s = socket.create_connection((u.hostname, u.port))
+        self.s.settimeout(20)
         key = base64.b64encode(os.urandom(16)).decode()
         self.s.sendall((f"GET {u.path} HTTP/1.1\r\nHost: {u.hostname}:{u.port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
                         f"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n").encode())
@@ -156,7 +157,7 @@ for name, where in PAGES.items():
     try:
         info = json.load(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:9333/json/new?about:blank", method="PUT"), timeout=5))
         tab = Tab(info["webSocketDebuggerUrl"])
-        print(f"\n=== {name}")
+        print(f"\n=== {name}", flush=True)
         for turn, words in enumerate(WORDS):
             tab.send("Page.navigate", url=where.replace("{q}", urllib.parse.quote(words)))
             value, first, total = read(tab, reader, name, 20)
@@ -183,6 +184,6 @@ for name, where in PAGES.items():
             show(value)
         urllib.request.urlopen(f"http://127.0.0.1:9333/json/close/{info['id']}", timeout=5).read()
     except Exception as e:  # one page that fails says so, and the others go on
-        print(f"  !! {type(e).__name__}: {e}")
+        print(f"  !! {type(e).__name__}: {e}", flush=True)
 proc.terminate()
 print(f"\n{bad} of the pages gave the reader nothing")
