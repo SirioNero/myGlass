@@ -1,0 +1,1099 @@
+=== Attempt 1 of 3
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseNativeLibs
+> Task :app:generateReleaseBuildConfig
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:generateReleaseResources
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :app:packageReleaseResources
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:processReleaseNavigationResources
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:javaPreCompileRelease FROM-CACHE
+> Task :app:mergeReleaseArtProfile
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:compileReleaseNavigationResources FROM-CACHE
+> Task :app:checkReleaseAarMetadata
+> Task :app:parseReleaseLocalResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:generateReleaseRFile
+> Task :app:processReleaseMainManifest
+> Task :app:mergeReleaseResources
+> Task :app:processReleaseManifest
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile
+> Task :app:processReleaseManifestForPackage
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources FROM-CACHE
+> Task :app:processReleaseResources
+> Task :app:compressReleaseAssets
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources
+> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:generateDebugRFile FROM-CACHE
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources FROM-CACHE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:mergeDebugResources
+> Task :app:processDebugResources
+> Task :app:compileReleaseKotlin
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/MainActivity.kt:129:62 'var isContentCaptureEnabled: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/ui/MeasuresScreen.kt:90:35 Elvis operator (?:) always returns the left operand of non-nullable type 'Display'.
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/ui/MeasuresScreen.kt:232:65 Unnecessary safe call on a non-null receiver of type 'Display'.
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/ui/Rates.kt:76:24 Unnecessary safe call on a non-null receiver of type 'Display'.
+
+> Task :app:compileReleaseKotlin
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/MainActivity.kt:129:62 'var isContentCaptureEnabled: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/ui/MeasuresScreen.kt:90:35 Elvis operator (?:) always returns the left operand of non-nullable type 'Display'.
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/ui/MeasuresScreen.kt:232:65 Unnecessary safe call on a non-null receiver of type 'Display'.
+w: file:///home/runner/work/myGlass/myGlass/app/src/main/java/io/github/sirionero/myglass/ui/Rates.kt:76:24 Unnecessary safe call on a non-null receiver of type 'Display'.
+
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:mergeReleaseJavaResource
+> Task :app:compileDebugJavaWithJavac
+> Task :app:produceReleaseComposeMapping
+> Task :app:reportReleaseComposeMappingErrors
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/myGlass/myGlass/app/src/test/java/io/github/sirionero/myglass/FaceTintTest.kt:56:21 Redundant creation of Json format. Creating instances for each usage can be slow.
+w: file:///home/runner/work/myGlass/myGlass/app/src/test/java/io/github/sirionero/myglass/NoticesTest.kt:133:34 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+w: file:///home/runner/work/myGlass/myGlass/app/src/test/java/io/github/sirionero/myglass/NoticesTest.kt:263:74 'static field MODE_BACKGROUND_ACTIVITY_START_ALLOWED: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/myGlass/myGlass/app/src/test/java/io/github/sirionero/myglass/PlaneTest.kt:318:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Veil'.
+w: file:///home/runner/work/myGlass/myGlass/app/src/test/java/io/github/sirionero/myglass/SearchEngineTest.kt:15:9 Name contains character(s) that can cause problems on Windows: %
+w: file:///home/runner/work/myGlass/myGlass/app/src/test/java/io/github/sirionero/myglass/SearchEngineTest.kt:102:9 Name contains character(s) that can cause problems on Windows: %
+w: file:///home/runner/work/myGlass/myGlass/app/src/test/java/io/github/sirionero/myglass/WritesTest.kt:31:13 'when' is exhaustive so 'else' is redundant here.
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+
+> Task :app:testDebugUnitTest
+
+AgendaTest > each size lays out its own way PASSED
+
+AgendaTest > as many as have room, and a day is never the last PASSED
+
+AgendaTest > the change of the hour moves neither a day nor the end of the seventh PASSED
+
+AgendaTest > the first moment of the seventh day after is where it ends, whatever the zone PASSED
+
+AgendaTest > in the window of the page of the widgets it is laid out as on a pane, with the events that it has on the Home PASSED
+
+AgendaTest > with no calendar to read TalkBack says today, that, and what a touch tells PASSED
+
+AgendaTest > today is on the left only where a title of three words has room beside it PASSED
+
+AgendaTest > what goes on and what comes is listed by time, each under the day it begins on, and today has no row PASSED
+
+AgendaTest > one that is all day is on the date its calendar wrote, in Rome and in New York PASSED
+
+AgendaTest > what is read again and shows the same is not drawn again PASSED
+
+AgendaTest > a finger on a row opens its event, and anywhere else it is not on one PASSED
+
+AgendaTest > one that repeats is there each time, and an event that nobody named is said so PASSED
+
+AgendaTest > TalkBack reads today, then each event that is shown, with its day before the first of each PASSED
+
+AgendaTest > words are read from the right as the first of their letters that has a way of its own PASSED
+
+AgendaTest > the name of a day is nearer to its event than to the one over it PASSED
+
+AgendaTest > at most so many are kept, whatever the calendar has PASSED
+
+AgendaTest > where the calendar may not be read it is said under the sign as what plays says it, and in a line beside it PASSED
+
+AgendaTest > today's number is alone where its name would leave it small, and is written a little to the left PASSED
+
+AgendaTest > nothing of an event is written anywhere, nor goes to another app PASSED
+
+AgendaTest > where it may not be read it chooses as what plays does PASSED
+
+AgendaTest > at midnight tomorrow is today, and in another time zone the hours are those of there PASSED
+
+AgendaTest > where some of today's have no room it says how many, under the last or in its place PASSED
+
+AgendaTest > with no calendar to read it is said where nothing planned would be, and in a line in the middle of it PASSED
+
+AgendaTest > when it is goes with the hours under the day, and with the days for one that lasts more PASSED
+
+AgendaTest > where what to do has no room under the sign it has the place of the sign too, and never more than there is PASSED
+
+AgendaTest > on a pane it is laid out as it was drawn, on a glass of its own as far from its edge, and on the wallpaper larger PASSED
+
+AskTest > side by side the no is first, and both are on the right PASSED
+
+AskTest > where they have no room the one that isn't a no is on top, and the no under it, both as wide as the column PASSED
+
+BackdropTest > the whole picture is read when nothing says how large PASSED
+
+BackdropTest > the card of a theme reads its wallpaper a quarter as wide PASSED
+
+BackdropTest > a picture is never read smaller than what it has to cover PASSED
+
+BackdropTest > a wide picture is read by its shorter side PASSED
+
+BackupTest > what a published version saved comes back too, after the update or as it was PASSED
+
+BackupTest > a shortcut comes back where Android has it, and the others are counted apart from the apps PASSED
+
+BackupTest > an empty Home and nothing chosen is a copy too PASSED
+
+BackupTest > a file of a newer version is read when all of it is known, and says so when it is not PASSED
+
+BackupTest > a photo that is lost here is left out, and the rest is saved PASSED
+
+BackupTest > a copy that a published version made is put back whole PASSED
+
+BackupTest > an app that isn't here leaves its place to the others PASSED
+
+BackupTest > a Home that can't be drawn is put in order PASSED
+
+BackupTest > nothing else is in the file, such as how often each app is opened PASSED
+
+BackupTest > a folder comes back with its name and with the apps that are here PASSED
+
+BackupTest > something else is not a copy PASSED
+
+BackupTest > a copy with a measure and with shortcuts comes back with both PASSED
+
+BackupTest > a folder that can't be is put in order too PASSED
+
+BackupTest > with everything here the Home is put back as it was PASSED
+
+BackupTest > a copy made with a measure comes back with that measure PASSED
+
+BackupTest > the page it is put back from stays as it is, open or closed PASSED
+
+BackupTest > a Home with every ready-made widget comes back as it was PASSED
+
+BackupTest > a file with something wrong in it is refused, or says the same PASSED
+
+BackupTest > the apps of another profile stay in it, or come here when it isn't there PASSED
+
+BackupTest > the search engine written by hand goes in the copy with the rest PASSED
+
+BackupTest > a copy of another day is lost only to one that is whole PASSED
+
+BackupTest > everything comes back as it was PASSED
+
+BackupTest > a file that says nothing of the search is a copy all the same PASSED
+
+BackupTest > the apps of a profile that is the private space here never come back on the Home PASSED
+
+BackupTest > the photos go with the others, all or none PASSED
+
+BackupTest > it says how many of its apps are not here, with an icon or a widget PASSED
+
+BackupTest > another user of the phone finds their own apps PASSED
+
+BackupTest > half a file is no file PASSED
+
+BackupTest > nothing is written outside the folder PASSED
+
+BackupTest > a wallpaper that no hand can lay like that is laid as near as can be PASSED
+
+BadgeTest > on a picture it is all inside the icon, by its corner, and nothing is taken away for it PASSED
+
+BadgeTest > the sign of an action is beside it, whole, and as large as those of the other actions PASSED
+
+BadgeTest > on glass it stays inside the pane, with the room around it PASSED
+
+BadgeTest > it leaves the picture of the shortcut alone PASSED
+
+BadgeTest > the line around it is seen on a picture of its own colour PASSED
+
+BesideTest > what stays as it is behind a menu is where it is drawn, pixel by pixel PASSED
+
+BesideTest > when two choices are as good as each other it is on the side from which one reads PASSED
+
+BesideTest > in an open folder it covers all its columns, and is no narrower for them PASSED
+
+BesideTest > its sides are on the lines between the columns, with what it is of as near to its middle as can be PASSED
+
+BesideTest > where the menus missed what they were of by a little, they have its sides PASSED
+
+BesideTest > one that is too long for both sides is rather over the dock than over what was held PASSED
+
+BesideTest > the menu of a widget or a large folder has its sides, or begins at the one nearer to an edge of the screen PASSED
+
+BesideTest > of what is on a page it doesn't lie across the dock, and goes over what was held when there is no room PASSED
+
+BesideTest > wherever an icon is, on a collection, in the list or in the private space, its menu is with it PASSED
+
+BesideTest > of what is in the dock it is over it, 12 dp from its copy PASSED
+
+BesideTest > an app that the list has taken up behind its field stays as it is only where it is seen PASSED
+
+BesideTest > a menu that gets more rows stays on the side where it is PASSED
+
+BesideTest > the menu of an icon has it in its middle, or a side on its side, on a page, in the dock and in a folder PASSED
+
+BesideTest > one that would end right at the dock ends a little before it PASSED
+
+BesideTest > under an icon it begins 12 dp under its copy, and before the icons of the next row, however close they are PASSED
+
+BesideTest > what is seen of a tile ends with its name, and of a widget with its pane PASSED
+
+BesideTest > the menu of nothing, of a locked Home held where there is nothing, is on the columns wherever the finger is PASSED
+
+BinksTest > the Lightning offer is a whole BOLT12 offer PASSED
+
+BinksTest > the README gives the same, in English and in Italian PASSED
+
+BinksTest > they are the ones that were given, to the last letter PASSED
+
+BinksTest > the Bitcoin address is a whole native SegWit one PASSED
+
+BlankTest > a new widget has glass only where it is needed, and a file that says nothing of its ground still has it PASSED
+
+BuiltInThemesTest > every file is a theme that can be used PASSED
+
+BuiltInThemesTest > every wallpaper is there and is small PASSED
+
+BuiltInThemesTest > on the plane of every theme the text is read well and a flat button is seen PASSED
+
+BuiltInThemesTest > the rulers measure right PASSED
+
+BuiltInThemesTest > the plane of a dark theme is a night, and says so in its file where its glass is lighter PASSED
+
+BuiltInThemesTest > no two themes give the phone the same colour PASSED
+
+BuiltInThemesTest > the old icons try their pale plate first in a light theme, and their deep one in a dark one PASSED
+
+BuiltInThemesTest > the first colour for the phone is a strong one PASSED
+
+BuiltInThemesTest > a light theme does not give the phone the blue it already has PASSED
+
+BuiltInThemesTest > no id is taken twice PASSED
+
+CalendarStillTest > the wait ends once the changes stop, or when it is too long PASSED
+
+CalendarStillTest > a sync of thousands of rows is read a few times, and not at each of them PASSED
+
+CalendarStillTest > two seconds after the last change, and while it goes on every ten at the most PASSED
+
+CarSongsTest > an app that is not on has its row through myCar without the button that sends it the words, and one app goes to one service PASSED
+
+CarSongsTest > a search kept as it closes lets go of what myCar is still asked, and keeps what it said with its page PASSED
+
+CarSongsTest > an icon that myCar has not yet is asked for again after each wait, and no more once it has come PASSED
+
+CarSongsTest > each error of the door says what is true, and some ask hello again PASSED
+
+CarSongsTest > all the results are under the songs or in their place, once something came, and never after a stop or an off PASSED
+
+CarSongsTest > an address opens only with https, at a host of its service, and as nothing else PASSED
+
+CarSongsTest > what is kept of myCar is its services where it is ready, and of each five things, never its icon PASSED
+
+CarSongsTest > who brings here what it finds comes first, by what it can do and not by what it just said, then each by name PASSED
+
+CarSongsTest > what hello says of a service is whether it answers and its app, by a name that a package can have PASSED
+
+CarSongsTest > an answer of the door is only text and addresses of its service, cleaned, once each and ten at the most PASSED
+
+CarSongsTest > hello is asked at the first letter only where myCar answered for something, and ten minutes after the last time PASSED
+
+CarSongsTest > each service of myCar has one row, that of its app where it is on the phone, and never two PASSED
+
+ChaseTest > the light is pulled along with some slack PASSED
+
+ChaseTest > no time, time that goes back and time that is no number change nothing PASSED
+
+ChaseTest > a long frame ends where the short ones it stands for would have PASSED
+
+ChaseTest > a light that was stopped sets off again from where it was PASSED
+
+ChaseTest > it starts gently and is most of the way in a quarter of a second PASSED
+
+ChaseTest > a swing keeps its two numbers PASSED
+
+ChaseTest > the glass is drawn again only for a turn that can be seen PASSED
+
+ChaseTest > from rest it gets there without swinging past PASSED
+
+ChaseTest > a real turn is drawn at every frame, a slow sway a few times a second PASSED
+
+ChaseTest > behind a phone that keeps turning it trails by a sixth of a second PASSED
+
+ChaseTest > a target that moves while it is on its way is followed without a jump PASSED
+
+ChaseTest > a hand that trembles moves nothing, one that turns is followed PASSED
+
+ChaseTest > it rests when it is there and slow, and not before PASSED
+
+ChaseTest > the light turns round the screen as the phone does, and stays as bright PASSED
+
+ChaseTest > a light that is where it belongs stays there PASSED
+
+ChaseTest > a turn of the phone is over in a second, and then nothing runs PASSED
+
+ChaseTest > a phone lying still runs nothing PASSED
+
+ChaseTest > a phone held upright has the still light PASSED
+
+CoverTest > the theme on screen is known whatever its glass covers, and is taken for no other PASSED
+
+CoverTest > over a dark photo the glass of a light theme is a sheet of its colour PASSED
+
+CoverTest > the big clock is bare on the wallpapers it was drawn for, and has its pane further down PASSED
+
+CoverTest > photos, icons and inner glass ask for nothing, and what nobody can tell asks for the pane PASSED
+
+CoverTest > a photo as dark and as bright as that wallpaper leaves the theme as it was drawn too PASSED
+
+CoverTest > a lamp in a dark photo doesn't make it a bright one PASSED
+
+CoverTest > a glass that is read over all of a picture is read over any part of it PASSED
+
+CoverTest > over a light wallpaper there is hardly any dark behind the search, and under the glass of a theme as much as there can be PASSED
+
+CoverTest > a Home has a veil where the names of the apps are of the other side than the text, and where the glass of the theme is not read PASSED
+
+CoverTest > over any photo of the other side what is written is read on a pane of the colour of the text of any theme PASSED
+
+CoverTest > a theme that says nothing of its pages has a veil of the colour of its glass, or nearly black if its text isn't read on that PASSED
+
+CoverTest > where it isn't turned the veil has nothing of the theme's glass but its edge and its shadow, and the old icons keep their plates PASSED
+
+CoverTest > the darker a photo is under a light theme the thinner its veil, and the other way under a dark one PASSED
+
+CoverTest > the accent that a theme has for a turned Home is seen on its veil, whatever the photo, and is only of that Home PASSED
+
+CoverTest > the less dark a photo is, the less it takes for a light glass to stay glass PASSED
+
+CoverTest > colours that tell one thing from another stay, and each is to be read as it is PASSED
+
+CoverTest > a colour that can't be read on the glass alone doesn't make it a sheet PASSED
+
+CoverTest > what is drawn fainter is read less PASSED
+
+CoverTest > a photo lighter than a light glass asks nothing of it, nor one darker than a dark glass PASSED
+
+CoverTest > the rulers measure right PASSED
+
+CoverTest > over a picture that isn't the one of the theme its shadow is black, and no deeper than that of the light one PASSED
+
+CoverTest > where the user moved the slider the glass is as they want it PASSED
+
+CoverTest > on a turned Home small writing is read also right on a lamp, which is no part of how dark the photo is PASSED
+
+CoverTest > whatever is behind it, a glass that covers as much as the slider goes leaves more than half of the contrast PASSED
+
+CoverTest > a thin line on a photo is in one colour around all of a Home, the accent where that is seen, and the other only where that one is lost PASSED
+
+CoverTest > the accent stays on that veil where a sign in it is seen, and else has the colour of the names PASSED
+
+CoverTest > writing in the accent stays in the accent where it stands out as small text has to PASSED
+
+CoverTest > a part with a colour of its own keeps it where it is read, and takes that of the text where it isn't PASSED
+
+CoverTest > the names of a light Home have more light around them only if they are not read by themselves where the photo is darkest PASSED
+
+CoverTest > what is dark behind the search alone leaves its veil to be seen on more of a photo than the other black would PASSED
+
+CoverTest > a thin line on the pane of a widget is in the accent where that is seen, and else in the ink that is farther from it PASSED
+
+CoverTest > over a bright photo the glass of a dark theme is a sheet of its colour PASSED
+
+CoverTest > writing has to stand out by 4 and a half to 1, what is seen at a glance by 3 PASSED
+
+CoverTest > on a turned Home the glass of a theme is of the colour of its text, and what is on it of that of the names PASSED
+
+CoverTest > over a dark photo with a light in it a dark theme has a veil and no sheets, and over one with none its own glass PASSED
+
+CoverTest > and the less bright, the less it takes for a dark one PASSED
+
+CoverTest > on a dark Home as much of the line of a veil is seen all around in every theme, and on a light one what the theme says PASSED
+
+CoverTest > the pane that comes under a widget is the glass of the theme, or a sheet where that would not be read PASSED
+
+CoverTest > the text takes the colour of the names of the apps where it is read, and the other one only where that isn't PASSED
+
+CoverTest > the veil of a turned Home covers as little as it takes to read small writing on it, and never less than three tenths PASSED
+
+CoverTest > a theme with the wallpaper it was drawn with is as it was drawn PASSED
+
+CoverTest > writing in the accent is to be read in the colour of the text too, which it may have to take PASSED
+
+CoverTest > it is the glass that was drawn or a sheet, with nothing in between PASSED
+
+CoverTest > small writing has to stand out more than large writing and signs PASSED
+
+CoverTest > under one part a fiftieth of the wallpaper is left out at each end, and not a tenth PASSED
+
+CoverTest > and so does one in the place of the glass of the theme, which it covers no less than PASSED
+
+CoverTest > a wallpaper of myGlass made darker is like a photo PASSED
+
+CutTest > a cut like the last one tells nothing PASSED
+
+CutTest > the button of the search is a capsule all the way to its field, however high it gets PASSED
+
+CutTest > a glass with no shadow draws none, and nothing around the pane PASSED
+
+CutTest > after another cut only what differs is told PASSED
+
+CutTest > a pane drawn again and again is worked out once PASSED
+
+CutTest > a cut tells the shader what a pane would tell it at every draw, to the last bit PASSED
+
+CutTest > cuts that differ in anything are not equal PASSED
+
+CutTest > the numbers of a card and of a capsule PASSED
+
+CutTest > a pane in the list of the apps lets nothing sharp through, and is that of the theme in all the rest PASSED
+
+CutTest > a flat tile ends where the shader ends the pane it is there for PASSED
+
+CutTest > a sheet has a narrow edge, and the relief widens it up to the bevel of its pane PASSED
+
+CutTest > a pane on its way to another is each of the two at its end, to the last bit, and jumps nowhere between them PASSED
+
+CutTest > a pane to read on blurs all that is behind it and pushes none of its colours, whatever the theme PASSED
+
+DayLayoutTest > the days of a month are there or not whichever month it is PASSED
+
+DayLayoutTest > right on the wallpaper the month is right under the number, and on a pane on the bottom PASSED
+
+DayLayoutTest > what is behind its words is where they are, whatever the day PASSED
+
+DayLayoutTest > the name rests on the line of today in the events, and the month on that of the last line of what plays PASSED
+
+DayLayoutTest > the month and the year stay only where the number keeps two thirds of its size with them PASSED
+
+DayLayoutTest > in English it is the same, but for the line of two cells right on the wallpaper PASSED
+
+DayLayoutTest > the longest names are those of Wednesday and of September, in the weight that each is written in PASSED
+
+DayLayoutTest > Oggi in a grid of 4 by 6 PASSED
+
+DayLayoutTest > Mese has its days where they have room, and today where they don't PASSED
+
+DayLayoutTest > the columns of the days go from edge to edge, and their rows to the line of the bottom PASSED
+
+DayLayoutTest > Oggi in a grid of 5 by 7 and of 6 by 8 PASSED
+
+DayLayoutTest > nothing is smaller than it is read, nor goes out of the part PASSED
+
+DayLayoutTest > the words are those of the language of the phone PASSED
+
+DayLayoutTest > the days of a month are in their weeks, from the first day of the week of the phone PASSED
+
+DensityTest > none is drawn from a picture much larger than it, but for the smallest PASSED
+
+DensityTest > a picture is asked for at the least density where it is as large as it is drawn PASSED
+
+DensityTest > an old icon of the Home is asked for finer than the phone is, and a small one is not PASSED
+
+DotTest > a large folder has a dot on each small icon alone, and one for all those of its last place PASSED
+
+DotTest > it comes from nothing around the middle of its last half circle, bite and all PASSED
+
+DotTest > a round folder has it on its outline PASSED
+
+DotTest > it says up to 99, and then that there are more PASSED
+
+DotTest > on a closed folder the bite leaves the small icons whole PASSED
+
+DotTest > a shortcut counts only what carries its id, and a site of a browser nothing PASSED
+
+DotTest > a number is 17 dp high, a circle with one figure, and longer only to the left PASSED
+
+DotTest > it is 11 dp on an icon of 64, with a gap of 1,7 around it PASSED
+
+DotTest > the dot of a folder counts all its apps, and no more than a dot does PASSED
+
+DotTest > on a small icon it is a dot never smaller than 6 dp, with its gap as large PASSED
+
+DotTest > an app has the dot of its package in its profile, whatever screen its icon opens PASSED
+
+DotTest > on a closed folder a number would take a piece of the small icons, and so there it is a dot PASSED
+
+DotTest > its middle is on the diagonal, as far inside the outline of each shape as on the others PASSED
+
+DotsCountTest > a notification is as many as it says, at least one, and a dot never more than 999 PASSED
+
+DotsCountTest > it is not known that nobody wants them until both have said so, and one is enough to want them PASSED
+
+DotsCountTest > what counts is what Android's own Home counts, but never one that goes on PASSED
+
+DotsCountTest > a shortcut on the Home counts only the notifications that say they are of it PASSED
+
+DotsCountTest > with the dots alone what stays is how many there are, and never a key, nor a word of them PASSED
+
+DotsCountTest > what may not have a dot is not counted, and is counted again when Android lets it PASSED
+
+DotsCountTest > the dot of an app counts its notifications in its profile alone, and goes with them PASSED
+
+DotsCountTest > each keeps what it wants, and all is read again for one that comes PASSED
+
+DotsCountTest > the same text has the same print in a process, and another one in the next PASSED
+
+DotsCountTest > when Android stops bringing them nothing is counted, nor what one that has stopped brings PASSED
+
+DotsLineTest > a no is said here only on Android's page opened from here, and left without the access PASSED
+
+DotsLineTest > with the access it says only what Android does with its own dots PASSED
+
+DotsLineTest > with none chosen it says where the access is given, until it is PASSED
+
+DotsLineTest > a dot without the access has one line, and what to do about Android only after a no said here PASSED
+
+DownloadIconsTest > an icon is kept by the side of the plates of the theme, the same picture in all the themes of that side PASSED
+
+DownloadIconsTest > an icon is read as small as it can be, and still as large as it is drawn PASSED
+
+DownloadIconsTest > what is no picture, or a picture larger than any icon, is not read PASSED
+
+DownloadMarkTest > an app to download without its icon has the first letter of its name, without accents and in capitals PASSED
+
+DragTest > and what is left to tell in the end counts PASSED
+
+DragTest > taken away by Android it has no speed PASSED
+
+DragTest > it leaves with the speed of the finger PASSED
+
+DragTest > what is under the finger hears of a tap, and the list doesn't PASSED
+
+DragTest > another finger goes on where the first leaves it PASSED
+
+DragTest > a quick stroke is never quite straight, and is not for the page PASSED
+
+DragTest > a touch for something else is let by PASSED
+
+DragTest > so is one told only when the finger has left already PASSED
+
+DragTest > but keeps one that goes sideways PASSED
+
+DragTest > a tile in the finger's hands stays there, however far it goes PASSED
+
+DragTest > it goes with the finger from the moment when that means it, by as much as it moves PASSED
+
+DragTest > a flick as short as two events is quick all the same PASSED
+
+DragTest > a finger that stops before it leaves has no speed PASSED
+
+DragTest > nothing under it hears of a finger that moves the list, nor of the others PASSED
+
+DragTest > a whole stroke told at once is a stroke, with its speed PASSED
+
+DragTest > one that goes more sideways turns the page, and goes on turning it PASSED
+
+DragTest > over the open list only what the apps don't take is left for it PASSED
+
+DragTest > a page that is still turning doesn't keep a finger that goes up PASSED
+
+EditorTest > the clock keeps its date, the hour makes room, and what has no room goes into the top PASSED
+
+EditorTest > wherever the parts of a widget are, a new one that lays itself out goes on none of them PASSED
+
+EditorTest > saved, a widget asks for what plays and the events only where it brings them PASSED
+
+EditorTest > what plays, the events and the day take all of a widget that has nothing else PASSED
+
+EditorTest > the other parts come where they always did, whatever is there PASSED
+
+EditorTest > beside what there is they come under it, or on its right where it is one row high, and never over all of it PASSED
+
+EditorTest > the corners are shown as round as they are seen, and stay as a finger chose them PASSED
+
+EditorTest > in every ready widget a new part that lays itself out goes on none of the others PASSED
+
+EventLineTest > the ground is the ink as it is under a finger, over the glass PASSED
+
+EventLineTest > one that stands out already is as its calendar says, and one without a colour has the one it is given PASSED
+
+EventLineTest > on the glass of every theme and on a veil, light or dark, it stands out by 3 to 1, under a finger too PASSED
+
+EventWordsTest > under the title of a day the rows do not say it again PASSED
+
+EventWordsTest > the hours alone are written from the left also on a line laid out from the right, after the day as its words are, and nothing of that is read aloud PASSED
+
+EventWordsTest > why there is no calendar is the same with the name of the calendar app and without PASSED
+
+EventWordsTest > now, all day, on more days, and into the night PASSED
+
+EventWordsTest > the days and the months are in the language that the file of the texts says, and not in the first one of the phone PASSED
+
+EventWordsTest > one that repeats says how often before its place, or alone PASSED
+
+EventWordsTest > the day and the hours, in a card after a comma and in a row after a dot PASSED
+
+EventWordsTest > read aloud, the hours are from and to PASSED
+
+EventsBeforeTest > the first answer does not wait for what is further back, which comes once, and then all have it PASSED
+
+EventsBeforeTest > what is read from further back and what the year gives are never the same, and leave nothing between them PASSED
+
+EventsBeforeTest > of a row that does not repeat its time, of one that repeats and is over its last time, and none for one that never ends PASSED
+
+EventsBeforeTest > words that the year has none of wait for what is further back, and no other words do PASSED
+
+EventsBeforeTest > how long one that repeats lasts each time, as Android writes it PASSED
+
+EventsBeforeTest > what is over from further back is read with the year, at the same time, and where it can't be the year is all there is PASSED
+
+EventsPastTest > closed the row shows those over, open it names them, and under a card that is over the others PASSED
+
+EventsPastTest > what is open comes by when it begins, and what is over after it, the last first PASSED
+
+EventsPastTest > with one open, the card and the row of those over at the end, and open those over under it PASSED
+
+EventsPastTest > how long ago is said from a week on, in weeks, months of thirty days and years PASSED
+
+EventsPastTest > three open are all there, more are behind Mostra altri, and those over never among them PASSED
+
+EventsPastTest > each thing under the title has a key of its own, and the rows that open under the row come after it PASSED
+
+EventsPastTest > under the title of a day there is no row of those over, and the rows are as in every group PASSED
+
+EventsPastTest > with none open the last that was over is the card, and the row has the others PASSED
+
+EventsPastTest > one all day that ended yesterday is past, says yesterday, and no more PASSED
+
+EventsPastTest > of one that repeats, the next time among those open, and only the last one among those over PASSED
+
+EventsPastTest > open, five of those over, then all of them, fifty more at a time PASSED
+
+EventsPastTest > the words of an event find those open first, at most so many, and then all those over PASSED
+
+EventsTest > where there is no calendar to read the app named is the one that Android opens for a new event, or the only one PASSED
+
+EventsTest > the search shows what goes on and what comes, by time, then what is over, the last first PASSED
+
+EventsTest > what is shown changes as the next one begins or ends, or at midnight PASSED
+
+EventsTest > on a day those all day come first, then by the hour, and of two at the same hour the shorter PASSED
+
+EventsTest > how often one repeats is said where its rule says it plainly PASSED
+
+EventsTest > when it is goes with the hours, or with the days, as it is at the moment PASSED
+
+EventsTest > one that is all day is on the date its calendar wrote, in Rome and in New York PASSED
+
+EventsTest > the change of the hour moves neither a day nor the next midnight PASSED
+
+EventsTest > an evening that goes on into the night is of the day it begins on, and one on more days of each of them PASSED
+
+EventsTest > what is asked of Android has a day more on each side, and what is shown is what there is on the clock of the phone PASSED
+
+EventsTest > a day is today, tomorrow or yesterday, its name up to six days away, and else its date, with the year past six months PASSED
+
+EventsTest > whatever the event and the zone, its days and its moments agree PASSED
+
+EventsTest > what was cancelled or said no to does not count PASSED
+
+EventsTest > one that repeats is there once, the time that goes on or comes next, or else the last one PASSED
+
+EventsTest > one of more days is on each of them, and what ends at midnight ends the day before PASSED
+
+EventsTest > with nothing read the calendars are counted, and with none there is no calendar to read PASSED
+
+ExtentTest > a row that went out of the pane can't be touched PASSED
+
+ExtentTest > of a row that the pane cuts, its menu has a hole only as large as what the pane shows PASSED
+
+ExtentTest > rows that go on fade out there, along no more than what is out of sight PASSED
+
+ExtentTest > the pane is as high as its rows PASSED
+
+ExtentTest > with no rows there is no pane, and the apps are the last thing there is PASSED
+
+ExtentTest > where there is little room some of it is behind the keyboard PASSED
+
+ExtentTest > on a pane that is as low as it can be a third of it is still all there PASSED
+
+ExtentTest > while its rows scroll it stays as it is PASSED
+
+ExtentTest > it goes no farther than there is room for PASSED
+
+FaceTintTest > on the veil of a Home over a photo the disc is worked out on that veil as it is seen, and not on its colour alone PASSED
+
+FaceTintTest > the letters of a face stand out from its disc, on a light pane and on a dark one PASSED
+
+FaceTintTest > everybody has a colour of their own, always the same and never grey PASSED
+
+FaceTintTest > who writes without being in the address book has the colour of their number, however a message writes it PASSED
+
+FirstHomeTest > on a phone the card has the middle of the Home, from side to side PASSED
+
+FirstHomeTest > its widgets are where the Home has them, as small as the card PASSED
+
+FirstHomeTest > of the wallpaper a card needs what it shows and what is behind the widgets, and no more PASSED
+
+FirstHomeTest > on a wider screen it has all its height, and the middle of it across PASSED
+
+FirstHomeTest > what a card draws of them is in the widgets that a Home begins with PASSED
+
+FirstRunTest > closed or not, they are the same after a restart PASSED
+
+FirstRunTest > what is put on the Home before the apps are read stays there PASSED
+
+FirstRunTest > the first Home is made once, whoever asks PASSED
+
+FirstRunTest > the welcome is in every Home until it is closed in one PASSED
+
+FirstRunTest > who has settings from before never sees it PASSED
+
+FirstRunTest > with what each version saved there is no welcome, and nothing changes PASSED
+
+FirstRunTest > a Home that is lost begins again, with the welcome PASSED
+
+FirstRunTest > who updates keeps the theme of before on a light phone PASSED
+
+FirstRunTest > a light phone begins with the light theme, and a dark one with the dark PASSED
+
+FitTest > with their names the icons of the dock have a higher dock PASSED
+
+FitTest > a size chosen in a Home that had room for it is here the largest there is, and the dock doesn't grow for it PASSED
+
+FitTest > without a choice everything is where it always was PASSED
+
+FitTest > a Home that was not seen yet has about the cells of its measure PASSED
+
+FitTest > a dock with more places than a page has columns has narrower places, and never wider ones PASSED
+
+FitTest > never so large that two of them touch, or that one is over a name PASSED
+
+FitTest > the icons are from seven to thirteen tenths of that PASSED
+
+FitTest > the names grow with the letters of the phone, but not until they are all cut PASSED
+
+FitTest > the size of the icons is chosen up to where it still changes them PASSED
+
+FitTest > no icon is larger than the largest there is PASSED
+
+FocusTest > nor behind another window PASSED
+
+FocusTest > what is under the field is seen once that is nearly there PASSED
+
+FocusTest > its word is one, that goes from the place it has on the button to the one in the field while the Home goes PASSED
+
+FocusTest > sent away while it was still coming, it has gone PASSED
+
+FocusTest > one that is not known goes as any other PASSED
+
+FocusTest > one that has not come yet has not gone PASSED
+
+FocusTest > where one reads from the right the two stay each at its own end of the glass PASSED
+
+FocusTest > what is the same turns into the other, and of two different things only one is seen PASSED
+
+FocusTest > nor has one that was asked for and never came PASSED
+
+FocusTest > at its two ends the search is its button and its field, and it goes past neither PASSED
+
+FocusTest > a touch among the things that are there, or a little under them, does nothing PASSED
+
+FocusTest > on its way it only gets wider and higher, early and then softly, and never more than the field PASSED
+
+FocusTest > what follows the word in the field comes where the glass has room for some of it PASSED
+
+FocusTest > another keyboard, not as high, is still one PASSED
+
+FocusTest > farther down it closes, and what is written is not thrown away by the first touch PASSED
+
+FocusTest > a keyboard that goes away is told of once PASSED
+
+FocusTest > the sign at the end of the field goes with that end of the glass, and comes when there is room for it PASSED
+
+FocusTest > it is not told of who has taken the caret away before PASSED
+
+FocusTest > the lens is one and has a size of its own, also where the letters have another PASSED
+
+FocusTest > nor when the other was chosen in a window of Android PASSED
+
+FocusTest > a gesture that begins and is taken back leaves it there PASSED
+
+FocusTest > the first one away for another to come has not gone PASSED
+
+FocusTest > the second touch of two is not for what has come under it PASSED
+
+FocusTest > nor if this one goes down as they always do PASSED
+
+FocusTest > a finger that pulls the field down has it point by point PASSED
+
+FolderTest > what can't go in changes nothing PASSED
+
+FolderTest > a folder taken apart leaves its apps from its place on PASSED
+
+FolderTest > a folder has one of its two sizes, whatever is in the file PASSED
+
+FolderTest > an app taken out of a folder goes as near to it as there is room PASSED
+
+FolderTest > an app put on another makes a folder of the two, in its place PASSED
+
+FolderTest > an app put on a folder goes in after the others, and once PASSED
+
+FolderTest > every app of the Home is told, wherever it is PASSED
+
+FolderTest > a folder can be large, and what it comes to cover makes room PASSED
+
+FolderTest > whatever is done with folders, no app is lost and none is there twice PASSED
+
+FolderTest > a name that is pasted is cut where it is too long, and is on one line PASSED
+
+FolderTest > what a full page has no room for is on another one, and the Home is told which PASSED
+
+FolderTest > a folder left with one app is that app, in the same place, and with none it isn't there PASSED
+
+FolderTest > an app takes its place among those that are seen, and the others don't count PASSED
+
+FolderTest > the apps of a folder change places in it PASSED
+
+FolderTest > a folder has the name that the user writes, until they take it away PASSED
+
+FolderTest > a folder is called after what all its apps are for PASSED
+
+FolderTest > an app of the dock put on a page is another tile than the one it was PASSED
+
+FolderTest > an app is followed into a folder, and in it is there once PASSED
+
+FolderTest > an app goes out of a folder to wherever it is put PASSED
+
+FolderTest > a folder can be in the dock, be made there and leave it PASSED
+
+GatheringsTest > the categories of F-Droid are found however they are written PASSED
+
+GatheringsTest > most used and new come first, then the others by how much they are opened, and the rest at the end PASSED
+
+GatheringsTest > in a collection the apps opened more come first, and the others as the list has them PASSED
+
+GatheringsTest > collections opened as much are in the order of the table PASSED
+
+GatheringsTest > a collection of a kind with one app alone is in the others, with them as much opened as it is PASSED
+
+GatheringsTest > an index without room for all its letters has one every two PASSED
+
+GatheringsTest > an app is in the first collection of the table that takes it, the games before all PASSED
+
+GatheringsTest > most used has four apps at the most, and none without any opened PASSED
+
+GatheringsTest > an app is new for thirty days after it was installed, and one that came with the phone never is PASSED
+
+GatheringsTest > every app is in one collection between the calls and the others, whatever it is PASSED
+
+GatheringsTest > an app is under the first letter of its name, without its accent, and one of no letter at the end PASSED
+
+GlyphsTest > a sign beside a word grows with the letters of the phone, but not as far, and never gets smaller than it was drawn PASSED
+
+GrowthTest > a menu that comes in the place of another has the slab and the copy where they were PASSED
+
+GrowthTest > with no animations everything is there at once, and gone at once PASSED
+
+GrowthTest > going the copy is back to the size of what is under it to the last bit, and only then is it over PASSED
+
+GrowthTest > with TalkBack, that holds nothing, it grows from its own size and goes back to it PASSED
+
+GrowthTest > the copy grows from where the finger left it, a little past what is carried, and stays there PASSED
+
+GrowthTest > what goes into the fingers takes the menu and the slab away at once PASSED
+
+GrowthTest > with nothing lifted, the menu and the slab only fade PASSED
+
+GrowthTest > a way out while it comes turns everything around where it is PASSED
+
+GuestTest > a header on nothing is lost, whatever the ground of the rows under it PASSED
+
+GuestTest > the corners of a picture are those of the ground in it PASSED
+
+GuestTest > a resized widget stays where it is and makes room PASSED
+
+GuestTest > a picture with a ground of its own is lost nowhere, and neither is an empty one PASSED
+
+GuestTest > a widget is lost when Android has its id for nothing, or for another app PASSED
+
+GuestTest > a pane that is there stays, though in the room inside it the widget is fuller PASSED
+
+GuestTest > white lines are lost on a light wallpaper, and black ones on a dark one PASSED
+
+GuestTest > a widget that Android no longer has keeps its place and waits PASSED
+
+GuestTest > the Home knows the ids on it PASSED
+
+GuestTest > one that can be as low as anyone likes goes down to a cell PASSED
+
+GuestTest > an id that Android has for another app is lost only by the tile that is wrong about it PASSED
+
+GuestTest > the pane of a widget lost in part is the one that shows that part PASSED
+
+GuestTest > the size it has on the Home is always one of those it can have PASSED
+
+GuestTest > the menu adds the pane or takes it away, and what the Home would do is left to the Home PASSED
+
+GuestTest > white lines get the darker of the two colours of a theme, and black ones the lighter PASSED
+
+GuestTest > a widget put back takes the new id PASSED
+
+GuestTest > on a turned Home a pane put by hand is the veil that all that is glass there is PASSED
+
+GuestTest > the cells it asks for are taken when it asks for both and they fit PASSED
+
+GuestTest > a limit on the wrong side of its first size is not a limit PASSED
+
+GuestTest > it is the writing that has to be read, whatever the icon beside it PASSED
+
+GuestTest > resizing is offered only where there is another size to give PASSED
+
+GuestTest > a header in capitals from side to side is written, and is not a ground PASSED
+
+GuestTest > the Home is read as it was written before there were widgets of other apps PASSED
+
+GuestTest > a widget is read as it was written before it could have a pane, and the choice as it is written now PASSED
+
+GuestTest > the ids that nothing uses are given back PASSED
+
+GuestTest > a widget of another app is read as it was written PASSED
+
+GuestTest > a pane hides more of the wallpaper than the others only where the widget would be lost PASSED
+
+GuestTest > the shadow around white lines doesn't make them dark, and a white veil is still white PASSED
+
+GuestTest > no two tiles show the same widget of Android PASSED
+
+GuestTest > a widget whose id can't be read waits to be put back, and one without its app is lost alone PASSED
+
+GuestTest > on every theme the pane makes a widget seen that was lost, on any wallpaper PASSED
+
+GuestTest > it has room for what it shows PASSED
+
+GuestTest > a widget takes the cells that its smallest size needs PASSED
+
+GuestTest > under white lines a pane covers no more than it takes to read them on the whitest wallpaper PASSED
+
+GuestTest > it is resized only the ways it says, and within what it says PASSED
+
+GuestTest > the pane is chosen for one widget, and stays with it PASSED
+
+GuestTest > the pane that has come for a header stays when there is less of its lines to see PASSED
+
+GuestTest > a provider is written as an app is PASSED
+
+GuestTest > a widget that is a card by itself goes as far as its pane does, whatever it leaves empty PASSED
+
+GuestTest > rows that begin halfway through a row of points take nothing from the header over them PASSED
+
+GuestTest > after a long quiet a widget that changes twice in a row is seen as it is in the end PASSED
+
+GuestTest > a waiting widget goes away with its app, and its page with it PASSED
+
+GuestTest > in the list too a header on nothing is enough to be lost, on a page as light as it is PASSED
+
+GuestTest > where a ground ends there is nothing to read PASSED
+
+GuestTest > a widget of another app is not an app that went away PASSED
+
+GuestTest > a widget doesn't go from the edge of its pane to 8 dp in from it, and back PASSED
+
+GuestTest > while Android may still say of it, a widget is not lost PASSED
+
+GuestTest > a widget with a ground of its own is lost on no wallpaper, and neither is one in a colour or an empty one PASSED
+
+GuestTest > a widget is looked at often while it is new, and then seldom PASSED
+
+GuestTest > a white header over a few dark rows is white, though the ends of the rows are most of its outlines PASSED
+
+GuestTest > a widget that looks another way each time its pane comes or goes does not make it blink PASSED
+
+GuestTest > the menu speaks of a pane where it is of use, and wherever there is one or somebody has chosen PASSED
+
+GuestTest > one of a single cell is as round as the torch beside it, and a larger one as any other pane PASSED
+
+GuestTest > a picture drawn in white is lost on a light panel, and one drawn in black on a dark one PASSED
+
+GuestTest > a pane put by hand behind a widget that is seen as it is is the theme's PASSED
+
+HalfTest > the theme that is on is the one of the half that is shown, and the phone has its own PASSED
+
+HalfTest > with nothing chosen the page is in the half of the day that the phone is in PASSED
+
+HalfTest > made again by Android, it has the half that it showed PASSED
+
+HalfTest > it shows the other half while it is open PASSED
+
+HalfTest > the welcome of the first time has the half of the phone PASSED
+
+HalfTest > it is forgotten once nothing of Aspetto is open, or the phone is no longer followed PASSED
+
+HalfTest > with the half of the phone on the screen there is nothing to keep PASSED
+
+HalfTest > Licenze and Misure, its pages, wear the half that it shows, and it has it again when it is back from them PASSED
+
+HalfTest > with one theme for all the day there is no half to show PASSED
+
+HalfTest > while the other half is shown the wallpaper of the phone's own is kept ready PASSED
+
+HalfTest > closed, or with another page in its place, it is the half of the phone again PASSED
+
+HoleCornersTest > theyAreSmall PASSED
+
+HoleCornersTest > withThePaneTheyCoverTheHoleOnce PASSED
+
+HoleCornersTest > eachIsInItsCorner PASSED
+
+HomeLayoutTest > what is under a dropped widget moves to the closest cells PASSED
+
+HomeLayoutTest > an edited widget has the cells it had, whatever its file says, and nothing around it moves PASSED
+
+HomeLayoutTest > a ground chosen in the editor counts more than what the menu was told before PASSED
+
+HomeLayoutTest > an app that changes its icon stays where it is PASSED
+
+HomeLayoutTest > glass that the menu took away comes back when the editor sees to it, and not when only what is on it changes PASSED
+
+HomeLayoutTest > the dock holds four PASSED
+
+HomeLayoutTest > whatever is dropped wherever, no two tiles share a cell PASSED
+
+HomeLayoutTest > an app with more than one icon keeps them apart PASSED
+
+HomeLayoutTest > an app is followed only within its package and its profile PASSED
+
+HomeLayoutTest > a page left empty closes PASSED
+
+HomeLayoutTest > two apps swap PASSED
+
+HomeLayoutTest > a full page goes on to the next one PASSED
+
+HomeShapeTest > a file says nothing of the measure the Home always had, and another one comes back from it PASSED
+
+HomeShapeTest > another page for the Home button takes nothing from what comes back PASSED
+
+HomeShapeTest > two that come out of the dock together are two tiles PASSED
+
+HomeShapeTest > a widget wider than the page is as wide as the page, and comes back as it was PASSED
+
+HomeShapeTest > a measure that there isn't is the nearest that there is PASSED
+
+HomeShapeTest > the Home button opens the page that was chosen, while it is there PASSED
