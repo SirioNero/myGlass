@@ -71,8 +71,6 @@ import io.github.sirionero.myglass.search.stuck
 import io.github.sirionero.myglass.search.turns
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 
 /** The sources that can be turned off, in the order the results have them. */
 private val switches = listOf(
@@ -282,7 +280,7 @@ private fun NotesBlock(search: Search, sources: Sources, sight: Boolean) {
     val apps by notes.apps.collectAsStateWithLifecycle()
     val lists by notes.lists.collectAsStateWithLifecycle()
     // Of what the house says, only what it says of notes: the rest changes all the time.
-    val said by remember(search) { search.house.now.map { it.notes }.distinctUntilChanged() }.collectAsStateWithLifecycle(search.house.now.value.notes)
+    val said by notes.said.collectAsStateWithLifecycle()
     val name = search.keeper.label
     val house = noteHouse(sources.house, said, lists)
     val place = placeOf(chosen, granted, apps)

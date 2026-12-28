@@ -198,8 +198,11 @@ internal class NoteDoor(
     /** What the source of the lists says of itself, for the row of a note. */
     val gate: StateFlow<Gate> = house.now.map(::gateOf).distinctUntilChanged().stateIn(screen, SharingStarted.Eagerly, Gate())
 
+    /** What the source of the house has said of notes: nothing yet, that it has none, that they are off there, or on. */
+    val said: StateFlow<Notes?> = house.now.map { it.notes }.distinctUntilChanged().stateIn(screen, SharingStarted.Eagerly, house.now.value.notes)
+
     /** Whether there is somewhere to choose for notes now: see [choosable]. */
-    val offers: StateFlow<Boolean> = combine(found, line, house.now.map { it.notes }.distinctUntilChanged()) { apps, line, notes ->
+    val offers: StateFlow<Boolean> = combine(found, line, said) { apps, line, notes ->
         choosable(apps?.size ?: 0, noteHouse(line, notes, null))
     }.distinctUntilChanged().stateIn(screen, SharingStarted.Eagerly, false)
 
