@@ -257,8 +257,11 @@ private const val READING = 500L
  */
 private const val ALLOWED = 3_000L
 
-/** How long the slow sources are waited for: whether all of them have [read] their long lists, and if not whether one was just [allowed]. */
-fun patience(read: Boolean, allowed: Boolean): Long = if (read) PATIENCE else if (allowed) ALLOWED else READING
+/**
+ * How long the slow sources are waited for: whether all of them have [read] their long lists, and if not whether one was just [allowed];
+ * and as long as for that where the words are for the [house] and its source has still to be woken («accendi la luce», «dov'è Anna»).
+ */
+fun patience(read: Boolean, allowed: Boolean, house: Boolean = false): Long = if (house) ALLOWED else if (read) PATIENCE else if (allowed) ALLOWED else READING
 
 /**
  * Asks the slow sources all at once, and shows what they found together with the [last] rows, which are always

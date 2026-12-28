@@ -191,14 +191,14 @@ fun SearchResults(
     LaunchedEffect(typed, apps, on, ready, jotTo) {
         // The places that somebody has just allowed with these words already there.
         val more = if (tail.of == typed) on - tail.on else emptySet()
-        val patience = patience(read = search.hasRead(on, typed), allowed = !search.hasRead(more, typed))
+        val patience = patience(read = search.hasRead(on, typed), allowed = !search.hasRead(more, typed), house = Group.House in on && search.waitsForHouse(errand))
         var whole = false
         val made = last.mapTo(HashSet()) { it.group }
         fun found(all: Answers<Found>) {
             tail = Tail(typed, on, all, whole, made)
         }
         gather(
-            search.slow(typed, on, patience, errand), last, patience, search.aside(typed, on),
+            search.slow(typed, on, patience, errand), last, patience, search.aside(typed, on, errand),
             // The page that says where to look covers the rows, and what is turned on there may take longer to come.
             seen = { !searching.options },
             all = {
