@@ -388,6 +388,8 @@ class SearchListsTest {
         assertEquals(listOf("Events[e] Web[w]"), shown(patience(read = false, allowed = true)))
         assertEquals(listOf("Web[w]", "Web[w] Events[e]"), shown(patience(read = false, allowed = false)))
         assertTrue("with every list there a letter waits less than with one to read", patience(read = true, allowed = false) < patience(read = false, allowed = false))
+        // «accendi la luce», with the house still to be woken: as long as for a place just allowed, whatever else is read.
+        for (read in listOf(true, false)) assertEquals(patience(read = false, allowed = true), patience(read = read, allowed = false, house = true))
     }
 
     private fun Piece<String>.said() = when (this) {

@@ -126,6 +126,13 @@ class WrittenTest {
         assertEquals("sveglia | 2027-01-15 07:00", writtenLine("sveglia alle 7"))
         assertEquals("flight | 2027-01-15 05:00", writtenLine("flight at 5"))
         assertEquals("alarm | 2027-01-15 06:00", writtenLine("alarm at 6"))
+        // So do all the words of an alarm, as «sveglia» does.
+        assertEquals("svegliami | 2027-01-15 06:00", writtenLine("svegliami alle 6"))
+        assertEquals("svegliarmi | 2027-01-15 05:00", writtenLine("svegliarmi alle 5"))
+        assertEquals("svegliaci | 2027-01-15 06:30", writtenLine("svegliaci alle 6:30"))
+        assertEquals("sveglie | 2027-01-15 06:00", writtenLine("sveglie alle 6"))
+        assertEquals("wake me up | 2027-01-15 06:00", writtenLine("wake me up at 6"))
+        assertEquals("alarms | 2027-01-15 05:00", writtenLine("alarms at 5"))
         assertEquals("aereo per Napoli | 2027-04-02 06:50", writtenLine("aereo per Napoli il 2 aprile alle 6:50"))
         assertEquals("aereo | 2027-01-15 06:00", writtenLine("aereo domani alle 6"))
         assertEquals("aereo per Londra | 2027-01-15 05:40", writtenLine("aereo per Londra alle 5:40"))

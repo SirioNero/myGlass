@@ -1,5 +1,7 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.search.ClockApp
+import io.github.sirionero.myglass.search.Errand
 import io.github.sirionero.myglass.search.Filed
 import io.github.sirionero.myglass.search.Folder
 import io.github.sirionero.myglass.search.Found
@@ -72,6 +74,17 @@ class SearchGoTest {
         val people = Section(Group.People, listOf(Found.Call("123456")))
         assertEquals("call", goes(files, web, music, people))
         assertEquals("sum", firstOf(listOf(Section(Group.Sums, listOf(Found.Sum("1+1", "2", "2")))), listOf(music, web), all = true) { it.byGo }?.id)
+    }
+
+    @Test
+    fun `with a timer or an alarm at the top Go opens nothing, not even what is under it, as only a finger sets a clock`() {
+        val clock = ClockApp("org.clock", "org.clock.Set", "Clock", may = true)
+        val people = Section(Group.People, listOf(Found.Call("123456")))
+        for (errand in listOf(Errand.Timer(600), Errand.Alarm(java.time.LocalDate.of(2026, 12, 29), java.time.LocalTime.of(7, 0)))) {
+            val card = Section(Group.Clock, listOf(Found.Clock(errand, clock)))
+            assertEquals("$errand", null, firstOf(listOf(card), listOf(people, web), all = true) { it.byGo }?.id)
+            assertEquals("$errand", false, Found.Clock(errand, clock).byGo)
+        }
     }
 
     @Test
