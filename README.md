@@ -29,7 +29,7 @@ songs, text messages and notifications, the things of your house, apps to downlo
 sums and settings come with the letter itself; the rest right after.
 
 <p align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/search-en-still.webp"><img src="docs/screenshots/search-en.webp" width="400" alt="Six searches one after the other: cal finds an app, a contact and two files; kitchen brings that room of the house; tomorrow brings tomorrow's events; pier finds two messages; 3.5 km in miles gives 2.1748 mi; headphones finds the Bluetooth page"></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/search-en-still.webp"><img src="docs/screenshots/search-en.webp" width="400" alt="Six searches one after the other: cal finds two apps, a contact and two files; kitchen brings that room of the house; tomorrow brings tomorrow's events; pier finds two messages; 3.5 km in miles gives 2.1748 mi; headphones finds the Bluetooth page"></picture>
 </p>
 
 <p align="center"><i>Six searches, as they come on the phone. Names and data are invented.</i></p>
