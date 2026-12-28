@@ -137,8 +137,9 @@
   il titolo ci sono 26 dp e fra la riga e la scheda 24, come nel bozzetto: il titolo sta vicino a quello che presenta. Il
   tasto è largo quanto la scheda e dice «Usa myGlass come Home», «Usa come Home» dove non ci sta (`pillWide`), «Comincia» se
   myGlass è già la Home, e allora al posto di «Non ora» c'è il vuoto. Con le lettere più grandi di Android nemmeno «Usa come
-  Home» ci sta in una scheda: allora il tasto è largo quanto le parole, fino ai lati della pagina (`homeButton`), perché un
-  tasto che dice «Usa…» non dice cosa fa. Il tema cambia quando una scheda si posa in mezzo, come lo sceglie Aspetto
+  Home» ci sta in una scheda, né «Comincia» (163 dp, dove la scheda ne ha 135): allora il tasto è largo quanto le parole, fino
+  ai lati della pagina (`buttonWide`, che usa anche `homeButton`), perché un tasto che dice «Usa…» o «Comin…» non dice cosa
+  fa. Il tema cambia quando una scheda si posa in mezzo, come lo sceglie Aspetto
   (`theme`, o `day` e `night` per chi segue il telefono), e la pagina si dissolve nel nuovo in 220 ms: il piano, le scritte e
   i fili delle schede, letti mentre si disegnano. Aspetto una dissolvenza sua non ce l'ha: il tasto pieno e le barre di
   Android cambiano subito. I colori del telefono no: il benvenuto ha la sua copia di `HoldColours`. Per TalkBack: il titolo

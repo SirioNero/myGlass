@@ -24,7 +24,8 @@
   release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
   - `themes`: il benvenuto della prima volta, con myGlass già Home (`first-run.png`); poi con un'altra Home, nei suoi tre
     temi col telefono chiaro e con quello scuro, coi caratteri e lo schermo più grandi che ci siano, in cima e in fondo, su
-    uno schermo di 360×640, e di nuovo con myGlass Home e mentre se ne va, venti volte più lento (`welcome-*.png`; in
+    uno schermo di 360×640, e di nuovo con myGlass Home, anche coi caratteri e lo schermo più grandi, dove «Comincia» è più
+    largo della scheda (`welcome-home-large`), e mentre se ne va, venti volte più lento (`welcome-*.png`; in
     `memory.txt` col benvenuto e dopo); la Home di ogni tema e, di quelli dopo i primi tre, elenco, ricerca (di Carta è
     in `library`) e Aspetto con la riga dei temi.
   - `library`: l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, la pagina
