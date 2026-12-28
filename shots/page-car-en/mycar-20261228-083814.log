@@ -1,0 +1,31 @@
+08:38:14.300 I APP   log file: /storage/emulated/0/Android/data/io.github.sirionero.mycar.dev/files/mycar-20261228-083814.log (process 3383)
+08:38:15.232 I APP   projecting 1920x720 @ 240dpi
+08:38:15.233 I APP   preview: displayId=2
+08:38:16.335 I APP   plancia: connected to Home Assistant 2026.12.3
+08:38:17.709 I APP   prefetch done in 2241ms
+08:38:18.814 E APP   preview: no frame yet for step 0
+08:38:20.948 I APP   assistant: speech engine com.google.android.tts (Speech Services by Google; installed: com.google.android.tts), voice en-US-language - en_US: available (1)
+08:38:21.945 I APP   weather: loaded
+08:38:22.049 I APP   weather: loaded
+08:38:22.660 I APP   plancia: opening the dashboard at http://10.0.2.2:8123/dashboard-home
+08:38:23.249 I APP   preview: wrote preview-0.png
+08:38:25.617 I APP   preview: wrote preview-1.png
+08:38:29.773 I APP   preview: wrote preview-2.png
+08:38:29.786 W APP   plancia: page: Found a 'popover' attribute. If you are testing the popover API, you must enable Experimental Web Platform Features. If not, note that custom attributes must start with 'data-': https://html.spec.whatwg.org/multipage/dom.html#custom-data-attribute. This usage will *likely cause site breakage* when the popover API ships: https://chromestatus.com/feature/5463833265045504.
+08:38:30.184 I APP   plancia: the page in sight (1 place(s))
+08:38:32.317 I APP   preview: wrote preview-3.png
+08:38:32.320 W APP   plancia: page: Found a 'popover' attribute. If you are testing the popover API, you must enable Experimental Web Platform Features. If not, note that custom attributes must start with 'data-': https://html.spec.whatwg.org/multipage/dom.html#custom-data-attribute. This usage will *likely cause site breakage* when the popover API ships: https://chromestatus.com/feature/5463833265045504.
+08:38:32.321 W APP   plancia: page: Found a 'popover' attribute. If you are testing the popover API, you must enable Experimental Web Platform Features. If not, note that custom attributes must start with 'data-': https://html.spec.whatwg.org/multipage/dom.html#custom-data-attribute. This usage will *likely cause site breakage* when the popover API ships: https://chromestatus.com/feature/5463833265045504.
+08:38:32.321 W APP   plancia: page: Found a 'popover' attribute. If you are testing the popover API, you must enable Experimental Web Platform Features. If not, note that custom attributes must start with 'data-': https://html.spec.whatwg.org/multipage/dom.html#custom-data-attribute. This usage will *likely cause site breakage* when the popover API ships: https://chromestatus.com/feature/5463833265045504.
+08:38:32.322 W APP   plancia: page: Found a 'popover' attribute. If you are testing the popover API, you must enable Experimental Web Platform Features. If not, note that custom attributes must start with 'data-': https://html.spec.whatwg.org/multipage/dom.html#custom-data-attribute. This usage will *likely cause site breakage* when the popover API ships: https://chromestatus.com/feature/5463833265045504.
+08:38:32.328 W APP   plancia: page: Found a 'popover' attribute. If you are testing the popover API, you must enable Experimental Web Platform Features. If not, note that custom attributes must start with 'data-': https://html.spec.whatwg.org/multipage/dom.html#custom-data-attribute. This usage will *likely cause site breakage* when the popover API ships: https://chromestatus.com/feature/5463833265045504.
+08:38:33.730 I APP   preview: wrote preview-4.png
+08:38:35.395 I APP   preview: wrote preview-5.png
+08:38:37.917 I APP   preview: wrote preview-6.png
+08:38:40.408 I APP   preview: wrote preview-7.png
+08:38:42.906 I APP   preview: wrote preview-8.png
+08:38:45.376 I APP   preview: wrote preview-9.png
+08:38:47.889 I APP   preview: wrote preview-10.png
+08:38:50.411 I APP   preview: wrote preview-11.png
+08:38:52.932 I APP   preview: wrote preview-12.png
+08:38:55.445 I APP   preview: wrote preview-13.png

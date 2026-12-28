@@ -1,0 +1,32 @@
+--------- beginning of main
+12-28 08:38:14.297  3383  3383 I myCar   : log file: /storage/emulated/0/Android/data/io.github.sirionero.mycar.dev/files/mycar-20261228-083814.log (process 3383)
+12-28 08:38:15.232  3383  3383 I myCar   : projecting 1920x720 @ 240dpi
+12-28 08:38:15.233  3383  3383 I myCar   : preview: displayId=2
+12-28 08:38:16.329  3383  3549 I myCar   : plancia: connected to Home Assistant 2026.12.3
+12-28 08:38:17.707  3383  3636 I myCar   : prefetch done in 2241ms
+12-28 08:38:18.812  3383  3383 E myCar   : preview: no frame yet for step 0
+12-28 08:38:20.945  3383  3383 I myCar   : assistant: speech engine com.google.android.tts (Speech Services by Google; installed: com.google.android.tts), voice en-US-language - en_US: available (1)
+12-28 08:38:21.945  3383  3725 I myCar   : weather: loaded
+12-28 08:38:22.049  3383  3725 I myCar   : weather: loaded
+12-28 08:38:22.659  3383  3383 I myCar   : plancia: opening the dashboard at http://10.0.2.2:8123/dashboard-home
+12-28 08:38:23.244  3383  3383 I myCar   : preview: wrote preview-0.png
+12-28 08:38:25.617  3383  3383 I myCar   : preview: wrote preview-1.png
+12-28 08:38:29.773  3383  3383 I myCar   : preview: wrote preview-2.png
+12-28 08:38:29.786  3383  3383 W myCar   : plancia: page: Found a 'popover' attribute. If you are testing the popover API, you must enable Experimental Web Platform Features. If not, note that custom attributes must start with 'data-': https://html.spec.whatwg.org/multipage/dom.html#custom-data-attribute. This usage will *likely cause site breakage* when the popover API ships: https://chromestatus.com/feature/5463833265045504.
+12-28 08:38:30.184  3383  3383 I myCar   : plancia: the page in sight (1 place(s))
+12-28 08:38:32.316  3383  3383 I myCar   : preview: wrote preview-3.png
+12-28 08:38:32.320  3383  3383 W myCar   : plancia: page: Found a 'popover' attribute. If you are testing the popover API, you must enable Experimental Web Platform Features. If not, note that custom attributes must start with 'data-': https://html.spec.whatwg.org/multipage/dom.html#custom-data-attribute. This usage will *likely cause site breakage* when the popover API ships: https://chromestatus.com/feature/5463833265045504.
+12-28 08:38:32.321  3383  3383 W myCar   : plancia: page: Found a 'popover' attribute. If you are testing the popover API, you must enable Experimental Web Platform Features. If not, note that custom attributes must start with 'data-': https://html.spec.whatwg.org/multipage/dom.html#custom-data-attribute. This usage will *likely cause site breakage* when the popover API ships: https://chromestatus.com/feature/5463833265045504.
+12-28 08:38:32.321  3383  3383 W myCar   : plancia: page: Found a 'popover' attribute. If you are testing the popover API, you must enable Experimental Web Platform Features. If not, note that custom attributes must start with 'data-': https://html.spec.whatwg.org/multipage/dom.html#custom-data-attribute. This usage will *likely cause site breakage* when the popover API ships: https://chromestatus.com/feature/5463833265045504.
+12-28 08:38:32.322  3383  3383 W myCar   : plancia: page: Found a 'popover' attribute. If you are testing the popover API, you must enable Experimental Web Platform Features. If not, note that custom attributes must start with 'data-': https://html.spec.whatwg.org/multipage/dom.html#custom-data-attribute. This usage will *likely cause site breakage* when the popover API ships: https://chromestatus.com/feature/5463833265045504.
+12-28 08:38:32.328  3383  3383 W myCar   : plancia: page: Found a 'popover' attribute. If you are testing the popover API, you must enable Experimental Web Platform Features. If not, note that custom attributes must start with 'data-': https://html.spec.whatwg.org/multipage/dom.html#custom-data-attribute. This usage will *likely cause site breakage* when the popover API ships: https://chromestatus.com/feature/5463833265045504.
+12-28 08:38:33.730  3383  3383 I myCar   : preview: wrote preview-4.png
+12-28 08:38:35.395  3383  3383 I myCar   : preview: wrote preview-5.png
+12-28 08:38:37.915  3383  3383 I myCar   : preview: wrote preview-6.png
+12-28 08:38:40.406  3383  3383 I myCar   : preview: wrote preview-7.png
+12-28 08:38:42.901  3383  3383 I myCar   : preview: wrote preview-8.png
+12-28 08:38:45.375  3383  3383 I myCar   : preview: wrote preview-9.png
+12-28 08:38:47.889  3383  3383 I myCar   : preview: wrote preview-10.png
+12-28 08:38:50.410  3383  3383 I myCar   : preview: wrote preview-11.png
+12-28 08:38:52.932  3383  3383 I myCar   : preview: wrote preview-12.png
+12-28 08:38:55.445  3383  3383 I myCar   : preview: wrote preview-13.png

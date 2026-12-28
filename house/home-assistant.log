@@ -1,0 +1,49 @@
+/package/admin/s6-overlay/libexec/preinit: info: container permissions: uid=0 (root), euid=0, gid=0 (root), egid=0
+/package/admin/s6-overlay/libexec/preinit: info: /run permissions: uid=0 (root), gid=0 (root), perms=oxorgxgruxuwur
+s6-rc-compile: warning: source /etc/s6-overlay/s6-rc.d is empty
+s6-rc: info: service s6rc-oneshot-runner: starting
+s6-rc: info: service fix-attrs: starting
+s6-rc: info: service s6rc-oneshot-runner successfully started
+s6-rc: info: service legacy-cont-init: starting
+s6-rc: info: service fix-attrs successfully started
+s6-rc: info: service legacy-services: starting
+s6-rc: info: service legacy-cont-init successfully started
+services-up: info: copying legacy longrun home-assistant (no readiness notification)
+s6-rc: info: service legacy-services successfully started
+s6-rc: info: service legacy-services: stopping
+Unable to find configuration. Creating default one in /config
+[08:30:14] INFO: [32mHome Assistant Core finish process exit code 0[0m
+[08:30:14] INFO: [32mHome Assistant Core service shutdown[0m
+s6-rc: info: service legacy-cont-init: stopping
+s6-rc: info: service legacy-services successfully stopped
+s6-rc: info: service fix-attrs: stopping
+s6-rc: info: service legacy-cont-init successfully stopped
+s6-rc: info: service s6rc-oneshot-runner is marked as essential, not stopping it
+s6-rc: info: service fix-attrs successfully stopped
+/package/admin/s6-overlay/libexec/preinit: info: container permissions: uid=0 (root), euid=0, gid=0 (root), egid=0
+/package/admin/s6-overlay/libexec/preinit: info: /run permissions: uid=0 (root), gid=0 (root), perms=oxorgxgruxuwur
+s6-rc-compile: warning: source /etc/s6-overlay/s6-rc.d is empty
+s6-rc: info: service s6rc-oneshot-runner: starting
+s6-rc: info: service fix-attrs: starting
+s6-rc: info: service s6rc-oneshot-runner successfully started
+s6-rc: info: service legacy-cont-init: starting
+s6-rc: info: service fix-attrs successfully started
+s6-rc: info: service legacy-services: starting
+s6-rc: info: service legacy-cont-init successfully started
+services-up: info: copying legacy longrun home-assistant (no readiness notification)
+s6-rc: info: service legacy-services successfully started
+[33m2026-12-28 09:30:58.316+01:00 WARNING (MainThread) [homeassistant.helpers.translation] Failed to load integration for translation: Invalid domain homeassistant.scene[0m
+[33m2026-12-28 09:30:58.317+01:00 WARNING (MainThread) [homeassistant.helpers.translation] Failed to load integration for translation: Invalid domain mobile_app.notify[0m
+[33m2026-12-28 09:30:58.317+01:00 WARNING (MainThread) [homeassistant.helpers.translation] Failed to load integration for translation: Invalid domain backup.sensor[0m
+[33m2026-12-28 09:30:58.317+01:00 WARNING (MainThread) [homeassistant.helpers.translation] Failed to load integration for translation: Invalid domain sun.sensor[0m
+[33m2026-12-28 09:30:58.317+01:00 WARNING (MainThread) [homeassistant.helpers.translation] Failed to load integration for translation: Invalid domain template.light[0m
+[33m2026-12-28 09:30:58.317+01:00 WARNING (MainThread) [homeassistant.helpers.translation] Failed to load integration for translation: Invalid domain backup.event[0m
+[33m2026-12-28 09:30:58.317+01:00 WARNING (MainThread) [homeassistant.helpers.translation] Failed to load integration for translation: Invalid domain google_translate.tts[0m
+[33m2026-12-28 09:30:58.317+01:00 WARNING (MainThread) [homeassistant.helpers.translation] Failed to load integration for translation: Invalid domain marketplace.switch[0m
+[33m2026-12-28 09:30:58.317+01:00 WARNING (MainThread) [homeassistant.helpers.translation] Failed to load integration for translation: Invalid domain template.cover[0m
+[33m2026-12-28 09:30:58.317+01:00 WARNING (MainThread) [homeassistant.helpers.translation] Failed to load integration for translation: Invalid domain shopping_list.todo[0m
+[33m2026-12-28 09:30:58.317+01:00 WARNING (MainThread) [homeassistant.helpers.translation] Failed to load integration for translation: Invalid domain template.sensor[0m
+[33m2026-12-28 09:30:58.317+01:00 WARNING (MainThread) [homeassistant.helpers.translation] Failed to load integration for translation: Invalid domain marketplace.update[0m
+[33m2026-12-28 09:30:58.317+01:00 WARNING (MainThread) [homeassistant.helpers.translation] Failed to load integration for translation: Invalid domain cloud.tts[0m
+[33m2026-12-28 09:30:58.317+01:00 WARNING (MainThread) [homeassistant.helpers.translation] Failed to load integration for translation: Invalid domain sun.binary_sensor[0m
+[33m2026-12-28 09:30:58.317+01:00 WARNING (MainThread) [homeassistant.helpers.translation] Failed to load integration for translation: Invalid domain energy.sensor[0m
