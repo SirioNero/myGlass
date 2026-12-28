@@ -239,8 +239,9 @@ private fun ListJot(searching: Searching, text: String, to: Place.Listed, calm: 
                 },
             )
         }
-        Column(Modifier.weight(1f).clearAndSetSemantics { }, Arrangement.spacedBy(1.dp)) {
-            Crossfade(shownTitle, label = "jot title", animationSpec = tween(Motion.STAND)) { now ->
+        // Its words are in what the row says; Annulla, under the title with the largest letters, stays a button of its own.
+        Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
+            Crossfade(shownTitle, Modifier.clearAndSetSemantics { }, label = "jot title", animationSpec = tween(Motion.STAND)) { now ->
                 // Before the touch "Scrivi" says how many lines a title may have after it.
                 val first = look.title == JotTitle.Write && !touched
                 BasicText(
@@ -252,7 +253,7 @@ private fun ListJot(searching: Searching, text: String, to: Place.Listed, calm: 
                 )
             }
             if (!alone) {
-                Crossfade(line to look.soft, label = "jot line", animationSpec = tween(Motion.STAND)) { (now, soft) ->
+                Crossfade(line to look.soft, Modifier.clearAndSetSemantics { }, label = "jot line", animationSpec = tween(Motion.STAND)) { (now, soft) ->
                     Say(now, Type.Small, if (soft) theme.soft else theme.ink, lines = 1)
                 }
             } else {
