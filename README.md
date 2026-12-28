@@ -10,9 +10,9 @@
 
 ## English
 
-Glass themes for GrapheneOS: clean lines, and thin glass only where it helps. A Home, a widget editor and a wallpaper
-that carries the theme's colours to the rest of the phone. **No root, no ADB. The network only for the web results you
-ask for with a tap.**
+Glass themes for GrapheneOS: clean lines, and thin glass only where it helps. A Home screen, a widget editor and a
+wallpaper that carries the theme's colours to the rest of the phone. **No root, no ADB. The network only for the web
+results you ask for with a tap.**
 
 - **Nine themes**: Light, Dark, Monokai, Amber, Dune, Lagoon, Paper, Sunrise and Velvet. Transparency, frost,
   relief, accent colour, the style and the shape of the icons can be changed, and you see each choice while you make it.
