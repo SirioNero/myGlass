@@ -1,0 +1,3 @@
+    459 s  themes, 63 pictures, after 70 s for the emulator to be made and started
+
+   1304 s  the whole run, from the start of the build to the publishing of this
