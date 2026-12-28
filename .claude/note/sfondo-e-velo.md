@@ -77,8 +77,9 @@
   piccola, ne prende altri. È il colore della tinta che pesa di più: ogni punto pesa quanto è vivo oltre un grigio (il canale più
   forte meno il più debole, da 16 livelli in su), al quadrato, così la luce di un tramonto vince sul cielo più largo e più
   spento; una tinta conta le vicine fino a 30 gradi, sempre meno, e quanta foto è: niente sotto il 3%, tutta dal 7% (un fiore
-  non è il prato); e il colore è la media dei punti di quella tinta, quanto pesano. Niente passa da una cosa all'altra per un
-  soffio, così la stessa foto letta un po' diversa ha lo stesso colore: provate 36 foto disegnate (tramonti, mare, legno, città
+  non è il prato); e il colore è la media dei punti di quella tinta, quanto pesano. Pesi e parti crescono piano, senza
+  scalini, così la stessa foto letta un po' diversa ha lo stesso colore; solo due tinte che pesano quasi uguale possono ancora
+  scambiarsi. Provate 36 foto disegnate (tramonti, mare, legno, città
   di notte, neve, un viso, bianco e nero, un colore solo, la notte e il giorno della Preview) e 10 vere, com'erano, a metà,
   ricompresse, con due modi di arrotondare, nessuna si sposta di più di 3 su 100 in OKLab e di 4 gradi di tinta (lo scurimento
   non lo tocca). Non a gruppi
