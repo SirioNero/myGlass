@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 06:25 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 06:35 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -24,9 +24,17 @@ sulla tastiera del telefono nessuna prova l'ha visto (nell'emulatore i tasti di 
 
 ### La 0.8.0
 
-**Il link è dato all'utente (06:22 e 06:24 UTC del 28 dicembre): la sta pubblicando com'è, a29a53ea, e `release/v0.8.0` non si tocca più.** Doveva
-aspettare una correzione, ma ha detto che i suoi impegni sono «tantissimi, sincronizzati con baikal»: un server suo, che un'app come DAVx⁵ porta nel
-calendario di Android, dove myGlass legge già. Il caso «nessun calendario» non è il suo.
+**Pubblicata dall'utente il 28 dicembre alle 06:26 UTC** (tag `v0.8.0` = a29a53ea, Release 52239365043 riuscita). Controllata: `check-release.sh` dice versionCode 800, il
+certificato di sempre, i permessi attesi, il testo nella pagina; l'aggiornamento dalla versione pubblicata gira su `main` (Android 15, 52240113636) e `try/published-17` (Android 17,
+52240134309). Restano `compiti/saved.sh v0.8.0` e i suoi file nelle prove. `release/v0.8.0` non si tocca più: una correzione urgente è una 0.8.1, da lì.
+
+**Le pagine su GitHub si rifanno** (richiesta dell'utente, 28 dicembre 06:29: «la presentazione su github, mettendo in risalto sì l'aspetto ma soprattutto la potenza della funzione di
+ricerca e l'ottima integrazione con HA»; Plancia «come il ponte per HA», «mostrando gli esempi di MyCar e MyGlass», «in primis mycar piuttosto che gearslip», e il suo repository si
+chiamerà **Plancia**). Workflow `pages.js` dalle 06:34, tutto con Opus 5.5: un direttore artistico per tutte e due, poi `docs/page-08` (myGlass) e `claude/pagina-ponte` (Plancia), riletture, ritocchi.
+Poi: `docs/page-08` in `main` lo unisce il coordinatore; il nome del repository e «About» si cambiano quando le pagine sono pronte (chi ha quel repository in una sessione aperta potrebbe
+non raggiungerlo più col nome vecchio: per questo alla fine); la pagina di Plancia la unisce l'utente, perché ogni push sul suo `main` pubblica una versione. La 0.9.0 cambia la pagina di myGlass: all'unione
+le sue righe vanno nel posto nuovo, nelle due lingue.
+
 - **`fix/own-calendars`** (workflow `own-calendars.js`; d373529b, riletto dal coordinatore) esce con la **0.9.0**: chi ha un'app che tiene gli impegni per sé (Fossify Calendar,
   di serie) e nessun altro calendario non legge più «Niente in programma». Restano la rilettura, il direttore artistico e i ritocchi. All'unione: la frase
   aggiunta a `docs/releases/v0.8.0.md` va in `v0.9.0.md`; in `impegni.md` la frase su «Calendario locale» si corregge (cambiato una volta, i nuovi ci vanno da sé:
