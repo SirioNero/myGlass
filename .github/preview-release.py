@@ -20326,7 +20326,7 @@ def baikal_sync():
     (OUT / "baikal-cpuinfo-before.txt").write_text(adb("shell", "dumpsys", "cpuinfo"))
 
     def search():
-        go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+        search_door()
         type_in("impegni")
         begin_to_scroll(find("impegni") or [540, 400, 540, 400])
 
@@ -20386,7 +20386,7 @@ def baikal_words(typed, expected, picture_as, hidden=(), whole=True):
     [expected] (titles) which it has; none of [hidden]."""
     since = clock()
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     type_in(typed)
     on_screen(lambda: find(IN_EVENTS) or found_titles(), 25)
     time.sleep(2)
@@ -20451,7 +20451,7 @@ def baikal_letters():
     # What the searches before kept goes a minute after them: the first read is the one of somebody who searches now.
     time.sleep(65)
     before = memory()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     letters, since = [], clock()
     adb("shell", f"dumpsys gfxinfo {APP} reset > /dev/null")
     for letter in "allenamento":
