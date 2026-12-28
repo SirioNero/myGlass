@@ -33,6 +33,12 @@ internal const val PLAYS_HUGE = "player-huge"
 /** never answers what it is asked, */
 private const val PLAYS_DEAF = "player-silent"
 
+/** finds nothing, whatever the words, */
+private const val PLAYS_NONE = "player-none"
+
+/** finds more songs than a row has under it, */
+private const val PLAYS_MANY = "player-many"
+
 /** or lets nobody in. */
 private const val PLAYS_CLOSED = "player-refuses"
 
@@ -80,6 +86,8 @@ class Records : MediaBrowserServiceCompat() {
         when (playerIs) {
             PLAYS_DEAF -> result.detach()
             PLAYS_ODD -> result.sendResult(mutableListOf(Odd(song("odd", "Scirocco strano", "Banda Zefiro", null))))
+            PLAYS_NONE -> result.sendResult(mutableListOf())
+            PLAYS_MANY -> result.sendResult((songs() + more()).toMutableList())
             else -> result.sendResult(songs())
         }
     }
@@ -93,6 +101,12 @@ class Records : MediaBrowserServiceCompat() {
         MediaItem(song("wind-2", "Libeccio piano", "Banda Zefiro", Uri.parse("content://media/external/audio/albumart/1")), MediaItem.FLAG_PLAYABLE),
         MediaItem(song("wind-3", "Grecale fermo", null, Uri.parse("https://example.org/cover.png")), MediaItem.FLAG_PLAYABLE),
         MediaItem(song("record", "Venti di prova", "Banda Zefiro", Covers.of(this, 2)), MediaItem.FLAG_BROWSABLE),
+    )
+
+    /** Two songs more, after the record, without covers. */
+    private fun more(): List<MediaItem> = listOf(
+        MediaItem(song("wind-4", "Ostro caldo", "Banda Zefiro", null), MediaItem.FLAG_PLAYABLE),
+        MediaItem(song("wind-5", "Levante chiaro", "Banda Zefiro", null), MediaItem.FLAG_PLAYABLE),
     )
 
     private fun song(id: String, title: String, about: String?, cover: Uri?) =
