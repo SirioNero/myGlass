@@ -5760,10 +5760,17 @@ CLEAR, OPTIONS = "Cancella", "Impostazioni della ricerca"
 
 def type_in(text):
     """A letter for each command: all those of one command have the time of the first, and as the emulator takes some
-    two seconds for each, Android throws away the last ones, which are more than ten seconds old."""
+    two seconds for each, Android throws away the last ones, which are more than ten seconds old. Long words go in pieces
+    of LETTERS, each in a call of its own: one call for thirty letters lasts longer than a minute, and adb is waited for
+    no longer than that."""
     global seen
     seen = None
-    adb("shell", "; ".join(f"input text {shlex.quote(letter.replace(' ', '%s'))}" for letter in text))
+    for at in range(0, len(text), LETTERS):
+        adb("shell", "; ".join(f"input text {shlex.quote(letter.replace(' ', '%s'))}" for letter in text[at:at + LETTERS]))
+
+
+# How many letters go in one call of adb: at two seconds each, well within its minute.
+LETTERS = 15
 
 
 def writing():
@@ -9604,8 +9611,11 @@ def plan_themes():
 
 
 # The real calendar apps that open the page of a new event: that of the emulators (AOSP), and Etar and Fossify Calendar of F-Droid
-# (real_apps.py), each the only one in turn. Fossify Calendar is there once real_apps.py has its row.
+# (real_apps.py, where Fossify Calendar is in NAMED, brought for this group alone), each the only one in turn.
 REAL_CALENDARS = (("emulator", CALENDAR[1]), ("etar", "ws.xsoh.etar"), ("fossify", "org.fossify.calendar"))
+# Of the kinds of plan-taps, those that each real calendar opens: not the two hours, which Etar and Fossify Calendar both took right
+# (28 December 2026). With them the group took 747 s with Android 17.
+REAL_KINDS = ("hour", "day", "days", "weekly")
 
 
 def calendars_in():
@@ -9633,7 +9643,7 @@ def calendar_only(package):
 
 
 def calendar_pages(name, package):
-    """A touch on the card of each of the five new events of plan-taps opens the page of a new event of this calendar app, the only one,
+    """A touch on the card of each new event of REAL_KINDS opens the page of a new event of this calendar app, the only one,
     with its title: a picture of each, and all that the page says in calendars-<name>.txt. Then one of more days twice: from a touch,
     with the clock five hours west of UTC, and from the shell as Android writes one all day in its calendar, from the first midnight
     in UTC of its days to the one after the last. What the app makes of the days is for who looks at them (ricerca-scrivere.md)."""
@@ -9677,7 +9687,8 @@ def calendar_pages(name, package):
 
     try:
         calendar_only(package)
-        for kind, (typed, title, *_) in plan_written().items():
+        for kind in REAL_KINDS:
+            typed, title, *_ = plan_written()[kind]
             page(f"calendars-{name}-{kind}", plan_tapped(typed, package))
             if title not in pages[-1].split("\n", 1)[1]:
                 raise Wrong(f"the page of a new event of {package} has not {title!r}: see calendars-{name}-{kind}.png and calendars-{name}.txt")
@@ -18382,7 +18393,7 @@ STEPS = [
     ("apps-notes", "the real apps of notes are on the page of the search, and a touch on the row opens each with what was typed: pictures of each row and of each app, and whether its screen has the words", real_notes),
     # The page of a new event of the calendars that people have, filled in from the card of the search.
     group("apps-calendars", OPENED, REAL_CALENDARS_IN),
-    ("calendars-emulator", "the calendar of the emulators, the only one: a touch on the card of each of five new events opens its page of a new event with its title, and two of more days with the clock west of UTC, and as Android writes one all day; pictures of each", lambda: calendar_pages(*REAL_CALENDARS[0])),
+    ("calendars-emulator", "the calendar of the emulators, the only one: a touch on the card of each of four new events opens its page of a new event with its title, and two of more days with the clock west of UTC, and as Android writes one all day; pictures of each", lambda: calendar_pages(*REAL_CALENDARS[0])),
     ("calendars-etar", "so does Etar", lambda: calendar_pages(*REAL_CALENDARS[1])),
     ("calendars-fossify", "and so does Fossify Calendar", lambda: calendar_pages(*REAL_CALENDARS[2])),
     group("browser", OPENED, A_BROWSER),
