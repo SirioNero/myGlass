@@ -118,6 +118,8 @@
   è venerdì). Così «domani venerdì».
 - Due giorni, due ore, due parti del giorno o due ripetizioni diverse: niente («domani o dopodomani», «alle 9 e alle 15»,
   «stasera alle 9 di mattina», «tra due ore domani», un intervallo di giorni che si ripete). Lo stesso detto due volte va bene.
+  Così più giorni della settimana di fila, anche corti, dove si leggerebbe solo quello vicino all'ora («palestra lun mer ven alle
+  7», «gym Mon/Wed at 7am», «lun-ven»): non sono quello. «Gio» e «Dom» dopo l'inizio restano nomi («cena venerdì con Gio e Dom»).
 - Da un'ora a un'altra: l'inizio prende la metà del giorno della fine («dalle 7 alle 8 di sera» è 19–20, «from 9 to 5pm» 9–17);
   prima di un'ora sicura (dopo le 12, o con lo zero) o di mezzogiorno, un inizio da 1 a 6 è di mattina se di pomeriggio non verrebbe
   prima della fine: «dalle 6 alle 14», «6:00-14:00» e «dalle 6 alle 12» sono di mattina, «dalle 3 alle 17» 15–17, «festa dalle 6 alle

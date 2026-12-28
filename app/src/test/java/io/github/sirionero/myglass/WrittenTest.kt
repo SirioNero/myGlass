@@ -573,8 +573,14 @@ class WrittenTest {
             "cena domani o dopodomani", "cena lunedì martedì mercoledì", "cena il 3, il 4 e il 5 maggio", "riunione domani alle 9 e alle 15",
             "riunione domani alle 9, dopodomani alle 10, venerdì alle 11", "cena stasera alle 9 di mattina", "riunione domattina alle 15",
             "riunione stasera alle 09:00",
+            // Days cut short one after the other, where only the one before the hour would be read.
+            "palestra lun mer ven alle 7", "palestra lun e mer alle 7", "palestra lun, mer, ven alle 7", "palestra lun/mer/ven alle 7",
+            "palestra lun-ven alle 7", "gym mon wed fri at 7am", "gym Mon/Wed at 7am", "dentista lunedì mar alle 15", "festa Ven Sab alle 22",
         )
         for (one in typed) assertEquals(one, "-", writtenLine(one))
+        // Names are no days in a row: «Gio» and «Dom» after the start.
+        assertEquals("cena con Gio e Dom | 2027-01-15", writtenLine("cena venerdì con Gio e Dom"))
+        assertEquals("cena Gio | 2027-01-15 20:00", writtenLine("cena venerdì Gio alle 20"))
         // The same said twice is said once.
         assertEquals("cena | 2027-01-15", writtenLine("cena domani, domani"))
     }

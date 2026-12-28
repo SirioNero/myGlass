@@ -1360,7 +1360,16 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
             }
         }
         val part = partAfterDay(k)
+        // «lun mer ven», «Mon/Wed», «lun-ven», «lunedì mar»: more days than one, where only one is read, are not that one
+        if (listed(j - 1, -1) || listed(part?.next ?: k, 1)) return Match(part?.next ?: k, Wrong)
         return Match(part?.next ?: k, OnDay(day, part?.value))
+    }
+
+    /** Whether from [k], going by [step], a sign or a word that lists ([LISTED]) and another day of the week come, or the day alone. */
+    private fun listed(k: Int, step: Int): Boolean {
+        val at = if (sign(k) in LISTED || wordIn(k, LISTED)) k + step else k
+        val w = word(at) ?: return false
+        return w in WEEKDAYS || w in UNREAD_SHORT || (w in SHORT_WEEKDAYS && !(w in NAMED_SHORT && t[at].cased && at > 0))
     }
 
     /**
@@ -1637,6 +1646,9 @@ private val SHORT_WORDS = setOf("sun", "sat", "wed", "mon")
  * a day that was not read.
  */
 private val UNREAD_SHORT = setOf("mar", "mart")
+
+/** What lists days of the week one after the other: «lun, mer», «Mon/Wed», «lun-ven», «lun e mer». */
+private val LISTED = setOf(",", "/", "-", "–", "&", "+", "e", "ed", "and", "o", "or")
 
 /** What makes a number a count, or says which one, and no day: «cena per 4», «table for 2», «room 3», «binario 9», «lezione 2». */
 private val COUNTS = (
