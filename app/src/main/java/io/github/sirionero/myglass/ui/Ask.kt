@@ -25,13 +25,14 @@ import androidx.compose.ui.unit.dp
 
 /**
  * What has to be answered before something is done, in the middle of the screen and not across the dock: its [title], in a
- * few [words] what there is to know, and the two answers. A touch beside it is a [no], as Back is.
+ * few [words] what there is to know, and the two answers. A touch beside it is a [no], as Back is. Where there is nothing to say
+ * no to, [no] is null, and the one answer is alone.
  *
  * @param more what else there is to say, under the words
  * @param go what the answer that isn't a no does. The question stays until somebody [close]s it
  */
 @Composable
-fun Ask(title: String, words: String, no: String, yes: String, close: () -> Unit, more: @Composable () -> Unit = {}, go: () -> Unit) {
+fun Ask(title: String, words: String, no: String?, yes: String, close: () -> Unit, more: @Composable () -> Unit = {}, go: () -> Unit) {
     val theme = LocalTheme.current
     Box(
         Modifier
@@ -59,8 +60,9 @@ fun Ask(title: String, words: String, no: String, yes: String, close: () -> Unit
             }
             // With large letters one is under the other, both as wide as the column: how wide they would be by themselves is asked
             // before they are measured, once. What it asks to do is in the accent of the theme, over a Home that has that of its
-            // photo too: a question covers the Home, it is not of it.
-            Layout({
+            // photo too: a question covers the Home, it is not of it. Where there is nothing to say no to, the one answer is alone.
+            if (no == null) OverHome { PillButton(yes, Modifier.align(Alignment.End), main = true, onClick = go) }
+            else Layout({
                 PillButton(no, onClick = close)
                 OverHome { PillButton(yes, main = true, onClick = go) }
             }, Modifier.align(Alignment.End)) { both, room ->

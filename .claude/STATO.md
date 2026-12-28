@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 28 dicembre 2026, 05:20 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 07:05 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -24,19 +24,26 @@ sulla tastiera del telefono nessuna prova l'ha visto (nell'emulatore i tasti di 
 
 ### La 0.8.0
 
-**Prima di pubblicarla c'è una correzione** (l'utente lo sa dalle 04:00 UTC: aspetta il link nuovo). Il suo calendario è Fossify Calendar, che
-di serie tiene gli impegni per sé («Calendario locale · Offline (mai sincronizzato)»): nel calendario di Android non arriva niente, e myGlass diceva
-«Niente in programma» col dentista segnato per domani (visto con l'app vera, Android 17, corsa 52220439604; `own.txt` e le foto `own-*` su
-`ci/preview-try-fossify-row-17`). Dove non c'è nessun calendario da leggere myGlass non deve più dire che non c'è niente: ramo
-`fix/own-calendars` da `release/v0.8.0` (workflow `own-calendars.js`: disegno, sviluppo, due riletture, ritocchi). Poi i gruppi toccati con Android 15 e 17,
-l'unione in `release/v0.8.0` (se non è ancora pubblicata; se no nella 0.9.0), Release a mano, `main`, e il link all'utente. Accendere in Fossify
-la «Sincronizzazione CalDAV» su un telefono senza account non basta: «Non é stato trovato nessun calendario sincronizzabile» (corsa 52222479638).
-Con un calendario sul telefono spuntato lì myGlass trova gli impegni nuovi (52224570464), ma chi in Fossify aveva già salvato qualcosa ha ancora
-«Calendario locale» scelto (52227551906): lo cambia in un impegno, e da lì i nuovi vanno da sé nell'altro, e quello spostato si trova subito (52229726349). Si sta
-provando che il calendario resti senza Etar e dopo un riavvio (52233210178, `try/fossify-sync-17`): poi all'utente vanno i passi, con le foto.
-Il disegno è finito alle 04:53, e il codice si sta scrivendo.
+**Pubblicata dall'utente il 28 dicembre alle 06:26 UTC** (tag `v0.8.0` = a29a53ea, Release 52239365043 riuscita). Controllata: `check-release.sh` dice versionCode 800, il
+certificato di sempre, i permessi attesi, il testo nella pagina; l'aggiornamento dalla versione pubblicata è giusto, sette controlli su sette, con Android 15 (52240113636) e 17
+(52240134309). Quello che salva (`compiti/saved.sh v0.8.0`) è nelle prove, in `main`. È finita. `release/v0.8.0` non si tocca più: una correzione urgente è una 0.8.1, da lì.
 
-Per il resto è pronta, dal ramo `release/v0.8.0` (a29a53ea), che è in `main` com'è, con un'unione sola (dee8b766):
+**Le pagine su GitHub si rifanno** (richiesta dell'utente, 28 dicembre 06:29: «la presentazione su github, mettendo in risalto sì l'aspetto ma soprattutto la potenza della funzione di
+ricerca e l'ottima integrazione con HA»; Plancia «come il ponte per HA», «mostrando gli esempi di MyCar e MyGlass», «in primis mycar piuttosto che gearslip», e il suo repository si
+chiamerà **Plancia**). Workflow `pages.js` dalle 06:34, tutto con Opus 5.5: un direttore artistico per tutte e due, poi `docs/page-08` (myGlass) e `claude/pagina-ponte` (Plancia), riletture, ritocchi.
+Poi: `docs/page-08` in `main` lo unisce il coordinatore; il nome del repository e «About» (testo e `topics`, di tutti e due) **li cambia l'utente** quando le pagine sono pronte, da GitHub nel browser
+(Settings, «Repository name», Rename): da una sessione di Claude le impostazioni non si scrivono (403, provato il 28 dicembre). Dopo, una sessione lo riaggiunge col nome nuovo; la pagina di Plancia la unisce l'utente, perché ogni push sul suo `main` pubblica una versione. La 0.9.0 cambia la pagina di myGlass: all'unione
+le sue righe vanno nel posto nuovo, nelle due lingue.
+
+- **`fix/own-calendars`** (workflow `own-calendars.js`; d373529b, riletto dal coordinatore) esce con la **0.9.0**: chi ha un'app che tiene gli impegni per sé (Fossify Calendar,
+  di serie) e nessun altro calendario non legge più «Niente in programma». Restano la rilettura, il direttore artistico e i ritocchi. All'unione: la frase
+  aggiunta a `docs/releases/v0.8.0.md` va in `v0.9.0.md`; in `impegni.md` la frase su «Calendario locale» si corregge (cambiato una volta, i nuovi ci vanno da sé:
+  52229726349; tolta Etar e riavviato il telefono il calendario resta: 52233210178); `calendarKeeper` e `EventApp` diventano una cosa sola.
+- **La prova coi programmi veri** (dalle 06:25, workflow `baikal.js`): Baïkal, DAVx⁵, Fossify e jtx Board sul telefono, con almeno 6.000 impegni
+  (`try/baikal-08` sulla 0.8.0, `try/baikal-09` sull'unione); Home Assistant vero collegato a Baïkal, con la porta di Plancia (`ci/try-baikal-house`). Poi il direttore artistico
+  sui giorni pieni, le correzioni in `feature/nine-many`, una rilettura. Se la 0.8.0 per lui sbaglia qualcosa: una 0.8.1 da `release/v0.8.0`.
+
+Il ramo è `release/v0.8.0` (a29a53ea), che è in `main` com'è, con un'unione sola (dee8b766):
 `https://github.com/SirioNero/myGlass/releases/new?tag=v0.8.0&target=release%2Fv0.8.0&title=myGlass%200.8.0`. Il disegno è `compiti/design-0.8.md`, il piano e le domande
 all'utente `compiti/release-0.8.md`. Se l'utente chiede una correzione prima di pubblicarla, il ramo va avanti (mai riscritto) e si rifanno solo i gruppi toccati.
 
@@ -60,16 +67,26 @@ raccolte (direttore artistico). `feature/last-home-menu` non si unisce: c'è gi�
 
 ### La 0.9.0
 
+**Le richieste nuove dell'utente** (28 dicembre, 06:45–06:53 UTC, dopo aver usato la 0.8.0), nel workflow `nine-user.js` dalle 06:55, tutto con Opus 5.5:
+1. **La ricerca che ricorda**: chiusa per errore si ritrova com'era, e uno sceglie per quanto; sotto le app più usate, le ultime ricerche, «ben rappresentate, non brutte» (`feature/search-keeps`).
+2. **Gli impegni**: quelli ancora da fare per primi, sotto una riga «Mostra gli appuntamenti passati» che apre l'elenco; se non ce n'è da fare, l'ultimo passato con «passato» in arancione, in evidenza (`feature/events-past`).
+3. **La musica che si trova**: «non funziona (provato Spotify e Xonos)», e poi «in Spotify mi interessa di più» (`feature/music-found`). Spotify non lascia cercare dentro di sé alle altre app: si apre sui suoi risultati, e
+   dentro myGlass rispondono i servizi che l'utente ha già aperto in **myCar**. Xonos: la modifica del 25 dicembre che gli fa conoscere myGlass (`claude/myglass-ricerca`) non è mai stata unita, l'ultima Xonos pubblicata è del 4 novembre; la squadra la prova col vero Music Assistant.
+4. **«Ho rilevato myCar, vuoi che includa gli account registrati su myCar anche su myGlass?»**: brani e film cercati coi servizi di myCar, e una scheda in sovraimpressione, a fuoco, «nel modo più figo possibile»
+   (`feature/found-app`). Deciso: gli accessi restano in myCar, che risponde solo a myGlass (stessa firma); a myGlass non arrivano cookie, token o password, né un permesso di rete in più. La porta di myCar sta
+   sul ramo `claude/porta-myglass` di quel repository (workflow `mycar-door.js`, dalle 07:02; la sessione ci può scrivere dal 28 dicembre), e la unisce l'utente. **Lì le modifiche le scrive solo Fable 5.2**: è la regola dell'utente nel suo `CLAUDE.md`. Il patto fra le due app nasce in `now/mycar/patto.md` della scratchpad, poi va in `docs/SOURCES.md`.
+5. **Per la 1.0.0**: la voce nella ricerca («attiva un timer», «dove è Caterina»), la strada più pulita. Studio e prova in `docs/voice-1.0`, `compiti/design-1.0-voice.md`. Da cui si parte: ascoltano le orecchie che ci sono già sul telefono, senza
+   rete (il riconoscimento di myCar, o quello scelto in Android); la testa è la ricerca com'è; i timer vanno all'orologio del telefono, il resto a Home Assistant con Plancia. I permessi nuovi (microfono, sveglie) si chiedono allora.
+
 L'utente, il 27 dicembre alle 19:12 UTC: quello che scrive diventa una nota o un impegno. Il piano e la strada consigliata (le note in Home Assistant con Plancia, gli
 impegni nell'app calendario) sono in `compiti/release-0.9.md`; il disegno, fatto, in `compiti/design-0.9.md` (mandato all'utente alle 20:46 UTC: quello che ne dice vale più di quello che c'è scritto). Le fondamenta:
 la porta di Plancia che scrive (`claude/myglass-note` in quel repository, 319b6f5, da unire dall'utente, perché pubblica una versione; il patto in `docs/notes-pact` qui, 8de34ec1) è finita, riletta e corretta; il giorno e l'ora scritti a parole
 (`feature/written-dates`, df903a7c) sono finiti, riletti due volte e corretti; il disegno ha anche gli stati di una nota («forse scritta» e gli altri). La base è `try/v0.9.0-next` (1a203b3e): la 0.8.0 com'è uscita più quei due. Le due squadre delle righe nella ricerca (l'impegno, `feature/new-events`; la nota,
 `feature/notes`) sono partite alle 00:18, con un secondo lettore delle date, e dalle 02:33 provano negli emulatori.
 
-- **La nota** (`feature/notes`, e1d914fb) è finita, riletta e guardata: niente da fermare. Due correzioni del revisore (due tocchi svelti aprono due volte l'app di note; la riga
-  dimentica «Scritta» e Annulla se esce dallo schermo scorrendo) e tre del direttore artistico sono da chi ritocca, dalle 05:05. Quello che resta per l'unione è in `release-0.9.md`.
+- **La nota** (`feature/notes`, 947b8c15) è finita, riletta, guardata e ritoccata (Build 52241092388; i sei gruppi verdi con Android 15 e 17). Quello che resta per l'unione è in `release-0.9.md`.
 - **L'impegno** (`feature/new-events`) è alle ultime note; poi la sua rilettura.
-- **I due rami sono insieme in `try/v0.9.0-both`** (ea1604d6, 1468 test nel banco), con gli scontri risolti: aggiungono righe negli stessi elenchi. Nell'unione il controllo `apps-work`
+- **Tutto quello che è finito è insieme in `try/v0.9.0-both`** (dalle 07:00 anche le rifiniture e `fix/own-calendars`; da lì partono le squadre delle richieste nuove), con gli scontri risolti: aggiungono righe negli stessi elenchi. Nell'unione il controllo `apps-work`
   torna nel suo gruppo, e la pagina Ricerca dice in una frase sola dove va quello che si scrive (`search_private`). Con Android 17 tutto giusto: 22 su 22, corsa 52228085982. Quando le
   squadre hanno finito parte `nine-together.js`: le due cose nella stessa ricerca.
 
@@ -78,6 +95,8 @@ la porta di Plancia che scrive (`claude/myglass-note` in quel repository, 319b6f
 e un ramo solo, `feature/nine-finish`, che le mette insieme. Quello che resta si guarda dopo la 0.9.0. Il disegno delle misure è finito alle 04:27: «Oggi» e «Mese»
 diventano una parte che si impagina da sé, come l'Agenda (un foglio dei bozzetti è stato mandato all'utente alle 04:30); da lì sono partite `nine-edit` e `nine-sizes`.
 `nine-colour` ha finito alle 05:15 (20229576, 45 su 45 con Android 15 e con 17): una foto dà lo stesso colore su ogni telefono, e i temi scuri girati hanno un accento loro.
+`nine-words` ha finito alle 06:01 (56a0b8a8, 49 su 49 con tutte e due): la pagina Ricerca su una riga o due per voce; un'app di musica che dice di no resta al suo posto, più
+chiara (è la strada scelta, il commit è a sé: 361f7740); in ogni gruppo un tasto o un tocco tenuto oltre 4 secondi è un errore.
 
 **Per farla uscire**: quando le squadre hanno finito, tutto in `try/v0.9.0-both`; le foto delle novità una accanto all'altra (`nine-together.js`); `versionName` 0.9.0 e `docs/releases/v0.9.0.md`; le corse intere con Android 15 e 17; `release/v0.9.0`, la Release a mano, il link.
 

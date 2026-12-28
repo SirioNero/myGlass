@@ -225,6 +225,7 @@ class MainActivity : ComponentActivity() {
             "sample" -> Agendas.of(this).invents(sampleAgenda(this, LocalDate.now(), ZoneId.systemDefault()))
             "nothing" -> Agendas.of(this).invents(Agenda.Known(emptyList(), System.currentTimeMillis(), ZoneId.systemDefault(), DateFormat.is24HourFormat(this)))
             "refused" -> Agendas.of(this).invents(Agenda.Refused)
+            "none" -> Agendas.of(this).invents(Agenda.NoCalendar(System.currentTimeMillis(), ZoneId.systemDefault()))
         }
         when (intent.getStringExtra("screen")) {
             "welcome" -> {

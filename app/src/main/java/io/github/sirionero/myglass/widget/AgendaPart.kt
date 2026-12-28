@@ -113,9 +113,10 @@ internal class AgendaInks(val ink: Color, val label: Color, val ground: Int, val
 
 /**
  * The words it is written with, in the language of the texts of myGlass: those that say when an event is, with the hours of 24
- * and of 12 ([at]), and what it says when there is nothing to show, or nothing it may read.
+ * and of 12 ([at]), and what it says when there is nothing to show, or nothing it may read; and where there is no calendar to read,
+ * that ([none]), and what a touch tells ([why]).
  */
-class AgendaWords(private val of24: Words, private val of12: Words, val name: String, val refused: String, val nothing: String, val week: String) {
+class AgendaWords(private val of24: Words, private val of12: Words, val name: String, val refused: String, val nothing: String, val week: String, val none: String, val why: String) {
     fun at(hours24: Boolean): Words = if (hours24) of24 else of12
     val locale: Locale get() = of24.locale
 }
@@ -206,7 +207,7 @@ internal fun DrawScope.drawAgenda(agenda: Agenda?, today: LocalDate, laid: Agend
         val pen = Pen(this, measurer, layout.letters)
         if (agenda == Agenda.Refused) return@translate drawRefused(layout, inks, words, pen)
         val known = agenda as? Agenda.Known
-        val day = known?.today ?: today
+        val day = known?.today ?: (agenda as? Agenda.NoCalendar)?.today ?: today
         val locale = words.locale
         val l = layout.letters
         // Today: its name over the number, or over what comes; in a line the number alone, and alone where its name has no room.
@@ -218,6 +219,7 @@ internal fun DrawScope.drawAgenda(agenda: Agenda?, today: LocalDate, laid: Agend
             AgendaLayout.Form.Strip -> Unit
         }
         if (layout.numbered || layout.form == AgendaLayout.Form.Day) pen.put(pen.number("${day.dayOfMonth}", layout.numberSize), layout.numberX, layout.number, inks.ink)
+        if (agenda is Agenda.NoCalendar) return@translate drawNone(layout, inks, words, pen)
         known ?: return@translate
         val all = known.listed()
         if (all.isEmpty()) return@translate drawNothing(layout, inks, words, pen)
@@ -294,4 +296,21 @@ private fun drawNothing(layout: AgendaLayout, inks: AgendaInks, words: AgendaWor
     val first = if (strip) (layout.high - tall) / 2 + AgendaLayout.TITLE_BASE * l else layout.top + AgendaLayout.TITLE_BASE * l
     pen.put(title, x, first, inks.ink)
     if (second) pen.put(under, x, first + titles + AgendaLayout.STEP * l, inks.ink)
+}
+
+/**
+ * Where there is no calendar to read: that, and what a touch tells, where [drawNothing] would say that nothing is planned and laid
+ * out as it does it ([AgendaLayout.noneLines]). What a touch tells is there only if all of it has room: cut, it would not say what
+ * it says. In a line what is written is in the middle of it, both or the first alone.
+ */
+private fun drawNone(layout: AgendaLayout, inks: AgendaInks, words: AgendaWords, pen: Pen) {
+    if (layout.form == AgendaLayout.Form.Day) return
+    val strip = layout.form == AgendaLayout.Form.Strip
+    val x = layout.across.start
+    val wide = layout.across.endInclusive - x
+    val title = pen.lay(words.none, AgendaLayout.TITLE, 600, wide, if (strip) 1 else 2, AgendaLayout.STEP)
+    val under = layout.noneLines(title.lineCount).takeIf { it > 0 }?.let { pen.uncut(words.why, AgendaLayout.SMALL, 500, wide, it) }
+    val first = layout.noneFirst(under?.lineCount ?: 0)
+    pen.put(title, x, first, inks.ink)
+    under?.let { pen.put(it, x, first + AgendaLayout.STEP * layout.letters * title.lineCount, inks.ink) }
 }

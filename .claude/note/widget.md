@@ -200,11 +200,20 @@
     a un tocco (`HomeState.dating`, `AllowCalendar`): prima la nostra domanda, poi Android. Mai da soli, mai all'avvio. **Un sì vale
     anche per la ricerca** (`Search.calendarGiven`). Dopo due no Android non chiede più: allora si apre la sua pagina per myGlass.
     Quando lo toglie chiude myGlass, che riparte con la Home com'era (`agenda-taken-back`).
+  - **Senza calendari da leggere** (nessuno visibile, come con Fossify Calendar e nessun account, `impegni.md`) non dice mai
+    «Niente in programma»: `Agenda.NoCalendar`, deciso nella stessa lettura lontano dal main thread (i calendari si contano solo
+    dove si è letto niente). Si vede come «Niente in programma», con oggi com'è, senza segno né accento: «Nessun calendario» (16
+    sp, 600) e sotto «Tocca per sapere perché» (13,5 sp, 500), nei punti di `drawNothing` (`noneLines`, `noneFirst` in
+    `AgendaLayout`, accanto a quelli di «Niente in programma» in `AgendaTest`). La seconda riga c'è intera o non c'è (`Pen.uncut`);
+    nella striscia si mette a metà altezza solo quello che si disegna; in una cella resta solo oggi. Un tocco dovunque porta la
+    spiegazione (`HomeState.calendarless`, `events/NoCalendar.kt`), che Indietro chiude. TalkBack: «Lunedì 28. Nessun calendario.
+    Tocca per sapere perché», con l'azione «Nessun calendario da leggere». Un calendario che arriva lo cambia da sé, come un
+    impegno.
   - Un tocco su un impegno, nella sua riga o in metà dello spazio accanto, lo apre nel calendario, quella volta (`Taps.event`);
     altrove si apre il calendario. Nessuno dei due conta tra le app aperte di più. TalkBack legge oggi e una frase per ogni impegno
     che si vede, col giorno prima del primo di ogni giorno (`told`), e ogni impegno è un'azione «Apri …».
   - Nella pagina Widget e nell'editor ci sono tre impegni inventati (`sampleAgenda`), mai quelli veri. Il debug legge il calendario
-    dell'emulatore, dove la Preview mette quelli del disegno (`events_are` in `preview.sh`); `--es agenda sample|nothing|refused`
+    dell'emulatore, dove la Preview mette quelli del disegno (`events_are` in `preview.sh`); `--es agenda sample|nothing|refused|none`
     li inventa, e da lì il calendario non si legge più.
   - Come «In riproduzione», una versione prima della 0.8.0 che trova la parte in `settings.json` la lascia e tiene il resto.
 - Widget delle altre app: myGlass è un `AppWidgetHost`, come ogni Home e senza permessi in più. `guest/Guests.kt` è

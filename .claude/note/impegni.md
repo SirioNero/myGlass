@@ -12,7 +12,8 @@
 ## Il pacchetto `events/`
 
 - `Events.kt` è puro, coi test (`EventsTest`, `EventWordsTest`, `EventLineTest`); `Calendar.kt` è il solo che parla con
-  Android (`PhoneCalendar`). Lo usano la ricerca e il widget: le regole di uno valgono per l'altro.
+  Android (`PhoneCalendar`, e `calendarKeeper` per la spiegazione di `NoCalendar.kt`). Lo usano la ricerca e il widget: le
+  regole di uno valgono per l'altro.
 - `PhoneCalendar.read(from, to)` legge `CalendarContract.Instances` (una riga per ogni volta di un impegno, anche di uno che
   si ripete), lontano dal main thread, con le sole colonne che servono. Solo calendari visibili (`visible = 1`); niente di
   annullato (`STATUS`) né di rifiutato da chi ha il telefono (`SELF_ATTENDEE_STATUS`): quei due si scartano in Kotlin
@@ -73,9 +74,9 @@
   nella scheda e con le sole ore, «Dalle 20:30», che sotto «Domani» si leggeva domani sera, e l'impegno vero del primo gennaio
   sotto, in una riga. Così un volo dalle 23:50 alle 06:30 e un turno di notte. Oggi ha anche quello che è in corso: all'una di
   notte «oggi», o il nome di oggi, trova la festa, «Adesso, fino alle 02:00»; finita, è della sera prima. Il widget mette già
-  ogni impegno sotto il giorno in cui comincia. Un giorno vuoto dice «Niente in programma», ma solo se il calendario si è letto:
-  di uno che non si legge (un errore, un cursore che non c'è) non si sa niente, e la sezione non c'è, come a fonte spenta
-  (`Diary.read`). A chi le scrive con la fonte spenta
+  ogni impegno sotto il giorno in cui comincia. Un giorno vuoto dice «Niente in programma», ma solo se il calendario si è letto
+  e c'è un calendario da leggere (sotto, «Senza calendari»): di uno che non si legge (un errore, un cursore che non c'è) non si
+  sa niente, e la sezione non c'è, come a fonte spenta (`Diary.read`). A chi le scrive con la fonte spenta
   si propongono per primi gli impegni (`offers`); se no vengono dopo le altre proposte. Per un giorno non si cercano app da
   scaricare, come per un conto (`dayAsked` in `Search.slow`): «domani» trovava «Domain Blocker», sotto la scheda o, con gli
   impegni spenti, come prima riga, quella di Vai. Per «impegni», «agenda», «appuntamenti» sì: lì un'app di calendari può servire.
@@ -110,13 +111,54 @@
   che finisce oggi un po' diverso (`inAgenda` in `widget/Agenda.kt`). La linea passa da `line` contro lo sfondo che ha davvero
   dietro.
 
+## Senza calendari
+
+- Il calendario dell'utente è Fossify Calendar, che di serie tiene gli impegni per sé («Calendario locale · Offline (mai
+  sincronizzato)»): ad Android non arriva niente, e su un telefono senza account Android non ha nessun calendario. La lettura
+  riesce vuota, e la 0.8.0 diceva «Niente in programma» col dentista segnato per domani (corsa 52220439604, Android 17). Una
+  lettura vuota non vuol dire niente in programma: **dove non c'è un calendario da leggere myGlass non dice mai che non c'è
+  niente**, dice che non ha calendari da leggere, e perché.
+- `reading` (`Events.kt`, puro) dice com'è andata: `Read`, `Unread` (null: senza permesso, un errore) o `NoCalendar`. I calendari si
+  contano solo quando si è letto niente (`PhoneCalendar.calendars()`: le righe di `Calendars` con `visible = 1`), nella stessa
+  lettura lontano dal main thread; mai a fonte spenta o senza permesso. Nel log solo quanti (`Calendars that can be read: N`),
+  mai un nome né un account; di un errore il tipo (`Calendars can't be counted: …`, che non comincia con «The calendar»: le
+  prove della release prendono quelle righe per letture).
+- Un calendario che arriva si vede da sé: anche un cambio di `Calendars` avvisa su `CalendarContract.CONTENT_URI`, e chi
+  ascolta rilegge e riconta. Il widget poco dopo dice «Niente in programma»; la ricerca aperta su «domani» cambia la
+  riga, perché `Diary.sameAs` confronta anche `reading`. La pagina «Ricerca» riconta quando si apre e quando torna davanti
+  (`repeatOnLifecycle(RESUMED)`), non a ogni cambio.
+- Dove si dice: nel widget, al posto di «Niente in programma» (`Agenda.NoCalendar`, `widget.md`); nella ricerca una riga sotto un
+  giorno chiesto o sotto «Impegni» per le parole dei prossimi, mai per le altre parole (`Diary.nothing`, `Found.NoCalendar`, che
+  Vai salta: `ricerca.md`); nella pagina «Ricerca», sotto l'interruttore degli impegni, una riga con «Perché?» (`Stuck`), solo con
+  gli impegni accesi, il permesso dato e zero calendari. Ognuno porta la stessa spiegazione, un `Ask` (`events/NoCalendar.kt`):
+  «Nessun calendario da leggere», cosa li crea e cosa fare, col nome dell'app di calendario se ce n'è una sola.
+- Le sue parole: Android «non ne ha da mostrare», perché si contano solo i visibili, e chi li ha nascosti tutti, o li ha in un
+  profilo di lavoro o in uno spazio privato, ne ha. La sincronizzazione viene dopo il calendario («Poi, se…»), perché da sola non
+  trova niente (sotto). Tre righe al 100% e sei al 200% con «Calendario» e senza nome (il direttore artistico: niente parola da
+  sola sull'ultima); con un nome di quindici lettere o più, in italiano, quattro. Con e senza nome sono la stessa frase
+  (`EventWordsTest`), e `NONE_DETAIL` nelle prove la confronta parola per parola.
+- Quale app (`calendarKeeper`, con `keeperOf` puro): quelle che prendono `ACTION_INSERT` di un impegno, che myGlass vede grazie
+  alle `<queries>` di `MAIN`/`LAUNCHER` (un calendario senza icona non si vede). Una, o quella scelta da Android tra più: il suo
+  nome e «Apri <nome>», che la apre come la Home. Più, nessuna scelta: «un'app» e «Apri il calendario», cioè l'app di calendario
+  di Android (`CATEGORY_APP_CALENDAR`). Nessuna: solo «Ho capito» (`Ask` senza il no).
+- Cosa deve fare chi ha Fossify (corse del 28 dicembre 2026 con Android 17): accendere la sua «Sincronizzazione CalDAV» su un
+  telefono senza calendari non basta, risponde «Non é stato trovato nessun calendario sincronizzabile» (52222479638). Prima
+  serve un calendario di Android: lo fa un account, o Etar («Aggiungi calendario offline»); spuntato in Fossify, un impegno nuovo
+  ci va da sé e myGlass lo trova subito (52224570464). Chi in Fossify aveva già salvato qualcosa ha ancora «Calendario locale»
+  scelto: lo cambia una volta, e i nuovi ci vanno da sé (52229726349); quelli vecchi restano dov'erano (52227551906). Lì myGlass
+  ha un calendario da leggere, vuoto, e dice «Niente in programma»: di più non può sapere.
+
 ## Prove
 
 - Test puri: `EventsTest` (giorni, UTC a Roma, New York e ai due capi del mondo, il cambio dell'ora, più giorni, una sera
   che va nella notte, ordine, ripetuti, migliaia a caso), `EventWordsTest` (le frasi delle due lingue, coi testi veri),
   `EventLineTest` (la linea su ogni vetro), `SearchEventsTest` (le parole del tempo, cosa si trova, l'ordine, la notte di San
-  Silvestro, le proposte, chi accende cosa, quando si legge e quando no).
+  Silvestro, le proposte, chi accende cosa, quando si legge e quando no, quando si contano i calendari e cosa dice senza).
 - Nella Preview della release i gruppi `events`, `events-more` ed `events-seen` (`prove-controlli.md`): spenti non si legge
   niente, il sì e il no di Android, la scheda, la mappa, il calendario su quel giorno, un cambio, più di 2.000 volte, un
   titolo di 10.000 lettere, il permesso tolto, il log e i file senza una parola degli impegni, e le foto in ogni tema. Del widget
-  `AgendaTest` e i gruppi `agenda` e `agenda-more`, e nel debug le foto del gruppo `agenda`.
+  `AgendaTest` e i gruppi `agenda` e `agenda-more`, e nel debug le foto del gruppo `agenda`. Senza calendari `events-none` ed
+  `events-none-seen`: il widget, «domani», «impegni», la pagina, la spiegazione che apre il Calendario dell'emulatore, poi un
+  calendario che arriva, si nasconde e torna; e le foto sopra la foto scura e al 200%. Fossify prende `ACTION_INSERT` e Android
+  lo chiama «Calendario», quindi il tasto dice «Apri Calendario»: lo ha visto la scheda di `EventApp`, che fa la stessa domanda
+  (`ci/preview-try-fossify-row-17`), non una prova di questo ramo.

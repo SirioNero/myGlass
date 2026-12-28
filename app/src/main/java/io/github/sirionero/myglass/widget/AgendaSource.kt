@@ -27,9 +27,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.PhoneCalendar
+import io.github.sirionero.myglass.events.Reading
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.eventWords
 import io.github.sirionero.myglass.events.nextChange
+import io.github.sirionero.myglass.events.reading
 import io.github.sirionero.myglass.home.shows
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.playing.Told
@@ -149,9 +151,13 @@ class Agendas private constructor(private val context: Context) {
                 if (watch?.isActive != true && calendar.allowed) watch = launch { calendar.changes.collect { again.trySend(Unit) } }
                 val at = System.currentTimeMillis()
                 val zone = ZoneId.systemDefault()
-                val read = withContext(Dispatchers.IO) { calendar.read(at, agendaEnd(at, zone), zone) }?.take(AGENDA_MOST)
+                // Where nothing is read, Android is asked in the same moment whether there is a calendar to read nothing in.
+                val (read, what) = withContext(Dispatchers.IO) {
+                    calendar.read(at, agendaEnd(at, zone), zone)?.take(AGENDA_MOST).let { it to reading(it, calendar::calendars) }
+                }
                 // What can't be read is not known: what was there stays, which is not that nothing is there.
                 val known = when {
+                    what == Reading.NoCalendar -> Agenda.NoCalendar(at, zone)
                     read != null -> Agenda.Known(read, at, zone, DateFormat.is24HourFormat(context))
                     !calendar.allowed -> Agenda.Refused
                     else -> said.value
@@ -236,6 +242,8 @@ fun Context.agendaWords(): AgendaWords {
         getString(R.string.playing_refused),
         getString(R.string.events_nothing),
         getString(R.string.agenda_week),
+        getString(R.string.events_none),
+        getString(R.string.events_none_why),
     )
 }
 
@@ -244,10 +252,11 @@ private fun Words.withHours(of24: Boolean) = Words(today, tomorrow, yesterday, n
 
 /**
  * What a widget of the events [shows], in a box of [room] dp as it [stand]s there, for who reads it out: what it says, the events
- * that may be opened from there ([open]), and where Android doesn't allow it what a touch does, which is to [ask].
+ * that may be opened from there ([open]), where there is no calendar to read what a touch does, which is to tell [why], and where
+ * Android doesn't allow it what it does then, which is to [ask].
  */
 @Composable
-internal fun agendaTold(spec: WidgetSpec, shows: State<Agenda?>, room: () -> Size, stand: () -> Stand, open: (Event) -> Unit, ask: () -> Unit): Told {
+internal fun agendaTold(spec: WidgetSpec, shows: State<Agenda?>, room: () -> Size, stand: () -> Stand, open: (Event) -> Unit, why: () -> Unit, ask: () -> Unit): Told {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     // The tile may have another size by the time it is read out.
@@ -255,6 +264,7 @@ internal fun agendaTold(spec: WidgetSpec, shows: State<Agenda?>, room: () -> Siz
     val standing by rememberUpdatedState(stand)
     val opens by rememberUpdatedState(open)
     val asks by rememberUpdatedState(ask)
+    val tells by rememberUpdatedState(why)
     return remember(spec, shows, context, configuration) {
         val words = context.agendaWords()
         fun shown(known: Agenda.Known) = spec.agenda().firstOrNull()?.let { at ->
@@ -266,11 +276,13 @@ internal fun agendaTold(spec: WidgetSpec, shows: State<Agenda?>, room: () -> Siz
                     null -> context.getString(R.string.agenda)
                     Agenda.Refused -> "${context.getString(R.string.agenda)}. ${context.getString(R.string.playing_refused)}"
                     is Agenda.Known -> now.told(shown(now), words.at(now.hours24), "${words.nothing} ${words.week}")
+                    is Agenda.NoCalendar -> now.told(words.at(true), words.none, words.why)
                 }
             },
             does = {
                 when (val now = shows.value) {
                     Agenda.Refused -> listOf(CustomAccessibilityAction(context.getString(R.string.agenda_ask)) { asks(); true })
+                    is Agenda.NoCalendar -> listOf(CustomAccessibilityAction(context.getString(R.string.events_none_title)) { tells(); true })
                     is Agenda.Known -> shown(now).mapNotNull { (it.listed as? Listed.Planned)?.event }.map { event ->
                         CustomAccessibilityAction(context.getString(R.string.open_app, event.title ?: words.at(now.hours24).untitled)) { opens(event); true }
                     }

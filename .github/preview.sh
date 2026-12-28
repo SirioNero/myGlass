@@ -1225,8 +1225,20 @@ apps = [tile["app"] for tile in home["tiles"] if tile.get("app")]
 tiles += [{"id": f"app-{at}", "app": app, "col": col, "row": row} for at, (app, (col, row)) in enumerate(zip(apps, free))]
 print(json.dumps({"home": home | {"tiles": tiles}}))' "$@"
 }
+# The explanation of a phone with no calendar to read, from a touch on the widget that says so (invented), and its picture by
+# this name; then the same in English, and Italian again.
+no_calendar_why() {
+  ui tap "$none"; shot $1 2
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  adb shell cmd locale set-app-locales $app --user 0 --locales en-US; sleep 3
+  show --es agenda none; sleep 2
+  ui tap "$none_en"; shot $1-en 2
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  adb shell cmd locale set-app-locales $app --user 0 --locales it-IT; sleep 3
+}
 agenda() {
   local first theme state name with try sizes drawn part=0 refused=$'Agenda. Android non lo permette ancora: tocca per\u00a0chiederlo.'
+  local none=$'Mercoledì 23. Nessun calendario. Tocca per sapere\u00a0perché' none_en=$'Wednesday 23. No calendar. Tap to see\u00a0why'
   first=$(adb shell cat $settings)
   one_photo
   python3 .github/photo.py day > day.png
@@ -1239,10 +1251,14 @@ agenda() {
   events_are coffee; shot agenda-drawn-coffee 3
   chosen "$(agendas "$first" 0,0,4,3 0,3,2,2 2-battery:2,3,2,2)"
   show --es theme light; shot agenda-drawn-tall 4
-  for state in nothing refused; do show --es theme light --es agenda $state; shot agenda-says-$state 3; done
+  for state in nothing refused none; do show --es theme light --es agenda $state; shot agenda-says-$state 3; done
+  # With no calendar to read it says so where nothing planned would be, and a touch anywhere on it says why: in Italian and
+  # in English, in the words that the explanation has where the phone has one calendar app.
+  no_calendar_why agenda-none-why
   # In each theme over its own wallpaper, and over photos that are not like their theme.
   chosen "$(agendas "$first" 0,0,4,2 0,2,2,2 2,2,2,1 2,3,1,1 3,3,1,1 0,4,4,1)"; chosen '{"photos": {}, "lays": {}}'
   for theme in light dark monokai $others; do show --es theme $theme; shot agenda-theme-$theme 4; done
+  for theme in light dark; do show --es theme $theme --es agenda none; shot agenda-none-$theme 4; done
   # Held, with its menu: under the light theme over the dark photo, and under the dark one over its own wallpaper. What it says
   # to who doesn't see it begins with today.
   while read -r -u 3 name theme with; do
@@ -1280,7 +1296,8 @@ PHOTOS
   chosen "$(agendas "$first" 0,0,4,2 0,2,2,2 2,2,2,2 0,4,4,1 0,5,2,1 2,5,1,1)"
   adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
   show --es theme dark; shot agenda-large 4
-  for state in nothing refused; do show --es theme dark --es agenda $state; shot agenda-large-$state 4; done
+  for state in nothing refused none; do show --es theme dark --es agenda $state; shot agenda-large-$state 4; done
+  no_calendar_why agenda-large-none-why
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
   # Where it may not read the calendar a touch asks, first in our words, then Android does; after a no the Home is as it was. The
   # yes comes back from the shell, which Android tells to nobody: the time put back for the next picture has it read again.

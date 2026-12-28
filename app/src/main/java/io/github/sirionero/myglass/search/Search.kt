@@ -63,7 +63,7 @@ class Search private constructor(private val context: Context) {
     val calendar = PhoneCalendar(context)
 
     /** Whoever has them on the screen when the calendar changes has to look again. */
-    internal val events = Planner(scope, calendar::read, { calendar.changes }) { state.update { if (it == 0) 0 else it + 1 } }
+    internal val events = Planner(scope, calendar::read, { calendar.changes }, calendars = calendar::calendars) { state.update { if (it == 0) 0 else it + 1 } }
     val texts = TextMessages(context, scope, people)
     val notices = Notices.of(context)
     val stores = Stores(context)
@@ -389,7 +389,8 @@ class Search private constructor(private val context: Context) {
 
     /**
      * The events that are [wanted], each as it is said now: the first is a card. Under a day that was typed and has none, what says
-     * so; but not where the calendar could not be read, which says nothing of that day.
+     * so; but not where the calendar could not be read, which says nothing of that day; and where there is no calendar to read, that
+     * ([Diary.nothing]).
      */
     private suspend fun planned(wanted: Wanted): Section<Found> {
         val now = System.currentTimeMillis()
@@ -397,7 +398,7 @@ class Search private constructor(private val context: Context) {
         val day = dayAsked(wanted.typed, LocalDate.ofInstant(Instant.ofEpochMilli(now), zone))
         val diary = events.now()
         val found = diary.find(wanted, now, zone, MOST)
-        if (found.isEmpty()) return Section(Group.Events, listOfNotNull(day?.takeIf { diary.read }?.let { Found.Free(it) }))
+        if (found.isEmpty()) return Section(Group.Events, listOfNotNull(diary.nothing(wanted.typed, day)))
         return Section(Group.Events, found.mapIndexed { at, one -> Found.Event(one.event, one.event.said(now, zone), one.event.ahead(now, zone), day, one.byPlace, card = at == 0) })
     }
 
