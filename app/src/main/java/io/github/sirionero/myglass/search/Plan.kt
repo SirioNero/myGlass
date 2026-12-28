@@ -64,6 +64,28 @@ fun wholeName(typed: String, name: String?): Boolean {
     return name != null && words.isNotEmpty() && words == wordsOf(name)
 }
 
+/** Whether what is [typed] is all the name of one of the rows that were [found] ([wholeName]): then there is no card of a new event. */
+fun namedIn(typed: String, found: List<Section<Found>>): Boolean {
+    val words = wordsOf(typed)
+    return words.isNotEmpty() && found.any { section -> section.rows.any { one -> one.names.any { it != null && wordsOf(it) == words } } }
+}
+
+/** The names of what was found, that may be typed whole: of an app, a song, somebody, a place, a room or a thing of the house. */
+private val Found.names: List<String?>
+    get() = when (this) {
+        is Found.App -> listOf(app.label)
+        is Found.Action -> listOf(name)
+        is Found.Chat -> listOf(name)
+        is Found.Human -> listOf(person.name, person.nick)
+        is Found.Event -> listOf(event.title, event.place)
+        is Found.OfHouse -> listOf(thing.title, thing.place)
+        is Found.Board -> rooms.map { it.name }
+        is Found.Somebody -> listOf(thing.title, contact?.name)
+        is Found.Tune -> listOf(song.title.text)
+        is Found.Download -> listOf(app.name)
+        else -> emptyList()
+    }
+
 /**
  * The words of a new event that those of an event found don't have, as they are written in the middle of a sentence: [at] an hour
  * («alle %1$s»), every day of the week ([everyOn], «ogni %1$s»), and two of them ([and], «%1$s e %2$s»). The rest are those of [words].

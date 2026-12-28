@@ -1,14 +1,25 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Every
+import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.planned
 import io.github.sirionero.myglass.search.Clue
+import io.github.sirionero.myglass.search.Filed
+import io.github.sirionero.myglass.search.Folder
+import io.github.sirionero.myglass.search.Found
+import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.Person
 import io.github.sirionero.myglass.search.PlanWords
 import io.github.sirionero.myglass.search.Repeat
+import io.github.sirionero.myglass.search.Section
+import io.github.sirionero.myglass.search.Song
+import io.github.sirionero.myglass.search.Tag
 import io.github.sirionero.myglass.search.Written
 import io.github.sirionero.myglass.search.aloud
 import io.github.sirionero.myglass.search.heading
+import io.github.sirionero.myglass.search.namedIn
 import io.github.sirionero.myglass.search.said
 import io.github.sirionero.myglass.search.shown
 import io.github.sirionero.myglass.search.wholeName
@@ -202,5 +213,19 @@ class PlanTest {
         assertFalse(wholeName("cena con Mario Rossi domani", "Mario Rossi"))
         assertFalse(wholeName("dentista", null))
         assertFalse(wholeName("  ", ""))
+    }
+
+    @Test
+    fun `a song, somebody or a place that is typed whole leaves no card, and one that has only some of the words does`() {
+        val song = Section<Found>(Group.Music, listOf(Found.Tune(Filed(1, "park.mp3", Folder("", "Music"), "audio/mpeg", 0), Song(Tag("Saturday in the Park"), null, null))))
+        val person = Section<Found>(Group.People, listOf(Found.Human(Person(3, "key", "Cena Martedì", "Lunedì Sera", null, emptyList(), null))))
+        val place = Section<Found>(Group.Events, listOf(Found.Event(Event(1, 1, 0, 1, false, "Prove", "Teatro domani alle 9", null, null), Said.Now(1), true, null, true, true)))
+        assertTrue(namedIn("saturday in the park", listOf(song)))
+        assertTrue(namedIn("cena martedi", listOf(place, person)))
+        assertTrue(namedIn("lunedì sera", listOf(person)))
+        assertTrue(namedIn("Teatro domani alle 9", listOf(place)))
+        assertFalse(namedIn("Saturday in the Park alle 17", listOf(song, person, place)))
+        assertFalse(namedIn("cena martedì alle 20", listOf(song, person, place)))
+        assertFalse(namedIn("cena martedì", emptyList()))
     }
 }

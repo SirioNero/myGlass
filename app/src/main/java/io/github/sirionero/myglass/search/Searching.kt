@@ -31,6 +31,7 @@ import io.github.sirionero.myglass.home.activity
 import io.github.sirionero.myglass.myGlass
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import java.time.ZoneId
 
 /**
  * The search of one Home: what a touch does, what "Go" on the keyboard opens for what is [typed], and what came over the list.
@@ -148,6 +149,8 @@ class Searching internal constructor(
             is Found.Web -> (found.with ?: search.web)?.open(found.typed, SearchEngine.read(search.choices.now.value.engine))?.let(::start) ?: show(Group.Web)
             // Only a finger sends the words out of the phone: "Go" never comes here.
             is Found.FromWeb -> if (touched) search.fromWeb.ask(found.typed)
+            // To the calendar app that its card names, and to no other: there the person saves it, or not.
+            is Found.Plan -> if (touched) start(found.to.intent(found.written, ZoneId.systemDefault()))
             is Found.InStore -> {
                 if (found.store.asks == Asks.Empty) copy(found.typed)
                 start(search.stores.search(found.typed, found.store))

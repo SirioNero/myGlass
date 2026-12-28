@@ -68,6 +68,9 @@ class Search private constructor(private val context: Context) {
     val notices = Notices.of(context)
     val stores = Stores(context)
 
+    /** Who opens a new event, filled in with what is written in the search. */
+    val newEvents = NewEvents(context)
+
     /** The icons of the first apps to download, which are in the APK and go with their list. */
     val downloadIcons = DownloadIcons(context, PackedIcons(context))
     private val downloads = Shelf(scope, { Locale.getDefault().language }, emptyList(), downloadIcons::forget) { listed() }
@@ -185,7 +188,7 @@ class Search private constructor(private val context: Context) {
      * whether it is allowed now. Here a new one is written, and then where it finds something ([now] or [slow]).
      */
     internal fun source(group: Group): Source = when (group) {
-        Group.Sums, Group.Apps, Group.Pages, Group.Web, Group.Stores -> Source()
+        Group.Sums, Group.Apps, Group.Pages, Group.Plan, Group.Web, Group.Stores -> Source()
         Group.Actions -> Source(memory = quick.actions)
         Group.Chats -> Source(memory = quick.chats)
         Group.People -> Source(Asking.Window(Manifest.permission.READ_CONTACTS), people.all) { people.allowed }
@@ -217,6 +220,7 @@ class Search private constructor(private val context: Context) {
                 coroutineScope {
                     part { quick.read(list, choices.now.value) }
                     part { webs = context.webSearches() }
+                    part { newEvents.look() }
                     launch { runCatching { players.look() }.onFailure { Log.w("myGlass", "The search does without the music apps: ${it.javaClass.simpleName}") } }
                     if (now != named) {
                         part {
@@ -230,6 +234,7 @@ class Search private constructor(private val context: Context) {
                 // Code that runs for the first time is slow: better here than under the first letter.
                 if (state.value == 0) {
                     repeat(30) { for (typed in listOf("warm up", "3,5 km in mi")) now(typed, list, Group.entries.toSet()) }
+                    repeat(30) { writtenIn("cena domani alle 20", System.currentTimeMillis(), ZoneId.systemDefault(), Locale.getDefault()) }
                     state.value = 1
                 }
                 if (now != named) part { more(list) }.join()
@@ -325,17 +330,30 @@ class Search private constructor(private val context: Context) {
     }
 
     /**
-     * What only needs the words that were typed: the web, in the browser of the phone and in the other apps that look there, the
-     * stores, and the row that asks the web for its first results.
+     * What only needs the words that were typed: a new event that they write, the web, in the browser of the phone and in the other
+     * apps that look there, the stores, and the row that asks the web for its first results. What the phone finds at once is [now]:
+     * with an app or a sum there, nothing writes the words anywhere (writes).
      */
-    fun last(typed: String, on: Set<Group>): List<Section<Found>> {
+    fun last(typed: String, on: Set<Group>, now: List<Section<Found>>): List<Section<Found>> {
         val text = typed.trim()
         if (text.isEmpty()) return emptyList()
         return listOf(
+            Section(Group.Plan, listOfNotNull(newEvent(text, on, now))),
             Section(Group.Web, webs.lookingWith(SearchEngine.read(choices.now.value.engine)).mapIndexed { at, one -> Found.Web(text, one.takeIf { at > 0 }) }),
             Section(Group.Stores, stores.all.value.filter { it.asks != Asks.No }.map { Found.InStore(text, it) }),
             Section(Group.FromWeb, listOf(Found.FromWeb(text))),
         ).filter { it.group in on && it.rows.isNotEmpty() }
+    }
+
+    /**
+     * The card of the event written in [typed], at this moment on the clock of the phone: where the words may be written somewhere,
+     * where they say enough of when (shown), and where an app opens it.
+     */
+    private fun newEvent(typed: String, on: Set<Group>, now: List<Section<Found>>): Found.Plan? {
+        val to = newEvents.app.value
+        if (Group.Plan !in on || to == null || !writes(typed, now)) return null
+        val written = writtenIn(typed, System.currentTimeMillis(), ZoneId.systemDefault(), Locale.getDefault()) ?: return null
+        return if (written.shown) Found.Plan(written, to) else null
     }
 
     /** What has to go through a long list to find [typed]. Empty when nothing has: then the rest can be shown at once. */

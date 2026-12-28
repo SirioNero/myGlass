@@ -107,9 +107,13 @@
     <string name="find_notices">Tra le notifiche</string>
     <string name="find_files">File</string>
     <string name="find_downloads">Da scaricare</string>
+    <string name="find_plan">Nuovo impegno</string>
     <string name="find_plan_at">alle %1$s</string>
     <string name="find_plan_every">ogni %1$s</string>
     <string name="find_plan_and">%1$s e %2$s</string>
+    <string name="find_plan_opens">Si apre in %1$s, già riempito</string>
+    <string name="find_plan_opens_any">Si apre nel calendario, già riempito</string>
+    <string name="find_plan_spoken">Nuovo impegno: %1$s, %2$s. %3$s</string>
     <string name="find_web">Sul web</string>
     <string name="find_stores">Negli store</string>
     <string name="find_most">Più usate</string>

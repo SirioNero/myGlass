@@ -140,7 +140,9 @@ fun SearchResults(
     val on = sources.on
     val home = remember(stores, sources.choices.store) { search.stores.home(sources.choices.store) }
     val now = remember(typed, apps, on, ready) { search.now(typed, apps, on) }
-    val last = remember(typed, on, ready, stores) { search.last(typed, on) }
+    // Who opens a new event: when that changes, the card says the other one, or goes.
+    val newEvents by search.newEvents.app.collectAsStateWithLifecycle()
+    val last = remember(typed, on, ready, stores, now, newEvents) { search.last(typed, on, now) }
     var tail by remember { mutableStateOf(Tail("", emptySet(), Answers(emptyList()), false)) }
     var all by remember { mutableStateOf(emptySet<Group>()) }
     // The music apps that are on, those that refused, and what those that were asked said: all of it changes only with a touch.
@@ -171,7 +173,10 @@ fun SearchResults(
     }
     // Until the slow sources have answered, what they found for the letter before stays there, with the words of now: what is made of
     // them alone and is not there any more, as a row that writes them somewhere, goes with the letter.
-    val under = remember(tail, last, on) { tail.found.without(tail.on - on).ofNow(last, tail.made) }
+    val answers = remember(tail, last, on) { tail.found.without(tail.on - on).ofNow(last, tail.made) }
+    // What is typed whole as the name of something that came with it, a song, somebody, a place, is that: then it writes no event.
+    // Not what comes late, which goes under all the rest, and the card stays where it is.
+    val under = remember(answers, typed, now) { if (answers.first.any { it.group == Group.Plan } && namedIn(typed, now + answers.first)) answers.without(setOf(Group.Plan)) else answers }
     val answered = tail.of == typed && tail.whole
     val best = firstOf(now, under.waited, all = answered) { it.byGo }
     val sight = remember { InSight() }
@@ -424,6 +429,7 @@ private val Group.title: Int
         Group.Notices -> R.string.find_notices
         Group.Files -> R.string.find_files
         Group.Downloads -> R.string.find_downloads
+        Group.Plan -> R.string.find_plan
         Group.Web -> R.string.find_web
         Group.Stores -> R.string.find_stores
         Group.FromWeb -> R.string.find_from_web
@@ -542,6 +548,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             }
         }
         is Found.FromWeb -> FromWebRow(searching, one, sight)
+        is Found.Plan -> PlanCard(searching, one, apps)
         is Found.InStore -> {
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
             Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }

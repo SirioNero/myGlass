@@ -104,6 +104,15 @@ sealed interface Found {
         override val id get() = app.id
     }
 
+    /**
+     * A new event [written] in what was typed, which the calendar app of the phone opens filled in, to be saved there: the one that
+     * its card names ([to]), and nothing of it leaves before a finger is on that. It is one, and stays the same row while the words
+     * change it.
+     */
+    data class Plan(val written: Written, val to: EventApp) : Found {
+        override val id get() = "plan"
+    }
+
     /** What is [typed], looked for on the web: in the browser of the phone, or [with] another app that looks for words there. */
     data class Web(val typed: String, val with: WebSearch? = null) : Found {
         override val id get() = if (with == null) "web" else "web ${with.app}"
@@ -146,6 +155,8 @@ internal val Found.byGo: Boolean
         is Found.Tune -> false
         // What it does sends the words out of the phone: only a finger on it.
         is Found.FromWeb -> false
+        // And so what gives them to another app, the calendar.
+        is Found.Plan -> false
         is Found.OfHouse -> thing.opens
         // A room opens where its source shows it, and is never marked. Somebody opens only as a contact: in the source a finger does.
         is Found.Board -> rooms.first().opens
