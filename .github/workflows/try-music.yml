@@ -422,9 +422,10 @@ jobs:
           echo "::error::the script did not get to the end: see $NAME/music.txt in the published results"
           exit 1
 
+  # Not for a run that a newer one stopped: that one publishes, and this does not keep it waiting.
   publish:
     needs: [plan, apks, nine, emulator]
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -444,7 +445,7 @@ jobs:
           cd "$RUNNER_TEMP/results" 2> /dev/null || { echo "::warning::Nothing to publish"; exit 0; }
           branch="ci/preview-${GITHUB_REF_NAME//[^A-Za-z0-9.-]/-}"
           url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          for job in */; do echo "run $GITHUB_RUN_ID of ${GITHUB_SHA::8}, published $(date -u +%FT%TZ)" > "$job/run.txt"; done
+          for job in */; do [ ! -d "$job" ] || echo "run $GITHUB_RUN_ID of ${GITHUB_SHA::8}, published $(date -u +%FT%TZ)" > "$job/run.txt"; done
           # The folders of the jobs that this run did not have, as the run before left them.
           mkdir "$RUNNER_TEMP/before"
           if git -C "$RUNNER_TEMP/before" init -q && git -C "$RUNNER_TEMP/before" fetch -q --depth 1 "$url" "$branch" 2> /dev/null; then
