@@ -35,6 +35,7 @@ import io.github.sirionero.myglass.search.byGo
 import io.github.sirionero.myglass.search.fresh
 import io.github.sirionero.myglass.search.leftOf
 import io.github.sirionero.myglass.search.reached
+import io.github.sirionero.myglass.search.recentOn
 import io.github.sirionero.myglass.search.sameWords
 import io.github.sirionero.myglass.search.searchedOf
 import io.github.sirionero.myglass.search.sendable
@@ -154,6 +155,25 @@ class RecallTest {
         assertNull(spentOn("dentista", null, space))
         // Asked for from its row, it has reached something, and it is never among the recent searches either.
         assertNull(Found.Space.reached)
+    }
+
+    @Test
+    fun `the whole name of the private space is never a recent search, whatever row it reached`() {
+        val space = listOf("Spazio privato", "Private space")
+        val now = at(wall = day)
+        // The page of Android's settings that has its name, and the web: rows that are not the space, touched with its name.
+        for (other in listOf(Reached(Reached.PAGE, "PRIVATE_SPACE"), Reached(Reached.WEB)))
+            for (typed in listOf("Spazio privato", "spazio  PRIVATO ", "private space")) {
+                assertNull(typed, recentOn(typed, other, space))
+                assertNull(typed, searchedOf(typed, recentOn(typed, other, space), sendable = true, now = now))
+            }
+        // Words that are not its whole name say nothing of it, and are one; and so is its name where there is no space.
+        assertEquals(wiki, recentOn("spazio privato casa", wiki, space))
+        assertEquals(wiki, recentOn("spazio", wiki, space))
+        assertEquals(wiki, recentOn("spazio privato", wiki, emptyList()))
+        assertNotNull(searchedOf("spazio privato", recentOn("spazio privato", wiki, emptyList()), sendable = true, now = now))
+        // What is never one of them stays so.
+        assertNull(recentOn("monte bianco", null, space))
     }
 
     @Test

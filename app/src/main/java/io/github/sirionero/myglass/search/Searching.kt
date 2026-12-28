@@ -154,7 +154,7 @@ class Searching internal constructor(
     internal fun reached(what: Reached?) {
         val words = typed()
         spent = words
-        search.reached(words, what)
+        search.reached(words, recentOn(words, what, spaceNames()))
     }
 
     /**
