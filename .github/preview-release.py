@@ -17619,7 +17619,7 @@ def baikal_sync():
 def found_titles():
     """The events on the screen now, by the title that who has the screen read hears first."""
     return [name.split(". ")[0] for names, box in screen() for name in names if len(box) == 4 and ". " in name and re.search(
-        r"\. (Oggi|Domani|Ieri|Adesso|Dalle|Fino|Tutto il giorno|Lunedì|Martedì|Mercoledì|Giovedì|Venerdì|Sabato|Domenica|\d+ \w+|Ogni|Da)", name)]
+        r"\. (Oggi|Domani|Ieri|Adesso|Dalle|Fino|Tutto il giorno|Lunedì|Martedì|Mercoledì|Giovedì|Venerdì|Sabato|Domenica|\d)", name)]
 
 
 def gathered(field):
