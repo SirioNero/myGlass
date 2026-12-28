@@ -77,8 +77,11 @@
     `Search.keeping`), per il tempo di «Tieni la ricerca» (`Choices.keep`, di serie 5 minuti), contato da quando si è chiusa
     con l'orologio che va dall'accensione e nessuna mano sposta. Comunque si chiuda (Indietro, un tocco fuori, giù, il tasto
     Home, lo schermo spento): lo prende l'effetto di `home/Library.kt` che a ogni chiusura toglie le parole, prima che
-    `SearchResults` se ne vada. Tiene le parole, i gruppi aperti con «Mostra altri», il punto (la chiave della prima riga che
-    si vede e quanto è salita: `Scrolled`), e le risposte già arrivate dal web e dalle app di musica, che non si richiedono:
+    `SearchResults` se ne vada. Tiene le parole, i gruppi aperti con «Mostra altri», la riga degli impegni passati se è aperta e
+    quanti ne mostra (`Fold`), le app di musica che hanno tutte le canzoni sotto la riga, il punto (la chiave della prima riga che
+    si vede e quanto è salita: `Scrolled`, che dentro quelle cade giusto solo se sono come prima), e le risposte già arrivate dal
+    web e dalle app di musica, che non si richiedono. Quello che era aperto torna solo per le sue parole (`Opened`): una lettera lo
+    chiude, e tornare alle stesse parole non lo riapre. Le risposte:
     finché c'è `Search.rest` non le butta, e dopo le butta solo se nessun riquadro le mostra (`Keeping.shows`). Le righe delle
     fonti del telefono no: si rifanno dalle parole, coi dati che restano il loro minuto (`Shelf`), così uno spazio privato
     richiuso, un'app tolta, un messaggio cancellato o una notifica andata non tornano.

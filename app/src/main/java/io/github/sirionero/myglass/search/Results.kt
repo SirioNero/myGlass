@@ -149,8 +149,12 @@ fun SearchResults(
     // A search alone that is back has the groups that were open, and its list where it was (Keeping).
     val restored = remember { searching.restored.also { searching.restored = null } }
     var all by remember { mutableStateOf(restored?.opened.orEmpty()) }
+    // And what else it had open, as long as its words are there.
+    val reopened = remember { Opened(restored) }
     // Whether the row of the events that are over is open: other words close it.
-    val past = remember(typed.trim()) { PastFold() }
+    val past = remember(typed.trim()) { PastFold(reopened.of(typed)?.past) }
+    // The apps whose songs are all shown under their rows, for these words: with others they are three again.
+    var unfolded by remember(typed.trim()) { mutableStateOf(reopened.of(typed)?.songs.orEmpty()) }
     // The music apps that are on, those that refused, and what those that were asked said: all of it changes only with a touch.
     val players = search.players
     val musicApps by players.all.collectAsStateWithLifecycle()
@@ -206,9 +210,11 @@ fun SearchResults(
     // those that look inside the music apps, and play what one found.
     if (house || within.all.any { it.group == Group.FromWeb || it.group == Group.Jot || it.group in INSIDE }) Around(searching, sight)
 
+    val pastNow by rememberUpdatedState(past)
+    val songsNow by rememberUpdatedState(unfolded)
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
-        searching.results = { Showing(all, scrolledOf(list)) }
+        searching.results = { Showing(all, scrolledOf(list), pastNow.fold, songsNow) }
         onDispose {
             searching.onGo.forget()
             searching.results = null
@@ -239,8 +245,6 @@ fun SearchResults(
     // What is under the title of the events, where those over are under a row of their own (Past.kt); null for the other groups.
     fun events(section: Section<Found>) =
         if (section.group == Group.Events && folds(section.rows)) eventsPieces(section.rows, few(section), section.group in all, past.open, past.shown) else null
-    // The apps whose songs are all shown under their rows, for these words: with others they are three again.
-    var unfolded by remember(typed.trim()) { mutableStateOf(emptySet<String>()) }
     val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group
     val before = remember { Shown(typed, first) }
     SideEffect {

@@ -5,6 +5,7 @@ import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.search.Asks
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Filed
+import io.github.sirionero.myglass.search.Fold
 import io.github.sirionero.myglass.search.Folder
 import io.github.sirionero.myglass.search.Found
 import io.github.sirionero.myglass.search.Group
@@ -13,6 +14,7 @@ import io.github.sirionero.myglass.search.KEEP_FIRST
 import io.github.sirionero.myglass.search.Left
 import io.github.sirionero.myglass.search.Listed
 import io.github.sirionero.myglass.search.Moment
+import io.github.sirionero.myglass.search.Opened
 import io.github.sirionero.myglass.search.Person
 import io.github.sirionero.myglass.search.PhonePage
 import io.github.sirionero.myglass.search.RECENT_DAYS
@@ -83,6 +85,20 @@ class RecallTest {
         assertNotNull("other words after that are kept", leftOf("dentista domani", spent = "dentista", opened = emptySet(), at = null, now = 7))
         assertNull(leftOf("", spent = null, opened = emptySet(), at = null, now = 7))
         assertNull(leftOf("   ", spent = null, opened = emptySet(), at = null, now = 7))
+    }
+
+    @Test
+    fun `what was open of the events over and of the songs goes with the words, and comes back only for them`() {
+        val left = leftOf("dentista", spent = null, opened = setOf(Group.Events), at = Scrolled(Group.Events, 300), now = 7, past = Fold(55), songs = setOf("a.player"))
+        assertEquals(Fold(55), left?.past)
+        assertEquals(setOf("a.player"), left?.songs)
+        assertNull("closed, the row of those over leaves nothing", leftOf("dentista", spent = null, opened = emptySet(), at = null, now = 7)?.past)
+        val opened = Opened(left)
+        assertSame(left, opened.of("dentista "))
+        assertSame("asked again for the same words, the same", left, opened.of("dentista"))
+        assertNull("other words close what was open", opened.of("dentist"))
+        assertNull("and coming back to them does not open it again", opened.of("dentista"))
+        assertNull(Opened(null).of("dentista"))
     }
 
     @Test

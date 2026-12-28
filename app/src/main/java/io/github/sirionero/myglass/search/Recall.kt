@@ -37,11 +37,19 @@ internal data class Scrolled(val key: Any, val offset: Int)
 /**
  * A search alone that closed without any row reaching anything: its [words], the groups whose other rows had been asked for
  * ([opened]), where its list was ([at]), and when it closed ([closed]), on the clock that counts the time since the phone started,
- * sleep too: a change of the hour, or of the date, moves nothing of it. Nothing of what was found: that is looked for again from the
- * words, so a private space locked meanwhile, an app taken away, a message deleted or a notification gone do not come back by
- * themselves.
+ * sleep too: a change of the hour, or of the date, moves nothing of it. And what else was open: the row of the events over ([past]),
+ * and the music apps that had all their songs shown ([songs]), as where the list was is in those. Nothing of what was found: that is
+ * looked for again from the words, so a private space locked meanwhile, an app taken away, a message deleted or a notification gone do
+ * not come back by themselves.
  */
-internal class Left(val words: String, val opened: Set<Group>, val at: Scrolled?, val closed: Long)
+internal class Left(
+    val words: String,
+    val opened: Set<Group>,
+    val at: Scrolled?,
+    val closed: Long,
+    val past: Fold? = null,
+    val songs: Set<String> = emptySet(),
+)
 
 /**
  * Whether it is to be found again [now], on the same clock, when the search is kept so many [minutes]: from the moment it was closed,
@@ -53,8 +61,24 @@ internal fun Left.alive(now: Long, minutes: Int): Boolean = minutes > 0 && words
  * What closing the search alone leaves [now]: what was [written], unless it reached something with those very words ([spent]), and
  * nothing for nothing written.
  */
-internal fun leftOf(written: String, spent: String?, opened: Set<Group>, at: Scrolled?, now: Long): Left? =
-    if (written.isBlank() || written == spent) null else Left(written, opened, at, now)
+internal fun leftOf(
+    written: String,
+    spent: String?,
+    opened: Set<Group>,
+    at: Scrolled?,
+    now: Long,
+    past: Fold? = null,
+    songs: Set<String> = emptySet(),
+): Left? = if (written.isBlank() || written == spent) null else Left(written, opened, at, now, past, songs)
+
+/**
+ * What a search alone that is back ([left]) had open besides its groups, for its own words and only until they change: other words
+ * close what was open for those, and coming back to them does not open it again.
+ */
+internal class Opened(private var left: Left?) {
+    /** What it had open, while what is typed is still its [words]. */
+    fun of(words: String): Left? = left?.takeIf { it.words.trim() == words.trim() }.also { if (it == null) left = null }
+}
 
 /**
  * A moment, as two clocks have it: the [wall] one, in milliseconds since 1970 everywhere in the world, which a change of the hour does

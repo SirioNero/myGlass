@@ -93,8 +93,11 @@ internal class Keeping(
     }
 }
 
-/** What the results show, for when the search alone is left: the groups whose other rows were asked for ([opened]), and where their list is. */
-internal class Showing(val opened: Set<Group>, val at: Scrolled?)
+/**
+ * What the results show, for when the search alone is left: the groups whose other rows were asked for ([opened]), where their list is,
+ * the row of the events over if it is open ([past]), and the music apps whose songs are all shown ([songs]).
+ */
+internal class Showing(val opened: Set<Group>, val at: Scrolled?, val past: Fold? = null, val songs: Set<String> = emptySet())
 
 /** Where a [list] is now, by the key of its row at the top; null at the top itself, where it is anyway. */
 internal fun scrolledOf(list: LazyListState): Scrolled? {
