@@ -44,6 +44,20 @@
             </intent-filter>
         </activity>
 
+        <!-- A new event, filled in: the calendar of the phone, for the card of a new event in the search. There is none until a
+             check turns it on (pm enable), and then it says on its screen what it was given. -->
+        <activity-alias
+            android:name=".NewEvents"
+            android:enabled="false"
+            android:exported="true"
+            android:targetActivity=".FriendActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.INSERT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="vnd.android.cursor.dir/event" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- What has people write to it, or takes away what they wrote, while something else is on the screen. -->
         <receiver
             android:name=".Writer"

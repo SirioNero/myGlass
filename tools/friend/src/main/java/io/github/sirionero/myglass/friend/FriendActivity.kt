@@ -53,14 +53,25 @@ class FriendActivity : Activity() {
 
     /**
      * What it was opened for: by one of its shortcuts, as the source of a thing or a room that myGlass has found, as the map
-     * of the phone, on a place, as its calendar, on an event, from when to when, or as a music app, to look for some words.
+     * of the phone, on a place, as its calendar, on an event, from when to when, or on a new event, with all that it was given
+     * for it, or as a music app, to look for some words.
      */
     private val opened: String?
         get() = intent.getStringExtra(OPENS) ?: intent.getStringExtra("id")?.let { "In the house: $it" } ?: intent.getStringExtra("room")?.let { "In the room: $it" }
             ?: intent.data?.takeIf { it.scheme == "geo" }?.let { "A place: $it" }
             ?: intent.takeIf { it.action == MediaStore.INTENT_ACTION_MEDIA_SEARCH }?.let { "Searched: ${it.getStringExtra(SearchManager.QUERY)}" }
+            ?: intent.takeIf { it.action == Intent.ACTION_INSERT }?.let(::newEvent)
             ?: intent.data?.takeIf { it.authority == CalendarContract.AUTHORITY }
                 ?.let { "An event: $it from ${intent.getLongExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, 0)} to ${intent.getLongExtra(CalendarContract.EXTRA_EVENT_END_TIME, 0)}" }
+
+    /** What a new event was given: its title, from when to when, whether it is all day, how it repeats, and the names of all of it. */
+    private fun newEvent(given: Intent): String {
+        val all = given.extras?.keySet().orEmpty().sorted()
+        return "A new event: ${given.getStringExtra(CalendarContract.Events.TITLE)}" +
+            " from ${given.getLongExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, 0)} to ${given.getLongExtra(CalendarContract.EXTRA_EVENT_END_TIME, 0)}," +
+            " all day ${given.getBooleanExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, false)}, ${given.getStringExtra(CalendarContract.Events.RRULE) ?: "once"};" +
+            " ${given.type}; ${all.joinToString(" ")}"
+    }
 
     private fun say() {
         says.text = opened ?: if (letsIn) "Friend" else "Let myGlass in"
