@@ -1,0 +1,16 @@
+apps-baikal-look
+    101 s  before this script: the emulator made and started
+     55 s  before its checks, the release installs
+      0 s  before its checks, the phone is in Rome
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the Baïkal of this machine is filled, and the emulator reaches it at localhost
+      2 s  before its checks, DAVx5 and Fossify Calendar are installed, in Italian, and the calendar of the emulators is turned off
+    155 s  baikal-quick-look
+    135 s  baikal-fossify
+     92 s  baikal-open
+     46 s  baikal-sizes
+     54 s  baikal-sizes-200
+     15 s  the logs, at the end
+    571 s  all of apps-baikal-look: 629 s before the 1200 s after which no other check starts
+
+   1461 s  the whole run, from the start of the build to the publishing of this
