@@ -44,12 +44,13 @@ private val ARTICLES = setOf("il", "lo", "la", "i", "gli", "le", "l", "un", "uno
 
 /**
  * The first words of a title that is no event but an alarm or a timer to be set, as a voice says it: «metti la sveglia alle sette»,
- * «svegliami alle 7», «imposta un timer per le 8», «set an alarm for 7am». They have no card: the rows of their own are for later.
+ * «svegliami alle 7», «imposta un timer per le 8», «set an alarm for 7am». They have no card of an event: an alarm that the clock can
+ * set has one of its own (Errand.kt).
  */
 private val ALARMS = "sveglia sveglie svegliami svegliarmi svegliaci timer timers alarm alarms countdown".split(' ').toHashSet()
 
 /** What may be before those, with the articles: what sets an alarm or a timer. «comprare una sveglia» is something to do. */
-private val SETS = "metti mettimi imposta impostami punta puntami attiva avvia programma set start".split(' ').toHashSet()
+internal val SETS = "metti mettimi imposta impostami punta puntami attiva avvia programma set start".split(' ').toHashSet()
 
 /**
  * Whether the event written in what is typed has its card: where it was understood by an hour or by a date with its month; by a day
@@ -63,12 +64,19 @@ val Written.shown: Boolean
         Clue.Often -> false
     }
 
-/** Whether the title is an alarm or a timer to be set ([ALARMS]), and no event: «wake me up» too. */
-private val Written.alarm: Boolean
+/**
+ * Whether the title is an alarm or a timer to be set ([ALARMS]), and no event: «wake me up» too. Not where a name follows the word of
+ * the alarm, once the articles are left out: who is to be woken, «sveglia Anna alle 7», «sveglia la nonna», is an event, as the card
+ * of the clock could not say that name. A little word after it, «sveglia per la palestra», or nothing, is an alarm.
+ */
+internal val Written.alarm: Boolean
     get() {
         val words = wordsOf(title).split(' ').filter { it.isNotEmpty() }.dropWhile { it in ARTICLES || it in SETS }
         val first = words.firstOrNull() ?: return false
-        return first in ALARMS || (first == "wake" && words.getOrNull(1).let { it == "me" || it == "us" || it == "up" })
+        if (first == "wake") return words.getOrNull(1).let { it == "me" || it == "us" || it == "up" }
+        if (first !in ALARMS) return false
+        val after = words.drop(1).firstOrNull { it !in ARTICLES }
+        return after == null || after in LITTLE_WORDS
     }
 
 /**
