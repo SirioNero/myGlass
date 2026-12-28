@@ -17877,12 +17877,21 @@ def baikal_quick():
 
 def baikal_all_sync():
     """All the events of the server come, as the four calendars ticked with no limit to the past bring them, with myGlass on the Home
-    with the widget: how long, how many times myGlass reads the calendar meanwhile, how it draws, who takes the processor."""
+    with the widget for forty seconds, and then with the search open on «impegni» until the calendar of Android stops growing: how long,
+    how many times myGlass reads the calendar meanwhile, how it draws, who takes the processor."""
     made = baikal_made()
     (OUT / "baikal-cpuinfo-before.txt").write_text(adb("shell", "dumpsys", "cpuinfo"))
-    samples, said = sync_sampled([("all-home", lambda: touch("keyevent", "KEYCODE_HOME"), None)], made["events"], most=840)
+
+    def search():
+        go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+        type_in("impegni")
+        begin_to_scroll(find("impegni") or [540, 400, 540, 400])
+
+    samples, said = sync_sampled([("all-home", lambda: touch("keyevent", "KEYCODE_HOME"), 40), ("all-search", search, None)], made["events"], most=840)
     (OUT / "baikal-sync-all.txt").write_text("\n".join(f"{at:4d} s  {count:5d} events  {busy}" for at, count, busy in samples) + "\n")
-    (OUT / "baikal-cpuinfo-all.txt").write_text(adb("shell", "dumpsys", "cpuinfo"))
+    cpu = adb("shell", "dumpsys", "cpuinfo")
+    (OUT / "baikal-cpuinfo-all.txt").write_text(cpu)
+    ours = [line.strip() for line in cpu.splitlines() if any(w in line for w in ("myglass", "davdroid", "providers.calendar", "TOTAL"))]
     lines = []
     for name, seconds, read, frames in said:
         times = [(int(n), int(ms)) for line in read for n, ms in re.findall(r"(\d+) times read in (\d+) ms", line)]
@@ -17893,7 +17902,8 @@ def baikal_all_sync():
     mains = provider_count(where="deleted = 0 AND original_id IS NULL")
     took = next((at for at, count, _ in samples if count >= mains * 0.99 and count > 0), None)
     baikal_note(f"all the events: {rows} in the calendar of Android ({mains} not a time changed of one that repeats), {made['events']} on the "
-                f"server; it got there in {took} s. " + " | ".join(lines))
+                f"server; it got there in {took} s. " + " | ".join(lines) + "; cpuinfo: " + " ; ".join(ours[:8]))
+    home()
     if rows <= 0:
         raise Wrong("DAVx5 brought no event")
     return " | ".join(lines)[:600]
