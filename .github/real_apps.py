@@ -41,6 +41,7 @@ NEW = [
     ("it.feio.android.omninotes.foss", 336, "394cb0dc5ea11d5913ffab9ed39a99fb76ed1c785610d044128bc7d7b14c5cda", "notes: two actions, a widget with a list that asks which"),
     ("org.fossify.notes", 13, "5a56e0e39cc488e1f3b947d3801006d3b7450ec73c67f03195c64c5fd3b6bced", "notes: two actions that it makes itself, a widget that asks how it is to be; asks the Home for a shortcut"),
     ("ws.xsoh.etar", 59, "afb086407eca4d9a093763b6563fae2e40323605c87c15b31b9cdf473a052a3f", "calendar: an action, an agenda with a list"),
+    ("org.fossify.calendar", 25, "2825816d0a972bd85eb289e556221293fadecfd3179a4a2531bde6f89c6f0238", "calendar: keeps its events to itself until it is told to sync"),
     ("cat.mvmike.minimalcalendarwidget", 98, "06df3286615769dc3611147203c65b5422ef53f851cb0a4121d1e21d6557a6d1", "calendar: a month, on a dark ground that lets the wallpaper through; no icon among the apps"),
     ("org.dmfs.tasks", 82200, "7f3a1528142c8a8a0ab1ecf6b83f0620eb31cd8daa94b299149c21982e3c2f14", "tasks: a widget with a list that asks which"),
     ("org.oxycblt.auxio", 75, "c2053d36c28dbe74de40eadcd8978ec874c465ed3352bba655d4b2b364780b45", "music: an action that it makes itself, a widget of today"),

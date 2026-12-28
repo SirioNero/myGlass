@@ -9627,6 +9627,120 @@ def calendar_pages(name, package):
     return f"{len(pages)} pages of a new event, each with its title: see calendars-{name}.txt"
 
 
+OWN_CALENDAR = "org.fossify.calendar"
+
+
+def own_calendar():
+    """Only to look, own.txt: what of an event saved in Fossify Calendar, as that comes, reaches the calendar of Android; what myGlass
+    says of tomorrow then; and the same once that app is told to sync with a calendar of the phone."""
+    if not (REAL / f"{OWN_CALENDAR}.apk").exists():
+        raise Unseen(f"{OWN_CALENDAR} was not brought")
+    said = []
+
+    def note(line):
+        said.append(line)
+        (OUT / "own.txt").write_text("\n".join(said) + "\n")
+        print(line, flush=True)
+
+    def texts():
+        global seen
+        seen = None
+        return [value for node in ui.dump() for value in (node.get("text"), node.get("content-desc")) if value]
+
+    def page(name):
+        time.sleep(2)
+        picture(name)
+        note(f"{name}: in front {front()}\n  " + " | ".join(texts()))
+
+    def box_with(*parts, exact=False):
+        for node in ui.dump():
+            for value in (node.get("text", ""), node.get("content-desc", "")):
+                if value and any(value.lower() == part.lower() if exact else part.lower() in value.lower() for part in parts):
+                    box = list(map(int, re.findall(r"\d+", node.get("bounds", ""))))
+                    if len(box) == 4:
+                        return box
+        return None
+
+    def press(*parts, exact=False, name=None):
+        box = box_with(*parts, exact=exact)
+        note(f"touch {parts}: {box}")
+        if box:
+            touch("swipe", *centre(box) * 2, 60)
+            time.sleep(3)
+            if name:
+                page(name)
+        return bool(box)
+
+    def provider(when):
+        note(f"{when}, the calendars of Android: " + adb("shell", f"content query --uri {CALENDARS} --projection _id:calendar_displayName:account_type:visible").strip())
+        note(f"{when}, the events of Android: " + adb("shell", f"content query --uri {EVENTS} --projection title:calendar_id:allDay:dtstart:dtend:rrule").strip())
+
+    def save(name):
+        press("Salva", "Save", exact=True, name=name)
+        for again in range(4):
+            if not press("OK", "Consenti", "Allow", "Va bene", exact=True, name=f"{name}-{again}"):
+                break
+
+    def step(what, do):
+        try:
+            do()
+        except Exception as error:
+            note(f"!! {what}: {type(error).__name__} {str(error)[:300]}")
+            picture(f"own-wrong-{re.sub('[^a-z0-9]', '-', what.lower())[:20]}")
+
+    def asks(typed, name):
+        home()
+        go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+        type_in(typed)
+        time.sleep(4)
+        page(name)
+
+    provider("at the beginning")
+    put_app(REAL / f"{OWN_CALENDAR}.apk", "Fossify Calendar")
+    adb("shell", "cmd", "locale", "set-app-locales", OWN_CALENDAR, "--user", "0", "--locales", "it-IT")
+    adb("shell", "pm", "disable-user", "--user", "0", CALENDAR[1])
+    adb("shell", f"pm grant {APP} android.permission.READ_CALENDAR")
+    looks_in(groups={"Events": True})
+    step("nothing", lambda: asks("domani", "own-01-nothing"))
+    hour, hours = plan_written()["hour"][0], plan_written()["hours"][0]
+    step("new", lambda: (note(f"card: {plan_tapped(hour, OWN_CALENDAR)}"), page("own-02-new")))
+    step("save", lambda: save("own-03-saved"))
+    provider("after an event saved as the app comes")
+    step("month", lambda: (adb("shell", "monkey", "-p", OWN_CALENDAR, "-c", "android.intent.category.LAUNCHER", "1"), page("own-04-month")))
+    step("tomorrow", lambda: asks("domani", "own-05-tomorrow"))
+    step("dentist", lambda: asks("dentista", "own-06-dentist"))
+
+    def widget():
+        saved = settings()
+        tiles = [tile for tile in saved["home"]["tiles"] if tile.get("app") and not tile.get("page") and tile.get("row", 0) > 1]
+        saved["home"]["tiles"] = [{"id": "agenda", "widget": json.loads((WIDGETS / "11-agenda.json").read_text()), "col": 0, "row": 0, "w": 4, "h": 2}, *tiles]
+        start_with(saved)
+        home()
+        page("own-07-agenda")
+    step("agenda", widget)
+
+    a_calendar()
+    provider("with a calendar of the phone")
+
+    def settings_of_it():
+        note(adb("shell", "am", "start", "-n", f"{OWN_CALENDAR}/.activities.SettingsActivity").strip())
+        time.sleep(4)
+        for part in range(1, 9):
+            page(f"own-08-settings-{part}")
+            if box_with("caldav"):
+                break
+            touch("swipe", 540, 1900, 540, 700, 1500)
+        press("caldav", name="own-09-caldav")
+        press("Prova", exact=True, name="own-10-chosen")
+        press("OK", exact=True, name="own-11-synced")
+    step("settings", settings_of_it)
+    step("again", lambda: (note(f"card: {plan_tapped(hours, OWN_CALENDAR)}"), page("own-12-new-synced")))
+    step("save again", lambda: save("own-13-saved-synced"))
+    provider("after another one saved, with the sync on")
+    step("tomorrow again", lambda: asks("domani", "own-14-tomorrow"))
+    return f"{len(said)} lines: see own.txt"
+
+
 # The widget of the events, «Agenda» (impegni.md, widget.md). On a new phone nobody has let myGlass read the calendar: its question
 # comes when the widget is put on the Home. Its events are made up, in the calendar of the events (a_calendar), at hours of the
 # emulator's own day: a breakfast that is going on, a lunch tomorrow, a birthday all day the day after; and while a check looks,
@@ -17562,6 +17676,8 @@ STEPS = [
     ("calendars-emulator", "the calendar of the emulators, the only one: a touch on the card of each of five new events opens its page of a new event with its title, and two of more days with the clock west of UTC, and as Android writes one all day; pictures of each", lambda: calendar_pages(*REAL_CALENDARS[0])),
     ("calendars-etar", "so does Etar", lambda: calendar_pages(*REAL_CALENDARS[1])),
     ("calendars-fossify", "and so does Fossify Calendar", lambda: calendar_pages(*REAL_CALENDARS[2])),
+    group("apps-own", OPENED),
+    ("apps-own", "only to look: where an event saved in Fossify Calendar goes, and what myGlass says of it", own_calendar),
     group("browser", OPENED, A_BROWSER),
     ("browser-site", "a site that a real browser adds to the Home is there with its title, its icon and the mark of the browser, and a touch opens the browser on it", browser_site),
     ("browser-app", "a web app is there with its short name, and a touch opens it with the screen for itself", browser_app),
@@ -17576,6 +17692,7 @@ STEPS = [
 BY_NAME += ("apps-work",)
 # And that of the real calendars.
 BY_NAME += ("apps-calendars",)
+BY_NAME += ("apps-own",)
 
 
 def prepare(apk=None):
