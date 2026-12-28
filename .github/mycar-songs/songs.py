@@ -237,19 +237,22 @@ def ask(words, service, picture, within=25):
     begun = time.monotonic()
     pr.touch("swipe", *pr.centre(box) * 2, 60)
     seen = {"asking": None, "answers": None, "lines": [], "said": None}
+    looked = 0.0
     while time.monotonic() - begun < within:
+        started = time.monotonic() - begun
         nodes = look()
         now = time.monotonic() - begun
         if seen["asking"] is None and has(nodes, asking(service)):
             seen["asking"] = now
-        for other in (late(service), OFFLINE, "Niente con queste parole"):
+        for other in (late(service), OFFLINE, "Niente con queste parole", f"{service} chiede l’accesso: si fa in myCar, in Musica", "myCar è in auto, e adesso non cerca"):
             if has(nodes, other):
                 seen["said"] = other
         found = answers(nodes, words, service)
         if found:
-            seen["answers"], seen["lines"] = now, found
+            seen["answers"], seen["lines"], seen["not_yet"] = now, found, looked
             all_lines.extend(found)
             break
+        looked = started
         if seen["said"]:
             break
     door = car_said()[door_before:]
@@ -269,7 +272,7 @@ def timeline(seen):
     if seen["asking"] is not None:
         parts.append(f"«Chiedo a …» seen at {seen['asking']:.1f} s")
     if seen["answers"] is not None:
-        parts.append(f"answers seen at {seen['answers']:.1f} s (a look at the screen takes 1-3 s)")
+        parts.append(f"the songs came between {seen['not_yet']:.1f} and {seen['answers']:.1f} s after the touch (one look at the screen takes 1-3 s)")
     if seen["said"]:
         parts.append(f"the row says «{seen['said']}»")
     if seen.get("after") is not None:
@@ -354,18 +357,27 @@ def yes():
 
 
 def the_row():
-    """The words typed, and Spotify's row with what it says: songs from myCar."""
+    """The words typed, and Spotify's row with what it says: songs from myCar. Its mark is the icon that the door gives, or its
+    first letter. Nobody touched a row, and myCar searched nothing: not as the search opened, nor for a letter."""
+    before = len(car_said())
     to_search(WORDS)
     bring_row(WORDS, "Spotify", SONGS_HERE)
+    time.sleep(3)
     pr.picture("04-row")
     nodes = look()
     rows = [node["text"] for node in nodes if node["text"].startswith("Cerca “")]
     listed = [node["text"] for node in nodes if node["text"] in (SONGS_HERE, VIDEOS_HERE, OPENS)]
     note(f"the rows: {rows}; under them: {listed}")
+    box = pr.find(row(WORDS, "Spotify"))
+    initial = [node for node in nodes if node["text"] == "S" and box and node["box"][2] <= box[0] + 40 and node["box"][1] < box[3] + 80 and node["box"][3] > box[1] - 80]
+    mark = "its first letter, S" if initial else "no letter: the icon from the door"
+    searched = [line for line in car_said()[before:] if re.search(r"answers in|after \d+ ms|a page for myGlass", line)]
     twice = sorted({name for name in rows if rows.count(name) > 1})
     if twice:
         raise Wrong(f"two rows for one service: {twice}")
-    return f"«{row(WORDS, 'Spotify')}» with «{SONGS_HERE}»; rows {rows}"
+    if searched:
+        raise Wrong(f"nobody touched a row, and myCar searched: {searched}")
+    return f"«{row(WORDS, 'Spotify')}» with «{SONGS_HERE}», its mark {mark}; nothing asked while typing; rows {rows}"
 
 
 def cold():
