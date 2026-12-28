@@ -434,7 +434,8 @@
     il titolo lascia libere di quante i due ne avevano al tocco (`linesAfter`, con `onTextLayout`), e sopra Annulla quello che va
     al posto del titolo ha lo spazio dei due meno quello di Annulla (`linesOverAnnul`): una riga del titolo è più alta di una
     sotto, e la riga non cresce. Verso un'app, due righe. Al 100% è tutto una riga. Per chi
-    si fa leggere lo schermo è una cosa sola, «titolo. riga», che si rilegge da sé quando cambia (`liveRegion`), e Annulla un
+    si fa leggere lo schermo è una cosa sola, «titolo. riga», che si rilegge da sé quando cambia dopo un tocco (`liveRegion`, come
+    le righe di casa: prima cambia a ogni lettera, con le parole, e si sarebbe riletta a ognuna), e Annulla un
     tasto suo, che dice cosa toglie e da dove: le parole si tolgono a chi legge una per una, non con la colonna, che coi
     caratteri grandi ha dentro anche Annulla.
   - Chi non ha scelto, per tre parole o più (`threeWords`), ha tra le proposte «Fanne una nota», «Scegli prima dove vanno»,

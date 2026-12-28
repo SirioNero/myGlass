@@ -262,6 +262,7 @@ private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.
                 kept.high = size.height
                 if (kept.touched) with(density) { size.height.toDp() }.let { if (it > kept.least) kept.least = it }
             },
+        spoken = kept.touched,
         run = { run() },
     ) {
         Crossfade(look.mark, Modifier.clearAndSetSemantics { }, tween(Motion.STAND), label = "jot mark") { mark ->
@@ -317,7 +318,8 @@ private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.
 /**
  * The row: a touch on it counts only by the rules of [knock], as on the row that asks the web, since what it does can't be taken back.
  * Only where it [opens] something is it a button, and what it does is [does]. To who has the screen read it is one thing, [said],
- * read again whenever that changes; Annulla, in it, is a button of its own.
+ * read again whenever that changes once it is [spoken]: after a touch, as the rows of the house, and not at each letter that is typed.
+ * Annulla, in it, is a button of its own.
  */
 @Composable
 private fun JotBox(
@@ -326,6 +328,7 @@ private fun JotBox(
     does: String?,
     said: String,
     modifier: Modifier = Modifier,
+    spoken: Boolean = false,
     run: () -> Unit,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -341,7 +344,7 @@ private fun JotBox(
             .background(if (held && opens) theme.ink.copy(alpha = 0.14f) else Color.Transparent, RoundedCornerShape(ROUND - EDGE))
             .semantics(mergeDescendants = true) {
                 contentDescription = said
-                liveRegion = LiveRegionMode.Polite
+                if (spoken) liveRegion = LiveRegionMode.Polite
             }
             .then(
                 if (!opens) {
