@@ -92,6 +92,11 @@ class PhotoAccentTest {
             assertSame(said, drawn, home.own)
             assertSame(said, home, home.home)
             assertEquals(said, Color(hexToArgb(theme.accent)!!), home.own.accent)
+            // The one thing to do on the Home, «Fine» on its bar, is in that accent too: on a page, the theme's.
+            assertEquals(said, home.accent, home.main)
+            assertEquals(said, home.onAccent, home.onMain)
+            assertEquals(said, drawn.accent, drawn.main)
+            assertEquals(said, drawn.onAccent, drawn.onMain)
         }
     }
 
@@ -105,6 +110,9 @@ class PhotoAccentTest {
             assertNull(said, drawn.litBy)
             assertEquals(said, before.home.accent, drawn.home.accent)
             assertEquals(said, before.home.look, drawn.home.look)
+            // «Fine» too, in the accent of the theme as it was drawn, on a turned Home as well.
+            assertEquals(said, Color(hexToArgb(theme.accent)!!), drawn.home.main)
+            assertEquals(said, before.home.onMain, drawn.home.onMain)
             // Where the Home has the glass of the theme it is drawn with the very same theme: not a pixel more.
             if (before.home === before) assertSame(said, drawn, drawn.home)
         }

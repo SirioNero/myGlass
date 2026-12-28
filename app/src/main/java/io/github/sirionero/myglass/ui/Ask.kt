@@ -56,10 +56,11 @@ fun Ask(title: String, words: String, no: String, yes: String, close: () -> Unit
                 Say(words, Type.Small, theme.soft)
                 more()
             }
-            // With large letters one is under the other.
+            // With large letters one is under the other. What it asks to do is in the accent of the theme, over a Home that has
+            // that of its photo too: a question covers the Home, it is not of it.
             Layout({
                 PillButton(no, onClick = close)
-                PillButton(yes, main = true, onClick = go)
+                OverHome { PillButton(yes, main = true, onClick = go) }
             }, Modifier.align(Alignment.End)) { both, room ->
                 val (first, second) = both.map { it.measure(room.copy(minWidth = 0, minHeight = 0)) }
                 val (all, noAt, yesAt) = answersAt(IntSize(first.width, first.height), IntSize(second.width, second.height), 10.dp.roundToPx(), room.maxWidth)
