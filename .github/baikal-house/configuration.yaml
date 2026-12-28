@@ -1,0 +1,16 @@
+# The Home Assistant of the test: in Italian, in Rome, with what a new one has. Nothing here is of a real house.
+default_config:
+
+homeassistant:
+  name: Casa di prova
+  language: it
+  country: IT
+  time_zone: Europe/Rome
+  unit_system: metric
+  currency: EUR
+  latitude: 41.89
+  longitude: 12.49
+  elevation: 20
+
+logger:
+  default: warning

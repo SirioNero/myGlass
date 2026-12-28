@@ -1,0 +1,92 @@
+name: Casa vera con Baikal
+
+# The door of Plancia (its branch with the notes) with a real Home Assistant and a real Baikal, made on this machine and
+# gone with it: lists, notes and Annulla, a list of 1,500 to-dos, Baikal slow and off, an event from Home Assistant.
+# What it found is at the end of the log of the job, in "Il resoconto". Only on its own branch.
+on:
+  push:
+    branches: [ci/try-baikal-house]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: baikal-house
+  cancel-in-progress: true
+
+env:
+  HA_IMAGE: homeassistant/home-assistant@sha256:fa89e5dd48140095bf5294949a4c8fdf5fd1bcf25bd2ef5b94638a68a140bbae # 2026.12.3
+  BAIKAL_IMAGE: ckulka/baikal@sha256:434bdd162247cc6aa6f878c9b4dce6216e39e79526b980453b13812d5f8ebf4b # 0.10.1-nginx
+  PLANCIA_BRANCH: claude/myglass-note
+
+jobs:
+  house:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/baikal-house
+
+      - name: Le immagini
+        run: |
+          docker pull -q "$BAIKAL_IMAGE" &
+          docker pull -q "$HA_IMAGE" &
+          wait
+
+      # Public, and read only: nothing of it is printed but the commit.
+      - name: Plancia, il ramo della porta
+        run: |
+          git clone -q --depth 1 --branch "$PLANCIA_BRANCH" https://github.com/SirioNero/Home-Assistant-on-Gearslip "$RUNNER_TEMP/plancia"
+          git -C "$RUNNER_TEMP/plancia" log -1 --format='Plancia: %H %s'
+
+      - name: Baikal
+        run: |
+          H="$RUNNER_TEMP/house"
+          mkdir -p "$H/ha"
+          umask 077
+          openssl rand -hex 16 > "$H/password"
+          openssl rand -hex 16 > "$H/admin"
+          docker run -d --name baikal -p 127.0.0.1:18080:80 "$BAIKAL_IMAGE" > /dev/null
+          for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:18080/ && break; sleep 1; done
+          bash .github/baikal-house/baikal.sh baikal prova "$(cat "$H/password")" "$(cat "$H/admin")"
+          python3 -I .github/baikal-house/seed.py http://127.0.0.1:18080 prova "$H/password"
+
+      - name: Home Assistant
+        run: |
+          H="$RUNNER_TEMP/house"
+          nohup python3 -I .github/baikal-house/slow.py 18081 18080 18082 > "$H/slow.log" 2>&1 &
+          cp .github/baikal-house/configuration.yaml "$H/ha/"
+          docker run -d --name ha --network host -e TZ=Europe/Rome -v "$H/ha:/config" "$HA_IMAGE" > /dev/null
+          python3 -I .github/baikal-house/ha.py http://127.0.0.1:8123 "$H" http://127.0.0.1:18081/dav.php/ http://127.0.0.1:18080 prova
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          gradle-version: "8.9"
+
+      - name: La porta con la casa vera
+        env:
+          HOUSE_FOLDER: ${{ runner.temp }}/house
+          HOUSE_REPORT: ${{ runner.temp }}/house/report.txt
+          HOUSE_HA: http://127.0.0.1:8123
+          HOUSE_BAIKAL: http://127.0.0.1:18080
+          HOUSE_USER: prova
+          HOUSE_SLOW: http://127.0.0.1:18082
+        run: gradle -p .github/baikal-house/house test -Pplancia="$RUNNER_TEMP/plancia" --no-daemon --console=plain
+
+      - name: Il resoconto
+        if: always()
+        run: |
+          H="$RUNNER_TEMP/house"
+          echo "=== Il resoconto"; cat "$H/report.txt" 2>/dev/null || echo "(nessuno)"
+          echo "=== Home Assistant, avvisi ed errori (senza i dettagli)"
+          docker logs ha 2>&1 | sed -e 's/\x1b\[[0-9;]*m//g' | grep -E ' (WARNING|ERROR) ' | sed -E 's/^[0-9-]+ [0-9:.+]+ //' | cut -c1-220 | sort | uniq -c | sort -rn | head -40 || true
+          echo "=== Le versioni"
+          docker exec ha python3 -c "import homeassistant.const as c, importlib.metadata as m; print('Home Assistant', c.__version__, '· caldav', m.version('caldav'), '· icalendar', m.version('icalendar'), '· vobject', m.version('vobject'))" || true
+          docker exec baikal sh -c "grep -o 'BAIKAL_VERSION\", \"[^\"]*' /var/www/baikal/Core/Distrib.php" || true
