@@ -9758,27 +9758,32 @@ def own_calendar():
     theirs = re.findall(r"calendar_displayName=([^,\n]+)", adb("shell", f"content query --uri {CALENDARS} --projection calendar_displayName:account_type"))
     theirs = theirs[-1].strip() if theirs else "Prova"
     note(f"the calendar to tick: {theirs}")
+    hour, hours = plan_written()["hour"][0], plan_written()["hours"][0]
+    # One that was written before, in the calendar that the app has of its own.
+    step("an old one", lambda: (note(f"card: {plan_tapped(hours, OWN_CALENDAR)}"), page("own-47-old")))
+    step("save the old one", lambda: save("own-48-old-saved"))
+    provider("after one saved before the sync")
     step("sync", lambda: settings_of_it("own-51-sync"))
     step("choose", lambda: press(theirs, exact=True, last=True, name="own-52-chosen"))
     step("ok", lambda: press("OK", exact=True, name="own-53-synced"))
-    hour, hours = plan_written()["hour"][0], plan_written()["hours"][0]
+    time.sleep(5)
+    provider("with the sync on, before anything else is saved")
     step("new", lambda: (note(f"card: {plan_tapped(hour, OWN_CALENDAR)}"), page("own-54-new")))
     step("save", lambda: save("own-55-saved"))
     time.sleep(5)
     provider("after an event saved with the sync on, as the page comes")
     step("tomorrow", lambda: asks("domani", "own-56-tomorrow"))
-    step("new again", lambda: (note(f"card: {plan_tapped(hours, OWN_CALENDAR)}"), page("own-57-new")))
-    if box_with(theirs, exact=True):
-        note("the page of a new event has the calendar of the phone already")
-    else:
-        step("its calendar", lambda: press("Calendario locale", exact=True, name="own-58-calendars"))
-        step("that of the phone", lambda: press(theirs, exact=True, last=True, name="own-59-calendar-chosen"))
-    step("save again", lambda: save("own-60-saved"))
+    # The old one is taken to the calendar of the phone by hand: its page, its calendar, the other one.
+    step("month", lambda: (adb("shell", "monkey", "-p", OWN_CALENDAR, "-c", "android.intent.category.LAUNCHER", "1"), page("own-70-month")))
+    step("its day", lambda: press("29 Dicembre", name="own-71-day"))
+    step("the old one again", lambda: press("Riunione", name="own-72-old"))
+    step("its calendar", lambda: press("Calendario locale", exact=True, name="own-73-calendars"))
+    step("that of the phone", lambda: press(theirs, exact=True, last=True, name="own-74-calendar-chosen"))
+    step("save it again", lambda: save("own-75-saved"))
     time.sleep(5)
-    provider("after another one saved in the calendar of the phone")
-    step("tomorrow again", lambda: asks("domani", "own-61-tomorrow"))
-    step("by its name", lambda: asks("riunione", "own-62-by-name"))
-    step("agenda", lambda: agenda("own-63-agenda"))
+    provider("after the old one was taken to the calendar of the phone")
+    step("tomorrow again", lambda: asks("domani", "own-76-tomorrow"))
+    step("agenda", lambda: agenda("own-77-agenda"))
     return f"{len(said)} lines: see own.txt"
 
 
