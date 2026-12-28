@@ -14656,7 +14656,8 @@ def space_pin():
                 raise Wrong(f"after the PIN, asked by {pages[-1]}, the list is not there any more. On the screen: {words()}")
             if letter_heads():
                 touch("keyevent", "KEYCODE_BACK")
-                if not on_screen(shelves, 20):
+                # On a slow emulator two looks took all of 20 seconds, and the collections were there just after (Android 17).
+                if not on_screen(shelves, 45):
                     raise Unseen(f"the way back does not bring the collections, after the caret that the keys gave to the list. On the screen: {words()}")
                 to_the_end()
             # Where the list from A to Z did not come, the space comes in sight by itself a moment after Android tells myGlass
