@@ -28,6 +28,7 @@ import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.luminance
 import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.roundIn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -91,7 +92,7 @@ class GuestTest {
     fun `one of a single cell is as round as the torch beside it, and a larger one as any other pane`() {
         fun round(w: Int, h: Int) = guestRound(grid.width(w), grid.height(h))
         val torch = GlassJson.decodeFromString<WidgetSpec>(File("src/main/assets/widgets/9-torch.json").readText())
-        assertEquals(torch.base.radius, round(1, 1), 0f)
+        assertEquals(torch.base.roundIn(grid.width(1)), round(1, 1), 0f)
         assertEquals(30f, round(2, 2), 0f)
         assertEquals(30f, round(4, 2), 0f)
         assertEquals("a quarter of its height", 24f, round(4, 1), 0f)

@@ -63,6 +63,11 @@ class StockTest {
     @Test
     fun `a ready-made widget has glass only where it is needed, but for the one that is a button`() {
         for ((name, was) in before) {
+            // The torch is a button, and has always had its glass.
+            if (keptOf(name) == "9-torch.json") {
+                assertEquals(name, Ground.Glass, was.base.ground)
+                continue
+            }
             // Those of the first age had glass everywhere; one of a later age, only where it is needed already.
             assertEquals(name, if (name == keptOf(name)) Ground.Glass else Ground.Auto, was.base.ground)
             assertEquals(name, Ground.Auto, now.getValue(keptOf(name)).base.ground)
