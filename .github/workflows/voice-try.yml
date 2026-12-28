@@ -18,6 +18,7 @@ permissions:
 
 jobs:
   prep:
+    if: ${{ !contains(github.event.head_commit.message, '(publish only') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -36,7 +37,7 @@ jobs:
           path: ${{ runner.temp }}/in
 
   whisper:
-    if: ${{ !contains(github.event.head_commit.message, '(host only)') }}
+    if: ${{ !contains(github.event.head_commit.message, '(host only)') && !contains(github.event.head_commit.message, '(publish only') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -73,7 +74,7 @@ jobs:
 
   emulator:
     needs: [prep, whisper]
-    if: ${{ !contains(github.event.head_commit.message, '(host only)') }}
+    if: ${{ !contains(github.event.head_commit.message, '(host only)') && !contains(github.event.head_commit.message, '(publish only') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 80
     strategy:
@@ -157,6 +158,7 @@ jobs:
 
   host:
     needs: prep
+    if: ${{ !contains(github.event.head_commit.message, '(publish only') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -203,7 +205,7 @@ jobs:
           path: ${{ runner.temp }}/up
 
   today:
-    if: ${{ !contains(github.event.head_commit.message, '(host only)') }}
+    if: ${{ !contains(github.event.head_commit.message, '(host only)') && !contains(github.event.head_commit.message, '(publish only') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -245,21 +247,42 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      actions: read
     steps:
+      # "(publish only <run id>)" in the message: what the jobs of that run have already uploaded, while one of its jobs
+      # still works.
+      - name: Which run
+        id: from
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          from=$(printf '%s' "$MESSAGE" | grep -o -E '\(publish only [0-9]+\)' | grep -o -E '[0-9]+' || true)
+          if [ -n "$from" ]; then
+            echo "id=$from" >> "$GITHUB_OUTPUT"
+            echo "number=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$from" --jq .run_number)" >> "$GITHUB_OUTPUT"
+          else
+            echo "id=$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
+            echo "number=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           pattern: out-*
           path: ${{ runner.temp }}/up
           merge-multiple: true
+          run-id: ${{ steps.from.outputs.id }}
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         continue-on-error: true
         with:
           name: in
           path: ${{ runner.temp }}/in
+          run-id: ${{ steps.from.outputs.id }}
+          github-token: ${{ github.token }}
       - name: To ci/try-voice-out, as one more commit
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN: ${{ github.run_number }}
+          RUN: ${{ steps.from.outputs.number }}
         run: |
           mkdir -p "$RUNNER_TEMP/up/prep"
           cp "$RUNNER_TEMP/in/clocks/fdroid.txt" "$RUNNER_TEMP"/in/wav/*.txt "$RUNNER_TEMP/up/prep/" 2> /dev/null || true
