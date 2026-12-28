@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What is found, by what it is: in this order on the screen. */
-enum class Group { Sums, Apps, Actions, Chats, Pages, People, Events, House, Music, Sms, Notices, Files, Downloads, Plan, Web, Stores, FromWeb }
+enum class Group { Sums, Apps, Actions, Chats, Pages, People, Events, House, Music, Sms, Notices, Files, Downloads, Plan, Web, Stores, Jot, FromWeb }
 
 /**
  * The rows of a [group], the best first. A source that is not there yet has none, and what it finds [later], once it is: nobody
@@ -144,17 +144,18 @@ fun <T> List<Piece<T>>.arrivals(key: (T) -> Any, more: (Section<T>) -> Boolean, 
     }
 
 /** The places that are offered, in this order, and how many of them at the same time. */
-private val OFFERED = listOf(Group.House, Group.People, Group.Files, Group.Sms, Group.Notices, Group.Events)
+private val OFFERED = listOf(Group.House, Group.People, Group.Jot, Group.Files, Group.Sms, Group.Notices, Group.Events)
 private const val OFFERS = 2
 
 /**
  * What is offered at the end of what was found for [typed], of what [may] still be: nothing before there are three letters. Who
- * asks for a day, or for what is to come ([whenIn]), is offered the events first.
+ * asks for a day, or for what is to come ([whenIn]), is offered the events first. A place for notes is offered for three words at
+ * least ([threeWords]): fewer are seldom one.
  */
 fun offers(typed: String, may: (Group) -> Boolean): List<Group> {
     if (typed.trim().length < 3) return emptyList()
     val asked = if (whenIn(typed) != null) listOf(Group.Events) else emptyList()
-    return (asked + OFFERED).distinct().filter(may).take(OFFERS)
+    return (asked + OFFERED).distinct().filter { (it != Group.Jot || threeWords(typed)) && may(it) }.take(OFFERS)
 }
 
 /**
@@ -232,6 +233,20 @@ suspend fun <T> onceThere(group: Group, comes: suspend () -> Unit, find: suspend
         found
     }
 }
+
+/** The slow sources are shown together: this is how long the first of them wait for the others, and for one whose long list is still to be read. */
+private const val PATIENCE = 150L
+private const val READING = 500L
+
+/**
+ * And for a place that somebody has just allowed for the words that are there, which is what they wait for: all that was found for
+ * the same words stays meanwhile. The app that has it may still have to start, as the calendar of the phone, which counts all that
+ * repeats in two years the first time that somebody asks: late, the day asked for would be under all the rest.
+ */
+private const val ALLOWED = 3_000L
+
+/** How long the slow sources are waited for: whether all of them have [read] their long lists, and if not whether one was just [allowed]. */
+fun patience(read: Boolean, allowed: Boolean): Long = if (read) PATIENCE else if (allowed) ALLOWED else READING
 
 /**
  * Asks the slow sources all at once, and shows what they found together with the [last] rows, which are always

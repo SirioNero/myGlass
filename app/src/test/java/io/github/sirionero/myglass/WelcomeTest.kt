@@ -9,6 +9,7 @@ import io.github.sirionero.myglass.ui.ANSWERED_UNASKED
 import io.github.sirionero.myglass.ui.HomeButton
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.WelcomeLayout
+import io.github.sirionero.myglass.ui.buttonWide
 import io.github.sirionero.myglass.ui.grown
 import io.github.sirionero.myglass.ui.grownRound
 import io.github.sirionero.myglass.ui.homeButton
@@ -136,6 +137,18 @@ class WelcomeTest {
         assertEquals("the short ones in a card, on a small screen", HomeButton(whole = false, wide = 190f), homeButton(card = 190f, room = 320f, whole = 260f, short = 170f))
         assertEquals("with large letters, as wide as the short ones", HomeButton(whole = false, wide = 230f), homeButton(card = 135f, room = 272f, whole = 347f, short = 230f))
         assertEquals("and no wider than the page", HomeButton(whole = false, wide = 200f), homeButton(card = 135f, room = 200f, whole = 347f, short = 230f))
+    }
+
+    @Test
+    fun `where myGlass is the Home already, Start says all of itself too`() {
+        // "Comincia" with letters twice as large is 163 dp with the ends of the button; there, on 320 by 711, a card is 135.
+        assertEquals("as wide as a card, where it fits", 249f, buttonWide(card = 249f, room = 371f, words = 109f), 0f)
+        assertEquals("with large letters, as wide as its word", 163f, buttonWide(card = 135f, room = 272f, words = 163f), 0f)
+        assertEquals("and no wider than the page", 150f, buttonWide(card = 135f, room = 150f, words = 163f), 0f)
+        // The same rule as for the short words of the other button.
+        for (words in listOf(100f, 163f, 230f, 300f)) {
+            assertEquals(homeButton(card = 135f, room = 272f, whole = 347f, short = words).wide, buttonWide(card = 135f, room = 272f, words = words), 0f)
+        }
     }
 
     @Test

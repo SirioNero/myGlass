@@ -75,13 +75,21 @@ internal class Keeper(
         if (looking?.isActive != true) looking = screen.launch { find() }
     }
 
-    /** The screen is back. Who comes from that app may have changed there what it was opened for. */
+    /**
+     * The screen is back. Who comes from that app may have changed there what it was opened for: that it lets myGlass in, or that it
+     * lets it write in its lists, which only a hello says.
+     */
     fun back() {
         if (!away) return
         away = false
         screen.launch {
             find()
-            if (line.value == HouseLine.Shut) house.knock() else house.hurry()
+            if (line.value == HouseLine.Shut) {
+                house.knock()
+            } else {
+                house.hurry()
+                if (house.now.value.notes == Notes.Off) house.greet()
+            }
         }
     }
 

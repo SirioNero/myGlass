@@ -22,6 +22,7 @@ import io.github.sirionero.myglass.search.meanings
 import io.github.sirionero.myglass.search.named
 import io.github.sirionero.myglass.search.numberIn
 import io.github.sirionero.myglass.search.offers
+import io.github.sirionero.myglass.search.patience
 import io.github.sirionero.myglass.search.people
 import io.github.sirionero.myglass.search.pieces
 import io.github.sirionero.myglass.search.readListed
@@ -378,6 +379,16 @@ class SearchListsTest {
         assertEquals(listOf("People[p] Downloads[d] Web[w]", "People[p] Downloads[d] Web[w] Files[f]"), shown)
     }
 
+    @Test(timeout = 20_000)
+    fun `a place that was just allowed has the time to come to its own, and the others do not wait as long`() = runBlocking {
+        // As long as the calendar took the first time, on an emulator: the day asked for was under all the rest.
+        val first: suspend () -> Section<String> = { delay(997); section(Group.Events, "e") }
+        suspend fun shown(patience: Long) = ArrayList<String>().also { all -> gather(listOf(first), listOf(section(Group.Web, "w")), patience) { all += it.all.said() } }
+        assertEquals(listOf("Events[e] Web[w]"), shown(patience(read = false, allowed = true)))
+        assertEquals(listOf("Web[w]", "Web[w] Events[e]"), shown(patience(read = false, allowed = false)))
+        assertTrue("with every list there a letter waits less than with one to read", patience(read = true, allowed = false) < patience(read = false, allowed = false))
+    }
+
     private fun Piece<String>.said() = when (this) {
         is Piece.Rows -> "${section.group}${section.rows}"
         is Piece.Offers -> "offers$groups"
@@ -666,7 +677,7 @@ class SearchListsTest {
 
     @Test
     fun `a source that is not written, or that nobody knows, turns nothing on`() {
-        val first = listOf(Group.Sums, Group.Apps, Group.Actions, Group.Chats, Group.Pages, Group.Downloads, Group.Plan, Group.Web, Group.Stores, Group.FromWeb)
+        val first = listOf(Group.Sums, Group.Apps, Group.Actions, Group.Chats, Group.Pages, Group.Downloads, Group.Plan, Group.Web, Group.Stores, Group.Jot, Group.FromWeb)
         // One by one: a new group has to be in this list too, or it is off.
         assertEquals(first, on(Choices()))
         // Older versions wrote only what somebody had changed, and a newer one may have groups that are not here.

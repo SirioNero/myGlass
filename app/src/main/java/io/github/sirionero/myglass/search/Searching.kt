@@ -49,8 +49,8 @@ class Searching internal constructor(
     internal val search = context.search
     private val launcher = context.getSystemService(LauncherApps::class.java)
 
-    /** What is held, and where it is in the window. */
-    internal class Held(val found: Found, val at: Rect)
+    /** What is held, where it is in the window, and whether the [keyboard] was up then, which its menu sends away. */
+    internal class Held(val found: Found, val at: Rect, val keyboard: Boolean = false)
 
     internal var held by mutableStateOf<Held?>(null)
 
@@ -151,6 +151,8 @@ class Searching internal constructor(
             is Found.FromWeb -> if (touched) search.fromWeb.ask(found.typed)
             // To the calendar app that its card names, and to no other: there the person saves it, or not.
             is Found.Plan -> if (touched) start(found.to.intent(found.written, ZoneId.systemDefault()))
+            // Its row does what a touch on it does, by where it is at: "Go" never comes here either.
+            is Found.Jot -> {}
             is Found.InStore -> {
                 if (found.store.asks == Asks.Empty) copy(found.typed)
                 start(search.stores.search(found.typed, found.store))

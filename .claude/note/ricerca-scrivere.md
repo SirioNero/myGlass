@@ -84,20 +84,29 @@
 ## Cosa capisce
 
 - Giorni: «oggi», «domani», «dopodomani», «stasera», «stamattina», «stanotte», «domattina», «domani sera», «today», «tonight»,
-  «the day after tomorrow», «tmrw», «tonite»; i giorni della settimana, anche corti («lun», «giov», «sab», «Sat», «Tue»: solo
-  con un numero, un mese, un'ora o una parte del giorno dopo, un'ora subito prima, «3pm tue», o «on» prima; «mar» no, è marzo;
-  uno italiano con la maiuscola, dopo l'inizio, è un nome: «cena con Gio alle 20», «dinner with Dom at 8»), con «prossimo»,
+  «the day after tomorrow», «tmrw», «tonite», «dmn»; i giorni della settimana, anche corti («lun», «giov», «sab», «Sat», «Tue»:
+  solo con un numero, un mese, un'ora o una parte del giorno dopo, un'ora subito prima, «3pm tue», o «on» prima; «mar» e «mart»
+  no, «mar» è anche marzo;
+  con la maiuscola, dopo l'inizio, «Gio» e «Dom» sono un nome, «cena con Gio alle 20», «dinner with Dom at 8», e gli altri no,
+  «dentista Lun alle 15» è lunedì), con «prossimo»,
   «questo», «della prossima settimana», «la settimana prossima», «next», «this», «Monday next week», «the following week», e
-  prima del giorno «la prossima settimana martedì», «next week on Tuesday»; «il 12», «the 12th», «12 gennaio», «12 gen»,
+  prima del giorno «la prossima settimana martedì», «next week on Tuesday»; «la settimana prossima», «il mese prossimo», «l'anno
+  prossimo», «next week», «next month», «next year» anche staccati dal giorno («la settimana prossima riunione venerdì», «il mese
+  prossimo dentista il 5»), «del mese prossimo», «del prossimo mese», «of next month» dopo il giorno («il 5 del mese prossimo»),
+  «dell'anno prossimo», «next year» dopo la data («12 marzo dell'anno prossimo»), e con una ripetizione «dalla settimana
+  prossima», «dal mese prossimo», «starting next month»; «il 12», «the 12th», «12 gennaio», «12 gen»,
   «January 12», «12th of January», «primo maggio», «1° maggio», «May first», «il primo del mese», «il primo» da solo o prima di
   un'ora («affitto il primo»; non «il primo piatto», «il primo pomeriggio»), «il giorno 15»; in cifre «12/1», «12/1/2027»,
-  «12.1.27», «2027-01-12», e accanto a un'ora «24.02», «24-02», «3.5.» («dentista 24.02 9:30»; da soli sono un prezzo, una
-  versione); «tra tre giorni», «in a week», «tra un mese».
+  «12.1.27», «2027-01-12», e accanto a un'ora «24.02», «24-02», «3.5.» («dentista 24.02 9:30»; da soli, o dopo «costa»,
+  «versione», sono un prezzo, una versione), col mese di una cifra solo col punto in fondo o con l'articolo («il 16.3 alle
+  10»; non «aggiornamento 5.1 alle 10»); «tra tre giorni», «in a week», «tra un mese».
 - Ore: «alle 15», «15:30», «15.30», «ore 15», «h 15», «alle tre», «all'una», «alle 8 e mezza», «alle 7 meno un quarto», «4 e tre
   quarti», «9 e venti», «alle 8 di sera», «3 del pomeriggio», «mezzogiorno», «mezzanotte», «verso le», «intorno alle», «in punto»,
   «3pm», «3 p.m.», «half past three», «quarter to five», «ten past three», «three thirty», «noon», «12 noon», «@ 3pm», «o'clock».
-- Da un'ora a un'altra: «dalle 9 alle 10», «9:00-10:00», «3-4pm», «from 9 to 5», «between 2 and 4», «alle 11 fino alle 13»; «dalle
-  9» da solo è l'inizio. Da un giorno a un altro: «dal 3 al 10 agosto», «3-10 agosto», «3 agosto - 10 agosto», «from Dec 28 to Jan
+- Da un'ora a un'altra: «dalle 9 alle 10», «9:00-10:00», «3-4pm», «from 9 to 5», «between 2 and 4», «alle 11 fino alle 13», e
+  subito dopo un giorno «lunedì 9-11», «sabato 22-6» (col secondo numero più piccolo, solo se il primo è un'ora sicura:
+  «partita domenica 3-1» è un risultato); «dalle 9» da solo è l'inizio. Da un giorno a un altro: «dal 3 al 10 agosto»,
+  «3-10 agosto», «3 agosto - 10 agosto», «from Dec 28 to Jan
   3», «da lunedì a venerdì». Quanto dura: «per due ore», «per 90 minuti», «per 1h30», «for an hour and a half», «per due
   settimane da lunedì». Da adesso: «tra due ore», «fra 10 minuti», «tra mezz'ora», «in half an hour». «tutto il giorno», «all day».
 - Ripetizioni: «ogni lunedì», «ogni lunedì e giovedì», «tutti i martedì», «tutte le domeniche», «il lunedì» e «il martedì e il
@@ -110,15 +119,19 @@
 
 - Un'ora senza giorno è la prossima che viene: alle 15 in punto «alle 15» è domani. Ma se nel titolo resta qualcosa che sembra
   un giorno non letto, niente (meglio niente che il giorno sbagliato): un giorno o un mese, anche con una lettera sbagliata
-  («mertedi», «febbriao», «tomorow»), un giorno corto, un numero da 1 a 31 da solo o col punto («dentista 9 alle 16:30»),
-  «settimana», «weekend». Una lettera sbagliata è una in più, una in meno, due scambiate, o una vicina sulla tastiera o una vocale
+  («mertedi», «febbriao», «tomorow»), un giorno corto (anche «mar» e «mart», che non si leggono; «cena al Mar Nero» no, con la
+  maiuscola dopo l'inizio e senza il punto), un numero da 1 a 31 da solo o col punto («dentista 9 alle 16:30»), un giorno e un
+  mese col punto o il trattino, come si leggono accanto a un'ora («alle 15 dentista 12-04»; non «sala 3-4», «partita 3-1»,
+  «aggiornamento 5.1», «costa 12.04»), «settimana», «weekend». Una lettera sbagliata è una in più, una in meno, due
+  scambiate, o una vicina sulla tastiera o una vocale
   per un'altra, con la prima giusta: «aprire», «salato», «saggio» non sono aprile, sabato, maggio. Non contano un nome (`NAMES`,
   «Monday.com», una strada, una parola con la maiuscola dopo l'inizio: «Domenico», «Paolo Marzo»), un numero che conta o dice
   quale («per 4», «room 3», «binario 9», «Apollo 13»).
 - Un'ora che si legge in due modi: da 1 a 6 del pomeriggio, da 7 a 11 della mattina, 12 a mezzogiorno. La decidono uno zero
   davanti («06:45»), un'ora dopo le 12, «pm», «di sera», «del mattino». Da 5 a 11 la dice anche il titolo: «cena», «aperitivo»,
   «cinema», «festa», «pizza», «serata», «dinner», «movie», «party», «date night» la sera, «colazione», «breakfast» la mattina; da 4
-  a 7, «volo», «treno», «partenza», «sveglia», «flight», «train», «alarm» la mattina («volo domani alle 6»).
+  a 7, «volo», «aereo», «treno», «partenza», «sveglia», «flight», «train», «alarm» la mattina («volo domani alle 6», «aereo per
+  Napoli alle 6:50»); «aeroporto» no, perché all'aeroporto si va anche a prendere qualcuno («taxi aeroporto alle 5» è alle 17).
 - «oggi alle 9» alle 19 è alle 21: con «oggi», da 7 a 11 è anche di sera, e vale la prima che deve venire. Passate tutte e due, la
   mattina di oggi, come è scritto. Così una parte del giorno di oggi già passata («stamattina» alle 10:30).
 - La notte: «alle 3 di notte» è alle 3 del giorno detto. Con la sera o la notte di un giorno («stasera», «sabato sera»,
@@ -130,6 +143,15 @@
   «prossimo» è il primo dopo oggi, anche se è domani: «venerdì prossimo» di giovedì è domani, di venerdì fra una settimana (lo
   dice la Crusca; la riga dice il giorno, e chi voleva l'altro lo vede). «della prossima settimana» e, in inglese, «next» (lì
   «this» e «next» sono due): quello della settimana dopo, che comincia di lunedì. «questo» è come niente.
+- La settimana, il mese, l'anno dopo staccati dal giorno portano lì quello che non dice di quale sono: il giorno della settimana
+  («la settimana prossima riunione venerdì» di martedì 9 marzo è il 19), il giorno senza mese («il mese prossimo dentista il
+  5» il 3 marzo è il 5 aprile), la data senza anno («l'anno prossimo compleanno 12 marzo» è nel 2028). Con «della», «del» davanti
+  possono dire di chi è una cosa e non quando («il menu della settimana prossima va fatto venerdì»): il giorno resta quello che
+  è, e se non ci cade, niente. Niente anche senza un giorno («riunione il mese prossimo alle 10», «dentist next month at 3pm»),
+  con un giorno che non ci cade («next week dentist tomorrow») e con una ripetizione che non dice da quando («palestra ogni
+  giorno la settimana prossima»); con «dalla», «dal», «starting» la ripetizione comincia lì («yoga ogni martedì dal mese
+  prossimo» è dal 6 aprile). «la prossima settimana bianca», «il prossimo anno scolastico», «la prossima settimana di ferie»
+  sono il nome di una cosa: restano nel titolo.
 - Un giorno già passato quest'anno è dell'anno dopo («12 gennaio» il 14 è nel 2028); «il 12» passato, del mese dopo; il giorno
   di oggi con l'ora passata, il prossimo che può essere («il 14 alle 9» alle 10:30 del 14 è il 14 febbraio). Più giorni già
   cominciati e non finiti sono quelli («ferie dal 28 dicembre al 6 gennaio» il 30 dicembre cominciano il 28).
@@ -143,8 +165,13 @@
   è venerdì). Così «domani venerdì».
 - Due giorni, due ore, due parti del giorno o due ripetizioni diverse: niente («domani o dopodomani», «alle 9 e alle 15»,
   «stasera alle 9 di mattina», «tra due ore domani», un intervallo di giorni che si ripete). Lo stesso detto due volte va bene.
+  Così più giorni della settimana di fila, anche corti, dove si leggerebbe solo quello vicino all'ora («palestra lun mer ven alle
+  7», «gym Mon/Wed at 7am», «lun-ven»): non sono quello. «Gio» e «Dom» dopo l'inizio restano nomi («cena venerdì con Gio e Dom»).
 - Da un'ora a un'altra: l'inizio prende la metà del giorno della fine («dalle 7 alle 8 di sera» è 19–20, «from 9 to 5pm» 9–17);
-  una fine prima dell'inizio è il giorno dopo («dalle 22 alle 6»). «fino alle 17» da solo non basta.
+  prima di un'ora sicura (dopo le 12, o con lo zero) o di mezzogiorno, un inizio da 1 a 6 è di mattina se di pomeriggio non verrebbe
+  prima della fine: «dalle 6 alle 14», «6:00-14:00» e «dalle 6 alle 12» sono di mattina, «dalle 3 alle 17» 15–17, «festa dalle 6 alle
+  12» 18–24 (il titolo dice la sera, e le 12 sono mezzanotte). Una fine prima dell'inizio è il giorno dopo («dalle 22 alle 6», «dalle
+  6 alle 2» è 18–02). «fino alle 17» da solo non basta.
 - Quanto dura, senza quando: niente («ferie per tre giorni»). Ore e giorni interi insieme: niente.
 - Un'ora scritta che non può essere («at 25:00»): non si è capito, niente.
 - Dove l'ora salta: un'ora che quella notte non c'è è quella dopo il salto (02:30 il 28 marzo a Roma è 03:30); quanto dura è di
@@ -190,8 +217,12 @@
 - «alle 6» è alle 18 se il titolo non parte presto («riunione alle 6», «bus alle 6»): «06:45» o «di mattina» lo dicono.
 - Una canzone con un giorno che non è in `NAMES` è un impegno («Saturday in the Park», «3AM Eternal»): per questo la riga non
   compare quando il testo è tutto il nome di una cosa trovata. «Ubuntu 20.10» è alle 20:10.
-- «spostare il dentista da lunedì a martedì» è un impegno da lunedì a martedì; «riunione venerdì 10-12» è venerdì tutto il
-  giorno, con «10-12» nel titolo.
+- «spostare il dentista da lunedì a martedì» è un impegno da lunedì a martedì; «riunione domani 9.30-11» è domani tutto il
+  giorno, con «9.30-11» nel titolo (un'ora coi minuti e una senza, col trattino, non si leggono).
+- Due impegni in una riga con la settimana dopo staccata: «consegna venerdì, revisione la settimana prossima» è il venerdì della
+  settimana dopo. Più giorni del mese o dell'anno dopo, detto in fondo, non danno niente («ferie dal 3 al 10 del mese
+  prossimo», «ferie dal 3 al 10 agosto dell'anno prossimo»), se l'ultimo non ci cade già («ferie dal 28 dicembre al 6 gennaio
+  dell'anno prossimo» comincia quest'anno); detto prima sì («il mese prossimo ferie dal 3 al 10»).
 - Solo italiano e inglese: di un'altra lingua capisce le date in cifre, non le parole («demain» resta nel titolo).
 - Le app calendario non leggono un impegno di tutto il giorno come Android lo scrive. Quello che fa ognuna con la scheda
   (`apps-calendars`, 28 dicembre 2026, Android 15 e 17, uguali):

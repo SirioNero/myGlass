@@ -117,10 +117,17 @@ fun nameSeen(away: Float): Float = (1f - abs(away) * 2f).coerceIn(0f, 1f)
  * say what the button does.
  */
 fun homeButton(card: Float, room: Float, whole: Float, short: Float): HomeButton =
-    if (whole <= card) HomeButton(whole = true, wide = card) else HomeButton(whole = false, wide = short.coerceAtMost(room).coerceAtLeast(card))
+    if (whole <= card) HomeButton(whole = true, wide = card) else HomeButton(whole = false, wide = buttonWide(card, room, short))
 
 /** What [homeButton] says: whether the button has all its words, and how wide it is. */
 data class HomeButton(val whole: Boolean, val wide: Float)
+
+/**
+ * How wide the button of the welcome is, in dp, with [words] that make it so wide: as a [card], or as they make it where
+ * they don't fit in that, up to all the [room] between the sides of the page. So the short words of [homeButton], and "Start"
+ * where myGlass is the Home already: with letters twice as large it wants 163 dp, and a card can be 135.
+ */
+fun buttonWide(card: Float, room: Float, words: Float): Float = words.coerceAtMost(room).coerceAtLeast(card)
 
 /**
  * Android answers a question that it shows no sooner than this, in milliseconds: nobody sees it come, reads it and says no

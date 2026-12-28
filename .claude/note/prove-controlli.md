@@ -18,7 +18,8 @@
     apre la Home di myGlass come un'app; Indietro lascia l'app e il benvenuto resta. Alla domanda di Android si dice no:
     con «Cancel», poi con «Cancel» e «Don't ask again» spuntato (Android chiede ancora), poi con la casella spuntata e
     «Set as default»; da lì Android risponde no da sé, senza mostrare niente, e il benvenuto apre la pagina delle app Home
-    di Android. Lì si sceglie myGlass: la pagina se ne va da sola, o con Indietro, e il benvenuto va nella Home. Accanto
+    di Android. Lì si sceglie myGlass (Android 17 chiede ancora se cambiare la Home, e gli si dice «Change»): la pagina se ne
+    va da sola, o con Indietro, e il benvenuto va nella Home. Accanto
     all'esito quanto ha messo Android a rispondere ogni volta, scritto da myGlass nel log (da sé, 230 ms nell'emulatore con
     Android 15); foto `first-run-ask-*.png`, con la casella com'era al tocco), `search-themes` (foto dei
     risultati della ricerca e della sua pagina con un tema chiaro, uno scuro e Carta: sta qui perché qui c'è posto),
@@ -206,7 +207,9 @@
     minuti: `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
     contatto e un file che si aprono, e la cartella del file, dal menu del file tenuto, dove la sua riga si vede nitida
     attraverso la lastra, e nessuna riga del menu le sta sopra; col tasto Vai si apre anche una foto in una cartella con
-    `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-options` (una
+    `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-files-rtl` (myGlass
+    in ebraico, che Android dispone da destra, con le parole inglesi: il menu del file tenuto comincia a destra, dove comincia
+    la sua riga, ed è tutto nello schermo; messo da destra finirebbe quasi tutto fuori, `search-files-rtl-menu.png`), `search-options` (una
     fonte spenta e riaccesa dalla pagina "Ricerca"; con qualcosa di scritto in fondo al campo c'è solo la X; il web spento
     toglie la sua riga, e resta quella che chiede i risultati del web, che è una fonte a sé),
     `search-taken-back` (Android toglie i due permessi mentre quello che hanno trovato è sullo schermo, e per farlo chiude
@@ -353,6 +356,31 @@
     ci vive. La ricerca è com'era: la cucina è una riga per ogni cosa, col suo tasto, e niente plancia; Ginevra è solo un
     contatto, e la casa non c'è fino in fondo alla pagina (`somewhere`); mai una chiamata `lights`), `house-people-quiet` (come `house-quiet`, dopo le persone, e nemmeno dov'è una di
     loro).
+  - `jot`, le note della ricerca, con l'amica come casa che scrive note (`house-notes`: tre elenchi, Note e due Spesa, di righe
+    di 30 lettere al più; è anche un'app di note, con `CREATE_NOTE`; nel log dice cosa le si chiede e com'è finita, e di una nota
+    che riceve la lunghezza e lo SHA-256, mai il testo) e la casa già accesa, ma dove vanno le note non l'ha scelto nessuno
+    (`A_JOT_HOUSE`): `jot-choose` (nella pagina "Ricerca" «Scrivi le note in» ha «Nessun posto», scelto, «Note», «Spesa»,
+    «Spesa (2)» e «Friend»; l'amica riceve `lists` e nessuna riga; scelto «Note» col dito, `granted.json` ha l'elenco col suo
+    nome e le sue 30 lettere, `search.json` solo `"notes": "house"`; foto `jot-choose-first` e `jot-choose-list`), `jot-write`
+    (Vai sulla tastiera non scrive niente; un tocco sulla riga ne scrive una, e la riga dice «Scritta in Note» con le parole e
+    Annulla, che la toglie; due tocchi svelti una sola; con l'amica lenta, `house-notes-slow` (14 s, e myGlass ne aspetta 12),
+    «Forse scritta in Note», anche dopo la risposta tarda, e un tocco lì non fa niente; le parole restano nel campo; foto
+    `jot-written` e `jot-maybe`), `jot-quiet` (niente di quello che si è scritto nel log di myGlass né nei suoi file).
+  - `jot-more`, con l'elenco Note già scelto (`A_JOT`): `jot-app` (scelta «Friend» come app di note, la riga dice «Si apre
+    Friend col testo» e un tocco la apre con le parole, che il suo log conferma con lo SHA-256; alla casa niente, e la ricerca
+    si chiude; con «Nessun posto» né riga né proposta), `jot-copy` (una copia ha `"notes": "house"` e niente dell'elenco né del
+    suo nome; rimessa dove non c'è niente di permesso, la pagina dice «Era scelto nella copia: sceglilo qui» e la riga non c'è
+    finché un dito non lo sceglie), `jot-more-quiet` (come `jot-quiet`).
+  - `jot-fails`, anche lui con l'elenco già scelto: `jot-fails` (l'amica occupata, `house-notes-busy`: «Riprova tra poco»;
+    senza la sua casa, `house-notes-away`: «L’elenco non risponde»; senza l'elenco, `house-notes-gone`: «L’elenco non c’è più»,
+    e un tocco apre la pagina, dove l'elenco non è più scelto; che non permette più le note, `house-notes-off`: lo dice la riga
+    prima del tocco, che apre l'amica e non scrive, e la pagina dice dove permetterle, con «Un elenco di casa» che apre l'amica e
+    nessun elenco; troppo lungo, detto prima, e non parte; `house-notes-late`: «Troppo tardi
+    per annullare»; la Plancia di prima delle note, `house-open`: nessuna riga, e la pagina dice di aggiornarla e non chiede
+    elenchi; una foto di ognuno, `jot-fails-*`), `jot-fails-quiet` (come `jot-quiet`).
+  - `jot-seen`: `jot-themes` (foto: la riga prima del tocco, scritta con Annulla, forse scritta, e la pagina, sotto Chiaro,
+    Scuro e coi caratteri al 200%). E in `jot-seen-more`, per stare nei 12 minuti, `jot-themes-photo`: tutto quello che la
+    riga può dire, la proposta «Fanne una nota» e la riga verso un'app di note, sotto Chiaro sopra la foto scura.
   - `players`, con l'amica app di musica e spenta (`player_is`): `player-offer` (con tutti gli altri posti tra quelli da non
     proporre, per ultima nei risultati c'è «Cerca anche nelle app di musica», foto `player-offer-found`; un tocco apre la pagina
     "Ricerca" con «Dentro le app di musica» e l'amica in vista senza che un dito la scorra, foto `player-offer-page`, e l'amica
@@ -462,7 +490,11 @@
     numero, sotto Chiaro e Scuro, col solo pallino e di vetro esagonali; e senza pallini quando non sono scelti).
   - `dots-space`: `dots-space` (l'amica messa anche nello spazio privato, `pm install-existing`, e scritta lì, `am broadcast --user`:
     nel vetro dello spazio dice quante ne ha, e nient'altro ne dice; bloccato, niente dice una notifica, né in fondo all'elenco né
-    sulla Home; riaperto, di quello che Android ha tolto non è rimasto niente. Se Android le tiene, la riga lo dice).
+    sulla Home; riaperto, di quello che Android ha tolto non è rimasto niente. Se Android le tiene, la riga lo dice),
+    `space-collections-large` (foto: l'elenco in raccolte con le icone al 130%, dove le raccolte hanno le loro più piccole di
+    quelle dell'elenco, e le app dello spazio sotto di loro grandi come quelle, ognuna nel suo posto,
+    `space-collections-large-end.png`; l'orologio dello spazio tenuto, con la copia sollevata dal suo posto e grande così,
+    `space-collections-large-held.png`. Con l'icona dell'elenco sarebbe più larga del suo posto, e stretta a lui).
   - `events`, gli impegni del calendario (`impegni.md`), con l'amica come mappa del telefono. Gli impegni li scrive la shell
     in un calendario solo del telefono (`some_events`): un caffè in corso, che finisce entro mezzanotte anche se è fatto la
     sera tardi, un dentista e una cena domani, un dentista di 40 giorni fa, il tennis ogni settimana, tre giorni di ferie.
@@ -471,7 +503,7 @@
     quella dei contatti), `events-asked` (accesi dalla pagina
     "Ricerca" Android chiede; dopo un no la pagina lo dice, sono salvati accesi e il calendario non si legge, né Android
     richiede da sé mentre si scrive; la proposta in fondo ai risultati richiede, e dopo un sì «domani» li dà sotto «Domani ·
-    …», con le sole ore), `events-card` (il primo trovato è una scheda, letta in una frase: titolo, «Domani, dalle 12:30 alle
+    …», con le sole ore, e sopra la riga del web), `events-card` (il primo trovato è una scheda, letta in una frase: titolo, «Domani, dalle 12:30 alle
     13:00», luogo; quello passato è una riga sotto "Mostra altri", con la sua data; le altezze in dp vanno accanto
     all'esito), `events-map` (la freccia apre l'amica su `geo:0,0?q=` col solo luogo), `events-open` (il calendario
     dell'emulatore cade su quello che Android scrive per aprire un impegno, `events/<id>` coi due momenti, perché prende l'id
@@ -481,7 +513,8 @@
     `events-off` (spenti dalla pagina col permesso ancora dato: niente si trova, e dal riavvio nessuna lettura, nemmeno
     quando il calendario cambia), `events-quiet` (nessuna parola degli impegni o di quello che è stato cercato nel log o nei
     file di myGlass).
-  - `events-more`, cogli impegni già accesi e permessi: `events-many` (20 impegni settimanali, più di 2.000 volte in due
+  - `events-more`, cogli impegni già accesi e permessi (`an_agenda`, che poi aspetta la Home: un decimo di secondo dopo il
+    riavvio `pidof` non trovava myGlass, e `health` lo prendeva per un processo finito): `events-many` (20 impegni settimanali, più di 2.000 volte in due
     anni: si trovano, e accanto all'esito ci sono quante volte e in quanti ms le ha lette, come lo dice il log; le app si
     trovano per le loro lettere), `events-long` (un titolo di 10.000 lettere e un luogo di 2.000: la scheda ne dice le prime,
     alta come una scheda, e myGlass resta lo stesso processo; uno senza titolo dice «Senza titolo»), `events-taken-back`
@@ -492,9 +525,10 @@
     destra a sinistra e coi caratteri al 200%). Da destra a sinistra (`events-themes-right-to-left-*`, `events_from_the_right`)
     myGlass è in ebraico, come in `folder-mirrored`: non ne ha le parole, e sono le inglesi, coi giorni. «Forza layout da destra a
     sinistra» (`debug.force_rtl`) le avrebbe lasciate italiane, ma con le lingue dell'app cambiate l'emulatore non ha girato
-    myGlass (27 dicembre 2026). Lì la linea del calendario deve stare a destra del testo, dentro la riga, e la freccia della
-    scheda a sinistra: se è a destra il controllo è `FAIL`; se Android non dà la lingua, `not seen`. Le foto coi caratteri al
-    200% si fanno lo stesso.
+    myGlass (27 dicembre 2026). La pillola della ricerca si tocca dov'è in italiano, dall'altra parte: «Search» è anche il nome
+    dell'app di ricerca di Android, sulla Home, e un tocco sul primo «Search» apriva quella. Lì la linea del calendario deve
+    stare a destra del testo, dentro la riga, e la freccia della scheda a sinistra: se è a destra il controllo è `FAIL`; se
+    Android non dà la lingua, `not seen`. Le foto coi caratteri al 200% si fanno lo stesso.
   - `plan`, un impegno nuovo scritto nella ricerca (`ricerca-scrivere.md`), con l'amica sola app che apre la pagina di un impegno
     nuovo: la sua (`.NewEvents`, spenta finché un controllo non la accende con `pm enable`) dice sullo schermo tutto quello che le
     arriva, e quella del calendario dell'emulatore è spenta. L'orologio è quello di Roma, a un'ora da UTC: in UTC un giorno
@@ -789,6 +823,11 @@
       chi ha lo schermo letto le copie dicono anche il profilo, come Android (`getUserBadgedLabel`: «Aegis lavoro»), e le app
       del telefono il nome solo: uiautomator dà alla casella di un'icona anche un nodo senza parole, e si leggono tutti.
       Il gruppo dura 4 minuti e mezzo con Android 15, 5 con la 17 (27 dicembre 2026).
+    - `apps-notes`, anche lui solo col suo nome, con le sole app di note vere che F-Droid ha tra le note (`REAL_NOTES`:
+      Notally, Omni Notes, Fossify Notes e Notes): sono nella pagina "Ricerca", e scelta ognuna un tocco sulla riga la apre con
+      le parole. Una foto di ognuna aperta (`apps-notes-<pacchetto>.png`), e l'esito dice di ognuna se le parole sono sul suo
+      schermo: un'app si consiglia solo se si è vista così. Notesnook e Joplin non ci sono: prima vogliono la loro riga in
+      `real_apps.py`, con versione e SHA-256 dall'indice firmato di F-Droid.
     - `apps-calendars`, anche lui solo col suo nome: la pagina di un impegno nuovo dei calendari veri, riempita dalla scheda
       della ricerca (`ricerca-scrivere.md`). Di Etar e Fossify Calendar mette sul telefono quelli che la corsa ha portato
       (`real_apps.py`: Fossify Calendar non ha ancora la sua riga, e `calendars-fossify` è `not seen`), dà al calendario

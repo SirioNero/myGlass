@@ -618,7 +618,8 @@ whole() {
 # The welcome as on a new phone, with another Home: on a light phone with each of its three themes in the middle, and on a
 # dark one; with letters and display as large as Android makes them, at the top and scrolled down; on a screen of 360 by
 # 640. Each time opened anew, past the Home of its theme, or the one before would stay on its page. Then with myGlass the
-# Home already, and on its way out, slowed down: the card in the middle grows into the Home.
+# Home already, with letters and display as large as Android makes them, where Comincia is wider than a card, and as they
+# come; and on its way out, slowed down: the card in the middle grows into the Home.
 welcomes() {
   local other theme part
   other=$(adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME |
@@ -645,6 +646,10 @@ welcomes() {
   show --es screen welcome; shot welcome-small 4
   adb shell "wm size reset; wm density reset"; sleep 3
   adb shell cmd role add-role-holder android.app.role.HOME $app 0; sleep 2
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  show --es theme light; sleep 2
+  show --es screen welcome; shot welcome-home-large 4
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
   show --es theme light; sleep 2
   show --es screen welcome; shot welcome-home 4
   adb shell settings put global animator_duration_scale 20
@@ -1319,10 +1324,12 @@ fi
 # process, under the last 15 letters of its name; a crash; what draws for an app (HWUI: not its I, the frames that came
 # late). And of these, the lines that name myGlass: what becomes of its process, its activities and windows, the wallpaper
 # that it is and its widgets. Nobody else: uiautomator writes every node that it skips with its words, AppsFilter 260
-# lines each time myGlass starts, and of AndroidRuntime each command of adb five that are not a crash.
+# lines each time myGlass starts, and of AndroidRuntime each command of adb five that are not a crash. Nor what Android 15
+# says under those 15 letters of the APK of every other app that myGlass has done with, the same words for each: near half
+# of the 300 (27 December 2026). What else ApkAssets says stays.
 whole=" myGlass *:| ${app: -15} *:| E AndroidRuntime *:| F AndroidRuntime *:| D HWUI *:| W HWUI *:| E HWUI *:|RuntimeShader"
 naming=" ActivityManager *:| ActivityThread *:| F DEBUG *:| ActivityTaskManager *:| WindowManager *:| WindowManagerShell *:| InputDispatcher *:| WallpaperManagerService *:| WallpaperService *:| AppWidgetServiceImpl *:| AppWidgetManager *:"
-adb logcat -d | grep -E "$whole|$naming" | grep -E "$whole|$app" | tail -300 > $out/log.txt
+adb logcat -d | grep -E "$whole|$naming" | grep -E "$whole|$app" | grep -v 'Deleting an ApkAssets object' | tail -300 > $out/log.txt
 adb shell dumpsys gfxinfo $app | head -40 > $out/gfx.txt
 adb shell pidof $app > $out/alive.txt || echo "myGlass is not running" > $out/alive.txt
 # The last thing that a group leaves: how long it took, and how many pictures there are.

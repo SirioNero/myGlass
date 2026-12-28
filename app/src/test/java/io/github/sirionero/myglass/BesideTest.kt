@@ -440,6 +440,35 @@ class BesideTest {
     }
 
     @Test
+    fun `the menu of nothing, of a locked Home held where there is nothing, is on the columns wherever the finger is`() {
+        for ((wide, tall) in screens) for (cols in Shape.COLS) for (letters in letterings) for (rtl in listOf(false, true)) {
+            val grid = pixels(Shape(cols, 6, cols), wide, tall, times = letters)
+            val page = Columns(grid.left, grid.cellW, grid.cols)
+            val least = MENU_WIDE * letters * px
+            val margins = PAGE_SIDE * px..(wide - PAGE_SIDE) * px
+            // What MenuCard has of it: where the finger was, and nothing more.
+            var at = 0f
+            while (at <= wide * px) {
+                val which = "$cols columns on $wide by $tall, letters $letters, rtl $rtl, at ${at / px} dp"
+                assertEquals(which, page.span(at, least, rtl), page.sides(at..at, least, pane = false, margins, LITTLE * px, rtl))
+                at += px
+            }
+        }
+        // In the picture the finger was 57 dp from the left, and the menu went from there to 338 dp: on the columns it is from 18 to
+        // 299, as before. With the finger in the first or the last 18 dp it went out of the margin, as far as that.
+        val grid = pixels(Shape(), width, high)
+        val page = Columns(grid.left, grid.cellW, grid.cols)
+        val margins = PAGE_SIDE * px..(width - PAGE_SIDE) * px
+        val held = page.sides(57f * px..57f * px, MENU_WIDE * px, pane = false, margins, LITTLE * px)
+        assertEquals(18f, held.start / px, 0.01f)
+        assertEquals(299.5f, held.endInclusive / px, 0.1f)
+        for (at in listOf(0f, 5f, 17f, width - 17f, width - 5f, width)) {
+            val near = page.sides(at * px..at * px, MENU_WIDE * px, pane = false, margins, LITTLE * px)
+            assertTrue("at $at dp: ${near.inDp}", near.start >= margins.start - 0.5f && near.endInclusive <= margins.endInclusive + 0.5f)
+        }
+    }
+
+    @Test
     fun `an app that the list has taken up behind its field stays as it is only where it is seen`() {
         val icon = Rect(Offset(64f, 240f), Size(158f, 158f))
         assertEquals("half of it", Rect(64f, 319f, 222f, 398f), icon.under(319f))

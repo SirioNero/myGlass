@@ -86,6 +86,9 @@ class Search private constructor(private val context: Context) {
     private val grants = Remembered(File(context.noBackupFilesDir, "granted.json"), Grants.serializer(), Grants(), scope)
     internal val keeper = Keeper(context, choices, grants, house, screen)
 
+    /** Where a note goes with a touch on its row, chosen with a finger on this phone: a list of the house, or an app of notes. */
+    internal val notes = NoteDoor(context, choices, grants, house, keeper.line, screen)
+
     /** The music apps where somebody looks for what is typed, each turned on with a finger and asked only with a touch. */
     internal val players = MusicApps(context, choices, grants, scope)
 
@@ -188,7 +191,7 @@ class Search private constructor(private val context: Context) {
      * whether it is allowed now. Here a new one is written, and then where it finds something ([now] or [slow]).
      */
     internal fun source(group: Group): Source = when (group) {
-        Group.Sums, Group.Apps, Group.Pages, Group.Plan, Group.Web, Group.Stores -> Source()
+        Group.Sums, Group.Apps, Group.Pages, Group.Plan, Group.Web, Group.Stores, Group.Jot -> Source()
         Group.Actions -> Source(memory = quick.actions)
         Group.Chats -> Source(memory = quick.chats)
         Group.People -> Source(Asking.Window(Manifest.permission.READ_CONTACTS), people.all) { people.allowed }
@@ -222,6 +225,7 @@ class Search private constructor(private val context: Context) {
                     part { webs = context.webSearches() }
                     part { newEvents.look() }
                     launch { runCatching { players.look() }.onFailure { Log.w("myGlass", "The search does without the music apps: ${it.javaClass.simpleName}") } }
+                    launch { runCatching { notes.look() }.onFailure { Log.w("myGlass", "The search does without the apps of notes: ${it.javaClass.simpleName}") } }
                     if (now != named) {
                         part {
                             settings = context.settingsAmong(list)
@@ -331,16 +335,18 @@ class Search private constructor(private val context: Context) {
 
     /**
      * What only needs the words that were typed: a new event that they write, the web, in the browser of the phone and in the other
-     * apps that look there, the stores, and the row that asks the web for its first results. What the phone finds at once is [now]:
-     * with an app or a sum there, nothing writes the words anywhere (writes).
+     * apps that look there, the stores, the row that writes them where notes go, where somebody chose a place for them ([jots]), and
+     * the row that asks the web for its first results. What the phone finds at once is [now]: with an app or a sum there, nothing
+     * writes the words anywhere (writes).
      */
-    fun last(typed: String, on: Set<Group>, now: List<Section<Found>>): List<Section<Found>> {
+    fun last(typed: String, on: Set<Group>, now: List<Section<Found>>, jots: Boolean = false): List<Section<Found>> {
         val text = typed.trim()
         if (text.isEmpty()) return emptyList()
         return listOf(
             Section(Group.Plan, listOfNotNull(newEvent(text, on, now))),
             Section(Group.Web, webs.lookingWith(SearchEngine.read(choices.now.value.engine)).mapIndexed { at, one -> Found.Web(text, one.takeIf { at > 0 }) }),
             Section(Group.Stores, stores.all.value.filter { it.asks != Asks.No }.map { Found.InStore(text, it) }),
+            Section(Group.Jot, listOfNotNull(Found.Jot(text).takeIf { jots && writes(typed, now) })),
             Section(Group.FromWeb, listOf(Found.FromWeb(text))),
         ).filter { it.group in on && it.rows.isNotEmpty() }
     }

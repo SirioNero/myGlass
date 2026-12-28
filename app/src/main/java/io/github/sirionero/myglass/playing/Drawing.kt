@@ -103,7 +103,10 @@ internal class Filled(private val picture: ImageBitmap) {
 internal fun DrawScope.drawPlaying(frame: Frame, laid: Laid, inks: Inks, theme: Theme, shape: IconShape, measurer: TextMeasurer, locale: Locale, pushed: (Key) -> Float) {
     translate(laid.at.x.dp.toPx(), laid.at.y.dp.toPx()) {
         val layout = laid.layout
-        drawFace(frame.face, layout, inks, theme, shape)
+        // Words that have the place of the note leave it out, as much as they are there: only those that are to be whole may.
+        var noted = 1f
+        frame.words.each({ last, next -> last.same(next, layout) }) { words, seen -> if (words.whole && !drawWords(words, layout, inks, seen, measurer, locale, draw = false)) noted -= seen }
+        drawFace(frame.face, layout, inks, theme, shape, noted.coerceAtLeast(0f))
         frame.words.each({ last, next -> last.same(next, layout) }) { words, seen -> drawWords(words, layout, inks, seen, measurer, locale) }
         frame.keys.each({ last, next -> last.same(next, layout) }) { keys, seen -> drawKeys(keys, layout, inks.ink, seen, pushed) }
     }
@@ -118,7 +121,8 @@ private inline fun <T : Any> Turn<T>.each(same: (T, T) -> Boolean = { _, _ -> fa
 
 private fun DrawScope.square(of: Rect) = Rect(Offset(of.left.dp.toPx(), of.top.dp.toPx()), Size(of.width.dp.toPx(), of.height.dp.toPx()))
 
-private fun DrawScope.drawFace(face: Turn<Face>, layout: PlayingLayout, inks: Inks, theme: Theme, shape: IconShape) {
+/** What is in the place of the cover; of a note only so much ([noted]): words may have its place. */
+private fun DrawScope.drawFace(face: Turn<Face>, layout: PlayingLayout, inks: Inks, theme: Theme, shape: IconShape, noted: Float) {
     // A cover comes over the one before, which stays whole under it until it is hidden: both half there would be a dip.
     val covers = face.before?.art == Art.Cover && face.now?.art == Art.Cover
     face.each { one, come ->
@@ -142,7 +146,7 @@ private fun DrawScope.drawFace(face: Turn<Face>, layout: PlayingLayout, inks: In
                     translate(box.left, box.top)
                     scale(times, times, Offset.Zero)
                 }) {
-                    drawPath(PATHS.getValue(Mark.Note.path), inks.ink, come, Stroke(NOTE_LINE.toPx() / times, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                    drawPath(PATHS.getValue(Mark.Note.path), inks.ink, come * noted, Stroke(NOTE_LINE.toPx() / times, cap = StrokeCap.Round, join = StrokeJoin.Round))
                 }
             }
         }
@@ -158,8 +162,9 @@ private fun DrawScope.drawSquare(picture: ImageBitmap, box: Rect, seen: Float, f
     filterQuality = FilterQuality.Medium,
 )
 
-private fun DrawScope.drawWords(words: Words, layout: PlayingLayout, inks: Inks, seen: Float, measurer: TextMeasurer, locale: Locale) {
-    val across = layout.across(words.which) ?: return
+/** The words, where they are, and whether the note over them is there or they have its place ([Written.noted]): only that, if not to [draw]. */
+private fun DrawScope.drawWords(words: Words, layout: PlayingLayout, inks: Inks, seen: Float, measurer: TextMeasurer, locale: Locale, draw: Boolean = true): Boolean {
+    val across = layout.across(words.which) ?: return true
     val room = Constraints(maxWidth = (across.endInclusive - across.start).dp.roundToPx())
     fun lay(text: String, large: Float, weight: Int, step: Float, lines: Int): TextLayoutResult = measurer.measure(
         text,
@@ -181,10 +186,12 @@ private fun DrawScope.drawWords(words: Words, layout: PlayingLayout, inks: Inks,
 
     fun put(text: TextLayoutResult, base: Float, colour: Color) = drawText(text, colour, Offset(across.start.dp.toPx(), base.dp.toPx() - text.firstBaseline), seen)
 
-    val at = layout.write(words.art, words.which, words.label != null, { title(it).lineCount }, { most -> if (most == 0) 0 else under(most)?.lineCount ?: 0 })
+    val at = layout.write(words.art, words.which, words.label != null, { title(it).lineCount }, { most -> if (most == 0) 0 else under(most)?.lineCount ?: 0 }, words.whole)
+    if (!draw) return at.noted
     if (at.label != null && words.label != null) put(lay(words.label.uppercase(locale), PlayingLayout.LABEL, 600, PlayingLayout.LINE, 1), at.label, inks.label)
     if (at.titles > 0) put(title(at.titles), at.title, inks.ink)
     if (at.unders > 0) under(at.unders)?.let { put(it, at.under, inks.ink) }
+    return at.noted
 }
 
 private fun DrawScope.drawKeys(keys: Lit, layout: PlayingLayout, ink: Color, seen: Float, pushed: (Key) -> Float) = drawIntoCanvas { canvas ->

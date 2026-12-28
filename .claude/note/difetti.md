@@ -44,3 +44,6 @@
   stanno sulla stessa riga (9,1 e 7,6 dp, oggi dell'«Agenda» a 9,5). La riga piccola di Oggi è di 13,5 dp sulla lastra come quella dei nuovi. La correzione intera, sulla lastra 8 dp
   invece di 16 e le lettere di ogni parte ricalcolate, sposterebbe ogni widget, anche quelli fatti da chi lo usa: rimandata
   dopo la 0.8.0 (27 dicembre 2026). Nella 0.8.0 sono cambiati solo i dati di Oggi e di Mese (`3-date.json`, `5-month.json`).
+- «Oggi» e «Mese» rimpiccioliti a 2×1 o a 1×1, e nella griglia 6×8, hanno l'etichetta e la riga del mese alte 5–7 dp: non si
+  leggono. Sono disegnati per 2×2, e si rimpiccioliscono con la loro cella (era così anche nella 0.7.0; il numero si legge, e
+  non tocca mai il resto). Ci vogliono impaginazioni per misura, come quelle dell'Agenda (`AgendaLayout`): dopo la 0.8.0.

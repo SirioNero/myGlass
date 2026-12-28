@@ -126,6 +126,19 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- The app of notes that it is, as long as its house writes notes (House.kt): it makes one with the text it is given. Only
+             that, which Android 14 calls asking for a note: the real apps of notes that the checks install take a shared text. -->
+        <activity-alias
+            android:name=".Notes"
+            android:enabled="false"
+            android:exported="true"
+            android:targetActivity=".FriendActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_NOTE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- It pushes a button as the app that reads the screen aloud does, for the checks. -->
         <service
             android:name=".Reader"

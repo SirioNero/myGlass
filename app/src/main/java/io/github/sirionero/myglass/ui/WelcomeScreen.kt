@@ -369,13 +369,15 @@ fun WelcomeScreen(settings: Settings, dark: Boolean, front: Front, parting: (Boo
         ) {
             val whole = stringResource(R.string.welcome_home)
             val short = stringResource(R.string.welcome_home_short)
+            val start = stringResource(R.string.welcome_start)
             val home = homeButton(at.wide, width - side.value * 2, pillWide(whole).value, pillWide(short).value)
             val word = when {
-                isHome -> stringResource(R.string.welcome_start)
+                isHome -> start
                 home.whole -> whole
                 else -> short
             }
-            PillButton(word, Modifier.width(if (isHome) at.wide.dp else home.wide.dp), main = true) { if (isHome) leave() else askHome() }
+            val wide = if (isHome) buttonWide(at.wide, width - side.value * 2, pillWide(start).value) else home.wide
+            PillButton(word, Modifier.width(wide.dp), main = true) { if (isHome) leave() else askHome() }
             // Where there is nothing else to do, its place stays empty: what is over it doesn't move.
             if (isHome) Spacer(Modifier.height(ButtonHeight)) else PillButton(stringResource(R.string.welcome_later)) { leave() }
         }
@@ -512,6 +514,7 @@ private fun WelcomeCard(
                     front.live,
                     { settings.iconSize },
                     Modifier.clearAndSetSemantics { },
+                    written = true,
                     framed = false,
                     corners = { if (leaving.card == index) 0f else rounding },
                 ) { drawnWhole = true }

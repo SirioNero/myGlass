@@ -22,9 +22,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
@@ -86,10 +88,6 @@ import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.press
 import kotlinx.coroutines.flow.combine
 
-/** The slow sources are shown together: this is how long the first of them wait for the others, and for one whose long list is still to be read. */
-private const val PATIENCE = 150L
-private const val READING = 500L
-
 /** How many rows of apps there are at the most: of those there are no others to ask for. */
 private const val APP_ROWS = 2
 
@@ -140,9 +138,11 @@ fun SearchResults(
     val on = sources.on
     val home = remember(stores, sources.choices.store) { search.stores.home(sources.choices.store) }
     val now = remember(typed, apps, on, ready) { search.now(typed, apps, on) }
+    // Where a touch on the row of a note sends what is typed, if somebody chose that: it changes only on the page of the search.
+    val jotTo by search.notes.writes.collectAsStateWithLifecycle()
     // Who opens a new event: when that changes, the card says the other one, or goes.
     val newEvents by search.newEvents.app.collectAsStateWithLifecycle()
-    val last = remember(typed, on, ready, stores, now, newEvents) { search.last(typed, on, now) }
+    val last = remember(typed, on, ready, stores, now, jotTo, newEvents) { search.last(typed, on, now, jots = jotTo != null) }
     var tail by remember { mutableStateOf(Tail("", emptySet(), Answers(emptyList()), false)) }
     var all by remember { mutableStateOf(emptySet<Group>()) }
     // The music apps that are on, those that refused, and what those that were asked said: all of it changes only with a touch.
@@ -153,8 +153,10 @@ fun SearchResults(
     val refused by players.refused.collectAsStateWithLifecycle()
     val replies by players.replies.collectAsStateWithLifecycle()
     LaunchedEffect(search, on) { search.begin(on) }
-    LaunchedEffect(typed, apps, on, ready) {
-        val patience = if (search.hasRead(on, typed)) PATIENCE else READING
+    LaunchedEffect(typed, apps, on, ready, jotTo) {
+        // The places that somebody has just allowed with these words already there.
+        val more = if (tail.of == typed) on - tail.on else emptySet()
+        val patience = patience(read = search.hasRead(on, typed), allowed = !search.hasRead(more, typed))
         var whole = false
         val made = last.mapTo(HashSet()) { it.group }
         fun found(all: Answers<Found>) {
@@ -192,7 +194,7 @@ fun SearchResults(
     val asked = replies.of(typed)
     // The row that asks the web counts a touch only where nothing has just changed around it, as the buttons of a house, and so do
     // those that send the words to a music app, and play what it found.
-    if (house || under.all.any { it.group == Group.FromWeb } || sends || asked.isNotEmpty()) Around(searching, sight)
+    if (house || under.all.any { it.group == Group.FromWeb || it.group == Group.Jot } || sends || asked.isNotEmpty()) Around(searching, sight)
 
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
@@ -208,7 +210,10 @@ fun SearchResults(
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
     val order = remember { Arrived() }
     val (late, lateOrder) = arrived(under.late, asked.map { it.app }, order.was)
-    val offered = offers(tail.of) { sources.offers(it) }
+    // Who has never said where notes go is offered to choose, where there could be a row for them and there is somewhere to choose.
+    val notesGo by search.notes.offers.collectAsStateWithLifecycle()
+    val jotOffered = notesGo && chosen.notes == null && Group.Jot.name !in chosen.quiet && writes(tail.of, now)
+    val offered = offers(tail.of) { if (it == Group.Jot) jotOffered else sources.offers(it) }
     // And last the music apps, where one lets itself be searched, none is on, and the words may go to one.
     val wordsGo = remember(tail.of) { search.canSend(tail.of) }
     val toPlayers = sources.offersPlayers && wordsGo && mayOfferPlayers(musicApps.orEmpty().map { it.app }, chosen.players, granted.players, refused)
@@ -244,7 +249,7 @@ fun SearchResults(
             // The row of the web says itself where it looks, and first on the pane it needs no more. Under the rows of a group it
             // has its title, or it would look like one more of them: a page of the settings, an app to download. What comes from
             // the web has its own, with the results.
-            val title = if (section.group == Group.FromWeb || section.group == Group.Web && at == 0) null else section.group.title
+            val title = if (section.group == Group.FromWeb || section.group == Group.Jot || section.group == Group.Web && at == 0) null else section.group.title
             val over = when {
                 // From the outline of the pane a title is as far as the others from what is over them, and a row as far as at its sides.
                 at == 0 -> if (title == null) 0.dp else 20.dp - EDGE
@@ -278,7 +283,7 @@ fun SearchResults(
             Column(Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else if (pane.underTitledWeb(at)) 20.dp else 12.dp)) {
                 for ((number, group) in piece.groups.withIndex()) key(group) {
                     if (number > 0) Hair()
-                    Offer(group, sources) { searching.show(group) }
+                    if (group == Group.Jot) JotOffer(sources) { searching.show(Group.Jot) } else Offer(group, sources) { searching.show(group) }
                 }
                 if (piece.players) key("players") {
                     if (piece.groups.isNotEmpty()) Hair()
@@ -432,6 +437,7 @@ private val Group.title: Int
         Group.Plan -> R.string.find_plan
         Group.Web -> R.string.find_web
         Group.Stores -> R.string.find_stores
+        Group.Jot -> R.string.search_notes
         Group.FromWeb -> R.string.find_from_web
     }
 
@@ -549,6 +555,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.FromWeb -> FromWebRow(searching, one, sight)
         is Found.Plan -> PlanCard(searching, one, apps)
+        is Found.Jot -> JotRowView(searching, one, sight.calm, apps)
         is Found.InStore -> {
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
             Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
@@ -655,10 +662,14 @@ internal fun Touched(
     val lit = pressed || searching.holds(one)
     var bounds by remember { mutableStateOf(Rect.Zero) }
     val ground = if (lit) theme.ink.copy(alpha = 0.14f) else if (best) theme.marked else Color.Transparent
-    // As with an app that is held: the keyboard goes, or the menu could open behind it.
+    val keyboard = WindowInsets.ime
+    val density = LocalDensity.current
+    // As with an app that is held: the keyboard goes, or the menu could open behind it. Whether it was there says how far down
+    // the pane will go.
     val ask = {
+        val up = keyboard.getBottom(density) > 0
         quiet()
-        searching.held = Searching.Held(one, bounds)
+        searching.held = Searching.Held(one, bounds, up)
     }
     val said = if (spoken) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
     // A finger that came down less than half a second after the row came where it is was on its way to something else: to the
@@ -766,6 +777,20 @@ private fun OfferRow(mark: Mark, says: String, under: String?, ask: () -> Unit, 
     val no = stringResource(R.string.find_no_offer)
     // As far as the edge of the row, so that its sign is right under the one at the end of the field.
     Box(Modifier.press(onClick = quiet).semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
+}
+
+/**
+ * Where notes go, offered to who has never chosen: a touch opens the page of the search where that is chosen, and [show]s it. The
+ * words stay in the field, and go nowhere from here.
+ */
+@Composable
+private fun JotOffer(sources: Sources, show: () -> Unit) {
+    val quiet = keyboardAway()
+    val ask = {
+        quiet()
+        show()
+    }
+    OfferRow(Mark.Jot, stringResource(R.string.find_jot_offer), stringResource(R.string.find_jot_offer_where), ask) { sources.quiet(Group.Jot) }
 }
 
 /**

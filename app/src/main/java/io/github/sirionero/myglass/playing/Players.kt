@@ -23,13 +23,17 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import io.github.sirionero.myglass.glass.halved
 import io.github.sirionero.myglass.glass.held
+import io.github.sirionero.myglass.home.shows
+import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.notices.Notices
 import io.github.sirionero.myglass.ui.Keeps
+import io.github.sirionero.myglass.widget.PartKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -50,7 +54,11 @@ class Players private constructor(private val context: Context) {
     private val audio = context.getSystemService(AudioManager::class.java)
     private val said = MutableStateFlow<Playing?>(null)
 
-    /** What there is to show, or null until that is known for the first time. While nobody looks it stays as it was: who comes back sees that until there is something else to say. */
+    /**
+     * What there is to show, or null until that is known for the first time. While nobody looks it stays as it was: who comes back
+     * sees that until there is something else to say. Once no widget that shows it is on the Home, nor can be put back there, it
+     * goes ([letGo]).
+     */
     val now: StateFlow<Playing?> get() = said
 
     /** Whether Android tells it to myGlass. */
@@ -76,6 +84,21 @@ class Players private constructor(private val context: Context) {
                 watch = if (looked && !invented) Watch().also { it.begin() } else null
             }
         }
+        // The widget may go while nobody looks, as when a hand can't put it back any more: the Home is no longer being changed.
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            val app = context.myGlass
+            combine(app.home, app.undo.steps) { _, _ -> }.collect { letGo() }
+        }
+    }
+
+    /**
+     * What was said goes, title, artist and cover, where nobody looks at it and no widget on the Home shows it, nor can be put back
+     * there with «Annulla» ([shows]): of no use to anybody any more. While the Home is out of sight it stays, or it would flash
+     * when the Home is back. Not what was invented, nor what an app has said meanwhile.
+     */
+    private fun letGo() {
+        val was = said.value ?: return
+        if (said.subscriptionCount.value == 0 && !invented && !context.myGlass.undo.seen().shows(PartKind.Playing)) said.compareAndSet(was, null)
     }
 
     /** Debug builds only, for the pictures the CI takes: this is there as if it played, and Android isn't asked any more. */
@@ -131,6 +154,7 @@ class Players private constructor(private val context: Context) {
                 those.forEach { it.end() }
                 those = emptyList()
                 thread.quitSafely()
+                letGo()
             }
         }
 

@@ -60,6 +60,16 @@
         <intent>
             <action android:name="android.media.browse.MediaBrowserService" />
         </intent>
+        <!-- The apps of notes, for the search of who chooses one for what is typed: those that make a note, and those that take a
+             text, of which only those that F-Droid has among its apps of notes are offered. The text goes to the one chosen, and
+             to it alone, with a touch on its row (search/NoteDoor.kt). -->
+        <intent>
+            <action android:name="android.intent.action.CREATE_NOTE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="text/plain" />
+        </intent>
     </queries>
 
     <application
