@@ -156,17 +156,24 @@ def xonos_pid():
 
 
 def xonos_state():
-    """Whether the process of Xonos is there, and frozen: Android says it in the cgroup of the process."""
+    """Whether the process of Xonos is there, and frozen: Android says it in the cgroup of the process, and in its record."""
     pid = xonos_pid()
     if not pid:
         return "no process"
-    uid = re.search(r"userId=(\d+)", adb("shell", "dumpsys", "package", XONOS))
-    frozen = adb("shell", f"cat /sys/fs/cgroup/uid_{uid[1] if uid else 0}/pid_{pid}/cgroup.freeze 2>/dev/null").strip()
+    group = adb("shell", f"cat /proc/{pid}/cgroup 2>/dev/null").strip().rpartition("::")[2]
+    frozen = adb("shell", f"cat /sys/fs/cgroup{group}/cgroup.freeze 2>/dev/null").strip() if group.startswith("/") else ""
     # Read here: the grep of Android 15 falls over a set of letters in its pattern where a line has a byte that is not ASCII.
     said = adb("shell", "dumpsys", "activity", "processes", XONOS)
     proc = re.search(r"curProcState=(\d+)", said)
+    record = re.search(r"isFrozen=(\w+)", said)
     oom = adb("shell", f"cat /proc/{pid}/oom_score_adj 2>/dev/null").strip()
-    return f"process {pid}, frozen {frozen or '?'}, procState {proc[1] if proc else '?'}, oom_score_adj {oom or '?'}"
+    return (f"process {pid}, cgroup.freeze {frozen or '?'}, isFrozen {record[1] if record else '?'}, procState {proc[1] if proc else '?'}, "
+            f"oom_score_adj {oom or '?'}")
+
+
+def is_frozen():
+    state = xonos_state()
+    return "cgroup.freeze 1" in state or "isFrozen true" in state
 
 
 def search_open(word):
@@ -331,18 +338,27 @@ def just_opened():
 
 
 def left_alone(minutes=10):
+    """Xonos opened, then another app, then the Home: so Xonos is not the app of before, which Android keeps. Ten minutes; and
+    if Android has not frozen it by itself, as it does with an app that nobody uses, it is frozen as Android would."""
     def wait():
         adb("shell", "am", "start", "-W", "-n", f"{XONOS}/.phone.MainActivity")
         time.sleep(8)
+        adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+        time.sleep(4)
         pr.touch("keyevent", "KEYCODE_HOME")
         for minute in range(minutes):
             time.sleep(60)
             say(f"  {minute + 1} min after Xonos was left: {xonos_state()}")
+        if not is_frozen():
+            said = adb("shell", "am", "freeze", XONOS).strip()
+            time.sleep(2)
+            say(f"  not frozen by Android: frozen from here ({said or 'am freeze said nothing'}): {xonos_state()}")
     return wait
 
 
 def server(how):
     subprocess.run(["python3", str(HERE / "music_server.py"), how], check=False)
+    time.sleep(1)
 
 
 def unreachable():
@@ -361,7 +377,7 @@ def main():
     kind = sys.argv[1] if len(sys.argv) > 1 else "docker"
     OUT.mkdir(exist_ok=True)
     return_code = 1
-    say(f"kind {kind}; Android {adb('shell', 'getprop', 'ro.build.version.release').strip()} (API {adb('shell', 'getprop', 'ro.build.version.sdk').strip()})")
+    say(f"kind {kind}, server {os.environ.get('SERVER', 'fast')}; Android {adb('shell', 'getprop', 'ro.build.version.release').strip()} (API {adb('shell', 'getprop', 'ro.build.version.sdk').strip()})")
     try:
         say("myGlass: " + pr.prepare(MYGLASS_APK) + f", signed with {(pr.key_of(pr.APP) or '?')[:16]}…")
         for line in ("settings put global animator_duration_scale 0", "settings put global transition_animation_scale 0"):
@@ -377,7 +393,7 @@ def main():
         search_closed()
         state("never-opened", "corallo", never_opened)
         state("just-opened", "lanterna", just_opened)
-        state("left-ten-minutes", "faro", left_alone(10))
+        state("left-ten-minutes", "faro", left_alone(int(os.environ.get("IDLE_MINUTES", "10"))))
         state("unreachable", "maree", unreachable, then_play=False)
         server("unpause")
         time.sleep(5)
