@@ -198,8 +198,43 @@ jobs:
           name: out-host
           path: ${{ runner.temp }}/up
 
+  today:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          path: try
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: try/v0.9.0-both
+          path: glass
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        with:
+          cache-read-only: true
+      # The rules of the search of the 0.9.0, pure Kotlin, as its tests reach them: nothing is changed in them.
+      - name: What the search of the 0.9.0 makes of the phrases
+        env:
+          VOICE_OUT: ${{ runner.temp }}/up/today/phrases.txt
+        run: |
+          mkdir -p "$RUNNER_TEMP/up/today"
+          cp try/voice/today/VoicePhrasesTest.kt glass/app/src/test/java/io/github/sirionero/myglass/
+          cd glass
+          echo "myGlass try/v0.9.0-both at $(git rev-parse --short HEAD)" > "$RUNNER_TEMP/up/today/commit.txt"
+          ./gradlew --no-daemon -q :app:testDebugUnitTest --tests io.github.sirionero.myglass.VoicePhrasesTest
+          cat "$VOICE_OUT"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: out-today
+          path: ${{ runner.temp }}/up
+
   publish:
-    needs: [prep, emulator, host]
+    needs: [prep, emulator, host, today]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
