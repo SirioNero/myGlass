@@ -9,9 +9,13 @@ name: Le canzoni da myCar
 # app signed as itself (search/Trust.kt). A browser of the test (.github/mycar-songs/browser) is the browser of the phone: it
 # says which address it was given, never the words. The results go to ci/preview-ci-try-mycar-songs, a folder for each Android:
 # songs.txt says what was seen and when, the pictures are beside it.
+#
+# A run asks the real pages of Spotify and YouTube about ten times: it starts only when a push changes run.txt, not for each
+# change of the bench. To run the same again, a comment line of run.txt with the date is enough.
 on:
   push:
     branches: [ci/try-mycar-songs]
+    paths: [.github/mycar-songs/run.txt]
 
 permissions: {}
 
