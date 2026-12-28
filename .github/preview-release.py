@@ -19728,6 +19728,293 @@ STEPS += [
 BY_NAME += ("apps-baikal-more", "apps-baikal-changes", "apps-baikal-look")
 
 
+# The same phone with the 0.9.0, and what it writes: a new event typed in words, which Fossify Calendar saves where its page says and
+# DAVx5 takes to the server (apps-baikal-new); a note given to jtx Board, Tasks.org or OpenTasks, and what of it reaches the server
+# (apps-baikal-notes).
+JTX, TASKS_ORG, OPENTASKS = "at.techbee.jtx", "org.tasks", "org.dmfs.tasks"
+BAIKAL_EVERY = (*BAIKAL_CALENDARS, "Cose da fare", "Note")
+
+
+def davx5_tick(names):
+    """In the account of DAVx5, these collections ticked with the switches of their rows, scrolling down to them."""
+    global seen
+    baikal_press("CalDAV", package=DAVX5)
+    on_screen(lambda: baikal_box(*names, package=DAVX5), 30)
+    baikal_page("baikal-4-collections")
+    done = set()
+    for _ in range(5):
+        nodes = [node for node in ui.dump() if node.get("package") == DAVX5]
+        box = lambda node: list(map(int, re.findall(r"\d+", node.get("bounds", ""))))
+        titles = {node.get("text"): box(node) for node in nodes if node.get("text") in names and len(box(node)) == 4}
+        switches = [(box(node), node.get("checked") == "true") for node in nodes if node.get("checkable") == "true" and len(box(node)) == 4]
+        for name, where in titles.items():
+            best = min(switches, key=lambda one: abs(centre(one[0])[1] - centre(where)[1]), default=None)
+            if best and abs(centre(best[0])[1] - centre(where)[1]) < 160:
+                if not best[1]:
+                    touch("swipe", *centre(best[0]) * 2, 60)
+                    time.sleep(2)
+                done.add(name)
+        if done >= set(names):
+            break
+        touch("swipe", 540, 1700, 540, 1000, 1000)
+        time.sleep(2)
+    seen = None
+    baikal_page("baikal-4-collections-ticked")
+    return sorted(done)
+
+
+def server_new(collections=("casa", "lavoro", "compleanni", "bici", "cose", "note")):
+    """What is on the server that its generator did not make: {collection: {file: text}}."""
+    import baikal
+    dav = baikal.client(BAIKAL)
+    found = {}
+    for collection in collections:
+        names = [name for name in baikal.listed(dav, collection) if not name.startswith("prova-")]
+        found[collection] = {name: baikal.fetched(dav, collection, name)[1] for name in names}
+    return found
+
+
+def file_said(text):
+    """Of a file of the server, what it says of itself: its kind, title, beginning and the rest, in one line."""
+    lines = text.replace("\r\n ", "").replace("\r\n", "\n").split("\n")
+    kinds = [line.split(":", 1)[1] for line in lines if line.startswith("BEGIN:V") and line != "BEGIN:VCALENDAR" and line != "BEGIN:VTIMEZONE"]
+    wanted = ("SUMMARY", "DESCRIPTION", "DTSTART", "DTEND", "DUE", "STATUS", "CATEGORIES", "PRODID")
+    return f"{kinds[:1]} " + "; ".join(line for line in lines if line.split(";")[0].split(":")[0] in wanted)
+
+
+def baikal_new_ready():
+    """By the short way: myGlass with the events on, DAVx5 after its first sync, and Fossify Calendar synced with the four calendars,
+    the only app that opens the page of a new event."""
+    said = baikal_quick()
+    fossify_synced()
+    who = who_opens("-a", "android.intent.action.INSERT", "-t", "vnd.android.cursor.dir/event", "-d", EVENTS)
+    home()
+    if who != FOSSIFY:
+        raise Unseen(f"the page of a new event is opened by {who}, and not by Fossify Calendar")
+    return f"{said}; the page of a new event is Fossify's"
+
+
+def calendar_field():
+    """What the page of a new event of Fossify says of the calendar it will save in: its own, or one of the phone, «Casa (…)»."""
+    return next((value for value in baikal_texts() if value in ("Calendario locale", "Local calendar", "Normale", "Regular event")
+                 or re.match(rf"({'|'.join(BAIKAL_CALENDARS)}) \(", value or "")), None)
+
+
+def fossify_new(typed, name, choose=None):
+    """[typed] in the search, a touch on the card of the new event, and the page of Fossify Calendar: which calendar it has chosen; with
+    [choose], that one of the phone chosen instead. Then saved, and whatever it asks then said yes to. (card, chosen first, chosen at
+    the end)."""
+    card = plan_tapped(typed, FOSSIFY)
+    time.sleep(3)
+    baikal_page(f"{name}-page")
+    first = calendar_field()
+    if choose and not (first or "").startswith(f"{choose} ("):
+        if first:
+            baikal_press(first, package=FOSSIFY)
+        else:
+            for _ in range(4):
+                touch("swipe", 540, 1700, 540, 1100, 1000)
+                time.sleep(1)
+                first = calendar_field()
+                if first:
+                    baikal_press(first, package=FOSSIFY)
+                    break
+        baikal_page(f"{name}-calendars")
+        baikal_press(f"{choose} (", exact=False, package=FOSSIFY)
+        baikal_page(f"{name}-chosen")
+    last = calendar_field()
+    baikal_press("Salva", "Save", package=FOSSIFY)
+    for again in range(3):
+        if not baikal_press("OK", "Consenti", "Allow", "Va bene", package=FOSSIFY):
+            break
+        baikal_page(f"{name}-asked-{again}")
+    time.sleep(3)
+    baikal_page(f"{name}-saved")
+    adb("shell", "am", "force-stop", FOSSIFY)
+    return card, first, last
+
+
+def baikal_new_event():
+    """Point 8: «dentista martedì alle 15» from the card of the search to the page of Fossify Calendar, as it comes, the first time;
+    then another, with Lavoro chosen on the page if it is not; then a third, as it comes. Where Android has them, and, after DAVx5 has
+    synced, what the server has."""
+    said = []
+    for typed, name, choose in (("dentista martedì alle 15", "baikal-13-dentist", None), ("riunione giovedì alle 10", "baikal-13-meeting", "Lavoro"),
+                                ("cena venerdì alle 20", "baikal-13-dinner", None)):
+        card, first, last = fossify_new(typed, name, choose)
+        said.append(f"«{typed}»: the card «{card[:120]}»; Fossify chose «{first}», saved in «{last}»")
+    rows = adb("shell", f"content query --uri {EVENTS} --projection _id:title:calendar_id:dtstart:dtend:dirty:_sync_id --where "
+                        f"{shlex.quote('deleted=0 AND (title LIKE ' + repr('%entista%') + ' OR title LIKE ' + repr('%iunione%') + ' OR title LIKE ' + repr('%ena%') + ') AND _sync_id IS NULL')}")
+    said.append(f"in the calendar of Android, not yet on the server: {rows.strip()[:900]}")
+    how = davx5_sync_now()
+    there = lambda: [file_said(text) for files in server_new(("casa", "lavoro", "compleanni", "bici")).values() for text in files.values()]
+    until(lambda: len(there()) >= 3, 120)
+    found = there()
+    said.append(f"synced by {how}; the server has now: {found}")
+    baikal_note("point 8: " + " || ".join(said))
+    if not found:
+        raise Wrong("none of the three new events reached the server: " + " || ".join(said)[:600])
+    return " || ".join(said)[:900]
+
+
+def jtx_first():
+    """jtx Board on the phone before DAVx5, in Italian: DAVx5 takes as its app of tasks the first one it finds, and has what jtx Board
+    asks of Android as it is installed after it."""
+    apk = REAL / f"{JTX}.apk"
+    if not apk.exists():
+        raise NoStart("the workflow brought no APK of jtx Board")
+    put_app(apk, "jtx Board")
+    adb("shell", "cmd", "locale", "set-app-locales", JTX, "--user", "0", "--locales", "it-IT")
+
+
+def baikal_notes_account():
+    """DAVx5 with its account and all the six collections ticked, the list of things to do and the notes too, after its first sync; and
+    what jtx Board has then."""
+    adb("shell", f"pm grant {APP} android.permission.READ_CALENDAR")
+    looks_in(groups={"Events": True})
+    baikal_look()
+    davx5_login()
+    ticked = davx5_tick(BAIKAL_EVERY)
+    baikal_press("Sincronizza ora", "Synchronize now", package=DAVX5, wait=1)
+    count, seconds = provider_filled()
+    time.sleep(20)
+    adb("shell", "monkey", "-p", JTX, "-c", "android.intent.category.LAUNCHER", "1")
+    time.sleep(6)
+    baikal_page("baikal-14-jtx")
+    for _ in range(3):
+        if not baikal_press("OK", "Consenti", "Allow", "Avanti", "Chiudi", "Salta", package=JTX):
+            break
+        baikal_page("baikal-14-jtx-asked")
+    adb("shell", "am", "force-stop", JTX)
+    tasks = adb("shell", f"run-as {DAVX5} cat shared_prefs/{DAVX5}_preferences.xml 2>/dev/null | grep -i task").strip()
+    baikal_note(f"the notes: ticked {ticked}; {count} events in {seconds} s; DAVx5 says of its app of tasks «{tasks[:200]}»")
+    return f"ticked {ticked}"
+
+
+def notes_chips(name):
+    """The chips of «Scrivi le note in» on the page of the search: their names, and a picture."""
+    jot_page()
+    time.sleep(1)
+    picture(name)
+    chips = chips_of_notes()
+    baikal_note(f"{name}: the chips of the notes {[label for label, _ in chips]}")
+    return chips
+
+
+def baikal_notes_offered():
+    """Which apps the page of the search offers for the notes, with jtx Board on the phone; and with Tasks.org and OpenTasks too."""
+    first = [label for label, _ in notes_chips("baikal-15-notes-jtx")]
+    for package, name in ((TASKS_ORG, "Tasks.org"), (OPENTASKS, "OpenTasks")):
+        if (REAL / f"{package}.apk").exists():
+            put_app(REAL / f"{package}.apk", name)
+            adb("shell", "cmd", "locale", "set-app-locales", package, "--user", "0", "--locales", "it-IT")
+    home()
+    then = [label for label, _ in notes_chips("baikal-15-notes-all")]
+    for package in (JTX, TASKS_ORG, OPENTASKS):
+        takes = adb("shell", f"cmd package query-activities --brief -a android.intent.action.SEND -t text/plain -p {package}").strip()
+        makes = adb("shell", f"cmd package query-activities --brief -a android.intent.action.CREATE_NOTE -p {package}").strip()
+        baikal_note(f"{package} takes a text: {takes[-200:]}; makes a note: {makes[-200:]}")
+    page_shut("x")
+    return f"with jtx Board {first}; with all {then}"
+
+
+def jot_in(label, typed, name):
+    """[label] chosen for the notes, [typed] in the search, and a touch on the row that gives it to that app: what is in front, a
+    picture, and all that it says. (package, words)."""
+    jot_page()
+    chips = dict(chips_of_notes())
+    if label not in chips:
+        raise Unseen(f"{label} is not among the apps of notes: {sorted(chips)}")
+    for _ in range(2):
+        touch("tap", *centre(chips[label]))
+        if until(lambda: notes_chosen() not in (None, ""), 8):
+            break
+    package = notes_chosen()
+    picture(f"{name}-chosen")
+    row = jot_row(typed, f"Si apre {label} col testo", label)
+    page_shut(typed, row)
+    time.sleep(1)
+    for _ in range(2):
+        on(row)()
+        if until(lambda: front() == package, 20):
+            break
+    else:
+        raise Wrong(f"the row of {label} was touched, and in front there is {front()}. On the screen: {words()}")
+    time.sleep(4)
+    baikal_page(f"{name}-opened")
+    return package, baikal_texts()
+
+
+def jtx_saved(typed, name, collection=None):
+    """In the window of jtx Board that took the text: with [collection], that one chosen; then «Salva & chiudi». What it said of the
+    kind and the collection before."""
+    nodes = [node for node in ui.dump() if node.get("package") == JTX]
+    kinds = [(node.get("text"), node.get("checked") or node.get("selected")) for node in nodes if node.get("text") in ("Diario", "Nota", "Attività")]
+    picked = [text for text, on_ in kinds if on_ == "true"]
+    if collection:
+        spinner = next((node for node in nodes if node.get("text") and ("@" in node.get("text") or node.get("text") in ("Locale", "LOCAL", "Local"))), None)
+        if spinner:
+            touch("swipe", *centre(list(map(int, re.findall(r"\d+", spinner["bounds"])))) * 2, 60)
+            time.sleep(2)
+            baikal_page(f"{name}-collections")
+            baikal_press(collection, package=JTX, last=True)
+            time.sleep(2)
+            baikal_page(f"{name}-collection")
+    if not baikal_press("Salva & chiudi", "Save & close", package=JTX):
+        baikal_press("Salva", "Save", "Fatto", "Done", exact=False, package=JTX)
+    time.sleep(3)
+    baikal_page(f"{name}-saved")
+    adb("shell", "am", "force-stop", JTX)
+    return f"the kinds {kinds}, chosen {picked}"
+
+
+def baikal_notes_jtx():
+    """Point 9: jtx Board chosen for the notes; a note typed in the search and given to it, saved as it comes; then another, in the
+    collection Note of the server. What reaches the server after DAVx5 has synced."""
+    said = []
+    for typed, name, collection in (("comprare le lampadine nuove", "baikal-16-jtx", None), ("chiamare il geometra per il box", "baikal-16-jtx-note", "Note")):
+        package, texts = jot_in("jtx Board", typed, name)
+        has = any(typed in text for text in texts)
+        said.append(f"«{typed}»: opened {package}, {'with' if has else 'without'} the words; {jtx_saved(typed, name, collection)}")
+        home()
+    account = davx5_account()
+    synced = adb("shell", f"requestsync -n {shlex.quote(account or '')} -t {DAVX5_TYPE} -a at.techbee.jtx.provider 2>&1; echo exit $?").strip()
+    there = lambda: {collection: [file_said(text) for text in files.values()] for collection, files in server_new(("note", "cose")).items() if files}
+    until(lambda: sum(len(one) for one in there().values()) >= 2, 120)
+    found = there()
+    said.append(f"synced ({synced[-80:]}); the server has now: {found}")
+    baikal_note("point 9, jtx Board: " + " || ".join(said))
+    return " || ".join(said)[:900]
+
+
+def baikal_notes_others():
+    """Tasks.org and OpenTasks, where the page of the search offers them for the notes: what a touch on the row opens, with the words?"""
+    said = []
+    for label, typed, name in (("Tasks.org", "ritirare le camicie", "baikal-17-tasks"), ("OpenTasks", "pagare il bollo", "baikal-17-opentasks")):
+        try:
+            package, texts = jot_in(label, typed, name)
+            said.append(f"{label}: opened {package}, {'with' if any(typed in text for text in texts) else 'without'} the words")
+            adb("shell", "am", "force-stop", package)
+        except (Wrong, Unseen) as error:
+            said.append(f"{label}: {error}")
+        home()
+    baikal_note("point 9, the others: " + " || ".join(said))
+    return " || ".join(said)[:900]
+
+
+STEPS += [
+    group("apps-baikal-new", IN_ROME, OPENED, BAIKAL_SERVER, BAIKAL_APPS),
+    ("baikal-new-ready", "only to look: the same phone by the short way, after the first sync, and Fossify Calendar synced with the four calendars", baikal_new_ready),
+    ("baikal-new-event", "only to look: «dentista martedì alle 15» and two more from the card to the page of Fossify Calendar: which calendar it chooses, the first time and after, and whether DAVx5 takes them to the server", baikal_new_event),
+    group("apps-baikal-notes", IN_ROME, OPENED, BAIKAL_SERVER, ("jtx Board is on the phone before DAVx5", jtx_first), BAIKAL_APPS),
+    ("baikal-notes-account", "only to look: DAVx5 with the four calendars, the things to do and the notes of the server, and what jtx Board has", baikal_notes_account),
+    ("baikal-notes-offered", "only to look: the apps that the page of the search offers for the notes, with jtx Board, Tasks.org and OpenTasks", baikal_notes_offered),
+    ("baikal-notes-jtx", "only to look: a note given to jtx Board from the search, what it opens, where it saves it, and what reaches the server", baikal_notes_jtx),
+    ("baikal-notes-others", "only to look: the same with Tasks.org and OpenTasks, where they are offered", baikal_notes_others),
+]
+BY_NAME += ("apps-baikal-new", "apps-baikal-notes")
+
+
 def prepare(apk=None):
     """The emulator ready to be touched, with myGlass newly installed: this version, or that of another [apk]."""
     adb("root")
