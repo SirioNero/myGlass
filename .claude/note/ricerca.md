@@ -202,7 +202,10 @@
   e non ne comanda nessuna. E la scheda di un impegno nuovo: quello che si è scritto va al calendario solo col tocco. Così un
   giorno vuoto, e la riga che dice che non c'è un calendario da leggere (`Found.NoCalendar`, `impegni.md`): il suo perché lo
   apre solo un dito, sopra i risultati (`Searching.calendarless`, in `covered`). Una riga di un tipo nuovo lo deve dire in
-  `Found.byGo`, che è un `when` senza `else`.
+  `Found.byGo`, che è un `when` senza `else`. Le righe che guardano dentro le app di musica e video («Da ascoltare», «Da
+  guardare») Vai non le apre e nemmeno le guarda: fatte delle sole parole, ci sono per tutto quello che può essere un titolo, e
+  con loro in cima Vai non apriva più niente, né il web né un'app da scaricare. Le salta, e apre quello che c'è sotto, come
+  nella 0.8.1 sotto «Cerca … in:» (`forGo` in `Listen.kt`, `SearchPlayersTest`; controllo `player-go`).
   `SearchSpeedTest` guarda quanto ci mette una lettera.
 - Una riga vale un tocco solo mezzo secondo dopo che è arrivata dov'è tra le altre, come un tasto di casa (`Arrivals` in
   `Press.kt`, con `LateRowTest`; la guarda `Touched`): chi tarda va in fondo, ma può arrivare dove andava un dito, e le
@@ -303,8 +306,8 @@
     sui risultati», «Le canzoni arrivano qui» («I video…» per un'app di video), «Chiedo a Xonos…», «Niente con queste parole»,
     «Xonos non ha risposto in tempo», «Non si lascia cercare»; quella riga si legge anche quando cambia da sola (`liveRegion`).
     C'è solo per parole che possono essere un titolo (`sendable`): tre lettere, 40 segni e cinque parole al più, e niente conti,
-    numeri di telefono, mail, indirizzi, numeri di più di sei cifre o codici di lettere e cifre. Vai non la apre mai, e con lei in
-    cima non apre niente (`byGo`). Conta un tocco solo se è ferma da un momento, come la riga del web (`Knock`). Nessuna ricerca
+    numeri di telefono, mail, indirizzi, numeri di più di sei cifre o codici di lettere e cifre. Vai non la apre mai e la salta:
+    apre quello che c'è sotto, come nella 0.8.1 (`byGo`, `forGo`). Conta un tocco solo se è ferma da un momento, come la riga del web (`Knock`). Nessuna ricerca
     parte da sola mentre si scrive, nemmeno come scelta.
   - In fondo alla riga di chi per Android suona subito quello che trova per delle parole (`MEDIA_PLAY_FROM_SEARCH`, `playsIn`) c'è
     un tasto tondo come la freccia di una persona: 40 dp sul grigio delle tessere, 48 per il dito, col segno `Glyph.Play`, e la

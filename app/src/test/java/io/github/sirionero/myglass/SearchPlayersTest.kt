@@ -4,10 +4,14 @@ import io.github.sirionero.myglass.search.Answers
 import io.github.sirionero.myglass.search.Browsed
 import io.github.sirionero.myglass.search.Calm
 import io.github.sirionero.myglass.search.Choices
+import io.github.sirionero.myglass.search.EventApp
+import io.github.sirionero.myglass.search.Found
 import io.github.sirionero.myglass.search.Grants
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.Heard
+import io.github.sirionero.myglass.search.INSIDE
 import io.github.sirionero.myglass.search.Knock
+import io.github.sirionero.myglass.search.Listed
 import io.github.sirionero.myglass.search.OnItsWay
 import io.github.sirionero.myglass.search.Piece
 import io.github.sirionero.myglass.search.OwnResults
@@ -22,7 +26,11 @@ import io.github.sirionero.myglass.search.answered
 import io.github.sirionero.myglass.search.arrivals
 import io.github.sirionero.myglass.search.arrived
 import io.github.sirionero.myglass.search.awaits
+import io.github.sirionero.myglass.search.byGo
+import io.github.sirionero.myglass.search.firstOf
+import io.github.sirionero.myglass.search.forGo
 import io.github.sirionero.myglass.search.inRow
+import io.github.sirionero.myglass.search.insideRows
 import io.github.sirionero.myglass.search.keptPlayers
 import io.github.sirionero.myglass.search.mayOfferPlayers
 import io.github.sirionero.myglass.search.of
@@ -35,12 +43,16 @@ import io.github.sirionero.myglass.search.sendable
 import io.github.sirionero.myglass.search.turnedOff
 import io.github.sirionero.myglass.search.with
 import io.github.sirionero.myglass.search.withInside
+import io.github.sirionero.myglass.search.writtenIn
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.time.ZoneId
+import java.util.Locale
 
 /** What may go to a music app with a touch, which app may be asked, and where what it says goes. */
 class SearchPlayersTest {
@@ -285,6 +297,32 @@ class SearchPlayersTest {
         assertEquals("Pages[s] People[p] Listen[xonos] Downloads[d] Web[w] Files[f]", pieces(now, then, emptyList()).joinToString(" ") { it.said() })
         assertEquals("Pages[s] People[p] Downloads[d] Web[w] Files[f]", pieces(now, then.withInside(emptyList()), emptyList()).joinToString(" ") { it.said() })
         assertTrue(found.withInside(emptyList()) === found)
+    }
+
+    @Test
+    fun `Go skips the rows inside the music and video apps, and opens what is under them, as it did under «Search … in:»`() {
+        val typed = "ricetta tiramisù"
+        val inside = insideRows(typed, listOf(PlayerApp(mine, "org.example.Browse", "Friend", searches = "org.example.Search")))
+        fun found(vararg them: Section<Found>) = Answers(them.toList()).withInside(inside)
+        fun best(vararg them: Section<Found>) = firstOf(emptyList(), found(*them).forGo, all = true) { it.byGo }
+        val web = Section(Group.Web, listOf(Found.Web(typed)))
+        // Nothing that the phone found: the row of the music app is at the top, and the web under it is the best, which Go opens.
+        assertEquals(listOf(Group.Listen, Group.Web), found(web).first.map { it.group })
+        assertEquals(web.rows.first(), best(web))
+        // And so an app to download, which is over the web.
+        val download = Section(Group.Downloads, listOf(Found.Download(Listed("org.example.app", "Esempio", "", emptyList()))))
+        assertEquals(download.rows.first(), best(download, web))
+        // What the phone finds at once is over them, and the best as before.
+        val sum = Section(Group.Sums, listOf(Found.Sum("1+1", "2", "2")))
+        assertEquals(sum.rows.first(), firstOf(listOf(sum), found(web).forGo, all = true) { it.byGo })
+        // The card of a new event, which Go never opens, is the first that it may look at: then there is no best, as without them.
+        val zone = ZoneId.of("Europe/Rome")
+        val written = writtenIn("dentista martedì alle 15", 1_798_000_000_000, zone, Locale.ITALY)!!
+        val plan = Section(Group.Plan, listOf(Found.Plan(written, EventApp())))
+        assertNull(best(plan, web))
+        // The rows of the apps themselves are still there, where Go does not look.
+        assertTrue(found(web).waited.any { it.group == Group.Listen })
+        assertFalse(found(web).forGo.any { it.group in INSIDE })
     }
 
     @Test
