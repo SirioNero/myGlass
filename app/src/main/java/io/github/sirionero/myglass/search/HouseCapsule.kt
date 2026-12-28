@@ -51,6 +51,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -64,6 +65,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.ui.LocalTheme
@@ -136,7 +138,8 @@ internal class BarNow(
  * around ([calm]). And they are for the room or the thing with this [id]: once the bar is for another one, a finger that is
  * still on it does nothing. Where a finger has the bar is read only where it is drawn, and nothing is composed again while it
  * moves: the number is at the end of the bar, or on a [narrow] screen at the end of the line of its title, where the
- * [BarNow.detail] of a player that plays, however long, does not cut it.
+ * [BarNow.detail] of a player that plays, however long, does not cut it. In a language written from the right its start is on
+ * the right, where its button is, and so is where it is filled from.
  */
 @Composable
 internal fun HouseCapsule(
@@ -158,6 +161,7 @@ internal fun HouseCapsule(
     val theme = LocalTheme.current
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val scope = rememberCoroutineScope()
     val slide = remember(id, typed, calm) { Slide(calm) }
     val press = remember(id, typed, calm) { Press(calm) }
@@ -215,7 +219,7 @@ internal fun HouseCapsule(
     }
 
     val start = with(density) { BAR.toPx() }
-    val fingers = Modifier.pointerInput(slide, start) {
+    val fingers = Modifier.pointerInput(slide, start, rtl) {
         val slop = viewConfiguration.touchSlop
         awaitEachGesture {
             // Not one that was taken on its way down to here: where the bar has gone out of the pane, nobody sees it. But also one
@@ -252,7 +256,7 @@ internal fun HouseCapsule(
                         from = change.position.x
                     }
                     change.consume()
-                    slide.moved(change.position.x - from, size.width - start)
+                    slide.moved(turnedUp(change.position.x - from, rtl), size.width - start)
                     val at = slide.showing ?: continue
                     finger.intValue = at
                     if (tens >= 0 && at / 10 != tens) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
@@ -281,7 +285,8 @@ internal fun HouseCapsule(
     fun numbered(colour: Color, title: Boolean) = Modifier.drawBehind {
         if (title != narrow) return@drawBehind
         val text = measurer.measure(percent(number(slide.showing) ?: return@drawBehind), NUMBER.copy(color = colour))
-        drawText(text, topLeft = Offset(size.width - (if (title) 0f else NUMBER_END.toPx()) - text.size.width, (size.height - text.size.height) / 2))
+        val x = atEnd(size.width, text.size.width.toFloat(), if (title) 0f else NUMBER_END.toPx(), rtl)
+        drawText(text, topLeft = Offset(x, (size.height - text.size.height) / 2))
     }
     Box(
         modifier
@@ -290,7 +295,10 @@ internal fun HouseCapsule(
             .onGloballyPositioned { slide.lies(it.positionInWindow().y, with(density) { SLIGHT.toPx() }, SystemClock.uptimeMillis()) }
             .clip(RoundedCornerShape(percent = 50))
             .background(ink.copy(alpha = TRACK))
-            .drawBehind { drawRect(fill, size = Size(reach(size.width), size.height)) }
+            .drawBehind {
+                val span = filledSpan(size.width, reach(size.width), rtl)
+                drawRect(fill, Offset(span.start, 0f), Size(span.endInclusive - span.start, size.height))
+            }
             .then(if (now.reached) fingers else Modifier)
             .semantics {
                 val level = now.level
@@ -316,11 +324,17 @@ internal fun HouseCapsule(
         // What it says, in the ink where the fill is not, and again where it is, in what is read on that.
         Words(
             now.title, detail, ink, theme.soft, end, room, numbered(ink, title = true),
-            Modifier.drawWithContent { clipRect(left = reach(size.width)) { this@drawWithContent.drawContent() } }.then(numbered(ink, title = false)),
+            Modifier.drawWithContent {
+                val span = filledSpan(size.width, reach(size.width), rtl)
+                clipRect(left = if (rtl) 0f else span.endInclusive, right = if (rtl) span.start else size.width) { this@drawWithContent.drawContent() }
+            }.then(numbered(ink, title = false)),
         )
         Words(
             now.title, detail, onFill, onFill, end, room, numbered(onFill, title = true),
-            Modifier.matchParentSize().drawWithContent { clipRect(right = reach(size.width)) { this@drawWithContent.drawContent() } }.then(numbered(onFill, title = false)),
+            Modifier.matchParentSize().drawWithContent {
+                val span = filledSpan(size.width, reach(size.width), rtl)
+                clipRect(left = span.start, right = span.endInclusive) { this@drawWithContent.drawContent() }
+            }.then(numbered(onFill, title = false)),
         )
         Disc(now, onFill, button, press, { busy = true }, ::does, Modifier.align(Alignment.CenterStart), sign)
     }
