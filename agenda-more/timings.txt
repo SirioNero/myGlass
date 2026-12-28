@@ -1,0 +1,13 @@
+agenda-more
+     84 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     11 s  before its checks, the calendar has a breakfast going on, a lunch tomorrow and a birthday after it
+      5 s  before its checks, myGlass may read the calendar, and the widget of the events is at the top of the first page
+    185 s  agenda-changes
+     25 s  agenda-still
+    118 s  agenda-spoiled
+     21 s  agenda-taken-back
+      4 s  agenda-more-quiet
+      3 s  the logs, at the end
+    415 s  all of agenda-more: 785 s before the 1200 s after which no other check starts

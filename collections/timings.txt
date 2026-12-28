@@ -1,0 +1,18 @@
+collections
+     77 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     35 s  collections-off
+     39 s  collections-on
+     17 s  collection-new
+     65 s  collection-open
+     50 s  collection-menu
+     53 s  collection-over
+     36 s  collection-closes
+     29 s  a-to-z
+     30 s  a-to-z-letters
+     41 s  a-to-z-web
+    103 s  collection-twice
+     33 s  collections-again
+      5 s  the logs, at the end
+    577 s  all of collections: 623 s before the 1200 s after which no other check starts

@@ -1,0 +1,2 @@
+--- focus ---
+No crash log: the group did not get to its end

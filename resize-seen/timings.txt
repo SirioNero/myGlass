@@ -1,0 +1,9 @@
+resize-seen
+     85 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     20 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     25 s  before its checks, a widget of another app is put on the Home
+    295 s  resize-seen
+    192 s  edit-seen
+      7 s  the logs, at the end
+    564 s  all of resize-seen: 636 s before the 1200 s after which no other check starts
