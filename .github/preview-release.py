@@ -8037,7 +8037,7 @@ def recent_menu():
     tap(REMOVE)
     if not on_screen(lambda: find(RECENT) and not find(typed), 15):
         raise Wrong(f"{typed} was removed, and it is still there. On the screen: {words()}")
-    if typed in adb("shell", "cat", RECENT_FILE):
+    if not until(lambda: typed not in adb("shell", "cat", RECENT_FILE), 10):
         raise Wrong(f"{typed} was removed, and it is still in {RECENT_FILE}")
     row = find(WRITTEN_RECENT[0][0])
     go(lambda: touch("swipe", *centre(row) * 2, 4000), REMOVE, REMOVE_ALL, fault=Wrong)
@@ -8045,7 +8045,7 @@ def recent_menu():
     if not on_screen(lambda: not find(RECENT) and find(MOST_OPENED), 15):
         raise Wrong(f"all the recent searches were removed, and their title is still there. On the screen: {words()}")
     picture("recent-none")
-    if '"words"' in adb("shell", "cat", RECENT_FILE):
+    if not until(lambda: '"words"' not in adb("shell", "cat", RECENT_FILE), 10):
         raise Wrong(f"all the recent searches were removed, and {RECENT_FILE} still has some")
 
 
@@ -8109,7 +8109,7 @@ def recent_copy():
     go(lambda: find(name) and tap(name), "Annulla", "Sostituisci", within=25)
     for _ in range(2):
         on("Sostituisci")()
-        if until(lambda: front() == APP and not find("Sostituisci"), 15):
+        if on_screen(lambda: not find("Sostituisci"), 15):
             break
     opens_empty("After the copy was put back")
     if recent_rows()[:3] != [typed for typed, _ in WRITTEN_RECENT[:3]]:
