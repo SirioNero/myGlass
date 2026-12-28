@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import androidx.compose.ui.geometry.Rect
 import io.github.sirionero.myglass.search.Extent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,6 +67,26 @@ class ExtentTest {
         val none = extent(rows = 0)
         assertEquals(0, none.high)
         assertEquals(670, none.end)
+    }
+
+    @Test
+    fun `of a row that the pane cuts, its menu has a hole only as large as what the pane shows`() {
+        // From 700 down to 1500, with more rows than it shows.
+        val long = extent(rows = 640, more = true)
+        fun shown(top: Float, bottom: Float, keyboard: Boolean = false) = long.shows(Rect(30f, top, 1050f, bottom), keyboard).let { it.top to it.bottom }
+        assertEquals("all of it on the pane", 800f to 950f, shown(800f, 950f))
+        assertEquals("gone up over its top, behind the apps", 700f to 760f, shown(610f, 760f))
+        assertEquals("gone on under its bottom", 1420f to 1500f, shown(1420f, 1570f))
+        // The keyboard goes for the menu, and then the pane goes farther down: there all of the row is seen.
+        assertEquals("under its bottom, with the keyboard up", 1420f to 1570f, shown(1420f, 1570f, keyboard = true))
+        assertEquals("over its top, with the keyboard up", 700f to 760f, shown(610f, 760f, keyboard = true))
+        // All out of it, where only a screen reader can hold it: nothing, at the edge that is nearer.
+        assertEquals(700f to 700f, shown(520f, 670f))
+        assertEquals(1500f to 1500f, shown(1520f, 1670f))
+        // From side to side it is as it is.
+        assertEquals(Rect(30f, 700f, 1050f, 760f), long.shows(Rect(30f, 610f, 1050f, 760f), keyboard = false))
+        // A pane that shows all of its rows cuts none of them.
+        assertEquals(Rect(30f, 610f, 1050f, 760f), extent(rows = 250).shows(Rect(30f, 610f, 1050f, 760f), keyboard = false))
     }
 
     @Test

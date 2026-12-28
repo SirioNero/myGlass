@@ -256,6 +256,38 @@ class AgendaTest {
         assertEquals("in 4×1 two lines of what to do, if all of it has room in them", 2, AgendaLayout(329f, 69f).refusedLines)
     }
 
+    /** What to do is there whole or not at all: where it has no room under the sign it has the place of the sign too, which isn't drawn then. */
+    @Test
+    fun `where what to do has no room under the sign it has the place of the sign too, and never more than there is`() {
+        // 4×2 right on the wallpaper of a screen 320 wide, with letters at 200%: two lines under the sign, and three in its place,
+        // which is what «Android non lo permette ancora: tocca per chiederlo.» takes there.
+        AgendaLayout(253f, 132f, 1.3f * 215f / 183f).run {
+            assertEquals(Form.Narrow, form)
+            assertEquals(2, refusedLines)
+            assertEquals(3, unsignedLines)
+        }
+        val sign = AgendaLayout.SIGN - AgendaLayout.SIGN_IN + 8f
+        for (w in 160..400 step 6) for (h in 100..480 step 3) for (letters in listOf(1f, 215f / 183f, 1.3f, 1.3f * 215f / 183f)) {
+            val layout = AgendaLayout(w.toFloat(), h.toFloat(), letters)
+            if (layout.form != Form.Wide && layout.form != Form.Narrow) continue
+            val size = "$w × $h at $letters"
+            // Where the name begins over so many lines, and where the last of them ends: always at the bottom.
+            fun top(lines: Int) = layout.refusedFirst(lines) - AgendaLayout.TITLE_BASE * letters
+            fun end(lines: Int) = layout.refusedFirst(lines) + (if (lines == 0) 0f else AgendaLayout.STEP + AgendaLayout.LINE * (lines - 1)) * letters + AgendaLayout.TAIL * letters
+            assertTrue(size, layout.unsignedLines >= layout.refusedLines)
+            // Under the sign the name is 8 under it at least, and in its place never over the top; one line more would not have room.
+            for (lines in 0..layout.refusedLines) assertTrue("$size, $lines lines", top(lines) >= sign - 0.01f)
+            if (layout.refusedLines < 4) assertTrue(size, top(layout.refusedLines + 1) < sign)
+            for (lines in 0..layout.unsignedLines) {
+                assertTrue("$size, $lines lines", top(lines) >= -0.01f)
+                assertEquals("$size, $lines lines", h.toFloat(), end(lines), 0.01f)
+            }
+            if (layout.unsignedLines < 4) assertTrue(size, top(layout.unsignedLines + 1) < 0f)
+        }
+        // In a line the sign is beside the words, and without it they would have no more lines.
+        AgendaLayout(329f, 69f).run { assertEquals(refusedLines, unsignedLines) }
+    }
+
     @Test
     fun `today's number is alone where its name would leave it small, and is written a little to the left`() {
         // A cell on a pane: the name over the number, which is as wide as the room.

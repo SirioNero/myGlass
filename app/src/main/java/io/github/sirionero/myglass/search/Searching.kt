@@ -48,8 +48,8 @@ class Searching internal constructor(
     internal val search = context.search
     private val launcher = context.getSystemService(LauncherApps::class.java)
 
-    /** What is held, and where it is in the window. */
-    internal class Held(val found: Found, val at: Rect)
+    /** What is held, where it is in the window, and whether the [keyboard] was up then, which its menu sends away. */
+    internal class Held(val found: Found, val at: Rect, val keyboard: Boolean = false)
 
     internal var held by mutableStateOf<Held?>(null)
 

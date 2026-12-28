@@ -713,6 +713,8 @@ def first_run_home():
 NO_HOME, YES_HOME = "Cancel", "Set as default"
 NEVER_AGAIN = re.compile(r"don.t ask again", re.I)
 UNASKED = int(re.search(r"ANSWERED_UNASKED = (\d+)L", Path("app/src/main/java/io/github/sirionero/myglass/ui/Welcome.kt").read_text())[1])
+# Android 17 asks once more on its page of the Home apps, before the one chosen there is the Home: its two buttons. 15 doesn't.
+CHANGE_HOME, KEEP_HOME = "Change", "Keep current"
 
 
 def home_answers():
@@ -726,8 +728,8 @@ def asked_home():
     puts its question, a person says no, and the welcome is there as it was; the second time Android offers not to ask again,
     and that is ticked: first with its Cancel, then with its other button, which says no for good once it is ticked. From
     then on Android says no by itself, at once: the welcome opens Android's page where the Home is chosen, myGlass is chosen
-    there, and once that page has gone, by itself or with Back, the welcome goes into the Home by itself. How long each
-    answer took is what myGlass writes in the log."""
+    there (Android 17 asks once more, and is told yes), and once that page has gone, by itself or with Back, the welcome goes
+    into the Home by itself. How long each answer took is what myGlass writes in the log."""
     said = adb("shell", "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
     another = [package for package in re.findall(r"^\s*([\w.]+)/\S+\s*$", said, re.M) if package not in (APP, PHONE_SETTINGS[1])]
     if not another:
@@ -791,6 +793,9 @@ def asked_home():
         if alone[1] != "no" or alone[0] >= UNASKED:
             raise Wrong(f"the page of the Home apps opened after Android said {alone[1]} in {alone[0]} ms")
         tap(OWN)
+        if on_screen(lambda: holds() or (find(CHANGE_HOME) and find(KEEP_HOME)), 20) and not holds():
+            picture("first-run-ask-change")
+            tap(CHANGE_HOME)
         if not until(holds, 20):
             raise Wrong(f"myGlass was chosen on Android's page of the Home apps, and is not the Home. On the screen: {words()}")
         # The page may go by itself once a Home is chosen there; if it stays, Back leaves it.
@@ -6492,6 +6497,52 @@ def search_files():
     return f"The text opened in {viewer}, and the photo that Android has only among the files in {gallery}; held, its row was {sharp:.3f} sharp"
 
 
+def search_files_rtl():
+    """The menu of the file, with myGlass in Hebrew, which Android lays out from the right: the list goes as the phone, and the
+    menu begins where the row does, on the right, all of it on the screen. Placed from the right, where MenuCard says its place
+    from the left, it was mostly out of it, on the right. myGlass has no words of that language: they are the English ones."""
+    language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+    folder, share = "Show its folder", "Share"
+    # An app of the emulator is called Search in every language, and its name is on this Home before the button of the search,
+    # which is where it was in Italian: the Home goes from the left in every language.
+    home()
+    button = find("Cerca")
+    if not button:
+        raise Unseen(f"the Home has not the button of the search. On the screen: {words()}")
+    near = lambda box: abs(centre(box)[0] - centre(button)[0]) < dp(40) and abs(centre(box)[1] - centre(button)[1]) < dp(12)
+    english = lambda: any(len(box) == 4 and SEARCH_EN.lower() in map(str.lower, names) and near(box) for names, box in screen())
+    try:
+        language("he-IL")
+        if not on_screen(english, 40):
+            raise Unseen(f"in Hebrew the Home did not come back, in English. On the screen: {words()}")
+        go(lambda: english() and touch("swipe", *centre(button) * 2, 60), FIELD_EN)
+        field = find(FIELD_EN)
+        for again in (False, True):
+            if again:
+                touch("swipe", *centre(field) * 2, 60)
+                time.sleep(3)
+            type_in("bolle")
+            if on_screen(lambda: not find(FIELD_EN), 12):
+                break
+        if not wait(TEXT, within=30):
+            raise Unseen(f"in Hebrew bolle did not find {TEXT}. On the screen: {words()}")
+        go(lambda: find(TEXT) and tap(TEXT, ms=900), folder, share, fault=Wrong)
+        picture("search-files-rtl-menu")
+        row, menu = find(TEXT), {name: find(name) for name in (folder, share)}
+        touch("keyevent", "KEYCODE_BACK")
+    finally:
+        language("it-IT")
+        wait("Cerca", within=40)
+    # What uiautomator says is cut to the screen: a row of the menu that goes on out of it ends at its edge.
+    out = [f"{name} at {box}" for name, box in menu.items() if not box or box[0] < dp(4) or box[2] > 1080 - dp(4)]
+    if out:
+        raise Wrong(f"in a language written from the right the menu of {TEXT} is not all on the screen: {', '.join(out)}. See search-files-rtl-menu.png")
+    left = [f"{name} at {box}" for name, box in menu.items() if box[0] < 1080 - box[2]]
+    if left:
+        raise Wrong(f"in a language written from the right the menu of {TEXT}, at {row}, begins on the left: {', '.join(left)}. See search-files-rtl-menu.png")
+    return f"In Hebrew the menu of {TEXT}, at {row}, is from the right and on the screen: {', '.join(f'{name} at {box}' for name, box in menu.items())}"
+
+
 def looks():
     """Where the search looks, as it is saved: only what was changed."""
     try:
@@ -8887,7 +8938,7 @@ def events_unasked():
 def events_asked():
     """Turned on from the page that says where to look, Android asks: after a no the page says so, they are saved as on, and the
     calendar is not read; nor does Android ask again by itself while somebody types. The row at the end of the results asks again,
-    and after a yes the events of tomorrow are under its name, which they do not say again."""
+    and after a yes the events of tomorrow are under its name, which they do not say again, and in their place: over the web."""
     same_day()
     home()
     go(lambda: find("Cerca") and tap("Cerca"), FIELD)
@@ -8924,6 +8975,12 @@ def events_asked():
     if not on_screen(lambda: title() and event_said(DENTIST) and event_said(EVE), 30):
         raise Wrong(f"Android said yes, and tomorrow is not found under its name with {DENTIST} and {EVE}. On the screen: {words()}")
     picture("events-asked-tomorrow")
+    # It is what was asked for, and is waited for (3 s): it comes in its place, over the web, and not under all the rest.
+    took = max((int(found[1]) for line in calendar_read() if (found := re.search(r"read in (\d+) ms", line))), default=0)
+    name = title()
+    day, web = name and find(name), find(on_web("domani"))
+    if took < 2500 and day and web and centre(day)[1] > centre(web)[1]:
+        raise Wrong(f"the calendar was read in {took} ms, and tomorrow came under the row of the web. On the screen: {words()}")
     dentist, eve = event_said(DENTIST)[0], event_said(EVE)[0]
     if dentist != f"{DENTIST}. Dalle 12:30 alle 13:00. {DENTIST_AT}" or eve != f"{EVE}. Dalle 20:30 alle 23:00":
         raise Wrong(f"under {title()} the events are to say only their hours: they say {dentist!r} and {eve!r}")
@@ -9091,10 +9148,13 @@ def events_quiet():
 
 
 def an_agenda():
-    """The events are in the calendar, and the search looks there: allowed by the short way."""
+    """The events are in the calendar, and the search looks there: allowed by the short way. Then the Home is waited for: a tenth
+    of a second after myGlass was started again pidof did not find it, twice in four of these, and health() took that for a
+    process that had ended, with nothing in the crash log (27 December 2026)."""
     some_events()
     adb("shell", f"pm grant {APP} android.permission.READ_CALENDAR")
     looks_in(groups={"Events": True})
+    home()
 
 
 # How many events of the long calendar repeat every week: each has some 105 times in the two years that the search reads.
@@ -9183,10 +9243,18 @@ def events_from_the_right(saved):
     myGlass starts with [saved]. Where Android doesn't give it the language nothing is seen; where it does, and the arrow is on the
     right, the card did not turn around."""
     language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+    # The pill of the search is touched where it is in Italian, across from the other side: «Search» is also the name of Android's
+    # own search app, on the Home, and a touch on the first «Search» opened that.
+    home()
+    pill = find("Cerca")
+    if not pill:
+        raise Unseen(f"the Home has no pill of the search. On the screen: {words()}")
+    wide = int(re.findall(r"(\d+)x\d+", adb("shell", "wm", "size"))[-1])
+    at = (wide - centre(pill)[0], centre(pill)[1])
 
     def search(typed):
         go(lambda: touch("keyevent", "KEYCODE_HOME"), SEARCH_EN, within=20)
-        go(lambda: find(SEARCH_EN) and tap(SEARCH_EN), FIELD_EN)
+        go(lambda: touch("swipe", *(at * 2), 60), FIELD_EN)
         field = find(FIELD_EN)
         type_in(typed)
         return field
@@ -14588,7 +14656,8 @@ def space_pin():
                 raise Wrong(f"after the PIN, asked by {pages[-1]}, the list is not there any more. On the screen: {words()}")
             if letter_heads():
                 touch("keyevent", "KEYCODE_BACK")
-                if not on_screen(shelves, 20):
+                # On a slow emulator two looks took all of 20 seconds, and the collections were there just after (Android 17).
+                if not on_screen(shelves, 45):
                     raise Unseen(f"the way back does not bring the collections, after the caret that the keys gave to the list. On the screen: {words()}")
                 to_the_end()
             # Where the list from A to Z did not come, the space comes in sight by itself a moment after Android tells myGlass
@@ -16736,6 +16805,35 @@ def dots_space():
             f"locked, Android kept the notifications of the space ({sorted(noticed_by(FRIENDLY, space_user))}), and open again the friend says them; locked, nothing said them")
 
 
+def space_collections_large():
+    """With the icons as large as they can be, the collections have theirs smaller than those of the list, and the apps of the
+    private space under them are as large as theirs: each in its place, as round as on the Home, and lifted from there as large
+    when it is held. With the icons of the list they were wider than their place, and cut to it, narrower than high. To be
+    looked at in space-collections-large-end.png and space-collections-large-held.png."""
+    first = settings()
+    start_with({**first, "collections": True, "iconSize": 1.3})
+    try:
+        title = space_glass()
+        if title and find(SPACE_OPEN):
+            tap(SPACE_OPEN)
+            on_screen(space_in_sight, 30)
+        clocks = in_glass(find(SPACE_NAME) or title) if title else []
+        if not clocks:
+            raise Unseen(f"with the collections and the icons at 130%, at the end of the list there is not the private space with its clock. On the screen: {words()}")
+        picture("space-collections-large-end")
+        for _ in range(3):
+            touch("swipe", *centre(clocks[0]) * 2, 900)
+            if wait("Informazioni app", within=10):
+                break
+        else:
+            raise Wrong(f"held under the collections, with the icons at 130%, the clock of the space did not open its menu. On the screen: {words()}")
+        picture("space-collections-large-held")
+        back()
+    finally:
+        start_with(first)
+    return f"With the icons at 130% the clock of the space is at {clocks[0]} under the collections, and held it has its menu"
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -16884,6 +16982,7 @@ STEPS = [
     group("search-allowed", OPENED),
     ("search-people", "somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone", search_people),
     ("search-files", "a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder; held, its row is seen beside its menu", search_files),
+    ("search-files-rtl", "in a language written from the right the menu of a file held begins where its row does, on the right, all on the screen", search_files_rtl),
     ("search-options", "the page that opens from the field turns a source off and on, and the results follow", search_options),
     ("search-taken-back", "Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too", search_taken_back),
     ("search-most", "the search opens with the apps opened more, also when they are only two, and nothing else; the list pulled up has none over it", search_most),
@@ -17027,6 +17126,7 @@ STEPS = [
     ("dots-window", "pictures of the window of the icons in Aspetto, whose second and fourth icon have a dot as they are chosen, 3 and 12 with the number, light, dark and of glass, and none with none chosen", dots_window),
     group("dots-space", OPENED, A_SPACE, A_FRIEND),
     ("dots-space", "the friend in the private space says in its glass how many it has there, and nothing else says any; locked, nothing says one, in the list or on the Home, and open again nothing stayed of what Android took away", dots_space),
+    ("space-collections-large", "with the icons as large as they can be, the apps of the private space under the collections are as large as their icons, each in its place, and held are lifted from there", space_collections_large),
     # The events of the calendar, which the search reads only for who allows it: a new phone does not.
     group("events", OPENED, A_MAP),
     ("events-unasked", "on a new phone the events are off: nothing of the calendar is found, Android asks nothing, and myGlass does not read it, not even when it starts; for the words of a day they are offered first", events_unasked),
@@ -17265,6 +17365,10 @@ NAMING = (" ActivityManager *:", " ActivityThread *:", " I am_", " F DEBUG *:", 
           " AppWidgetManager *:", r" NotificationManagerService\.NotificationListeners *:", " ConditionProviders *:", " MediaSessionService *:",
           " LauncherAppsService *:", " PackageManager *:", " GrantPermissionsViewModel *:", " RoleControllerServiceImpl *:",
           " RequestRoleFragment *:", " Plancia *:")
+# Nor what Android 15 says, under the last 15 letters of the name of myGlass, of the APK of every other app that it has
+# done with: the same words for each, and nothing that went wrong; a fifth of the lines in the whole run of 27 December 2026.
+# What else ApkAssets says stays.
+DONE_WITH = "Deleting an ApkAssets object"
 
 
 def keep_log(name, more=""):
@@ -17278,13 +17382,13 @@ def keep_log(name, more=""):
     end = f"{name} ends here, {time.monotonic():.0f}"
     # Two greps: one for what names myGlass, which those that are kept whole need not, and one for who writes. The first goes
     # through all of the log, and has the shorter pattern: the other way round the logs of a group took three times as long,
-    # 13 to 29 s (27 December 2026).
+    # 13 to 29 s (27 December 2026). A third, with no set either, takes DONE_WITH away from the few lines that are left.
     kept = "|".join(WHOLE) + f"|{end}{more}"
     wanted, named = f"{kept}|{'|'.join(NAMING)}", f"{kept}|{re.escape(APP)}"
     adb("shell", f"log -t preview '{end}'")
     log = ""
     for _ in range(4):
-        now = adb("shell", f"logcat -d -b main,system,events,crash | grep -E '{named}' | grep -E '{wanted}'")
+        now = adb("shell", f"logcat -d -b main,system,events,crash | grep -E '{named}' | grep -E '{wanted}' | grep -v '{DONE_WITH}'")
         if end in now:
             log = now
             break
@@ -17293,7 +17397,8 @@ def keep_log(name, more=""):
         # Four times without the end: then all of it comes here, however long it takes, and is chosen here.
         try:
             whole = subprocess.run(["adb", "exec-out", "logcat -d -b main,system,events,crash"], capture_output=True, timeout=300)
-            chosen = (line for line in whole.stdout.decode("utf-8", "replace").splitlines(True) if re.search(wanted, line) and re.search(named, line))
+            chosen = (line for line in whole.stdout.decode("utf-8", "replace").splitlines(True)
+                      if re.search(wanted, line) and re.search(named, line) and DONE_WITH not in line)
             log = max(log, "".join(chosen), key=len)
         except subprocess.TimeoutExpired:
             print(f"{name}: the log did not come whole: it is the longest of four that end too soon", flush=True)

@@ -130,14 +130,17 @@
   quella in mezzo, il tasto pieno e «Non ora» quieto. Le schede sono Laguna · Chiaro · Scuro su un telefono chiaro e
   Chiaro · Scuro · Laguna su uno scuro (`welcomeThemes`), e si apre su quella del tema in uso, che `begun` fa Chiaro su un
   telefono chiaro. Ognuna è `HomeSketch` della prima Home sotto quel tema, con `stands` da `standing` come la scheda di un
-  tema (`sketchStands`); largo almeno 180 dp, il disegno scrive i nomi e «Cerca» e chiede le icone da 42 dp. Le misure sono
-  di `WelcomeLayout`: la scheda ha la forma dello schermo, non più di 0,66 della sua larghezza e mai meno di 300 dp di
+  tema (`sketchStands`), coi nomi e «Cerca» scritti (`written`) e le icone chieste da 42 dp: le strisce scure al posto dei
+  nomi, giuste nei disegni piccoli di Aspetto, qui sembravano una schermata che sta ancora caricando. Scritti sempre, e non
+  da una certa larghezza in su: la scheda ha 254 dp, 172 su 360×640 e 135 coi caratteri e lo schermo più grandi che ci
+  siano, dove però un dp è più grande. Le misure sono di `WelcomeLayout`: la scheda ha la forma dello schermo, non più di 0,66 della sua larghezza e mai meno di 300 dp di
   altezza; dove non basta la pagina scorre, i tasti restano fermi in basso e sopra di loro c'è la sfumatura di 24 dp. Sopra
   il titolo ci sono 26 dp e fra la riga e la scheda 24, come nel bozzetto: il titolo sta vicino a quello che presenta. Il
   tasto è largo quanto la scheda e dice «Usa myGlass come Home», «Usa come Home» dove non ci sta (`pillWide`), «Comincia» se
   myGlass è già la Home, e allora al posto di «Non ora» c'è il vuoto. Con le lettere più grandi di Android nemmeno «Usa come
-  Home» ci sta in una scheda: allora il tasto è largo quanto le parole, fino ai lati della pagina (`homeButton`), perché un
-  tasto che dice «Usa…» non dice cosa fa. Il tema cambia quando una scheda si posa in mezzo, come lo sceglie Aspetto
+  Home» ci sta in una scheda, né «Comincia» (163 dp, dove la scheda ne ha 135): allora il tasto è largo quanto le parole, fino
+  ai lati della pagina (`buttonWide`, che usa anche `homeButton`), perché un tasto che dice «Usa…» o «Comin…» non dice cosa
+  fa. Il tema cambia quando una scheda si posa in mezzo, come lo sceglie Aspetto
   (`theme`, o `day` e `night` per chi segue il telefono), e la pagina si dissolve nel nuovo in 220 ms: il piano, le scritte e
   i fili delle schede, letti mentre si disegnano. Aspetto una dissolvenza sua non ce l'ha: il tasto pieno e le barre di
   Android cambiano subito. I colori del telefono no: il benvenuto ha la sua copia di `HoldColours`. Per TalkBack: il titolo

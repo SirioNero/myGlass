@@ -89,9 +89,17 @@ android {
 }
 
 // What the tests read besides the code. Gradle can't know: without this, a theme or a license that is broken finds the
-// tests already passed, in the cache.
+// tests already passed, in the cache; and so do the words of a screen, which change without the code (the tests of the
+// words of the house and of the events), the manifest, the README and the pact with Plancia. The code itself is here because
+// some tests read it as it is written.
 tasks.withType<Test>().configureEach {
     inputs.dir("src/main/assets").withPropertyName("assets").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir("src/main/res").withPropertyName("words").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir("src/main/java").withPropertyName("written").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file("src/main/AndroidManifest.xml").withPropertyName("manifest").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file("build.gradle.kts").withPropertyName("build").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file("../README.md").withPropertyName("readme").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file("../docs/SOURCES.md").withPropertyName("pact").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("../LICENSE").withPropertyName("license").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir("../licenses").withPropertyName("licenses").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("proguard-rules.pro").withPropertyName("rules").withPathSensitivity(PathSensitivity.RELATIVE)

@@ -30,8 +30,9 @@ data class Spot(val key: Key, val centre: Offset, val side: Float)
  * @param label where the name of the app rests, or null if it isn't there
  * @param title where the first line of the title does, that has so many [titles]
  * @param under and the first of what is under it, that has so many [unders]
+ * @param noted whether the note over them is there: what is to be whole may have its place too ([PlayingLayout.write])
  */
-data class Written(val label: Float?, val title: Float, val titles: Int, val under: Float, val unders: Int)
+data class Written(val label: Float?, val title: Float, val titles: Int, val under: Float, val unders: Int, val noted: Boolean = true)
 
 /**
  * Where everything is in a part of a widget that shows what plays, so [wide] and [high]: the one place that says so, for who
@@ -147,14 +148,17 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
      * room there are fewer lines, first of the title: what is under it may be what there is to do.
      *
      * @param label whether the name of the app is over it, where there is a place for that
+     * @param whole whether what is under the title is there all of it or not at all: it says what to do, and cut it would lose that.
+     * Where it has no room under a note it has the place of the note too, which isn't there then ([Written.noted]); and where it has
+     * none even so, the title is alone
      */
-    fun write(art: Art, which: Keys, label: Boolean, title: (Int) -> Int, under: (Int) -> Int): Written = when (form(which)) {
+    fun write(art: Art, which: Keys, label: Boolean, title: (Int) -> Int, under: (Int) -> Int, whole: Boolean = false): Written = when (form(which)) {
         Form.Cover -> Written(null, 0f, 0, 0f, 0)
         Form.Strip -> {
             fun more(t: Int, u: Int) = STEP * (t - 1) + if (u == 0) 0f else STEP + LINE * (u - 1)
             // Of a song there is one line of each, and dots. What is said without one is there to its end, also in a narrow strip.
             val song = which.song
-            val (titles, unders) = lines(if (song) 1 else 2, if (song) 1 else 3, title, under) { t, u -> (CAPS + more(t, u) + TAIL) * letters <= high + SPILLS }
+            val (titles, unders) = lines(if (song) 1 else 2, if (song) 1 else 3, title, under, whole) { t, u -> (CAPS + more(t, u) + TAIL) * letters <= high + SPILLS }
             // The middle of all the lines is in the middle of the strip.
             val first = high / 2 + (CAPS - more(titles, unders)) / 2 * letters
             Written(null, first, titles, first + (STEP * (titles - 1) + 20f) * letters, unders)
@@ -163,7 +167,7 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
             val floor = high - TAIL * letters - if (keys(which).isEmpty()) 0f else ROW + LARGE_SIGN / 2 + 6f
             val named = label && (9.8f + 25f + STEP) * letters <= floor
             val first = (if (named) 9.8f + 25f else CAPS) * letters
-            val (titles, unders) = lines(3, if (which.song) 1 else 4, title, under) { t, u -> first + (STEP * (t - 1) + if (u == 0) 0f else STEP + LINE * (u - 1)) * letters <= floor }
+            val (titles, unders) = lines(3, if (which.song) 1 else 4, title, under, whole) { t, u -> first + (STEP * (t - 1) + if (u == 0) 0f else STEP + LINE * (u - 1)) * letters <= floor }
             Written(if (named) 9.8f * letters else null, first, titles, first + STEP * titles * letters, unders)
         }
         Form.Tall, Form.Large -> {
@@ -171,16 +175,21 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
             // Those of a song without a cover are where they are with one.
             val ceiling = OVER_WORDS + if (which.song) cover.bottom else if (art == Art.Note) note(which == Keys.None).bottom else icon.bottom
             fun first(t: Int, u: Int) = last - (STEP * (t - 1) + if (u == 0) 0f else STEP + LINE * (u - 1)) * letters
-            val (titles, unders) = lines(2, if (which.song) 1 else 4, title, under) { t, u -> first(t, u) - CAPS * letters >= ceiling }
-            val at = first(titles, unders)
-            Written(null, at, titles, at + STEP * titles * letters, unders)
+            fun below(over: Float) = lines(2, if (which.song) 1 else 4, title, under, whole) { t, u -> first(t, u) - CAPS * letters >= over }
+            val (titles, unders) = below(ceiling)
+            // What has to be whole and has no room under the note has the place of the note too.
+            val instead = if (whole && unders == 0 && art == Art.Note) below(0f).takeIf { it.second > 0 } else null
+            val (t, u) = instead ?: (titles to unders)
+            val at = first(t, u)
+            Written(null, at, t, at + STEP * t * letters, u, noted = instead == null)
         }
     }
 
-    /** As many lines as they take of each, or as many of them as [fits]: never less than one of the title. */
-    private fun lines(titles: Int, unders: Int, title: (Int) -> Int, under: (Int) -> Int, fits: (Int, Int) -> Boolean): Pair<Int, Int> {
+    /** As many lines as they take of each, or as many of them as [fits]: never less than one of the title. What is to be [whole] has all those that it takes, or none. */
+    private fun lines(titles: Int, unders: Int, title: (Int) -> Int, under: (Int) -> Int, whole: Boolean, fits: (Int, Int) -> Boolean): Pair<Int, Int> {
         val most = min(title(titles), titles).coerceAtLeast(1)
-        for (u in min(under(unders), unders) downTo 0) for (t in most downTo 1) if (fits(t, u)) return t to u
+        val tries = if (!whole) min(under(unders), unders) downTo 0 else under(Int.MAX_VALUE).let { all -> if (all in 1..unders) listOf(all, 0) else listOf(0) }
+        for (u in tries) for (t in most downTo 1) if (fits(t, u)) return t to u
         return 1 to 0
     }
 
@@ -199,9 +208,10 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         val song = write(Art.Cover, Keys.All, label = true, { it }, { it })
         // What there is to do without a song takes four lines in the narrowest place, and two where all of the first one has room.
         val roomy = across(Keys.None)?.run { endInclusive - start >= SAID * letters } == true
-        // With fewer of them the title may have its second one, and all of it go higher.
-        val silent = (0..if (roomy) 2 else 4).mapNotNull { most ->
-            words(Keys.None, write(Art.Note, Keys.None, label = false, { if (roomy) 1 else it }, { min(it, most) }))
+        // With fewer of them the title may have its second one, and all of it go higher; and all of them, which are whole, may have
+        // the place of the note too.
+        val silent = (0..if (roomy) 2 else 4).flatMap { most ->
+            listOf(false, true).mapNotNull { whole -> words(Keys.None, write(Art.Note, Keys.None, label = false, { if (roomy) 1 else it }, { min(it, most) }, whole)) }
         }.reduceOrNull(::both)
         return Grounds(
             listOfNotNull(words(Keys.Bare, song), silent),

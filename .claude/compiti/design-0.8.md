@@ -38,9 +38,9 @@ aggiorna ha già `ready`, e `begun` non fa niente: non lo vede mai. Nemmeno chi 
 | Cosa | Misure |
 |---|---|
 | Fondo | il piano del tema scelto (`Plane`), come ogni pagina. Nessuna X, nessun titolo a sinistra |
-| «myGlass» | `Title` 30 Bold, 18 dp sotto la barra di stato |
+| «myGlass» | `Title` 30 Bold, 26 dp sotto la barra di stato |
 | La riga | `Body` 16, `soft`, 4 dp sotto |
-| La scheda in mezzo | 32 dp sotto la riga. Alta quello che resta, qui 560; larga quanto vuole la forma dello schermo, 252; mai oltre 0,66 della larghezza. Angoli `0,105 × larghezza` (come `HomeSketch`), filo di 1 dp `ink` 18%, nessuna ombra |
+| La scheda in mezzo | 24 dp sotto la riga. Alta quello che resta, qui 560; larga quanto vuole la forma dello schermo, 252; mai oltre 0,66 della larghezza. Angoli `0,105 × larghezza` (come `HomeSketch`), filo di 1 dp `ink` 18%, nessuna ombra |
 | Le due ai lati | la stessa Home al 92%, centrate in altezza, a 16 dp: se ne vede circa 63 dp per lato. Non sono sbiadite |
 | Il nome del tema | 14 dp sotto la scheda, `Head` 16 SemiBold, solo quello in mezzo |
 | Il tasto | 18 dp sotto, `PillButton(main = true)`, largo quanto la scheda, alto 40 |
@@ -52,8 +52,8 @@ aggiorna ha già `ready`, e `begun` non fa niente: non lo vede mai. Nemmeno chi 
   telefono scuro, Chiaro · **Scuro** · Laguna. Per questo `begun` scrive `theme = "light"` se il telefono è in modalità chiara: oggi parte
   sempre Scuro, e la prima cosa che si legge è «Tema scuro, telefono in modalità chiara».
 - Ogni scheda è `HomeSketch` con la prima Home già fatta da `firstHome`: le app, l'ora, la batteria e il giorno di quel telefono, col
-  vetro di quel tema (`LocalTheme` di quel tema attorno, `stands` da `standing` come fa `ThemeCard`). Due cose cambiano dove il disegno
-  è largo almeno 180 dp: i nomi e «Cerca» sono scritti (`Type.Label` alla scala del disegno) e non tratti, e le icone si chiedono a 40 dp
+  vetro di quel tema (`LocalTheme` di quel tema attorno, `stands` da `standing` come fa `ThemeCard`). Due cose cambiano nel disegno
+  del benvenuto (a ogni misura, anche coi caratteri al 200% e su uno schermo di 360): i nomi e «Cerca» sono scritti (`Type.Label` alla scala del disegno) e non tratti, e le icone si chiedono a 40 dp
   (`PICTURE` è 30, per disegni più piccoli).
 - Memoria: tre sfondi da 660×1470, 3,9 MB l'uno, 11,6 in tutto, liberati con la pagina; uno schermo intero ne prende 10,4.
   Se `gfx.txt` sale troppo si leggono a metà misura per i due lati. Il vetro delle schede ha la luce ferma: sfogliando si sposta un

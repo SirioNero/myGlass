@@ -90,7 +90,12 @@
   suoi angoli tondi (`MenuCard` con `round`), come il widget della Home. È lei, e non una copia come quella che di un'app
   sale sopra la lastra: niente immagine nuova. Il buco sta dove la riga era quando il dito l'ha tenuta (`Searching.Held.at`):
   un risultato arrivato dopo che la spostasse lascerebbe lì quello che le è venuto sotto (`search-files` guarda che la riga
-  si veda, nitida, e che il menu non le stia sopra).
+  si veda, nitida, e che il menu non le stia sopra). Ed è grande quanto quello che il vetro ne mostra (`Extent.shows`, con
+  test): di una riga scorsa oltre il bordo di sopra, o tagliata da quello di sotto, un buco grande quanto lei mostrerebbe,
+  accesi, il campo o le app trovate. In fondo si taglia solo se la tastiera non c'era (`Held.keyboard`): il menu la manda via, e il vetro
+  scende fin dove può. Il menu si mette da sinistra (`AbsoluteAlignment.TopLeft` attorno a `MenuCard`, che dice il suo
+  posto da sinistra): l'elenco va come il telefono, e messo da destra, da destra a sinistra, finirebbe quasi tutto fuori dallo
+  schermo (`search-files-rtl`).
 - In fondo al campo (`signs` di `Field`) c'è un segno alla volta: a campo vuoto quello che apre la pagina "Ricerca", e
   appena c'è scritto qualcosa, nello stesso posto, una X che lo cancella: cursore e tastiera restano, o tornano. La X non
   chiude. Chi cambia dove cercare da quel segno riscrive quello che cercava. Dove coi caratteri grandi "Cerca app e altro"
@@ -116,7 +121,10 @@
 - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, conversazioni, pagine.
   `Search.slow` (contatti, impegni, musica, file, app da scaricare) lavora su altri thread e si ferma alla lettera dopo: chi
   risponde entro 150 ms, o entro mezzo secondo dove un elenco è ancora da leggere (la prima ricerca, quella dopo un minuto
-  di riposo, una fonte appena accesa: `Search.hasRead`), sta al suo posto, nell'ordine di `Group`; chi tarda va in fondo a
+  di riposo: `Search.hasRead`), sta al suo posto, nell'ordine di `Group`. Un posto appena permesso, con le stesse parole già
+  scritte, si aspetta fino a 3 s (`patience` in `Groups.kt`): chi ha detto sì vuole quello, e intanto le righe di prima restano.
+  Il calendario del telefono può dover ancora partire, e la prima volta conta tutto quello che si ripete in due anni: con
+  Android 15 ci ha messo 997 ms, e la giornata chiesta finiva sotto a tutto (`events-asked`). Chi tarda va in fondo a
   tutto, anche sotto le proposte, nell'ordine in cui arriva (`gather`, `Answers` e `pieces` in `Groups.kt`). Niente di
   quello che è sullo schermo si sposta sotto il dito, e nessuna riga dice di aspettare. Sotto la pagina "Ricerca", dove
   nessuno vede le righe, va al suo posto anche chi tarda (`among`): con qualcosa di scritto la apre la riga che propone SMS
@@ -216,7 +224,8 @@
     "Dentro le app di musica" in vista, sopra la barra (`Searching.show(players = true)`): a nessuna app arriva niente, e la
     scelta resta a un dito, lì. Il blocco finisce 12 dp sopra la barra di Android, come in `Fold`: la pagina continua sotto di
     lei, e da sola Compose ne porta il fondo al fondo dello schermo, con l'interruttore dell'ultima app dove comincia il gesto
-    Home. Tutta la barra anche con la tastiera su, che il tocco ha mandato via: mentre il blocco arriva la pagina cresce. La X
+    Home. Lo stesso fa la riga di una fonte da cui si apre la pagina («Cerca anche nei file»). Tutta la barra anche con la
+    tastiera su, che il tocco ha mandato via: mentre il blocco arriva la pagina cresce. La X
     non la propone più: tra i posti da non proporre (`Choices.quiet`) c'è `Players`, che non è il nome di nessun gruppo.
   - Il tocco apre un collegamento su un thread suo, con un `Looper` suo: lì `androidx.media` legge quello che l'app manda, e
     con quella di una ricerca non si ripara da niente (una classe che non conosce, una lista d'altro). Un'eccezione finisce
@@ -224,7 +233,12 @@
     `EXCLUDE_CAPABILITIES`, scritta col suo testo, perché Android 17 non le presti quello che può fare chi è in primo piano.
     Al più 12 canzoni, solo quelle che si suonano, come testo (`told`); mai `extras` né `iconBitmap`. Quello che dice va in
     fondo a tutto, nell'ordine in cui arriva, e lì resta (`arrived`, anche per le fonti lente); vale per le parole con cui è
-    stato chiesto, e con altre se ne va. Un secondo tocco lo rifà al suo posto.
+    stato chiesto, e con altre se ne va. Un secondo tocco lo rifà al suo posto. Di una risposta che il suo posto non l'ha più
+    (altre parole, un secondo tocco, l'app spenta) non si legge niente: né le canzoni, né un no, né le copertine (`awaits` in
+    `Players.kt`, con test; chi guarda e chi legge tengono lo stesso lucchetto, `answering`). Spenta nella pagina, l'app la si
+    lascia subito: quello che le si chiedeva si ferma, e quello che aveva detto se ne va con le sue copertine (`turnedOff`;
+    una che si sta già leggendo finisce, entro 1,5 secondi, e non si tiene). Una canzone che sta per suonare va avanti, come
+    quando la ricerca si chiude.
   - Chi rifiuta o non sa cercare (non fa entrare, risponde con un errore o con quello che non si legge, ha un'altra firma):
     «Non si lascia cercare», lì e nella pagina, finché non lo si spegne e riaccende, e intanto nessuno gli chiede niente. Non
     lo si dimentica con la ricerca: `drop` viene anche col campo svuotato, che è la strada per la pagina. Nella riga resta solo
@@ -235,9 +249,10 @@
     secondo tocco la chiede di nuovo.
   - Un tocco su una canzone apre un altro collegamento: il `MediaController` di Android dal token della sessione, e
     `playFromMediaId`. Si ascoltano solo i suoi avvisi, sul thread del collegamento: un `get…` entrerebbe nell'altra app e
-    aspetterebbe. Resta finché lo stato dice che suona, o per 4 secondi, anche a ricerca chiusa. Se non suona e la riga è
-    ancora sullo schermo (nel riquadro, myGlass davanti, niente sopra) si apre l'app come dall'elenco, mai il suo
-    `sessionActivity`.
+    aspetterebbe. Resta finché lo stato dice che suona, o per 4 secondi, anche a ricerca chiusa; poi non lo tiene più nessuno,
+    come quello di una ricerca (`OnItsWay` in `Players.kt`, con test): quello che deve dire alla riga tiene la schermata che
+    l'ha chiesto, che intanto può essere chiusa. Se non suona e la riga è ancora sullo schermo (nel riquadro, myGlass
+    davanti, niente sopra) si apre l'app come dall'elenco, mai il suo `sessionActivity`.
   - Le copertine vengono solo da un `content://` di un provider della stessa app, come lo dice `resolveContentProvider`
     (`ownCover`: l'indirizzo non conta, un'authority con `@` o `:` no), mai dalla rete. Si leggono con un collegamento che
     Android non tiene (`acquireUnstableContentProviderClient`: se l'altra app cade, myGlass resta), una alla volta per app,

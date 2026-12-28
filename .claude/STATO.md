@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 27 dicembre 2026, 23:58 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
+Riscritto il 28 dicembre 2026, 01:35 UTC. Dice quello che è vero adesso: quando cambia si cambia, e la storia sta in git (quella
 fino alla 0.7 è in questo file a e151306c).
 
 ## Da dove si riparte
@@ -24,54 +24,48 @@ sulla tastiera del telefono nessuna prova l'ha visto (nell'emulatore i tasti di 
 
 ### La 0.8.0
 
-Il disegno è `compiti/design-0.8.md`, il piano e le domande all'utente `compiti/release-0.8.md`. L'utente, alle 17:00 UTC: «Attiva altri agenti
-con opus 5.5 Max». Lavorano insieme undici squadre (sviluppatore, poi revisore e direttore artistico insieme, poi i ritocchi), tutte partite da
-`release/v0.7.0`: `feature/now-playing`, `feature/welcome`, `feature/live-look`, `feature/dots`, `feature/search-players`, `feature/finish-0.8` e, dal sì al
-calendario, `feature/agenda` (`compiti/agenda.md`) e `feature/agenda-widget`, che nasce da `now-playing` e `agenda`; e il secondo giro di rifiniture, nato
-dalla candidata della 0.7.0: `feature/polish-search`, `feature/polish-apps`, `feature/polish-menus`. Le macchine di GitHub sono 20 per tutti. In `main` entrano
-uno a uno, finiti e riletti, in quest'ordine: finish-0.8, live-look, welcome, now-playing, dots, search-players, agenda, agenda-widget, e per ultimi i
-tre `polish-…`. Il coordinatore ha già riletto tutta l'app di `finish-0.8`, `live-look`, `welcome`, `now-playing`, `agenda-widget` e `polish-search`, e di `polish-apps`
-tutto fino a b635b7f3; di `dots`, `search-players` e `agenda` chi ascolta, cosa si tiene, cosa esce e le schede: fin lì vanno bene.
+Il disegno è `compiti/design-0.8.md`, il piano e le domande all'utente `compiti/release-0.8.md`. L'utente, il 27 dicembre alle 17:00 UTC: «Attiva
+altri agenti con opus 5.5 Max». Undici squadre (sviluppatore, poi revisore e direttore artistico insieme, poi i ritocchi), poi tre lettori e tre occhi
+sull'unione come un'app sola, e un ultimo giro di correzioni in quattro rami (`feature/last-…`).
 
-**`try/v0.8.0-next` è l'unione** (34178985, e `versionName` è già 0.8.0: quello che si prova è quello che esce): `main` più tutti gli undici rami, `feature/last-app`, `feature/last-checks`, `docs/readme-0.8` e le quattro parti dell'ultimo giro (`feature/last-home`, `-search`, `-page`, `-look`)
-fin dove sono arrivati, coi conflitti risolti; compila e i suoi test sono verdi (ad10ea8a nel banco, 1354 test). Le scelte fatte nelle unioni: la mezza giornata che Aspetto mostra vale solo in Aspetto, il benvenuto ha quella del telefono; l'accento di un tema acceso
-dalla foto vince su quello girato (`home/Stands.kt`); una cosa della Home dice le notifiche o cosa suona, mai tutte e due; nell'app amica il lettore da cui si cerca è `Records` e quello che suona è `Player`; `notices_label` nomina
-messaggi, pallini, cosa suona; il PIN dello spazio privato si scrive coi tasti di una tastiera (`write_pin`), come in `main`; quello che sta fra le righe della ricerca lo conta `arrivals` (`Groups.kt`), non il `rowKeys` di
-`feature/polish-search`, che faceva lo stesso per le sole proposte; nel controllo `space-pin-letters` ci sono le correzioni di due rami insieme, e il nome che la riga dell'orologio ha davvero («Orologio privato»). Quando un ramo va
-avanti si unisce ancora lì (`.claude/note/prove.md`: 52 gruppi, e 11 solo per nome).
+**`try/v0.8.0-next` è l'unione**, e `versionName` è già 0.8.0: quello che si prova è quello che esce. Ha tutti i rami fin dove sono arrivati, coi conflitti
+risolti; a 198dc034 compila e i suoi test sono verdi nel banco (1364). Il coordinatore ha riletto tutto il codice dell'app cambiato dalla 0.7.0. Dopo entra
+`fix/just-allowed`: un posto appena permesso (il calendario, dalla riga dei risultati) si aspetta fino a 3 s, o la giornata chiesta finiva sotto a tutto.
 
-**Chi ha finito** (tutto, riletture e ritocchi compresi): in riproduzione, pallini, musica, `last-app`, `last-page`, `last-look`. **Finito il codice**, in rilettura o agli ultimi ritocchi: aspetto dal vivo, impegni, rifiniture (e il colore della foto), widget Agenda, i tre
-`polish-…`, il benvenuto, `last-home`, `last-search`, `last-checks`, e `feature/crumbs-0.8`, cinque cose piccole e vere lasciate dai lettori (una sera che finisce dopo mezzanotte non è di domani; quello che resta in memoria tolto un widget; il colore di un tramonto). Ogni ramo si unisce lì uno a uno.
-Tre punti veri ancora da correggere, tutti piccoli e affidati: dalla proposta «Cerca anche nelle app di musica» il blocco si ferma sotto la barra di Android (`player-offer` è rosso per questo; `last-search`); i suggerimenti del web al 200% sullo schermo più stretto vogliono quattro righe (`polish-search`);
-il colore di una foto velata (`crumbs`).
+Le scelte fatte nelle unioni: la mezza giornata che Aspetto mostra vale solo in Aspetto, il benvenuto ha quella del telefono; l'accento di un tema acceso
+dalla foto vince su quello girato (`home/Stands.kt`); una cosa della Home dice le notifiche o cosa suona, mai tutte e due; nell'app amica il lettore da cui si
+cerca è `Records` e quello che suona è `Player`; `notices_label` nomina messaggi, pallini, cosa suona; il PIN dello spazio privato si scrive coi tasti di una
+tastiera (`write_pin`), come in `main`; quello che sta fra le righe della ricerca lo conta `arrivals` (`Groups.kt`), non il `rowKeys` di `feature/polish-search`;
+una cartella chiusa ha sempre il pallino e mai il numero, come le raccolte (direttore artistico). `feature/last-home-menu` non si unisce: nell'unione c'è già
+in un altro modo.
 
-**`memory-welcome` è verde** (all'utente era stato detto che la 0.8.0 non esce finché non lo è): 27,5 MB sulla scheda grafica col benvenuto aperto, erano 40, e il limite è 33 (corsa 52187857178; una seconda volta nella corsa che decide). La causa: in un processo appena nato il primo fotogramma si
-disponeva senza le barre di Android, le tre schede erano più grandi, e ognuna disegnava uno sfondo di quella misura, che restava da parte quando arrivava quello giusto; adesso le barre ci sono dal primo fotogramma. Le due cose da cucire sono cucite in be98b521: in una domanda sopra la Home il testo scorre e i due tasti restano sotto, uno sopra l'altro dove non ci stanno; un permesso dato per una cosa non ne riaccende un'altra
-che sullo schermo risultava spenta (`Search.noticesForOthers`, per il widget e per i pallini). Deciso dal direttore artistico: una cartella chiusa ha sempre il pallino e mai il numero, come le raccolte.
+**Ancora al lavoro**, all'01:30: il benvenuto (in rilettura; il direttore artistico chiede una riga, `WIDE` da 180 a 160 dp in `home/HomeSketch.kt`),
+`last-home` (in rilettura), e le ultime corse dei controlli per gli impegni, il widget Agenda e i menu. Tutti gli altri hanno finito, riletture comprese.
 
-**L'ultima lettura** (22:21–22:48, sul codice di be98b521): tre revisori nuovi, uno su quello che esce dal telefono, uno su chi aggiorna dalla 0.7.0 e chi torna indietro, uno su quello che cade o rallenta: **niente da fermare**. Hanno corretto
-due parole delle novità e una pagina (`docs/BACKUP.md`), già nell'unione; un quarto ha provato a smentirli, e conferma. Le foto di tutte le schermate a be98b521 sono la corsa 52180434012 (`try/v0.8.0-eyes`): su quelle, o su quelle finali, guarda per l'ultima volta il direttore artistico.
+**Le corse intere.**
+- Release con Android 15 (52195145381, a e72fcb48): finita, 259 controlli giusti su 261, nessuna app caduta, e nessun numero peggiore di quelli della 0.7.0.
+  I due che mancano: `events-themes`, sbagliato in sé e corretto dopo, e `space-hidden`, che Android 15 non può fare.
+- I gruppi con le app vere, Android 17 (52194391477): 21 su 21.
+- Release con Android 17 (52199418196, a 66b5947a, `try/v0.8.0-whole-17`): in corso. `search-files-rtl` lì è sbagliato in sé, corretto dopo: si rifà il gruppo
+  `search-allowed`. Una corsa di prima (52187957976, a d31f0ca7) aveva dato cinque rossi, tutti spiegati e corretti.
+- Le foto del debug (52200950830, a 198dc034, `try/v0.8.0-eyes`): in corso.
+- `memory-welcome` è verde (all'utente era stato detto che la 0.8.0 non esce finché non lo è): 27,5 MB sulla scheda grafica col benvenuto aperto, erano 40,
+  e il limite è 33.
 
-**I pezzi insieme**: tre lettori hanno letto l'unione come un'app sola (niente che blocca), e `feature/last-app` ha corretto le cuciture; `feature/last-checks` finisce i controlli. Tre occhi hanno guardato i pezzi nuovi
-uno accanto all'altro (la Home; la ricerca e l'elenco; chi lo usa la prima volta). **L'ultimo giro**, dalle 21:18, corregge quello che hanno trovato, in quattro rami nati dall'unione, ognuno riletto da un revisore e dal
-direttore artistico: `feature/last-home`, `feature/last-search`, `feature/last-page` (la pagina Ricerca e le parole), `feature/last-look`. Deciso lì: Oggi e Mese salgono sulla riga dei widget nuovi cambiando solo i due file;
-la correzione intera (8 dp sulla lastra invece di 16) sposterebbe anche i widget fatti da chi lo usa, e resta per dopo. La prima corsa intera dell'unione (52168107763, controlli della release, Android 15, a 906c6e5b, su
-`try/v0.8.0-whole`) è finita: 253 controlli giusti su 255, coi numeri della 0.7.0, l'aggiornamento dalla versione pubblicata compreso (Home e impostazioni identiche); i due che mancano sono un controllo sbagliato in sé, corretto dopo, e uno che Android 15 non può fare. Le foto
-(`try/v0.8.0-seen`, 38dfe7c7) sono verdi e guardate. Quella che decide si rifà alla fine, con Android 15 e 17. Nessun'altra squadra fa corse
-intere (`comune.md`).
-
-**Per chiudere**: tutto in `try/v0.8.0-next`; la corsa intera verde (release con Android 15 e 17, debug, e `published published-photo`, l'aggiornamento dalla 0.7.0) e guardata dal direttore artistico (le foto del README ci sono già, fatte
-alle 23:23 da corse di prova: si rifanno solo se qualcosa che si vede lì è cambiato); quel commit in `main` (un'unione sola: quello che si è provato è quello che entra); l'elenco di F-Droid rifatto (alle 20:34 era
-lo stesso che c'è già, del 26 dicembre: si richiede un'ultima volta prima della Release); `release/v0.8.0` da quel commit; Release a mano; il link all'utente. La prova della Release sull'unione è già riuscita (52188535331, a 3c37333c:
-stessa chiave, si installa sopra la 0.7.0, un permesso nuovo solo, il calendario; non pubblica niente). Le corse che decidono partono dopo la mezzanotte UTC degli emulatori: vicino alla mezzanotte gli impegni finti cambiano giorno a metà delle prove.
+**Per chiudere**: gli ultimi ritocchi nell'unione; rifatti con Android 15 e 17 solo i gruppi toccati dopo quelle corse; il direttore artistico su tutte le foto
+finali (`eight-final.js`, parte `eyes`), quelle del README comprese; quel commit in `main` con un'unione sola (quello che si è provato è quello che entra);
+l'elenco di F-Droid chiesto un'ultima volta (il 27 alle 20:34 era lo stesso che c'è già); `release/v0.8.0` da quel commit; Release a mano; il link all'utente.
+La prova della Release sull'unione è già riuscita (52188535331, a 3c37333c: stessa chiave, si installa sopra la 0.7.0, un permesso nuovo solo, il calendario;
+non pubblica niente). Vicino alla mezzanotte degli emulatori gli impegni finti cambiano giorno a metà delle prove: le corse partono dopo. Quello che i lettori
+hanno lasciato per dopo si raccoglie in `compiti/after-0.8.md` quando la 0.8.0 è fuori.
 
 ### La 0.9.0
 
 L'utente, il 27 dicembre alle 19:12 UTC: quello che scrive diventa una nota o un impegno. Il piano e la strada consigliata (le note in Home Assistant con Plancia, gli
 impegni nell'app calendario) sono in `compiti/release-0.9.md`; il disegno, fatto, in `compiti/design-0.9.md` (mandato all'utente alle 20:46 UTC: quello che ne dice vale più di quello che c'è scritto). Le fondamenta:
 la porta di Plancia che scrive (`claude/myglass-note` in quel repository, 319b6f5, da unire dall'utente, perché pubblica una versione; il patto in `docs/notes-pact` qui, 8de34ec1) è finita, riletta e corretta; il giorno e l'ora scritti a parole
-(`feature/written-dates`, 37dadb72) sono finiti, riletti e corretti; il disegno ha anche gli stati di una nota («forse scritta» e gli altri). La base è `try/v0.9.0-next` (271af4fc, verde): l'unione della 0.8.0 più quei due, da riunire con quella finale. Le due squadre delle righe nella ricerca (l'impegno, `feature/new-events`; la nota,
-`feature/notes`) partono quando gli agenti al lavoro sulla 0.8.0 sono scesi.
+(`feature/written-dates`, 37dadb72) sono finiti, riletti e corretti; il disegno ha anche gli stati di una nota («forse scritta» e gli altri). La base è `try/v0.9.0-next` (8715e19a, verde nel banco): l'unione della 0.8.0 più quei due, da riunire con quella finale. Le due squadre delle righe nella ricerca (l'impegno, `feature/new-events`; la nota,
+`feature/notes`) sono partite alle 00:18, con un secondo lettore delle date; le macchine di GitHub le usano solo quando la 0.8.0 non ne ha più bisogno (il coordinatore lo dice con un file nella sua cartella di lavoro).
 
 ## Come si lavora
 

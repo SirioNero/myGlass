@@ -91,7 +91,9 @@
     (`PAGE_SIDE`) parte dal bordo della copia, ristretto al margine ma largo almeno quanto le sue parole; se nemmeno così,
     più stretto attorno al suo mezzo. Sotto un widget o una cartella grande (`Around.paned`) prende i fianchi della lastra,
     se è larga almeno quanto le sue parole; se no parte dal suo bordo più vicino al bordo dello schermo, e da una lastra in
-    mezzo allo schermo (mezza colonna al più) sta al centro. Dove non c'è niente di questo restano le colonne. Un fianco a
+    mezzo allo schermo (mezza colonna al più) sta al centro. Dove non c'è niente di questo restano le colonne, e così il menu
+    di niente, quello di una Home bloccata tenuta dove non c'è niente: è di un punto senza larghezza, e preso per un'icona
+    partirebbe dal dito, e vicino a un bordo uscirebbe dal margine (`BesideTest`). Un fianco a
     24 dp o meno (`LITTLE`) da quello di ciò di cui è ci va sopra: di pochi dp non si manca mai, e per questo il menu di una
     lastra più stretta delle sue parole di 24 dp al più è largo quanto lei (le righe del menu vanno a capo, due al più).
     Così il menu di un'icona non è mai più largo di prima, e quello di un widget largo è largo quanto lui.
