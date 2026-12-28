@@ -654,6 +654,27 @@
     martedì sotto Chiaro; sopra una foto scura un'ora, sotto Scuro più giorni, come nel disegno; coi caratteri al 200% sopra la
     foto un'ora e più giorni, i due più lunghi; l'app che la apre è il calendario dell'emulatore). Con otto foto è durato da 392 a
     505 s con Android 15, da 325 a 627 s con la 17; con sedici durava 725 s con la 15, con dodici 903 s con la 17.
+  - `together`, tutto insieme nella ricerca: l'amica è una casa che scrive nell'elenco Note e un'app di musica, lo straniero
+    (`stranger`, che la build fa anche per questi gruppi) un'altra app di musica che trova cinque canzoni, tutte e due accese per
+    la via corta; il calendario ha il dentista di domani e quattro passati (`PAST_EVENTS`); le quattro app della Home sono le più
+    usate, e tra le ultime ricerche ci sono «dentista domani alle 15», con l'icona dell'amica (è arrivata a un'app di musica), e
+    «dentista» (`TOGETHER_READY`). Le parole si scrivono toccando la loro ricerca: una lettera alla volta costerebbero due
+    secondi l'una. `together-order` («dentista domani alle 15» ha, dall'alto, le due app di musica, il nuovo impegno, il web e la
+    nota nell'ordine di `Group`, che è quello del disegno; nessun impegno, perché si trovano dalle parole del titolo; Vai non
+    chiede niente alle app di musica, non scrive e non apre niente; un tocco sulla riga dell'amica chiede solo all'amica, uno
+    sulla nota la scrive una volta e non chiede né apre altro: `together-order-written`), `together-themes` (foto
+    `together-<tema>-empty`, il campo vuoto con le più usate e le ultime ricerche, `-typed` con la tastiera, `-plan-1…` da cima a
+    fondo, `-events-1…` per «dentista», col dentista di domani e la riga dei passati: Chiaro sopra una foto scura e Scuro).
+  - `together-seen`, preparato come `together`: `together-kept` («dentista» con la riga dei passati aperta e le cinque canzoni
+    dello straniero mostrate tutte, chiusa con Indietro, torna dal tasto con le due cose com'erano e lo straniero non è chiesto di
+    nuovo: `together-kept-before`, `-again`), `together-themes-more` (le foto di `together-themes` sotto Chiaro e al 200%).
+  - `together-page`: `together-pages` (la pagina della ricerca da cima a fondo, `together-page-<tema>-1…`, coi blocchi in uso
+    come in `together`, nei quattro temi).
+  - `together-new`, con l'amica che apre un impegno nuovo accanto al calendario degli emulatori e nessuna scelta
+    (`NEW_EVENTS_MANY`): `together-new-themes` (foto `together-new-<tema>-<cosa>-1…`: la scheda col segno `NewDay` e «Si apre nel
+    calendario» di un'ora, `newday`, e sotto «Cena sabato da Elena», che è nel calendario e «cena sabato» trova dal titolo, `both`,
+    nei quattro temi; di due ore, `hours`, e in inglese, `english`, sopra la foto). Le parole che sono tutto il nome di un impegno
+    trovato non scrivono un impegno nuovo (`namedIn`): con «Cena sabato» nel calendario la scheda non c'è.
   - `agenda`, il widget degli impegni (`widget.md`) su un telefono nuovo, dove nessuno ha permesso il calendario. La shell scrive
     nel calendario degli impegni (`agenda_ready`, con `an_event` di `events`) una colazione cominciata da venti minuti, un pranzo
     domani e un compleanno di tutto il giorno dopo. `agenda-asked` (dalla pagina Widget arriva sulla Home e myGlass chiede subito;
