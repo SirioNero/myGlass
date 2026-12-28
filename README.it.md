@@ -49,9 +49,9 @@ con la lettera stessa; il resto subito dopo.
 | qualunque cosa, poi un tocco | I primi risultati di Wikipedia: *Mostra risultati dal web* |
 
 Contatti, impegni, file e messaggi restano fuori finché non li accendi, ognuno col suo permesso. Quello che scrivi non
-si salva, alla tastiera si chiede di non impararlo, ed esce da myGlass solo con un tocco: su un risultato che apre
-un'altra app, su un'app di musica sotto “Cerca … in:”, o su *Mostra risultati dal web*, che lo manda a Wikipedia.
-Cercare app da scaricare non chiede niente a F-Droid.
+si salva, alla tastiera si chiede di non impararlo, ed esce da myGlass solo quando apri un risultato in un'altra app,
+con un tocco o con Vai sulla tastiera; quando tocchi un'app di musica sotto “Cerca … in:”; o quando tocchi *Mostra
+risultati dal web*, che lo manda a Wikipedia. Cercare app da scaricare non chiede niente a F-Droid.
 
 ## La casa, dalla ricerca
 

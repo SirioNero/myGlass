@@ -49,9 +49,9 @@ sums and settings come with the letter itself; the rest right after.
 | anything, then a tap | The first results from Wikipedia: *Show results from the web* |
 
 Contacts, events, files and messages stay out until you turn them on, each with its own permission. What you type is
-not saved, the keyboard is asked not to learn it, and it leaves myGlass only with a tap: on a result that opens another
-app, on a music app under “Search … in:”, or on *Show results from the web*, which sends it to Wikipedia. Looking for
-apps to download asks F-Droid nothing.
+not saved, the keyboard is asked not to learn it, and it leaves myGlass only when you open a result in another app,
+with a tap or with Go on the keyboard; when you tap a music app under “Search … in:”; or when you tap *Show results
+from the web*, which sends it to Wikipedia. Looking for apps to download asks F-Droid nothing.
 
 ## Your house, from the search
 
