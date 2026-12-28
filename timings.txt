@@ -1,0 +1,18 @@
+apps-calendars
+     90 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     15 s  before its checks, Etar and Fossify Calendar are installed, those that the workflow brought, with a calendar of the phone to write in
+     67 s  calendars-emulator
+     11 s  the logs, at the end
+    136 s  all of apps-calendars: 1064 s before the 1200 s after which no other check starts
+
+apps-own
+    172 s  before this script: the emulator made and started
+     54 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+    378 s  apps-own
+      7 s  the logs, at the end
+    457 s  all of apps-own: 743 s before the 1200 s after which no other check starts
+
+   1008 s  the whole run, from the start of the build to the publishing of this

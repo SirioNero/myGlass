@@ -1,0 +1,47 @@
+at the beginning, the calendars of Android: No result found.
+at the beginning, the events of Android: No result found.
+own-01-nothing: in front io.github.sirionero.myglass
+  Domani · martedì 29 dicembre | Niente in programma | Sul web | Cerca “domani” sul web | Scegli un motore di ricerca | Mostra altri | Mostra risultati dal web: manda il testo a Wikipedia | Cerca anche nei contatti | Prima te lo chiede Android | Non proporlo più | Cerca anche tra file e musica | Lo permetti nella pagina di Android | Non proporlo più | domani | Cancella
+card: Nuovo impegno: Dentista Brambilla, domani, martedì 29 dicembre, alle 15:00. Si apre in Calendario, già riempito
+own-02-new: in front org.fossify.calendar
+  Indietro | Nuovo evento | Salva | Dentista Brambilla | Posizione | Descrizione | Tutto il giorno | Dicembre 29 (mar) | 15:00 | Dicembre 29 (mar) | 16:00 | 10 minuti prima
+touch ('Salva', 'Save'): [953, 156, 1080, 282]
+own-03-saved: in front org.fossify.calendar
+  Dichiarazione di non responsabilità | Assicurarsi che i promemoria funzionino correttamente prima di fare affidamento su di essi. Potrebbero comportarsi in modo anomalo a causa di restrizioni di sistema relative al risparmio della batteria. | Impostazioni | OK
+touch ('OK', 'Consenti', 'Allow', 'Va bene'): [758, 1413, 926, 1539]
+own-03-saved-0: in front io.github.sirionero.myglass
+  Orologio grande | Batteria | Oggi | Contatti | Contatti | File | File | Galleria | Galleria | Impostazioni | Impostazioni | Orologio | Orologio | Search | Search | TMoble | TMoble | Cerca | Telefono | Messaggi | WebView Browser Tester | Fotocamera
+touch ('OK', 'Consenti', 'Allow', 'Va bene'): None
+after an event saved as the app comes, the calendars of Android: No result found.
+after an event saved as the app comes, the events of Android: No result found.
+own-04-month: in front org.fossify.calendar
+  Cerca | Cerca | Cambia vista | Impostazioni | Altre opzioni | Vai al mese precedente | Dicembre | Dicembre | Vai al mese successivo | 30 Novembre | 1 Dicembre | 2 Dicembre | 3 Dicembre | 4 Dicembre | 5 Dicembre | 6 Dicembre | 7 Dicembre | 8 Dicembre | 9 Dicembre | 10 Dicembre | 11 Dicembre | 12 Dicembre | 13 Dicembre | 14 Dicembre | 15 Dicembre | 16 Dicembre | 17 Dicembre | 18 Dicembre | 19 Dicembre | 20 Dicembre | 21 Dicembre | 22 Dicembre | 23 Dicembre | 24 Dicembre | 25 Dicembre | 26 Dicembre | 27 Dicembre | 28 Dicembre | 29 Dicembre | 30 Dicembre | 31 Dicembre | 1 Gennaio | 2 Gennaio | 3 Gennaio | 4 Gennaio | 5 Gennaio | 6 Gennaio | 7 Gennaio | 8 Gennaio | 9 Gennaio | 10 Gennaio | Nuovo evento
+own-05-tomorrow: in front io.github.sirionero.myglass
+  Domani · martedì 29 dicembre | Niente in programma | Sul web | Cerca “domani” sul web | Scegli un motore di ricerca | Mostra altri | Mostra risultati dal web: manda il testo a Wikipedia | Cerca anche nei contatti | Prima te lo chiede Android | Non proporlo più | Cerca anche tra file e musica | Lo permetti nella pagina di Android | Non proporlo più | domani | Cancella
+own-06-dentist: in front io.github.sirionero.myglass
+  Cerca “dentista” sul web | Scegli un motore di ricerca | Mostra altri | Mostra risultati dal web: manda il testo a Wikipedia | Cerca anche nei contatti | Prima te lo chiede Android | Non proporlo più | Cerca anche tra file e musica | Lo permetti nella pagina di Android | Non proporlo più | dentista | Cancella
+own-07-agenda: in front io.github.sirionero.myglass
+  Lunedì 28. Niente in programma nei prossimi sette giorni | Contatti | Contatti | File | File | Galleria | Galleria | Impostazioni | Impostazioni | Orologio | Orologio | Search | Search | TMoble | TMoble | Cerca | Telefono | Messaggi | WebView Browser Tester | Fotocamera
+with a calendar of the phone, the calendars of Android: Row: 0 _id=1, calendar_displayName=Prova, account_type=LOCAL, visible=1
+with a calendar of the phone, the events of Android: No result found.
+Starting: Intent { cmp=org.fossify.calendar/.activities.SettingsActivity }
+own-08-settings-1: in front org.fossify.calendar
+  Indietro | Impostazioni | Aspetto grafico | Personalizza l'aspetto | Personalizza i colori del widget | Generale | Lingua | italiano | Gestisci calendari | Inizia la settimana il | Lunedì | Usa il formato 24 ore | Evidenzia il fine-settimana in alcune viste | Promemoria | Personalizza le notifiche | Canale audio utilizzato per i promomemoria | Notifica | Vibra per le notifiche di promemoria
+own-08-settings-2: in front org.fossify.calendar
+  Indietro | Impostazioni | Usa il formato 24 ore | Evidenzia il fine-settimana in alcune viste | Promemoria | Personalizza le notifiche | Canale audio utilizzato per i promomemoria | Notifica | Vibra per le notifiche di promemoria | Manda in loop i promemoria finchè non vengono rimossi | Usa sempre lo stesso tempo di ripetizione | Tempo di ripetizione | 10 minuti | CalDAV | Sincronizzazione CalDAV | Nuovi eventi | Tempo di inizio predefinito | Prossima ora completa
+touch ('caldav',): [42, 1685, 1080, 1820]
+own-09-caldav: in front org.fossify.calendar
+  Indietro | Impostazioni | Usa il formato 24 ore | Evidenzia il fine-settimana in alcune viste | Promemoria | Personalizza le notifiche | Canale audio utilizzato per i promomemoria | Notifica | Vibra per le notifiche di promemoria | Manda in loop i promemoria finchè non vengono rimossi | Usa sempre lo stesso tempo di ripetizione | Tempo di ripetizione | 10 minuti | CalDAV | Sincronizzazione CalDAV | Nuovi eventi | Tempo di inizio predefinito | Prossima ora completa
+touch ('Prova',): None
+touch ('OK',): None
+card: Nuovo impegno: Riunione, domani, martedì 29 dicembre, dalle 09:00 alle 11:00. Si apre in Calendario, già riempito
+own-12-new-synced: in front org.fossify.calendar
+  Indietro | Nuovo evento | Salva | Riunione | Posizione | Descrizione | Tutto il giorno | Dicembre 29 (mar) | 09:00 | Dicembre 29 (mar) | 11:00 | 10 minuti prima
+touch ('Salva', 'Save'): [953, 156, 1080, 282]
+own-13-saved-synced: in front org.fossify.calendar
+  Indietro | Impostazioni | Usa il formato 24 ore | Evidenzia il fine-settimana in alcune viste | Promemoria | Personalizza le notifiche | Canale audio utilizzato per i promomemoria | Notifica | Vibra per le notifiche di promemoria | Manda in loop i promemoria finchè non vengono rimossi | Usa sempre lo stesso tempo di ripetizione | Tempo di ripetizione | 10 minuti | CalDAV | Sincronizzazione CalDAV | Nuovi eventi | Tempo di inizio predefinito | Prossima ora completa
+touch ('OK', 'Consenti', 'Allow', 'Va bene'): None
+after another one saved, with the sync on, the calendars of Android: Row: 0 _id=1, calendar_displayName=Prova, account_type=LOCAL, visible=1
+after another one saved, with the sync on, the events of Android: No result found.
+own-14-tomorrow: in front io.github.sirionero.myglass
+  Domani · martedì 29 dicembre | Niente in programma | Sul web | Cerca “domani” sul web | Scegli un motore di ricerca | Mostra altri | Mostra risultati dal web: manda il testo a Wikipedia | Cerca anche nei contatti | Prima te lo chiede Android | Non proporlo più | Cerca anche tra file e musica | Lo permetti nella pagina di Android | Non proporlo più | domani | Cancella

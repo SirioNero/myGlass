@@ -1,0 +1,1 @@
+ok        apps-own: only to look: where an event saved in Fossify Calendar goes, and what myGlass says of it. 33 lines: see own.txt
