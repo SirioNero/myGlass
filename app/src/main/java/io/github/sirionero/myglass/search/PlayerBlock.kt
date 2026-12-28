@@ -1,6 +1,24 @@
 package io.github.sirionero.myglass.search
 
 import android.os.Process
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntSize
+import io.github.sirionero.myglass.glass.held
+import io.github.sirionero.myglass.ui.Keeps
+import io.github.sirionero.myglass.ui.RowHeight
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -88,23 +106,22 @@ internal fun ListenRow(
     val quiet = keyboardAway()
     val app = one.app
     val words = one.typed
-    val heard = replies.of(words).firstOrNull { it.app == app.app }?.heard
+    val heard = replies.of(words).heardOf(app)
     val manner = app.manner(refused)
+    val car = app.car
+    // The name that Android gives myCar, which asks its service.
+    val via = remember(car) { Family.there?.car?.value?.label ?: "myCar" }
     val title = stringResource(R.string.find_listen_in, words.short(), app.label)
-    val here = stringResource(if (app.medium == Medium.Music) R.string.find_player_answers else R.string.find_video_answers)
+    val here = when {
+        car != null && app.medium == Medium.Music -> stringResource(R.string.find_player_answers_car, via)
+        car != null -> stringResource(R.string.find_video_answers_car, via)
+        app.medium == Medium.Music -> stringResource(R.string.find_player_answers)
+        else -> stringResource(R.string.find_video_answers)
+    }
     val state = when (manner) {
-        Manner.Opens -> stringResource(R.string.find_player_opens)
+        Manner.Opens -> if (car != null && heard != null) said(heard, app.label, via, stringResource(R.string.find_player_opens)) else stringResource(R.string.find_player_opens)
         Manner.Refuses -> stringResource(R.string.player_refused)
-        Manner.Answers -> when (heard) {
-            Heard.Asking -> stringResource(R.string.find_player_asking, app.label)
-            Heard.Late -> stringResource(R.string.find_player_late, app.label)
-            is Heard.Songs -> when {
-                heard.more -> stringResource(R.string.find_player_more)
-                heard.songs.isEmpty() -> stringResource(R.string.find_none)
-                else -> here
-            }
-            Heard.Refused, null -> here
-        }
+        Manner.Answers -> said(heard, app.label, via, here)
     }
     val does = when (manner) {
         Manner.Opens -> stringResource(R.string.find_opens, app.label)
@@ -118,7 +135,8 @@ internal fun ListenRow(
         enabled = manner != Manner.Refuses,
         run = {
             when (manner) {
-                Manner.Opens -> app.search(words)?.let { searching.start(it, one.reached) }
+                // A service of myCar opens on the page of results that its door says at once.
+                Manner.Opens -> if (car != null) players.ask(app, words) { page -> searching.startAt(page, app, one.reached) } else app.search(words)?.let { searching.start(it, one.reached) }
                 Manner.Answers -> {
                     quiet()
                     players.ask(app, words)
@@ -140,22 +158,91 @@ internal fun ListenRow(
         }
     }
     val songs = replies.of(words).songsOf(app, refused)
-    val all = app.app in unfolded
+    val all = app.key in unfolded
     for (track in shownSongs(songs, all)) key(track.id) {
         Hair()
         SongRow(searching, track, app, app.label, calm, extent, apps)
     }
     if (!all && songs.size > FEW_SONGS) {
         Hair()
-        More { unfold(app.app) }
+        More { unfold(app.key) }
+    }
+    // Last, after the songs of a service of myCar or in their place: all its results, where its door said them, or else in its app.
+    if (car != null && manner == Manner.Answers && allShown(heard, app.search(words) != null)) {
+        Hair()
+        val page = heard?.doorPage
+        AllResults(rememberKnock(calm, "all ${app.key} $words"), stringResource(R.string.find_car_all, app.label)) {
+            if (page != null) searching.startAt(page, app, one.reached) else app.search(words)?.let { searching.start(it, one.reached) }
+        }
     }
 }
 
-/** The icon of an app of music or video, flat as those of the other apps on the rows; its mark for one that is not among the apps. */
+/**
+ * What the row of a service of myCar says under its name, once it has [heard] something: as the row of any app while it is asked,
+ * when it found nothing or did not answer in time, and the error that myCar said in a sentence of its own; else [here].
+ */
+@Composable
+private fun said(heard: Heard?, label: String, via: String, here: String): String = when (heard) {
+    Heard.Asking -> stringResource(R.string.find_player_asking, label)
+    Heard.Late -> stringResource(R.string.find_player_late, label)
+    is Heard.Songs -> when {
+        heard.more -> stringResource(R.string.find_player_more)
+        heard.songs.isEmpty() -> stringResource(R.string.find_none)
+        else -> here
+    }
+    is Heard.Trouble -> when (heard.trouble.says) {
+        CarSays.SignIn -> stringResource(R.string.find_car_sign_in, label, via)
+        CarSays.Offline -> stringResource(R.string.find_car_offline)
+        CarSays.Late -> stringResource(R.string.find_player_late, label)
+        CarSays.Driving -> stringResource(R.string.find_car_driving, via)
+        null -> here
+    }
+    Heard.Refused, null -> here
+}
+
+/**
+ * The row of words alone under the songs of a service of myCar, or in their place, that opens all of its results: as «Show more»,
+ * with the rule of the rows that send the words out ([knock]), as these go with it to the service.
+ */
+@Composable
+private fun AllResults(knock: Knock, said: String, run: () -> Unit) =
+    WebRow(knock, does = null, run = run, high = RowHeight, vertical = 0.dp) {
+        Spacer(Modifier.width(MARK))
+        Say(said, Type.Small.copy(fontWeight = FontWeight.Medium), LocalTheme.current.ink, Modifier.weight(1f), lines = 2)
+    }
+
+/**
+ * The icon of an app of music or video, flat as those of the other apps on the rows; its mark for one that is not among the apps. A
+ * service of myCar without its app has the icon that its door gives, or its first letter, as on the card that found myCar.
+ */
 @Composable
 private fun InsideMark(app: PlayerApp, apps: List<AppEntry>) {
     val entry = remember(app.app, apps) { apps.firstOrNull { it.pin == null && it.component.packageName == app.app && it.user == Process.myUserHandle() } }
-    if (entry != null) AppMark(entry, bare = false) else MarkTile(if (app.medium == Medium.Music) Mark.Note else Mark.Film)
+    val service = app.car?.takeIf { it.app != app.app }
+    when {
+        service != null -> CarMark(service)
+        entry != null -> AppMark(entry, bare = false)
+        else -> MarkTile(if (app.medium == Medium.Music) Mark.Note else Mark.Film)
+    }
+}
+
+/** A service of myCar without its app: the icon that the door gives of it, away from the screen, or until then its first letter. */
+@Composable
+private fun CarMark(service: CarService) {
+    val theme = LocalTheme.current
+    val side = with(LocalDensity.current) { MARK.roundToPx() }
+    val icon by produceState<ImageBitmap?>(null, service.id, side) {
+        value = withContext(Dispatchers.IO) { Family.there?.icon(service, side)?.held(Keeps.Icons)?.asImageBitmap() }
+    }
+    val shape = RoundedCornerShape(12.dp)
+    Box(Modifier.size(MARK).clip(shape).background(if (icon == null) theme.hint else Color.Transparent), Alignment.Center) {
+        val drawn = icon
+        if (drawn != null) {
+            Canvas(Modifier.fillMaxSize()) { drawImage(drawn, dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium) }
+        } else {
+            Say(service.name.take(1).uppercase(), Type.Body, theme.ink, lines = 1)
+        }
+    }
 }
 
 /**
@@ -205,7 +292,8 @@ private class Here {
 /**
  * A song that a music app found: its cover, its title and what it says of it. A touch has the app play it; while the app is asked
  * the row says so. If it does not play within eight seconds, and the row is still there to be seen, the app opens as from the list
- * of the apps: there somebody can see why.
+ * of the apps: there somebody can see why. One that myCar found opens at its address, in the app of its service where that is on
+ * the phone, or else in the browser.
  */
 @Composable
 private fun SongRow(searching: Searching, track: Track, app: PlayerApp?, label: String, calm: Calm, extent: Extent, apps: List<AppEntry>) {
@@ -235,7 +323,10 @@ private fun SongRow(searching: Searching, track: Track, app: PlayerApp?, label: 
             state = asking.takeIf { waits },
             enabled = app != null && !waits,
             run = {
-                if (app != null) {
+                val at = track.opens
+                if (app != null && at != null) {
+                    searching.startAt(at, app, Reached(Reached.PACKAGE, app.app))
+                } else if (app != null) {
                     players.play(app, track) { played -> if (played == false) main.execute { if (seen()) open() } }
                     searching.reached(Reached(Reached.PACKAGE, app.app))
                 }

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
 import android.graphics.RenderNode
+import android.net.Uri
 import android.os.SystemClock
 import android.view.View
 import androidx.compose.runtime.Composable
@@ -224,6 +225,21 @@ class Searching internal constructor(
     /** Android itself shows what was copied. */
     private fun copy(text: String) {
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
+    }
+
+    /**
+     * Opens an address that a service of myCar gave, a song or the page of its results: in the app of the service, where [app] is it
+     * and opens that address, or else as the phone opens it, in the browser as a rule. That is reaching [what].
+     */
+    internal fun startAt(page: String, app: PlayerApp, what: Reached?) {
+        val view = Intent(Intent.ACTION_VIEW, Uri.parse(page)).addCategory(Intent.CATEGORY_BROWSABLE)
+        val own = app.car?.app?.takeIf { it == app.app }
+        if (own != null && runCatching { context.startActivity(Intent(view).setPackage(own).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) {
+            onGo.stop()
+            reached(what)
+            return
+        }
+        start(view, what)
     }
 
     /** Opens a page of another app, which is reaching something: [what], for the recent searches ([reached]). */

@@ -202,6 +202,12 @@
     <string name="find_player_asking">Chiedo a %1$s…</string>
     <string name="find_player_late">%1$s non ha risposto in tempo</string>
     <string name="find_player_play">Ascolta in %1$s</string>
+    <string name="find_player_answers_car">Le canzoni arrivano qui, con %1$s</string>
+    <string name="find_video_answers_car">I video arrivano qui, con %1$s</string>
+    <string name="find_car_all">Tutti i risultati in %1$s</string>
+    <string name="find_car_sign_in">%1$s chiede l’accesso: si fa in %2$s, in Musica</string>
+    <string name="find_car_offline">Il telefono è senza rete</string>
+    <string name="find_car_driving">%1$s è in auto, e adesso non cerca</string>
     <string name="player_refused">Non si lascia cercare</string>
     <string name="find_also_files">Cerca anche tra file e musica</string>
     <string name="find_also_only_files">Cerca anche nei file</string>
@@ -458,6 +464,8 @@
     <string name="search_player_copied">Era accesa nella copia: riaccendila qui</string>
     <string name="search_player_answers">Risponde qui</string>
     <string name="search_player_opens">Si apre sui suoi risultati</string>
+    <string name="search_player_answers_car">Risponde qui, con %1$s</string>
+    <string name="search_car_detail">Quando tocchi la riga di uno dei suoi servizi, %1$s riceve le parole che hai scritto, e le cerca nella pagina web di quel servizio.</string>
     <string name="search_notes">Scrivi le note in</string>
     <string name="search_notes_nowhere">Nessun posto</string>
     <string name="search_notes_nowhere_detail">Nessuna riga in più quando cerchi.</string>
