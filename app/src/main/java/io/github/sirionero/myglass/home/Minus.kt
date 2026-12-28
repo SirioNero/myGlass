@@ -96,16 +96,17 @@ internal fun Grid.minusesIn(id: String, open: Opened, apps: List<String>, scroll
  * told from the rest of what is there in one place, [SizeFrame.minusAt]; one that goes on from here takes the tile along.
  *
  * @param seen how much of it there is, for one that comes and goes with what it is on, and with the frame of a widget
- * @param hidden while the frame of a widget is up: there is none then, for a screen reader either
+ * @param hidden whether the frame of a widget is up: there is none then, for a screen reader either. Asked here, so that
+ *   when the frame comes and goes only this button is made again, and not the tile it is on
  */
 @Composable
-internal fun MinusButton(what: String, modifier: Modifier = Modifier, seen: (() -> Float)? = null, hidden: Boolean = false, remove: () -> Unit) {
+internal fun MinusButton(what: String, modifier: Modifier = Modifier, seen: (() -> Float)? = null, hidden: () -> Boolean = { false }, remove: () -> Unit) {
     val theme = LocalTheme.current
     val says = stringResource(R.string.take_away, what)
     Box(
         modifier
             .then(
-                if (hidden) {
+                if (hidden()) {
                     Modifier.clearAndSetSemantics { }
                 } else {
                     Modifier.semantics(mergeDescendants = true) {

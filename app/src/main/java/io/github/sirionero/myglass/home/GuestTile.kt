@@ -217,7 +217,7 @@ fun GuestTile(
         // As on a widget of myGlass: none while a frame is up ([TileBox]).
         if (state.editing) {
             val at = minusOf(tile, size, 0.dp, names = false, nude = nude)
-            MinusButton(label, Modifier.offset(at.x, at.y), { frame.buttons }, hidden = state.sizing != null, remove = remove)
+            MinusButton(label, Modifier.offset(at.x, at.y), { frame.buttons }, hidden = { state.sizing != null }, remove = remove)
         }
     }
 }

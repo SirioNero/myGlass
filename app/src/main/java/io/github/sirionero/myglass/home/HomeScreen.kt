@@ -97,6 +97,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -852,10 +853,14 @@ internal fun TileBox(
         // frame comes, and is back as it goes. Of a widget with nothing behind it, on the corner of its box: there begins its first
         // letter.
         if (state.editing) {
-            val nude = tile.widget?.let { spec -> state.stands.on(scenery())[tile.id]?.paned(spec.base) == false } == true
-            val at = minusOf(tile, size, iconSize, names, nude)
+            val scenery = scenery()
             val frame = hands.frame
-            MinusButton(look?.name ?: label, Modifier.offset(at.x, at.y), { (seen?.invoke() ?: 1f) * frame.buttons }, hidden = state.sizing != null) { hands.remove(tile, from) }
+            // How it stands, and whether a frame is up, are asked where the button is placed and in it: neither makes the tile again.
+            val at = Modifier.offset {
+                val nude = tile.widget?.let { spec -> state.stands.on(scenery)[tile.id]?.paned(spec.base) == false } == true
+                minusOf(tile, size, iconSize, names, nude).run { IntOffset(x.roundToPx(), y.roundToPx()) }
+            }
+            MinusButton(look?.name ?: label, at, { (seen?.invoke() ?: 1f) * frame.buttons }, hidden = { state.sizing != null }) { hands.remove(tile, from) }
         }
     }
 }

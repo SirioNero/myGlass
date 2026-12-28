@@ -162,7 +162,9 @@
   - Mentre una cornice è aperta nessun riquadro ha il tasto: i suoi punti cadevano sul disco del vicino (a 0,8 dp in
     `resize-left-frame`, e col disco sull'angolo il punto ci entrava di 4,8). Se ne va mentre la cornice arriva e torna mentre
     se ne va, nello stesso tempo (`SizeFrame.buttons`, letto solo dove si disegna; da un widget all'altro non torna), e
-    intanto TalkBack non lo trova. Un tocco dove era fa andare via la cornice e basta, come ogni tocco fuori.
+    intanto TalkBack non lo trova: se la cornice c'è lo chiede il tasto (`hidden`), e come sta un widget lo chiede chi lo
+    piazza, così una cornice che arriva non rifà ogni riquadro (`resize-moves`: i riquadri rifatti restano quelli di prima).
+    Un tocco dove era fa andare via la cornice e basta, come ogni tocco fuori.
   - Due tocchi di seguito sullo stesso tasto tolgono una cosa sola: nel dock e in una cartella aperta quella dopo arriva subito
     sotto il dito, e il secondo tocco, se scende lì entro 300 ms da quando il primo l'ha tolta, non fa niente
     (`SizeFrame.press`).
