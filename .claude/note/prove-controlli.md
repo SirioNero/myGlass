@@ -408,35 +408,40 @@
     riga può dire, la proposta «Fanne una nota» e la riga verso un'app di note, sotto Chiaro sopra la foto scura.
   - `players`, con l'amica app di musica e spenta (`player_is`): `player-offer` (con tutti gli altri posti tra quelli da non
     proporre, per ultima nei risultati c'è «Cerca anche nelle app di musica», foto `player-offer-found`; un tocco apre la pagina
-    "Ricerca" con «Dentro le app di musica» e l'amica in vista senza che un dito la scorra, foto `player-offer-page`, e l'amica
-    resta spenta, senza domande né collegamenti; la X la toglie, con `Players` tra i posti da non proporre; poi `search.json`
-    torna com'era), `player-off` (la pagina "Ricerca" ha «Dentro le app di
-    musica», con l'amica spenta; cosa riceverebbe un'app è scritto una volta, sotto il titolo, e il suo interruttore lo dice
+    "Ricerca" con «Dentro le app di musica e video» e l'amica in vista senza che un dito la scorra, foto `player-offer-page`, e
+    l'amica resta spenta, senza domande né collegamenti; la X la toglie, con `Players` tra i posti da non proporre; poi
+    `search.json` torna com'era), `player-off` (la pagina "Ricerca" ha «Dentro le app di musica e video», con l'amica spenta e
+    «Risponde qui» sotto il suo nome; cosa riceverebbe un'app è scritto una volta, sotto il titolo, e il suo interruttore lo dice
     col suo nome a chi si fa leggere lo schermo (`PLAYER_HEARD`); il Bluetooth, che non si apre, non c'è; nei risultati niente
     di lei, e lei non riceve nemmeno un collegamento),
-    `player-ask` (accesa con un dito dalla pagina: scrivendo c'è la riga «Cerca “…” in:» col suo nome, e il suo log dice
-    zero collegamenti e zero domande; un tocco, e sono uno e una, coi `rootHints` che non le prestano niente: «In Friend»
-    con le sue canzoni sotto tutto il resto, senza l'album che non si suona, la prima con la copertina del suo provider,
-    l'unica letta, e niente di quello che c'era si sposta; un secondo tocco la richiede, e quello che dice sta allo stesso
-    posto; una lettera in più lo porta via, senza domande), `player-play` (un tocco su una canzone e l'amica la suona: è
-    la prova di R8 sull'APK della release, con `player-ask`; myGlass resta davanti; una che non suona in 8 secondi, con la
-    riga in vista, apre l'amica; con la ricerca chiusa subito dopo il tocco l'amica sente lo stesso, e non si apre niente),
-    `player-copy` (una copia dice quali app di musica erano accese, e niente della concessione né delle canzoni; rimessa,
-    l'amica è spenta, la pagina dice che era accesa, e lei non riceve niente finché un dito non la riaccende),
-    `players-quiet` (nel log di myGlass e nei suoi file niente di quello che è stato scritto, né delle canzoni).
+    `player-ask` (accesa con un dito dalla pagina: scrivendo c'è «Da ascoltare» con la sua riga «Cerca “…” in Friend», che dice
+    «Le canzoni arrivano qui», e il suo log dice zero collegamenti e zero domande; un tocco, e sono uno e una, coi `rootHints`
+    che non le prestano niente: le sue canzoni sotto la sua riga, in ordine (`under_row`), senza l'album che non si suona, la
+    prima con la copertina del suo provider, l'unica letta; la riga e quello che le sta sopra non si spostano; un secondo tocco
+    la richiede, con la riga allo stesso posto; una lettera in più porta via le canzoni, senza domande, e la riga resta),
+    `player-play` (un tocco su una canzone e l'amica la suona: è la prova di R8 sull'APK della release, con `player-ask`;
+    myGlass resta davanti; una che non suona in 8 secondi, con la riga in vista, apre l'amica; con la ricerca chiusa subito
+    dopo il tocco l'amica sente lo stesso, e non si apre niente), `player-now` (l'amica ha `MEDIA_PLAY_FROM_SEARCH` sulla sua
+    ricerca: in fondo alla sua riga c'è il tasto tondo «Ascolta subito in Friend», con lo spazio di un dito (`finger_room`);
+    un tocco apre l'amica con «Plays at once: maestrale, vnd.android.cursor.item/*», e il suo servizio non riceve domande; foto
+    `player-now-row` e `player-now-opened`), `player-copy` (una copia dice quali app di musica erano accese, e niente della
+    concessione né delle canzoni; rimessa, l'amica è spenta, la pagina dice che era accesa, e lei non riceve niente finché un
+    dito non la riaccende), `players-quiet` (nel log di myGlass e nei suoi file niente di quello che è stato scritto, né delle
+    canzoni).
   - `players-bad`, con l'amica già accesa: `player-bad` (una canzone di una classe che myGlass non ha, o nessuno dentro:
-    «Non si lascia cercare» nella sezione e nella pagina, e nella riga «Apri Friend e cerca», che la apre con le parole;
-    spenta e riaccesa la si chiede di nuovo; nessuna risposta non è un no: «Friend non ha risposto in tempo» nella sezione,
-    niente nella pagina, il nome resta nella riga e un secondo tocco la richiede, con la sezione allo stesso posto
-    (`player_late`); l'amica che muore mentre si legge la copertina, o con copertine
-    di 12.000 punti: le canzoni ci sono, senza; myGlass è sempre lo stesso processo), `player-stays` (l'amica che non fa
-    entrare nessuno, con la sua ricerca spenta da `pm disable`, sola nella riga: dice di no, e il suo nome resta dov'era,
-    più chiaro, con quello che ha detto fermo sotto la riga; un tocco lì non le chiede niente; una lettera in più porta via
-    riga e risposta; foto `player-stays-row`), `players-bad-quiet` (come `players-quiet`, dopo tutto questo).
-  - `players-seen`, con l'amica già accesa: `players-themes` (foto: le parole scritte, con la tastiera, la riga «Cerca … in:»,
-    quello che l'amica ha trovato con la sua copertina e la sua scheda nella pagina "Ricerca", sotto Chiaro, Scuro e Carta, e
-    sotto Chiaro coi caratteri al 200%: lì la riga è l'ultima che sta nel vetro, e quello che l'amica trova le viene sotto,
-    fuori vista, finché la lista non si sposta).
+    la riga dice «Si apre sui risultati» e la apre sulla sua ricerca con le parole, e la pagina «Si apre sui suoi risultati»;
+    spenta e riaccesa, «Risponde qui» e la si chiede di nuovo; nessuna risposta non è un no: «Chiedo a Friend…» e poi «Friend
+    non ha risposto in tempo» nella riga, «Risponde qui» nella pagina, e un secondo tocco la richiede, con la riga allo stesso
+    posto (`player_late`, foto `player-bad-player-silent-asking`); l'amica che muore mentre si legge la copertina, o con
+    copertine di 12.000 punti: le canzoni ci sono, senza; myGlass è sempre lo stesso processo), `player-stays` (l'amica che
+    non fa entrare nessuno, con la sua ricerca spenta da `pm disable`, e quindi senza il tasto tondo: dice di no, e la sua
+    riga resta dov'era, più chiara, con «Non si lascia cercare»; un tocco lì non le chiede niente; con una lettera in più non
+    ha una riga; foto `player-stays-row`), `players-bad-quiet` (come `players-quiet`, dopo tutto questo).
+  - `players-seen`, con l'amica già accesa: `players-themes` (foto: le parole scritte, con la tastiera, la riga «Cerca … in
+    Friend» col tasto tondo, le canzoni che l'amica ha trovato sotto la riga, con la sua copertina, e la sua scheda nella pagina
+    "Ricerca", sotto Chiaro, Scuro e Carta, e sotto Chiaro coi caratteri al 200%; sotto Chiaro anche `players_said`: la riga
+    mentre l'amica è chiesta e quando non risponde in tempo (`player-silent`), quando non trova niente (`player-none`, «Niente
+    con queste parole») e con cinque canzoni (`player-many`): tre e «Mostra altri», e dopo il tocco tutte, sotto la riga).
   - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
     dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
     nessuno di quei colori Android rifà la Home. La scheda è aperta da sola con «1 cosa da fare», resta aperta quando è

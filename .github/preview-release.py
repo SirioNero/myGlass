@@ -11975,25 +11975,34 @@ def real_notes():
 # opened to be like one (Player.kt). It writes in the log who connects to it, who asks it, what it is told to play and who asks
 # for one of its covers: never the words. Its songs are the same for any words, with names that nothing else on the phone has;
 # the third of them can't be played, and is never shown.
-PLAYERS_CARD, PLAYER_NAME = "Dentro le app di musica", "Friend"
+PLAYERS_CARD, PLAYER_NAME = "Dentro le app di musica e video", "Friend"
 SONGS, NOT_A_SONG = ("Maestrale lento", "Libeccio piano", "Grecale fermo"), "Venti di prova"
 # Their ids, as the friend writes them when it is told to play one.
 PLAYED = "wind-1", "wind-2", "wind-3"
-IN_PLAYER, REFUSES_SAID = f"In {PLAYER_NAME}", "Non si lascia cercare"
-LATE_SAID = f"{PLAYER_NAME} non ha risposto in tempo"
+# Those that it finds more of, as player-many, after the record.
+MORE_SONGS = "Ostro caldo", "Levante chiaro"
+# The group of the rows that look inside the music apps, and what the row of one says under it: that its songs come here, that
+# it opens on its own results, that it can't be searched, while it is asked, that it found nothing, that it did not answer in time.
+LISTEN, ANSWERS_HERE, OPENS_HERE, REFUSES_SAID = "Da ascoltare", "Le canzoni arrivano qui", "Si apre sui risultati", "Non si lascia cercare"
+ASKING_SAID, NONE_SAID, LATE_SAID = f"Chiedo a {PLAYER_NAME}…", "Niente con queste parole", f"{PLAYER_NAME} non ha risposto in tempo"
+# The round button at the end of its row, as the friend plays at once what it finds first: to who has the screen read.
+PLAY_NOW = f"Ascolta subito in {PLAYER_NAME}"
+# On the page, under its name, how its row works.
+ANSWERS_PAGE, OPENS_PAGE = "Risponde qui", "Si apre sui suoi risultati"
 PLAYER_COPIED = "Era accesa nella copia: riaccendila qui"
 # What a music app receives: said once, under the title of the card; and with its switch, by its name, to who has the screen read.
 PLAYER_DETAIL = "Un’app che tocchi nella ricerca riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00a0servizi."
-PLAYER_HEARD = f"{PLAYER_NAME}, Quando tocchi “Cerca in {PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
+PLAYER_HEARD = f"{PLAYER_NAME}, {ANSWERS_PAGE}. Quando tocchi “Cerca … in {PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
 # What is typed: a word that may go to an app, and that nothing on the phone has; then those of the apps that fail, one each.
 WIND = "maestrale"
 BAD_WINDS = {"player-wrong": "scirocco", "player-silent": "tramontana", "player-refuses": "ponentino"}
 
 
 def send_to(typed):
-    """The row under the results that sends these words to the music apps that are on, by what it says; and the name of the
-    friend in it, by what that says to who has the screen read."""
-    return f"Cerca “{typed}” in:", f"Cerca “{typed}” in {PLAYER_NAME}: riceve le parole"
+    """The row of the friend under the results, that looks for these words inside it, by what it says; and what a touch on it is
+    for, which is the same: each music app that is on has a row of its own, under «Da ascoltare»."""
+    row = f"Cerca “{typed}” in {PLAYER_NAME}"
+    return row, row
 
 
 def player_is(like):
@@ -12081,13 +12090,20 @@ def covered(title):
 
 
 def ask_friend(typed, *then, within=15):
-    """A touch on the name of the friend in the row that sends these words, which must be there, until [then] is on the screen.
-    As on the row that asks the web, the name counts a touch only once it has been still for a moment."""
-    _, chip = send_to(typed)
-    if not wait(chip, within=10):
-        raise Wrong(f"the music app is on, and the row has not its name for {typed}. On the screen: {words()}")
+    """A touch on the row of the friend for these words, which must be there, until [then] is on the screen. As on the row that
+    asks the web, it counts a touch only once it has been still for a moment."""
+    row, _ = send_to(typed)
+    if not wait(row, within=10):
+        raise Wrong(f"the music app is on, and it has no row for {typed}. On the screen: {words()}")
     time.sleep(1)
-    go(on(chip), *then, fault=Wrong, within=within)
+    go(on(row), *then, fault=Wrong, within=within)
+
+
+def under_row(typed, *titles):
+    """Whether these songs are under the row of the friend for these words, in this order, and nothing else of the friend is."""
+    row, _ = send_to(typed)
+    boxes = [find(row), *map(find, titles)]
+    return all(boxes) and all(a[3] <= b[1] for a, b in zip(boxes, boxes[1:]))
 
 
 # The row at the end of the results that offers the music apps, with what it says under it; and the X of an offer.
@@ -12146,6 +12162,8 @@ def player_off():
     picture("player-off-page")
     if not find(PLAYER_HEARD) or said_as(r"Quando tocchi .+") or find("Bluetooth"):
         raise Wrong(f"the page does not say once what a music app receives, and with its switch to who has the screen read, or has Bluetooth among them. On the screen: {words()}")
+    if not find(ANSWERS_PAGE) or find(REFUSES_SAID):
+        raise Wrong(f"under the name of the music app the page does not say that it answers here. On the screen: {words()}")
     if players_chosen() or players_granted():
         raise Wrong(f"nobody turned the music app on, and it is chosen in {players_chosen()} and allowed in {players_granted()}")
     more = heard_since(before)
@@ -12154,20 +12172,20 @@ def player_off():
 
 
 def player_ask():
-    """Turned on with a finger on that page, the music app is under the results, in a row that only sends the words; until that
-    is touched the app is asked nothing, nor connected to. A touch on its name asks it, once, and tells Android to lend it
-    nothing of myGlass: what it found comes under all the rest, the songs with their titles and the cover that is the app's own,
-    and nothing that was there moves. What can't be played is not there, and no other cover is read. A touch again asks again,
-    and what it says is in the same place; a letter more takes it away, and asks nothing."""
+    """Turned on with a finger on that page, the music app has a row of its own under the results, under «Da ascoltare», which
+    says that its songs come here; until that is touched the app is asked nothing, nor connected to. A touch asks it, once, and
+    tells Android to lend it nothing of myGlass: its songs come under the row, with their titles and the cover that is the app's
+    own, and the row and what is over it do not move. What can't be played is not there, and no other cover is read. A touch again
+    asks again, and the row is in the same place; a letter more takes the songs away, and asks nothing."""
     player_turned(True)
     before = friend_heard()
-    row, chip = send_to(WIND)
-    page_shut(WIND, row, chip)
+    row, _ = send_to(WIND)
+    page_shut(WIND, LISTEN, row, ANSWERS_HERE)
     time.sleep(4)
     if any(heard_since(before).values()):
         raise Wrong(f"the music app is on, nobody touched it, and myGlass did this with it: {heard_since(before)}")
-    there = {text: find(text) for text in (on_web(WIND), row) if find(text)}
-    ask_friend(WIND, IN_PLAYER, *SONGS)
+    there = {text: find(text) for text in (LISTEN, row) if find(text)}
+    ask_friend(WIND, *SONGS)
     on_screen(lambda: covered(SONGS[0]), 10)
     picture("player-ask-found")
     more = heard_since(before)
@@ -12181,18 +12199,20 @@ def player_ask():
         raise Wrong(f"what can't be played is among the songs: {NOT_A_SONG}")
     moved = {text: (box, find(text)) for text, box in there.items() if not find(text) or max(abs(a - b) for a, b in zip(box, find(text))) > 2}
     if moved:
-        raise Wrong(f"what the music app said came, and moved what was there: {moved}")
+        raise Wrong(f"what the music app said came, and moved what is over it: {moved}")
+    if not under_row(WIND, *SONGS):
+        raise Wrong(f"the songs are not under the row of the music app, in their order: the row at {find(row)}, the songs at {[find(title) for title in SONGS]}")
     pictures = [covered(title) for title in SONGS]
     if pictures != [True, False, False]:
         raise Wrong(f"of the three songs only the first has a cover of the app's own: pictures {pictures}")
-    heading = find(IN_PLAYER)
-    ask_friend(WIND, IN_PLAYER, *SONGS)
+    heading = find(row)
+    ask_friend(WIND, *SONGS)
     # What it said the first time may be still there when the screen is read.
     until(lambda: len(heard_since(before)["asked"]) > 1, 10)
-    wait(IN_PLAYER, *SONGS, within=10)
+    wait(*SONGS, within=10)
     again = heard_since(before)
-    if again["asked"] != ["search", "search"] or not find(IN_PLAYER) or max(abs(a - b) for a, b in zip(heading, find(IN_PLAYER))) > 2:
-        raise Wrong(f"touched again, the music app was asked {len(again['asked'])} times, and what it said is at {find(IN_PLAYER)} and was at {heading}")
+    if again["asked"] != ["search", "search"] or not find(row) or max(abs(a - b) for a, b in zip(heading, find(row))) > 2:
+        raise Wrong(f"touched again, the music app was asked {len(again['asked'])} times, and its row is at {find(row)} and was at {heading}")
     field = min(boxes_of(WIND), key=lambda box: box[1], default=None)
     if not field:
         raise Unseen(f"{WIND} is not in the field. On the screen: {words()}")
@@ -12201,8 +12221,8 @@ def player_ask():
     touch("keyevent", "KEYCODE_MOVE_END")
     type_in("e")
     begin_to_scroll(field)
-    if not on_screen(lambda: find(send_to(WIND + "e")[0]) and not find(IN_PLAYER) and not find(SONGS[0]), 15):
-        raise Wrong(f"after a letter more, what the music app said for {WIND} is still there, or the row is not. On the screen: {words()}")
+    if not on_screen(lambda: find(send_to(WIND + "e")[0]) and find(ANSWERS_HERE) and not find(SONGS[0]), 15):
+        raise Wrong(f"after a letter more, what the music app said for {WIND} is still there, or its row is not. On the screen: {words()}")
     time.sleep(3)
     if heard_since(before)["asked"] != ["search", "search"]:
         raise Wrong(f"a letter more asked the music app something: {heard_since(before)}")
@@ -12216,7 +12236,7 @@ def player_play():
     that does not play within eight seconds opens the app as the list of the apps does, while its row is there to be seen; and
     with the search closed before that nothing opens, while the app is still told to play."""
     look_for(WIND, send_to(WIND)[0])
-    ask_friend(WIND, IN_PLAYER, SONGS[0])
+    ask_friend(WIND, SONGS[0])
     before = friend_heard()
     time.sleep(1)
     on(SONGS[0])()
@@ -12228,7 +12248,7 @@ def player_play():
         raise Wrong(f"a song was touched, and the music app was told {more}; in front there is {front()}")
     player_is("player-stuck")
     look_for(WIND, send_to(WIND)[0])
-    ask_friend(WIND, IN_PLAYER, SONGS[1])
+    ask_friend(WIND, SONGS[1])
     before = friend_heard()
     time.sleep(1)
     on(SONGS[1])()
@@ -12238,7 +12258,7 @@ def player_play():
     if heard_since(before)["played"] != [PLAYED[1]]:
         raise Wrong(f"the song touched was {PLAYED[1]}, and the music app was told {heard_since(before)}")
     look_for(WIND, send_to(WIND)[0])
-    ask_friend(WIND, IN_PLAYER, SONGS[2])
+    ask_friend(WIND, SONGS[2])
     before = friend_heard()
     time.sleep(1)
     on(SONGS[2])()
@@ -12251,78 +12271,102 @@ def player_play():
     return "played, from the release; one that did not play opened its app, and with the search closed nothing opened"
 
 
-def player_late(typed, row, chip):
-    """A music app that never answers has said no no: an app may be slow once, as when its process begins cold. Its section says
-    that it did not answer in time, for these words; its name stays in the row, and a second touch there asks it again, in the
-    same place. The page says nothing of it."""
+def player_now():
+    """At the end of the row of a music app that plays at once what it finds first for some words, as the friend says to Android,
+    a round button with room for a finger, which who has the screen read hears by itself. Until it is touched the app is told
+    nothing; a touch opens it told to play the words at once, of any kind, and asks it nothing through its service."""
+    row, _ = send_to(WIND)
+    look_for(WIND, row, PLAY_NOW)
     before = friend_heard()
-    ask_friend(typed, LATE_SAID, within=40)
-    opens_own = f"Apri {PLAYER_NAME} e cerca"
-    if find(REFUSES_SAID) or find(opens_own) or not find(chip):
-        raise Wrong(f"player-silent: the app did not answer in time, and the row has not its name to ask it again, or it is said not to let itself be searched. On the screen: {words()}")
+    button, title = find(PLAY_NOW), find(row)
+    if button[0] < title[2] or button[1] > title[3] or button[3] < title[1]:
+        raise Wrong(f"the button that plays at once is not at the end of the row of the music app: the button at {button}, the row says it at {title}")
+    room = finger_room(PLAY_NOW)
+    picture("player-now-row")
+    time.sleep(1)
+    plays = f"Plays at once: {WIND}, vnd.android.cursor.item/*"
+    go(on(PLAY_NOW), plays, fault=Wrong, within=20)
+    if front() != FRIENDLY:
+        raise Wrong(f"the button that plays at once did not open the music app: in front {front()}")
+    picture("player-now-opened")
+    if heard_since(before)["asked"] or heard_since(before)["played"]:
+        raise Wrong(f"the button that plays at once also asked the music app through its service: {heard_since(before)}")
+    home()
+    return f"{room}; it opened the app on «{plays}»"
+
+
+def player_late(typed, row):
+    """A music app that never answers has said no no: an app may be slow once, as when its process begins cold. While it is asked
+    its row says so; then, that it did not answer in time, for these words; the row stays where it is, and a second touch asks it
+    again. The page says nothing of it."""
+    before = friend_heard()
+    there = find(row)
+    ask_friend(typed, ASKING_SAID, within=10)
+    picture("player-bad-player-silent-asking")
+    if not wait(LATE_SAID, within=40) or find(REFUSES_SAID) or find(OPENS_HERE) or not find(row):
+        raise Wrong(f"player-silent: the app did not answer in time, and its row does not say so, or it is said not to let itself be searched. On the screen: {words()}")
     picture("player-bad-player-silent")
-    asked, heading = len(heard_since(before)["asked"]), find(IN_PLAYER)
+    asked = len(heard_since(before)["asked"])
     time.sleep(1)
     for _ in range(2):
-        on(chip)()
+        on(row)()
         if until(lambda: len(heard_since(before)["asked"]) > asked, 10):
             break
     else:
-        raise Wrong(f"player-silent: a second touch on its name did not ask the app again: {heard_since(before)}")
-    if not wait(LATE_SAID, within=40) or find(REFUSES_SAID) or not find(chip):
-        raise Wrong(f"player-silent: asked again, the app is not said to have not answered in time, or its name is not in the row. On the screen: {words()}")
-    if not heading or not find(IN_PLAYER) or max(abs(a - b) for a, b in zip(heading, find(IN_PLAYER))) > 2:
-        raise Wrong(f"player-silent: asked again, what it said is at {find(IN_PLAYER)} and was at {heading}")
+        raise Wrong(f"player-silent: a second touch on its row did not ask the app again: {heard_since(before)}")
+    if not wait(LATE_SAID, within=40) or find(REFUSES_SAID) or not find(row):
+        raise Wrong(f"player-silent: asked again, the app is not said to have not answered in time, or its row is not there. On the screen: {words()}")
+    if not there or max(abs(a - b) for a, b in zip(there, find(row))) > 2:
+        raise Wrong(f"player-silent: asked again, its row is at {find(row)} and was at {there}")
     where_to_look()
     bring(PLAYER_NAME)
-    if find(REFUSES_SAID):
-        raise Wrong(f"player-silent: the app only did not answer in time, and the page says {REFUSES_SAID}")
+    if find(REFUSES_SAID) or not find(ANSWERS_PAGE):
+        raise Wrong(f"player-silent: the app only did not answer in time, and the page does not say that it answers here. On the screen: {words()}")
     picture("player-bad-player-silent-page")
-    page_shut(typed, row, chip)
+    page_shut(typed, row)
     return f"player-silent ({len(heard_since(before)['asked'])} searches)"
 
 
 def player_bad():
     """The ways in which a music app fails, one after the other: it answers with a song of a class that nobody here knows, never
     answers, or lets nobody in; it dies while its cover is read, or that is far too large. myGlass is the same process all the
-    time. Of the first and the third the section says that it does not let itself be searched, and so does the page; the row has
-    then the name of the app only to open its own search with the words, which it does; turned off and on, it is asked again.
-    One that never answers has said no no (player_late). Of the last two the songs are there, without the cover."""
+    time. After the first and the third its row opens its own search, which it does with the words, and says so; and so does the
+    page, as it can't be asked; turned off and on, it is asked again. One that never answers has said no no (player_late). Of the
+    last two the songs are there, without the cover."""
     said = []
     for like, typed in BAD_WINDS.items():
         player_is(like)
-        row, chip = send_to(typed)
-        look_for(typed, row, chip)
+        row, _ = send_to(typed)
+        look_for(typed, row, ANSWERS_HERE)
         if like == "player-silent":
-            said.append(player_late(typed, row, chip))
+            said.append(player_late(typed, row))
             continue
-        ask_friend(typed, REFUSES_SAID, within=20)
-        opens_own = f"Apri {PLAYER_NAME} e cerca"
-        if not wait(opens_own, within=10) or find(chip):
-            raise Wrong(f"{like}: the app did not let itself be searched, and the row has not {opens_own}. On the screen: {words()}")
+        ask_friend(typed, OPENS_HERE, within=20)
+        if find(REFUSES_SAID) or find(ANSWERS_HERE):
+            raise Wrong(f"{like}: the app did not let itself be searched, and its row does not say only that it opens on its results. On the screen: {words()}")
         picture(f"player-bad-{like}")
         if like == "player-wrong":
             time.sleep(1)
-            go(on(opens_own), f"Searched: {typed}", fault=Wrong, within=20)
+            go(on(row), f"Searched: {typed}", fault=Wrong, within=20)
             if front() != FRIENDLY:
-                raise Wrong(f"{opens_own} did not open the search of the app: in front {front()}")
+                raise Wrong(f"its row did not open the search of the app: in front {front()}")
             look_for(typed, row)
         where_to_look()
         bring(PLAYER_NAME)
-        if not wait(REFUSES_SAID, within=10):
-            raise Wrong(f"{like}: the page does not say that the app does not let itself be searched. On the screen: {words()}")
+        if not wait(OPENS_PAGE, within=10) or find(REFUSES_SAID):
+            raise Wrong(f"{like}: the page does not say that the app opens on its own results. On the screen: {words()}")
         picture(f"player-bad-{like}-page")
         player_turned(False)
         player_turned(True)
-        if not on_screen(lambda: not find(REFUSES_SAID), 8):
-            raise Wrong(f"{like}: turned off and on, the page still says {REFUSES_SAID}")
+        if not on_screen(lambda: find(ANSWERS_PAGE) and not find(OPENS_PAGE), 8):
+            raise Wrong(f"{like}: turned off and on, the page does not say that it answers here again")
         page_shut(typed, row)
         said.append(like)
     for like in ("player-dies", "player-huge"):
         player_is(like)
         before = friend_heard()
         look_for(WIND, send_to(WIND)[0])
-        ask_friend(WIND, IN_PLAYER, *SONGS)
+        ask_friend(WIND, *SONGS)
         if not until(lambda: heard_since(before)["covers"], 10):
             raise Unseen(f"{like}: the cover was not asked for: {heard_since(before)}")
         time.sleep(4)
@@ -12338,43 +12382,41 @@ def player_bad():
 
 
 def player_stays():
-    """A music app that lets nobody in and has no search of its own, the only one in the row that sends the words: touched there,
-    it says no, and its name stays where it was until other words, paler, with what it said under the row where it came; a touch
-    on its name asks it nothing. With one letter more the row has gone, and so has what it said."""
+    """A music app that lets nobody in and has no search of its own: touched, it says no, and its row stays where it was until
+    other words, paler, saying that it can't be searched; a touch there asks it nothing. With one letter more it has no row."""
     typed = BAD_WINDS["player-refuses"]
-    row, chip = send_to(typed)
+    row, _ = send_to(typed)
     stays, own = f"{PLAYER_NAME}: non si lascia cercare", f"{FRIENDLY}/.Searches"
     player_is("player-refuses")
     try:
         adb("shell", "pm", "disable", own)
         if f"{FRIENDLY}.Searches" not in adb("shell", "dumpsys", "package", FRIENDLY).partition("disabledComponents:")[2]:
             raise Unseen("the friend still has its own search: Android did not turn it off")
-        look_for(typed, row, chip)
-        before, there = friend_heard(), find(chip)
+        look_for(typed, row, ANSWERS_HERE)
+        before, there = friend_heard(), find(row)
+        if find(PLAY_NOW):
+            raise Wrong("the app has no search of its own, and its row has the button that plays at once")
         ask_friend(typed, REFUSES_SAID, within=20)
-        said = find(IN_PLAYER)
-        if not wait(stays, within=5) or not find(row) or find(f"Apri {PLAYER_NAME} e cerca"):
-            raise Wrong(f"the app said no to these words, and its name is not in the row where it was. On the screen: {words()}")
-        if max(abs(a - b) for a, b in zip(there, find(stays))) > 2:
-            raise Wrong(f"the app said no, and its name has moved from {there} to {find(stays)}")
+        if not wait(stays, row, within=5) or find(OPENS_HERE) or find(ANSWERS_HERE):
+            raise Wrong(f"the app said no to these words, and its row is not there saying so. On the screen: {words()}")
+        if max(abs(a - b) for a, b in zip(there, find(row))) > 2:
+            raise Wrong(f"the app said no, and its row has moved from {there} to {find(row)}")
         picture("player-stays-row")
         asked = len(heard_since(before)["asked"])
         time.sleep(1)
-        on(stays)()
+        on(row)()
         time.sleep(3)
         if len(heard_since(before)["asked"]) != asked:
-            raise Wrong(f"a touch on the name of the app that said no asked it again: {heard_since(before)}")
-        if not said or not find(IN_PLAYER) or max(abs(a - b) for a, b in zip(said, find(IN_PLAYER))) > 2:
-            raise Wrong(f"what the app said was at {said}, and is at {find(IN_PLAYER)}")
+            raise Wrong(f"a touch on the row of the app that said no asked it again: {heard_since(before)}")
         more = typed + "x"
         type_in("x")
         if not wait(more, within=10) or not on_screen(lambda: not find(send_to(more)[0]) and not find(stays) and not find(REFUSES_SAID), 8):
-            raise Wrong(f"with one letter more the row still has the app that said no, or what it said is there. On the screen: {words()}")
+            raise Wrong(f"with one letter more the app that said no has a row, or what it said is there. On the screen: {words()}")
     finally:
         adb("shell", "pm", "enable", own)
     player_is("player")
     home()
-    return f"its name stayed at {there}, and a touch on it asked nothing"
+    return f"its row stayed at {there}, and a touch on it asked nothing"
 
 
 def player_copy():
@@ -12454,12 +12496,13 @@ PLAYERS_ON = (("light", "light", 1.0), ("dark", "dark", 1.0), (PAPER, PAPER, 1.0
 
 
 def players_themes():
-    """Pictures, to be looked at: what is typed, with the keyboard; the row that sends it to a music app, and what that found, with
-    its cover; its card on the page of the search. On a light, a dark and a white ground, and there with letters twice as large."""
+    """Pictures, to be looked at: what is typed, with the keyboard; the row of a music app under «Da ascoltare», with the button
+    that plays at once; what it found under it, with its cover; its card on the page of the search. On a light, a dark and a white
+    ground, and there with letters twice as large; on the light one also the other things that the row may say (players_said)."""
     # As in the checks of "focus": of the keyboard the emulator of Android 17 would show only a bar.
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
     first, larger, missing = settings(), "settings put system font_scale {}", []
-    row, chip = send_to(WIND)
+    row, _ = send_to(WIND)
     try:
         for name, id, letters in PLAYERS_ON:
             if letters > 1:
@@ -12477,25 +12520,27 @@ def players_themes():
             begin_to_scroll(field)
             if not wait(row, within=12):
                 bring(row)
-            if not wait(row, chip, within=12):
-                missing.append(f"{name}: no row for the music app")
+            if not wait(row, ANSWERS_HERE, PLAY_NOW, within=12):
+                missing.append(f"{name}: no row for the music app, or not all of it")
                 continue
-            # With letters twice as large the row is the last one there is room for, and its name may be under the edge.
-            bring(chip)
+            # With letters twice as large the row may be the last one there is room for, and what it says under the edge.
+            bring(ANSWERS_HERE)
             picture(f"players-themes-{name}-row")
             before = friend_heard()
             ask_friend(WIND)
-            # What it found comes under the row: there, out of sight until the list is moved.
+            # What it found comes under the row: there, maybe out of sight until the list is moved.
             if not until(lambda: heard_since(before)["asked"], 15):
-                missing.append(f"{name}: a touch on the name of the music app did not ask it")
+                missing.append(f"{name}: a touch on the row of the music app did not ask it")
                 continue
             time.sleep(2)
             bring(SONGS[0])
-            if not wait(IN_PLAYER, SONGS[0], within=10):
-                missing.append(f"{name}: what the music app found is not under the row")
+            if not wait(row, SONGS[0], within=10):
+                missing.append(f"{name}: what the music app found is not under its row")
                 continue
             on_screen(lambda: covered(SONGS[0]), 8)
             picture(f"players-themes-{name}-found")
+            if name == "light":
+                missing += players_said()
             where_to_look()
             bring(PLAYERS_CARD)
             bring(PLAYER_DETAIL)
@@ -12505,9 +12550,38 @@ def players_themes():
         adb("shell", larger.format(1.0))
         time.sleep(3)
         start_with(first)
+        player_is("player")
         home()
     if missing:
         raise Wrong("; ".join(missing))
+
+
+def players_said():
+    """Pictures of the row of the friend on the theme there is: while it is asked, when it did not answer in time, when it found
+    nothing, and when it found more songs than a row has under it, before and after «Mostra altri», which shows all of them. With
+    what was not as it should be."""
+    missing, more = [], "Mostra altri"
+    for like, typed, then in (("player-silent", "tramontana", ASKING_SAID), ("player-none", "bonaccia", NONE_SAID), ("player-many", WIND, more)):
+        player_is(like)
+        row, _ = send_to(typed)
+        look_for(typed, row, ANSWERS_HERE)
+        ask_friend(typed, then, within=10)
+        picture(f"players-said-{like}")
+        if like == "player-silent":
+            if not wait(LATE_SAID, within=40):
+                missing.append(f"{like}: its row does not say that it did not answer in time")
+            picture(f"players-said-{like}-late")
+        elif like == "player-many":
+            if not under_row(typed, *SONGS) or find(MORE_SONGS[0]):
+                missing.append(f"{like}: under its row there are not the first three songs alone")
+            time.sleep(1)
+            go(on(more), *MORE_SONGS, fault=Wrong, within=10)
+            bring(MORE_SONGS[1])
+            if not under_row(typed, *SONGS, *MORE_SONGS) or find(more):
+                missing.append(f"{like}: «{more}» did not show all the songs under the row")
+            picture(f"players-said-{like}-all")
+    player_is("player")
+    return missing
 
 
 # What the apps ask to have on the Home, which Android calls pinned shortcuts. In the emulator the address book asks: the
@@ -18520,18 +18594,19 @@ STEPS = [
     group("players", OPENED, A_PLAYER),
     ("player-offer", "while none is on, the results offer the music apps last, where the places before leave room; a touch opens the page with them in sight, and the app is not turned on, asked, or even connected to; the X has them offered no more", player_offer),
     ("player-off", "a music app that lets itself be searched is on the page of the search, off, and what it would receive is said once, and with its switch to who has the screen read; Bluetooth, which can't be opened, is not there; while it is off nothing of it is under the results, and myGlass does not even connect to it", player_off),
-    ("player-ask", "turned on there with a finger, its name is in the one row that sends the words, and it is asked nothing until that is touched; a touch asks it once, and its songs come under all the rest with its own cover, moving nothing; again, and in the same place; a letter more, and they go", player_ask),
+    ("player-ask", "turned on there with a finger, it has a row of its own under «Da ascoltare», and it is asked nothing until that is touched; a touch asks it once, and its songs come under the row with its own cover, and the row and what is over it do not move; again, and in the same place; a letter more, and they go", player_ask),
     ("player-play", "a touch on a song has the app play it, from the APK of the release, and myGlass stays in front; one that does not play in eight seconds opens the app while its row is in sight, and with the search closed nothing opens", player_play),
+    ("player-now", "at the end of the row of an app that plays at once what it finds, a round button with room for a finger, heard by itself; a touch opens the app told to play the words at once, of any kind, and asks it nothing else", player_now),
     ("player-copy", "a copy made with a music app on is put back: the app is off, the page says that it was on, and it is asked nothing until somebody turns it on there", player_copy),
     # The last one: it is about all that was typed and found before it.
     ("players-quiet", "nothing that was typed for the music apps, nor what they found, is in what myGlass wrote in the log, nor in its files", players_quiet),
     # Apart, as with the others it would take longer than a group is meant to.
     group("players-bad", OPENED, A_PLAYER_ON),
-    ("player-bad", "a music app that answers with what nobody knows or lets nobody in is said not to let itself be searched, there and on the page, and its own search opens with the words; one that never answers is said not to have answered in time, for those words, and its name stays for a second touch, which asks it again; one that dies while its cover is read, or has one far too large, has its songs without it; myGlass is there all the time", player_bad),
-    ("player-stays", "a music app without a search of its own that says no keeps its name in the row where it was, paler, until other words, and a touch there asks it nothing; with one letter more the row goes, as it was the only one", player_stays),
+    ("player-bad", "a music app that answers with what nobody knows or lets nobody in then opens its own search with the words from its row, which says so, and the page too; one that never answers is said to be asked, then not to have answered in time, for those words, and its row stays for a second touch, which asks it again; one that dies while its cover is read, or has one far too large, has its songs without it; myGlass is there all the time", player_bad),
+    ("player-stays", "a music app without a search of its own that says no keeps its row where it was, paler, saying that it can't be searched, until other words, and a touch there asks it nothing; with one letter more it has no row", player_stays),
     ("players-bad-quiet", "nor is anything of that in the log, nor in the files", players_quiet),
     group("players-seen", OPENED, A_PLAYER_ON),
-    ("players-themes", "pictures of the row that sends the words to a music app, of what it found and of its card on the page, light, dark, on white panels and with letters twice as large", players_themes),
+    ("players-themes", "pictures of the row of a music app with its button that plays at once, of what it found under it and of its card on the page, light, dark, on white panels and with letters twice as large; on the light one also of the row while the app is asked, when it did not answer in time, when it found nothing, and with more songs than three, before and after Mostra altri", players_themes),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
