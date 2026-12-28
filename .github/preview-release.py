@@ -5760,10 +5760,17 @@ CLEAR, OPTIONS = "Cancella", "Impostazioni della ricerca"
 
 def type_in(text):
     """A letter for each command: all those of one command have the time of the first, and as the emulator takes some
-    two seconds for each, Android throws away the last ones, which are more than ten seconds old."""
+    two seconds for each, Android throws away the last ones, which are more than ten seconds old. Long words go in pieces
+    of LETTERS, each in a call of its own: one call for thirty letters lasts longer than a minute, and adb is waited for
+    no longer than that."""
     global seen
     seen = None
-    adb("shell", "; ".join(f"input text {shlex.quote(letter.replace(' ', '%s'))}" for letter in text))
+    for at in range(0, len(text), LETTERS):
+        adb("shell", "; ".join(f"input text {shlex.quote(letter.replace(' ', '%s'))}" for letter in text[at:at + LETTERS]))
+
+
+# How many letters go in one call of adb: at two seconds each, well within its minute.
+LETTERS = 15
 
 
 def writing():
