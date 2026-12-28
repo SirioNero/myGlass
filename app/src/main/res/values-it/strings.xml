@@ -471,6 +471,8 @@
     <string name="search_player_answers">Risponde qui</string>
     <string name="search_player_opens">Si apre sui suoi risultati</string>
     <string name="search_player_answers_car">Risponde qui, con %1$s</string>
+    <string name="search_player_answers_car_on_plays">Risponde con %1$s; accesa, ascolti anche subito</string>
+    <string name="search_player_answers_car_plays">Risponde con %1$s, e ascolti subito</string>
     <string name="search_car_detail">Quando tocchi la riga di uno dei suoi servizi, %1$s riceve le parole che hai scritto, e le cerca nella pagina web di quel servizio.</string>
     <string name="search_notes">Scrivi le note in</string>
     <string name="search_notes_nowhere">Nessun posto</string>

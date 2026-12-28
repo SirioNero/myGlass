@@ -49,6 +49,7 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.events.NoCalendar
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.Can
+import io.github.sirionero.myglass.search.CarLine
 import io.github.sirionero.myglass.search.EngineTrouble
 import io.github.sirionero.myglass.search.Family
 import io.github.sirionero.myglass.search.FamilyRow
@@ -69,6 +70,7 @@ import io.github.sirionero.myglass.search.Search
 import io.github.sirionero.myglass.search.SearchEngine
 import io.github.sirionero.myglass.search.Sources
 import io.github.sirionero.myglass.search.carAnswers
+import io.github.sirionero.myglass.search.carLine
 import io.github.sirionero.myglass.search.choosable
 import io.github.sirionero.myglass.search.copiedNotes
 import io.github.sirionero.myglass.search.copiedTo
@@ -292,7 +294,11 @@ private fun PlayersBlock(search: Search, sight: Boolean) {
                 val own = if (line == PlayerLine.Copied) {
                     stringResource(R.string.search_player_copied)
                 } else if (car != null && app.app in viaCar) {
-                    stringResource(R.string.search_player_answers_car, car.label)
+                    when (carLine(app.playsFrom != null, line == PlayerLine.On)) {
+                        CarLine.Answers -> stringResource(R.string.search_player_answers_car, car.label)
+                        CarLine.PlaysOnceOn -> stringResource(R.string.search_player_answers_car_on_plays, car.label)
+                        CarLine.Plays -> stringResource(R.string.search_player_answers_car_plays, car.label)
+                    }
                 } else {
                     when (app.manner(refused)) {
                         Manner.Answers -> stringResource(R.string.search_player_answers)

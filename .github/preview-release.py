@@ -13917,7 +13917,7 @@ WATCH, SHOW_MORE = "Da guardare", "Mostra altri"
 # What the search keeps of what myCar answers for: in no_backup, as no copy has it.
 CAR_FILE = f"/data/user/0/{APP}/no_backup/car.json"
 # On the page of the search: its switch, and what it says under it and under an app whose service answers.
-CAR_SHORT, CAR_ANSWERS_PAGE = "Brani e film dai tuoi servizi", "Risponde qui, con myCar"
+CAR_SHORT, CAR_ANSWERS_PAGE = "Brani e film dai tuoi servizi", "Risponde con myCar; accesa, ascolti anche subito"
 # What the switch says under that while it is off, as the card says it over its yes; and what who has the screen read hears of the
 # switch, on and off, with what myCar receives.
 CAR_RULES = "Gli accessi restano in myCar, che legge la pagina web di ogni servizio. Le loro regole, anche di Spotify, non lo permettono."
@@ -14188,7 +14188,7 @@ def car_back():
 
 def car_page():
     """The page of the search has myCar with the music and video apps, its switch on and what it brings under its name; under the
-    friend, «Risponde qui, con myCar». Turned off there, myCar is told so, and under what it brings the switch says what the card says
+    friend, which plays at once and is off for the search, «Risponde con myCar; accesa, ascolti anche subito». Turned off there, myCar is told so, and under what it brings the switch says what the card says
     over its yes, also to who has the screen read, with what myCar receives; and the next search has no row of its services. On
     again, they are back, and the switch says only what it brings."""
     home()
@@ -20992,7 +20992,7 @@ STEPS = [
     ("car-songs", "a touch on the row of a service asks myCar once: three songs and «Mostra altri» come under the row with the covers that myCar gives, nothing over them moves, and «Tutti i risultati» is last; a cover not at its door is not asked for", car_songs),
     ("car-open", "a touch on a song opens its address in the app of its service, by name, where that is on the phone, else as the phone opens it; so do «Tutti i risultati» and the row of Deezer, which opens its page at once; the words are among the recent searches", car_open),
     ("car-back", "a search closed after a service found its songs comes back with them under the row, and myCar is not asked again", car_back),
-    ("car-page", "the page of the search has the switch of myCar first among the music and video apps, on, with what it brings, and «Risponde qui, con myCar» under the friend; off, myCar is told so, the switch says under what it brings what the card says over its yes, also aloud, and the next search has no row of its services; on, they are back, and it says that no more", car_page),
+    ("car-page", "the page of the search has the switch of myCar first among the music and video apps, on, with what it brings, and «Risponde con myCar; accesa, ascolti anche subito» under the friend, off for the search; off, myCar is told so, the switch says under what it brings what the card says over its yes, also aloud, and the next search has no row of its services; on, they are back, and it says that no more", car_page),
     ("car-page-seen", "pictures of the page with the switch of myCar on and off, light over a dark photo and so with letters twice as large", car_page_seen),
     # The last one: it is about all that was typed and found before it.
     ("car-quiet", "nothing that was typed for myCar, nor what it found, is in what myGlass wrote in the log, nor in its files, but the words among the recent searches; of myCar only its services are kept, in no_backup", car_quiet),

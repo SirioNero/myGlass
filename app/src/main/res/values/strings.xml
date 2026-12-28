@@ -468,6 +468,8 @@
     <string name="search_player_answers">Answers here</string>
     <string name="search_player_opens">Opens on its own results</string>
     <string name="search_player_answers_car">Answers here, through %1$s</string>
+    <string name="search_player_answers_car_on_plays">Answers through %1$s; on, you can also play at once</string>
+    <string name="search_player_answers_car_plays">Answers through %1$s, and you can play at once</string>
     <string name="search_car_detail">When you tap a row of one of its services, %1$s receives the words you typed, and looks for them on that service’s web page.</string>
     <string name="search_notes">Write notes in</string>
     <string name="search_notes_nowhere">Nowhere</string>

@@ -398,7 +398,7 @@
     tre canzoni con le copertine della porta e «Mostra altri», niente si sposta, «Tutti i risultati» per ultimo; foto
     `car-songs-found`, `car-songs-all`), `car-open` (una canzone di Spotify si apre nell'amica per nome, una di SoundCloud,
     «Tutti i risultati» e Deezer come il browser; le parole tra le ultime ricerche), `car-back` (la ricerca tenuta torna con
-    le canzoni, senza chiedere), `car-page` (l'interruttore di myCar sopra Friend, «Risponde qui, con myCar»; spento non ci sono
+    le canzoni, senza chiedere), `car-page` (l'interruttore di myCar sopra Friend, che suona subito ed è spenta per la ricerca: «Risponde con myCar; accesa, ascolti anche subito»; spento non ci sono
     righe, e sotto «Brani e film dai tuoi servizi», dove comincia, c'è la frase della scheda, `CAR_RULES`, che chi si fa leggere lo
     schermo sente con quello che myCar riceve; riacceso le righe tornano e la frase no; foto `car-page-switch`, `car-page-off`),
     `car-page-seen` (foto `car-page-<look>-on` e `-off` sotto Chiaro sopra la foto scura e coi caratteri al 200%), `car-quiet`

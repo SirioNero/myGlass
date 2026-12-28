@@ -438,7 +438,10 @@
     nessuna riga cambia sotto il dito. La prima lettera chiede `hello` solo se myCar era pronta e l'ha detto più di 10 minuti
     fa, o mai in questa vita del processo (`helloDue`). Senza porta non c'è niente e non si chiede niente. La pagina ha
     l'interruttore di myCar in cima a "Dentro le app di musica e video" («Brani e film dai tuoi servizi»), che dice e cambia quello
-    che dice la porta (`allow`), e sotto un'app a cui risponde un servizio «Risponde qui, con myCar» (`carAnswers`). È un sì come
+    che dice la porta (`allow`), e sotto un'app a cui risponde un servizio «Risponde qui, con myCar» (`carAnswers`); per una che
+    suona subito quello che trova (`playsFrom`), che il tasto per suonare subito sulla riga del servizio lo ha solo accesa per la
+    ricerca (`carRows`), spenta «Risponde con myCar; accesa, ascolti anche subito», accesa «Risponde con myCar, e ascolti subito»
+    (`carLine`, con `CarSongsTest`). È un sì come
     quello della scheda, e finché è spento dice sotto, in un paragrafo suo, quello che la scheda dice sopra il suo tasto
     (`found_private_car`; `more` di `SwitchLine`, lo stesso carattere e lo stesso inchiostro): chi lo accende da lì lo legge prima, e
     chi si fa leggere lo schermo lo sente con quello che myCar riceve. Acceso non c'è più, come la riga in cima della famiglia, che
