@@ -1,0 +1,244 @@
+name: Try music
+
+# Only to try, on the branches ci/try-music…, which no Build follows: the search of myGlass in Xonos, as the user does it
+# (.github/try_music.py), with the myGlass that is published and a Xonos, and a Music Assistant on this machine with songs made
+# up here (.github/music_server.py). Each job of the matrix is one emulator; the results of all of them go to
+# ci/preview-<branch>, a folder for each job: music.txt says what was seen and when, music-log.txt what Xonos and Android
+# wrote, the pictures are beside them.
+#
+# What is tried is in the matrix of `emulator`, and which Xonos in `xonos`: the published one (its Release), or one built
+# here from a branch of its repository (`ref`), signed with a key that goes with the machine. A push of this branch runs it.
+on:
+  push:
+    branches: ["ci/try-music", "ci/try-music-*"]
+
+permissions: {}
+
+concurrency:
+  group: try-music-${{ github.ref_name }}
+  cancel-in-progress: true
+
+env:
+  # The Xonos that the user has, and that of the branch with the fix, built here.
+  XONOS_RELEASE: v0.1.59
+  XONOS_REF: ""
+
+jobs:
+  apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # The myGlass that the phones have: the newest Release with the APK, as the Preview finds it, kept in the cache under
+      # the same key, so that GitHub does not count one more download.
+      - name: The myGlass that is published
+        id: newest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/published"
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          jq -er '[.[] | select(.draft | not) | {tag: .tag_name, at: .published_at} + (.assets[] | select(.name == "myGlass.apk") | {id, digest})]
+            | max_by(.at) | "id=\(.id)\ntag=\(.tag)\ndigest=\(.digest // "")"' "$RUNNER_TEMP/releases.json" | tee -a "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/published/myGlass.apk
+          key: published-${{ steps.newest.outputs.id }}
+
+      - name: Its APK, as it is, with its own signature
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ steps.newest.outputs.id }}
+          TAG: ${{ steps.newest.outputs.tag }}
+          DIGEST: ${{ steps.newest.outputs.digest }}
+        run: |
+          cd "$RUNNER_TEMP/published"
+          if [ ! -f myGlass.apk ]; then
+            gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$ID" > myGlass.apk
+            echo "myGlass.apk of $TAG was downloaded"
+          fi
+          [ -z "$DIGEST" ] || echo "${DIGEST#sha256:}  myGlass.apk" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/apks"
+          cp myGlass.apk "$RUNNER_TEMP/apks/myGlass.apk"
+          echo "$TAG" > "$RUNNER_TEMP/apks/myGlass.txt"
+
+      # The Xonos that the user has: the APK of its Release, kept in the cache too.
+      - name: The Xonos that is published
+        id: xonos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY_OWNER/MusicAssistantServer-on_Android/releases/tags/$XONOS_RELEASE" > "$RUNNER_TEMP/xonos.json"
+          jq -er '.assets[] | select(.name == "Xonos.apk") | "id=\(.id)\ndigest=\(.digest // "")\nurl=\(.browser_download_url)"' "$RUNNER_TEMP/xonos.json" | tee -a "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/xonos/Xonos.apk
+          key: xonos-published-${{ steps.xonos.outputs.id }}
+
+      - name: Its APK
+        env:
+          URL: ${{ steps.xonos.outputs.url }}
+          DIGEST: ${{ steps.xonos.outputs.digest }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/xonos"
+          cd "$RUNNER_TEMP/xonos"
+          [ -f Xonos.apk ] || curl -fsSL -o Xonos.apk "$URL"
+          [ -z "$DIGEST" ] || echo "${DIGEST#sha256:}  Xonos.apk" | sha256sum --check
+          cp Xonos.apk "$RUNNER_TEMP/apks/xonos-published.apk"
+
+      # A Xonos built from a branch of its repository, as its own workflow builds the release, and signed with a key made here.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        if: env.XONOS_REF != ''
+        with:
+          repository: ${{ github.repository_owner }}/MusicAssistantServer-on_Android
+          ref: ${{ env.XONOS_REF }}
+          path: xonos-src
+          persist-credentials: false
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        if: env.XONOS_REF != ''
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        if: env.XONOS_REF != ''
+        with:
+          gradle-version: "8.14.3"
+
+      - name: Xonos from its branch
+        if: env.XONOS_REF != ''
+        working-directory: xonos-src
+        run: |
+          set -o pipefail
+          git log -1 --format='%h %s' | tee "$RUNNER_TEMP/apks/xonos-branch.txt"
+          gradle :app:assembleRelease --no-daemon --stacktrace 2>&1 | tail -n 40
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -name '[0-9]*' ! -name '*-*' | sort -V | tail -n 1)
+          keytool -genkeypair -keystore "$RUNNER_TEMP/throwaway.p12" -storetype PKCS12 -storepass throwaway \
+            -alias throwaway -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Throwaway"
+          "$tools/zipalign" -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/throwaway.p12" --ks-pass pass:throwaway --out "$RUNNER_TEMP/apks/xonos-branch.apk" "$RUNNER_TEMP/aligned.apk"
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: apks
+          path: ${{ runner.temp }}/apks
+          retention-days: 1
+
+  emulator:
+    name: ${{ matrix.xonos }} on ${{ matrix.api }}
+    needs: apks
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ["35", "37.0"]
+        xonos: ["published"]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: apks
+          path: ${{ runner.temp }}/apks
+
+      - name: Music Assistant on this machine, with its songs
+        run: |
+          python3 -m pip install -q --user --break-system-packages websockets 2> /dev/null || python3 -m pip install -q --user websockets
+          mkdir -p "$RUNNER_TEMP/ma"
+          python3 .github/music_server.py songs "$RUNNER_TEMP/ma"
+          python3 .github/music_server.py start "$RUNNER_TEMP/ma"
+          python3 .github/music_server.py ready "$RUNNER_TEMP/ma"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: The search of myGlass in Xonos
+        id: emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        timeout-minutes: 60
+        continue-on-error: true
+        env:
+          MYGLASS: ${{ runner.temp }}/apks/myGlass.apk
+          XONOS: ${{ runner.temp }}/apks/xonos-${{ matrix.xonos }}.apk
+          EMULATOR_NAMES: qemu-system|crashpad_handl|netsimd
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: default
+          profile: pixel_7
+          cores: 4
+          ram-size: 6144M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            python3 -u .github/try_music.py docker; echo $? > "$RUNNER_TEMP/script.status"
+            timeout 10 adb emu kill || true
+            n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done
+            pkill -e -KILL "$EMULATOR_NAMES" || true
+            exit "$(cat "$RUNNER_TEMP/script.status")"
+
+      - name: In a folder of the name of the job
+        if: always()
+        env:
+          NAME: ${{ matrix.xonos }}-${{ matrix.api }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/up/$NAME" previews
+          cp "$RUNNER_TEMP/ma/server.txt" previews/ || true
+          docker logs ma > previews/musicassistant.log 2>&1 || true
+          cp "$RUNNER_TEMP"/apks/*.txt previews/ || true
+          mv previews/* "$RUNNER_TEMP/up/$NAME/" || true
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: results-${{ matrix.xonos }}-${{ matrix.api }}
+          path: ${{ runner.temp }}/up
+          retention-days: 3
+
+  publish:
+    needs: [apks, emulator]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        continue-on-error: true
+        with:
+          pattern: results-*
+          path: ${{ runner.temp }}/results
+          merge-multiple: true
+
+      - name: Publish to ci/preview-<branch>
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP/results" 2> /dev/null || { echo "::warning::Nothing to publish"; exit 0; }
+          branch="ci/preview-${GITHUB_REF_NAME//[^A-Za-z0-9.-]/-}"
+          git init -q -b "$branch"
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Try music of ${GITHUB_SHA::7} ($GITHUB_REF_NAME)"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          echo "Published to $branch"
