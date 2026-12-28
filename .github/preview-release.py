@@ -14620,7 +14620,11 @@ def space_pin_letters():
     """The space asked for from its row at the end of the list from A to Z. On a phone without a lock Android opens it at once,
     and the list goes with it until its clock is in sight under its name (GoesOnWithSpace). With a PIN on the phone, once it is
     written the list is there as it was, from A to Z, and the space is open at its end, under its name, with its clock: who
-    waits for the lock is said where the space is asked for, whoever asks (Apps.openSpace). The keys that write the PIN give
+    waits for the lock is said where the space is asked for, whoever asks (Apps.openSpace). That is wanted only where Android
+    asks on a page of its own, which stops the Home: Android 15, the first time after the phone is turned on, and so here
+    it is turned on again first. Over the Home, as always after that and with Android 17, the Home only stands still, and the
+    list stayed even when nobody said who asked (27 December 2026): with Android 15 the other page is not seen, and with
+    Android 17 there is no other. The keys that write the PIN give
     the field a caret, as in space_pin: with Android 17 it blinked over the list, and uiautomator never found the screen at
     rest; with Android 15 the keyboard came with it, over the space (27 December 2026). The first letter that a finger touches
     at the edge of the list sends both away (Index, in AToZ.kt): here the one over the first letter, where the pane begins and
@@ -14666,7 +14670,10 @@ def space_pin_letters():
         with suppress(Wrong, Unseen):
             start_with(first)
         raise
+    sdk = int(adb("shell", "getprop", "ro.build.version.sdk").strip() or 0)
     with locked_by_pin(first):
+        if sdk < 36:
+            turned_on_again()
         page = asked_elsewhere(ask)
         # The caret may take a moment more than the space.
         time.sleep(4)
@@ -14692,12 +14699,18 @@ def space_pin_letters():
             clocks = [box for names, box in screen() if len(box) == 4 and any(name.startswith(CLOCK[0]) for name in names)]
             raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the clock of the space in sight under its name: "
                         f"the name at {find(SPACE_NAME)}, the clocks at {clocks}. On the screen: {words()}")
-    return f"Opened from the list from A to Z, the space came in sight under its name; asked by {page}, after the PIN the list was there from A to Z, with the space open in sight"
+    how = "which stopped the Home" if page == "ConfirmLockPassword" else "over the Home, which only stood still"
+    if sdk < 36 and page != "ConfirmLockPassword":
+        raise Unseen(f"with Android {sdk} just turned on again the PIN was asked by {page}, {how}: after it the list was there from A to Z, with the space open "
+                     "in sight, but the page that stops the Home, where the list stays only for who asked, did not come")
+    return f"Opened from the list from A to Z, the space came in sight under its name; asked by {page}, {how}, after the PIN the list was there from A to Z, with the space open in sight"
 
 
 def space_pin_search():
     """On a phone with a lock, the space asked for from the row that its name finds in the search: once the PIN is written the
-    search is there with its words, which find the apps of the space in place of that row."""
+    search is there with its words, which find the apps of the space in place of that row. Android asks over the Home here,
+    which only stands still, and the search stayed even when nobody said who asked: where Android stops the Home, it stays
+    for who asked, as from the list from A to Z, which goes the same way (Apps.openSpace) and is seen so by space_pin_letters."""
     first = settings()
     start_with({**first, "collections": True})
 
@@ -14712,7 +14725,8 @@ def space_pin_search():
         if not shown:
             unread(f"after the PIN, asked by {page} from the search")
             raise Wrong(f"after the PIN, asked by {page} from the search, the search is not there with its words and the clock of the space. On the screen: {words()}")
-    return f"Asked by {page} from the search: after the PIN the search is there, with the clock of the space"
+    how = "which stopped the Home" if page == "ConfirmLockPassword" else "over the Home, which only stood still"
+    return f"Asked by {page} from the search, {how}: after the PIN the search is there, with the clock of the space"
 
 
 def space_kept():
