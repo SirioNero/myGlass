@@ -59,6 +59,28 @@ internal fun carAnswers(kept: CarKept): Set<String> = kept.services.filter { it.
 internal fun helloDue(listed: Boolean, heard: Long?, now: Long): Boolean = listed && (heard == null || now - heard >= CAR_FRESH || now < heard)
 
 /**
+ * How long after the door first had no icon of a service it is still asked for it: myCar begins to fetch one the first time it is
+ * asked, and the rows ask again after 3 and then 10 seconds (ICON_AGAIN in PlayerBlock), each ask waiting up to 8 seconds for the door.
+ */
+internal const val ICON_TRIES = 30_000L
+
+/**
+ * How long, after those tries, an icon that never came is not asked again: each ask wakes myCar, which goes to the site of that
+ * service for it, and at each search, with nobody touching anything, the site would see the moment.
+ */
+internal const val ICON_REST = 60 * 60_000L
+
+/**
+ * Whether the icon of a service is asked of the door [now]: where it has had none yet ([missed] null), in the tries that follow the
+ * first time it had none ([ICON_TRIES]), and after that only once [ICON_REST] has gone by, or where the clock went back, as the one
+ * that runs since the phone is on does when the phone restarts.
+ */
+internal fun iconDue(missed: Long?, now: Long): Boolean = missed == null || now < missed || now - missed < ICON_TRIES || now - missed >= ICON_REST
+
+/** The first time that the door had no icon of a service in these tries, once it has none again [now]: [missed] while they last. */
+internal fun iconMissed(missed: Long?, now: Long): Long = if (missed != null && now >= missed && now - missed < ICON_TRIES) missed else now
+
+/**
  * What myCar is for the search that is open: the [services] that it answers for, who it is by its certificate ([signed]), and the
  * name that Android gives it ([label]). Taken when a search opens: in one that is open no row changes what it does under a finger.
  */

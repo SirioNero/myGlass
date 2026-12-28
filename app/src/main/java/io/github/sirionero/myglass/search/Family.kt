@@ -179,6 +179,7 @@ internal class Family private constructor(private val context: Context) {
     fun allow(on: Boolean) {
         scope.launch {
             door?.allow(on)
+            if (on) iconsAgain()
             look()
         }
     }
@@ -218,6 +219,7 @@ internal class Family private constructor(private val context: Context) {
             for (turn in turns(about)) when (turn) {
                 Turn.Car -> scope.launch {
                     seen.value.car?.door?.allow(true)
+                    iconsAgain()
                     look()
                 }
                 // As its switch in the page, once the search knows its app as the page does.
@@ -234,17 +236,43 @@ internal class Family private constructor(private val context: Context) {
 
     /**
      * The icon of a [service] of myCar, [side] pixels large; null for none. Away from the screen, and once: the rows of the search
-     * ask it at each search. One that myCar has not yet is asked again the next time, as it fetches it meanwhile.
+     * ask it at each search. One that myCar has not yet is asked again in the tries that follow, as it fetches it meanwhile, and then
+     * not for an hour ([iconDue]): each ask sends myCar to the site of the service.
      */
     suspend fun icon(service: CarService, side: Int): Bitmap? {
         val door = seen.value.car?.door ?: return null
         val key = "${door.authority} ${service.id} $side"
         synchronized(icons) { icons[key] }?.let { return it }
-        return door.icon(service, side)?.also { drawn -> synchronized(icons) { if (icons.size >= ICONS) icons.clear(); icons[key] = drawn } }
+        val missing = "${door.authority} ${service.id}"
+        val round = synchronized(missed) {
+            if (!iconDue(missed[missing], SystemClock.elapsedRealtime())) return null
+            cleared
+        }
+        val drawn = door.icon(service, side)
+        synchronized(missed) {
+            if (drawn != null) missed.remove(missing)
+            // What the door said before a yes, or before the switch came on again, says nothing of what myCar fetches now.
+            if (drawn == null && round == cleared) missed[missing] = iconMissed(missed[missing], SystemClock.elapsedRealtime())
+        }
+        return drawn?.also { synchronized(icons) { if (icons.size >= ICONS) icons.clear(); icons[key] = it } }
     }
 
     /** The icons of the services, as they were drawn: a few, of a few kilobytes each. */
     private val icons = HashMap<String, Bitmap>()
+
+    /** When the door first had no icon of a service, by service and not by size, on the clock of [heard]: in memory only. */
+    private val missed = HashMap<String, Long>()
+
+    /** How many times [missed] was forgotten: an icon asked before that marks nothing. */
+    private var cleared = 0
+
+    /** myCar has just said yes to myGlass: it begins to fetch the icons of its services now, and the rows ask for them again. */
+    private fun iconsAgain() {
+        synchronized(missed) {
+            missed.clear()
+            cleared++
+        }
+    }
 
     /**
      * In the debug only, for the Preview: the family as if those [named] were there ("car", "house", "music"), myCar with three

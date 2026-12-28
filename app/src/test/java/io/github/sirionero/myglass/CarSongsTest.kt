@@ -13,6 +13,8 @@ import io.github.sirionero.myglass.search.CarSays
 import io.github.sirionero.myglass.search.CarService
 import io.github.sirionero.myglass.search.CarState
 import io.github.sirionero.myglass.search.CarTrouble
+import io.github.sirionero.myglass.search.ICON_REST
+import io.github.sirionero.myglass.search.ICON_TRIES
 import io.github.sirionero.myglass.search.Found
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.Heard
@@ -40,6 +42,8 @@ import io.github.sirionero.myglass.search.doorPage
 import io.github.sirionero.myglass.search.few
 import io.github.sirionero.myglass.search.hellosAgain
 import io.github.sirionero.myglass.search.helloDue
+import io.github.sirionero.myglass.search.iconDue
+import io.github.sirionero.myglass.search.iconMissed
 import io.github.sirionero.myglass.search.inRow
 import io.github.sirionero.myglass.search.insideRows
 import io.github.sirionero.myglass.search.keptOf
@@ -209,6 +213,32 @@ class CarSongsTest {
         assertTrue(helloDue(listed = true, heard = at, now = at + CAR_FRESH))
         assertFalse(helloDue(listed = false, heard = at, now = at + CAR_FRESH * 3))
         assertEquals(10 * 60_000L, CAR_FRESH)
+    }
+
+    @Test
+    fun `an icon that never comes is asked in the tries of now, and then not for an hour`() {
+        val at = 5_000_000L
+        // Never asked: it is.
+        assertTrue(iconDue(missed = null, now = at))
+        assertEquals(at, iconMissed(missed = null, now = at))
+        // The tries of the rows: after 3 and then 10 seconds, each ask waiting up to 8 seconds for the door. They keep the first time.
+        for (then in listOf(at, at + 3_000, at + 3_000 + 8_000 + 10_000, at + ICON_TRIES - 1)) {
+            assertTrue(iconDue(missed = at, now = then))
+            assertEquals(at, iconMissed(missed = at, now = then))
+        }
+        // After them: not at the next search, nor ten minutes later, nor a moment before the hour.
+        for (then in listOf(at + ICON_TRIES, at + 60_000, at + 10 * 60_000, at + ICON_REST - 1)) assertFalse(iconDue(missed = at, now = then))
+        // After an hour it is asked again, and an empty answer then begins other tries, and another hour.
+        assertTrue(iconDue(missed = at, now = at + ICON_REST))
+        val again = iconMissed(missed = at, now = at + ICON_REST)
+        assertEquals(at + ICON_REST, again)
+        assertTrue(iconDue(missed = again, now = again + 3_000))
+        assertFalse(iconDue(missed = again, now = again + ICON_TRIES))
+        // The phone restarted: the clock that runs since it is on went back, and the icon is asked, with tries of its own.
+        assertTrue(iconDue(missed = at, now = 60_000))
+        assertEquals(60_000L, iconMissed(missed = at, now = 60_000))
+        assertEquals(30_000L, ICON_TRIES)
+        assertEquals(60 * 60_000L, ICON_REST)
     }
 
     @Test
