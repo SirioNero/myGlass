@@ -711,6 +711,30 @@
     Android scrive di aver aperto la pagina di un impegno nuovo una volta sola, `START u0 {act=android.intent.action.INSERT …}`;
     accanto all'esito quanti ms dopo il primo è venuto il secondo, e se due pagine sono venute da due tocchi lontani più di
     quelli di una persona è `not seen`).
+  - `head`, la testa della voce (`ricerca-scrivere.md`): l'amica è un orologio che non chiede permessi (`.Clock`, spenta finché
+    `CLOCK_FRIEND` non la accende con `pm enable`), accanto a quello dell'emulatore, che vuole `SET_ALARM`; l'orologio è quello di
+    Roma. Dice sullo schermo e nel log quello che le arriva: quanto, o l'ora e i minuti, e i nomi di tutto. Niente accenti né
+    apostrofi in quello che si scrive (`input text`). `head-timer` («timer di 10 minuti»: la scheda «Nuovo timer» sotto il suo
+    titolo e sopra il web, letta in una frase, «Nuovo timer: 10 minuti. Lo avvia Friend»; Vai non apre niente e abbassa la
+    tastiera; un tocco dà all'amica 600 secondi, `SKIP_UI` falso, e nient'altro), `head-alarm` («sveglia alle 7» e «svegliami
+    alle 6:45»: «Nuova sveglia: oggi | domani, alle 07:00. La mette Friend», nessun «Nuovo impegno»; all'amica l'ora e i minuti e
+    nient'altro), `head-nothing` («timer alle 15» e una sveglia di tre giorni dopo non hanno la scheda; «sveglia Ottavio alle 7» è
+    un impegno nuovo, «Sveglia Ottavio»), `head-asks` (`.ClockAsks`, che vuole `SET_ALARM`, da sola: la scheda dice «Si apre
+    Friend: lì lo avvii tu», e il tocco la apre come l'elenco delle app, `MAIN` e `LAUNCHER`, senza niente; poi l'orologio
+    dell'emulatore da solo, «Si apre Orologio», che si apre), `head-quiet` (niente di quello che si è scritto nel log di myGlass,
+    e delle parole di timer e sveglie niente nei suoi file).
+  - `head-house`, con la casa dell'amica accesa (`A_HOUSE`) e l'amica orologio: `head-lamp` («accendi la luce veranda»: la luce,
+    spenta, sopra il web, col tasto «Accendi» nell'accento, foto `head-house-accent`; un tocco la accende e l'accento se ne va,
+    un altro la rispegne; «spegni la lampada isola» ha «Spegni», e Vai non comanda niente: l'amica non riceve azioni),
+    `head-where` («dove si trova ginevra» trova Ginevra, «Palestra · da 2 ore», sopra il web; «where is ottavio» Ottavio, in
+    casa), `head-waits` (myGlass ripartita, la casa fuori memoria: «accendi la luce veranda» toccata tra le ultime ricerche, che
+    scrive le parole tutte insieme, aspetta la casa, e la luce arriva sopra il web), `head-off` («Timer e sveglie» nella pagina
+    della ricerca dice «Come “timer di 10 minuti”: lo avvia Friend, solo se tocchi la riga»; spento non c'è la scheda, riacceso
+    sì; senza orologi, né la scheda né la riga), `head-house-quiet` (come `head-quiet`).
+  - `head-seen` e `head-seen-more`: `head-themes` e `head-themes-more` (foto `head-themes-<tema>-<cosa>`: `timer` «timer 1 ora e
+    30», con la tastiera sotto Chiaro, `alarm` «sveglia alle 6:45», `asks` la scheda di un orologio che si apre e basta, `house`
+    la luce con «Accendi» nell'accento, `where` Ginevra; sotto Chiaro tutte, sopra una foto scura timer e casa; sotto Scuro
+    sveglia e casa, coi caratteri al 200% timer, sveglia e casa).
   - `together`, tutto insieme nella ricerca: l'amica è una casa che scrive nell'elenco Note e un'app di musica, lo straniero
     (`stranger`, che la build fa anche per questi gruppi) un'altra app di musica che trova cinque canzoni, tutte e due accese per
     la via corta; il calendario ha il dentista di domani e quattro passati (`PAST_EVENTS`); le quattro app della Home sono le più
