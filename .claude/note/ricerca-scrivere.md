@@ -55,6 +55,9 @@
   solo se la prima parola del titolo, tolti gli articoli, è sempre un impegno (`ALWAYS`: dentista, medico, visita, esame,
   riunione, cena, pranzo, compleanno, palestra, chiamata…, e le inglesi), e nessuna è una cosa che si cerca (meteo, orari,
   treni, cinema, farmacia); con quanto spesso da solo (`Often`) mai. «Appuntamento» non c'è: con lui Written cerca gli impegni.
+  Mai per una sveglia o un timer da mettere, come li dice una voce: «metti la sveglia alle sette», «svegliami alle 7», «imposta
+  un timer per le 8», «set an alarm for 7am», «wake me up at 7» (`ALARMS`, con prima solo gli articoli e chi li mette, `SETS`). Non
+  sono impegni, e le loro righe sono per dopo; «comprare una sveglia domani alle 15» è una cosa da fare, e ha la scheda.
 - Com'è (`PlanCard.kt`), sorella di quella di un impegno trovato (`EventCard.kt`), senza fondo: a sinistra l'icona dell'app che lo
   apre, 40 dp, o il segno `NewDay` dove sarà Android a chiedere quale; il titolo con la maiuscola, se la sua prima parola è
   tutta minuscola («iPhone da riparare» resta così, `heading`; al più due righe);

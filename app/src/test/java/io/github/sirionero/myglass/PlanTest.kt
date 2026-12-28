@@ -139,6 +139,21 @@ class PlanTest {
     }
 
     @Test
+    fun `an alarm or a timer to be set is no event, and has no card, and what is to be done with one is`() {
+        for (typed in listOf(
+            "metti la sveglia alle sette", "Metti la sveglia alle 7.", "svegliami alle 7", "imposta un timer per le 8", "sveglia domani alle 6",
+            "attiva un timer alle 15", "set an alarm for 7am", "alarm at 6:30", "wake me up at 7", "timer alle 15",
+        )) assertFalse(typed, written(typed)?.shown == true)
+        val day = LocalDate.of(2027, 1, 12)
+        for (title in listOf("metti la sveglia", "Sveglia", "svegliami", "imposta un timer", "set an alarm", "wake me up", "start a timer"))
+            assertFalse(title, Written(title, day, by = Clue.Hour, begin = LocalTime.of(7, 0)).shown)
+        for (typed in listOf("comprare una sveglia domani alle 15", "riparare il timer del forno domani alle 10", "dentista alle 7"))
+            assertTrue(typed, written(typed)?.shown == true)
+        for (title in listOf("comprare una sveglia", "riparare il timer", "wake for grandpa", "set up the meeting"))
+            assertTrue(title, Written(title, day, by = Clue.Hour, begin = LocalTime.of(15, 0)).shown)
+    }
+
+    @Test
     fun `the clue decides, and of a day alone the first word of the title`() {
         val day = LocalDate.of(2027, 1, 12)
         assertTrue(Written("meteo", day, by = Clue.Hour, begin = LocalTime.of(9, 0)).shown)
