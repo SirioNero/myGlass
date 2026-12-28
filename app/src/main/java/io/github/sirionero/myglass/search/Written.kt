@@ -239,11 +239,14 @@ private val SHORT_WEEKDAYS = mapOf(
     "giov" to DayOfWeek.THURSDAY, "merc" to DayOfWeek.WEDNESDAY,
 )
 
-/** Tomorrow, as it is written in a hurry: «dinner tmrw at 8». */
-private val TOMORROW = mapOf("tmrw" to 1, "tmr" to 1)
+/** Tomorrow, as it is written in a hurry: «dinner tmrw at 8», «dmn alle 15». */
+private val TOMORROW = mapOf("tmrw" to 1, "tmr" to 1, "dmn" to 1)
 
-/** Of the days cut short, those of Italian: one with a capital is a name, not at the start of what is typed («cena con Gio alle 20»). */
-private val ITALIAN_SHORT = setOf("lun", "mer", "merc", "gio", "giov", "ven", "sab", "dom")
+/**
+ * Of the days cut short, those that are names too: with a capital, not at the start of what is typed, a name («cena con Gio alle 20»,
+ * «dinner with Dom at 8»). «Lun», «Mer», «Ven», «Sab» are no names: with a capital they are days («dentista Lun alle 15»).
+ */
+private val NAMED_SHORT = setOf("gio", "dom")
 
 /** The days of the week in more than one, that say how one repeats: «tutte le domeniche», «on Mondays». */
 private val PLURAL_WEEKDAYS = mapOf(
@@ -266,6 +269,18 @@ private val THIS = setOf("questo", "questa", "this")
 /** What makes «il lunedì» one Monday: «il lunedì dopo», «il lunedì successivo». */
 private val ONE_DAY = setOf("dopo", "successivo", "seguente", "prima", "precedente", "prossimo", "prossima", "scorso", "scorsa")
 private val WEEK_WORDS = setOf("settimana", "week")
+
+/** The weeks, the months and the years that «prossimo» and «next» say the next one of. */
+private val PERIODS = mapOf(
+    "settimana" to Stretch.Week, "week" to Stretch.Week, "mese" to Stretch.Month, "month" to Stretch.Month, "anno" to Stretch.Year,
+    "year" to Stretch.Year,
+)
+
+/** What makes «la prossima settimana», «il prossimo anno» before it the name of something, and no time: «settimana bianca», «anno scolastico». */
+private val NAMED_PERIODS = setOf("bianca", "santa", "scolastico", "accademico")
+
+/** What says that something begins with the week, the month, the year after it: «dalla settimana prossima», «starting next month». */
+private val FROM_WORDS = setOf("da", "dal", "dall", "dalla", "from", "starting")
 
 /** What makes a day of the week a kind of day, and not one: «una domenica», «a Sunday». */
 private val INDEFINITE = setOf("un", "uno", "una", "a", "an", "some", "qualche", "any", "qualsiasi", "qualunque")
@@ -321,8 +336,8 @@ private val MORNING_WORDS = setOf("colazione", "breakfast")
 /** What says that the number after it is a price or a version, and no hour: «costa 12.50», «versione 2.15». */
 private val PRICED = setOf("costa", "costano", "costo", "prezzo", "price", "cost", "costs", "versione", "version", "ver", "release")
 
-/** What leaves early: of these, an hour from 4 to 7 with nothing else is of the morning («volo alle 6», «alarm at 5»). */
-private val EARLY_WORDS = setOf("volo", "treno", "partenza", "sveglia", "flight", "train", "alarm")
+/** What leaves early: of these, an hour from 4 to 7 with nothing else is of the morning («volo alle 6», «aereo alle 6», «alarm at 5»). */
+private val EARLY_WORDS = setOf("volo", "aereo", "treno", "partenza", "sveglia", "flight", "train", "alarm")
 
 /** The words of the search for the events: «impegni domani» looks for them, and writes none. */
 private val SEARCH_WORDS = setOf(
@@ -440,8 +455,12 @@ private sealed interface Day {
      */
     data class Weekday(val day: DayOfWeek, val after: Boolean = false, val next: Boolean = false) : Day
 
-    /** A [day] of a [month] of a [year], where they are said, and on a day of the week ([weekday]) where that is said too: «lunedì 12». */
-    data class OfMonth(val day: Int, val month: Int? = null, val year: Int? = null, val weekday: DayOfWeek? = null) : Day
+    /**
+     * A [day] of a [month] of a [year], where they are said, and on a day of the week ([weekday]) where that is said too: «lunedì 12».
+     * Of the month after this one where [ahead] is [Stretch.Month] («il 5 del mese prossimo»), of the year after this one where it is
+     * [Stretch.Year] («12 marzo dell'anno prossimo»).
+     */
+    data class OfMonth(val day: Int, val month: Int? = null, val year: Int? = null, val weekday: DayOfWeek? = null, val ahead: Stretch? = null) : Day
 }
 
 /**
@@ -461,6 +480,13 @@ private class Lasting(val minutes: Long = 0, val days: Int = 0) : Bit
 private class Later(val minutes: Long) : Bit
 private class Again(val repeat: Repeat) : Bit
 private class InPart(val part: Part) : Bit
+
+/**
+ * The week, the month or the year after this one ([stretch]), said apart from the day: «la settimana prossima», «il mese prossimo»,
+ * «next year»; [of] where a word joins it to the one before, as to say whose it is: «il menu della settimana prossima»; [from] where it
+ * says when something begins: «ogni lunedì dalla settimana prossima».
+ */
+private class Ahead(val stretch: Stretch, val of: Boolean, val from: Boolean) : Bit
 private object AllDay : Bit
 
 /** An hour written so that it can't be, «at 25:00»: what is written is not understood. */
@@ -488,6 +514,7 @@ private class Collected {
     var later: Long? = null
     var part: Part? = null
     var every: Repeat? = null
+    var ahead: Ahead? = null
     var allDay = false
     var strong = false
 
@@ -515,6 +542,7 @@ private class Collected {
             is Later -> if (later != null) clash = true else later = bit.minutes
             is Again -> if (every != null && every != bit.repeat) clash = true else every = bit.repeat
             is InPart -> partIs(bit.part)
+            is Ahead -> if (ahead == null) ahead = bit else if (ahead?.stretch != bit.stretch) clash = true
             AllDay -> allDay = true
             Wrong -> clash = true
         }
@@ -548,6 +576,9 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     /** The first piece after the last hour that was read: «3pm tue», «06:40 sat». */
     private var hourEnd = -1
 
+    /** The first piece after the last day that was read: «lunedì 9-11». */
+    private var dayEnd = -1
+
     /** The pieces of a name, of a name with dots, of a street: none of them is a day that was not read. */
     private val names = BooleanArray(t.size)
 
@@ -571,6 +602,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
             if (to > i && t[to - 1].kind == Shape.Word && word(to) == "s" && t[to].from == t[to - 1].to + 1) to++
             for (k in i until to) taken[k] = true
             if (hit.bits.any { it is AtTime || it is Hours }) hourEnd = to
+            if (hit.bits.any { it is OnDay }) dayEnd = to
             heard.add(hit)
             if (heard.clash) return null
             i = to
@@ -606,7 +638,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
 
     /** What the words from [i] say of when, if anything. */
     private fun at(i: Int): Match? =
-        again(i) ?: later(i) ?: lasting(i) ?: allDay(i) ?: days(i) ?: hours(i) ?: until(i) ?: time(i) ?: day(i) ?: part(i)
+        again(i) ?: later(i) ?: lasting(i) ?: allDay(i) ?: days(i) ?: hours(i) ?: until(i) ?: time(i) ?: day(i) ?: part(i) ?: ahead(i)
 
     /** A number that nothing glued before it makes something else: not «x4», «€15», «+39». */
     private fun freeBefore(i: Int): Boolean {
@@ -948,7 +980,11 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
                 if (end.h !in 1..12) return null
                 end = Hour(end.h % 12 + if (half.value) 12 else 0, end.m, sure = true, pm = half.value)
                 k = half.next
-            } else if (g.size == 2 && !cued) return null
+            } else if (g.size == 2 && !cued && (j != dayEnd || (g[1].toInt() < g[0].toInt() && !pair.first.sure))) {
+                // Two numbers and a dash are hours with a word, a half of the day, or right after a day: «riunione lunedì 9-11», «turno
+                // sabato 22-6»; not «partita domenica 3-1»
+                return null
+            }
             if (!freeAfter(k - 1)) return null
             return Match(k, Hours(pair.first, end))
         }
@@ -1257,7 +1293,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         if (next == null && !near) relative(j)?.let { return it }
         weekday(i, j, next)?.let { return it }
         if (next != null || near) return null
-        val d = dateAt(j, articled, between = false, led = led) ?: return null
+        val d = dateAt(j, articled, between = false, led = led)?.let(::nextYear) ?: return null
         val part = partAfterDay(d.next)
         return Match(part?.next ?: d.next, OnDay(d.day, part?.value))
     }
@@ -1305,7 +1341,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         var k = j + 1
         val dow = WEEKDAYS[word(j)] ?: SHORT_WEEKDAYS[word(j)]?.also { if (sign(k) == "." && joined(k)) k++ }?.takeIf {
             number(k) != null || monthAt(k) != null || wordIn(k, PARTS) || cue(k) != null || wordIn(j - 1, setOf("on", "di", "il")) || j == hourEnd
-        }?.takeIf { !(word(j) in ITALIAN_SHORT && t[j].cased && j > 0) } ?: return null
+        }?.takeIf { !(word(j) in NAMED_SHORT && t[j].cased && j > 0) } ?: return null
         if (j == i && wordIn(i - 1, INDEFINITE)) return null
         // «venerdì prossimo» is the first Friday after today; «next Friday», as English has it, that of next week
         var after = nextSaid != null && nextSaid != "next"
@@ -1325,14 +1361,23 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         if (!after && !nextWeek) {
             var at = if (sign(k) == ",") k + 1 else k
             if (isWord(at, "the")) at++
-            val date = dateAt(at, articled = true, between = false)
+            val date = dateAt(at, articled = true, between = false)?.let(::nextYear)
             if (date != null && date.day is Day.OfMonth) {
                 day = date.day.copy(weekday = dow)
                 k = date.next
             }
         }
         val part = partAfterDay(k)
+        // «lun mer ven», «Mon/Wed», «lun-ven», «lunedì mar»: more days than one, where only one is read, are not that one
+        if (listed(j - 1, -1) || listed(part?.next ?: k, 1)) return Match(part?.next ?: k, Wrong)
         return Match(part?.next ?: k, OnDay(day, part?.value))
+    }
+
+    /** Whether from [k], going by [step], a sign or a word that lists ([LISTED]) and another day of the week come, or the day alone. */
+    private fun listed(k: Int, step: Int): Boolean {
+        val at = if (sign(k) in LISTED || wordIn(k, LISTED)) k + step else k
+        val w = word(at) ?: return false
+        return w in WEEKDAYS || w in UNREAD_SHORT || (w in SHORT_WEEKDAYS && !(w in NAMED_SHORT && t[at].cased && at > 0))
     }
 
     /**
@@ -1341,7 +1386,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
      */
     private fun dateAt(j: Int, articled: Boolean, between: Boolean, led: Boolean = false): DayRead? {
         if (isWord(j, "primo") || isWord(j, "first")) {
-            ofTheMonth(j + 1)?.let { return DayRead(Day.OfMonth(1), it) }
+            ofTheMonth(j + 1)?.let { return DayRead(Day.OfMonth(1, ahead = it.value), it.next) }
             // «affitto il primo», «pay rent on the first», «il primo alle 10»: of the month, where nothing after it makes it the first of
             // something else («il primo piatto», «nel primo pomeriggio»)
             if (articled && (j + 1 == t.size || hourAt(j + 1) || sign(j + 1) in CLOSING)) {
@@ -1369,7 +1414,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
                 val year = yearAt(month.next)
                 return DayRead(Day.OfMonth(d, month.value, year?.value), year?.next ?: month.next)
             }
-            ofTheMonth(k)?.let { if (ordinal || articled || led) return DayRead(Day.OfMonth(d), it) }
+            ofTheMonth(k)?.let { if (ordinal || articled || led) return DayRead(Day.OfMonth(d, ahead = it.value), it.next) }
             // «5th Avenue», «1° piano»: a number that says which, not a day
             if (ordinal && !articled && !led && word(k) != null && !wordIn(k, AFTER_A_DAY) && !wordIn(k, PARTS)) return null
             if (ordinal || articled) return DayRead(Day.OfMonth(d), k)
@@ -1407,6 +1452,40 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         }
     }
 
+    // The week, the month, the year after this one, apart from the day: «la settimana prossima riunione venerdì», «next week dentist
+    // tuesday», «il mese prossimo», «next year». Not enough alone.
+    private fun ahead(i: Int): Match? =
+        aheadAt(i)?.let { Match(it.next, Ahead(it.value, of = wordIn(i, OF_WORDS), from = wordIn(i, FROM_WORDS)), strong = false) }
+
+    /**
+     * «la settimana prossima», «della prossima settimana», «il mese prossimo», «del prossimo mese», «dall'anno prossimo», «next week»,
+     * «of next month», «the following year», from [k]: where they are there, which of them, and the first word after them. Not «la
+     * prossima settimana bianca», «il prossimo anno scolastico», «la prossima settimana di ferie».
+     */
+    private fun aheadAt(k: Int): Read<Stretch>? {
+        var j = k
+        if (wordIn(j, OF_WORDS) || wordIn(j, FROM_WORDS)) j++
+        if (wordIn(j, ARTICLES) || isWord(j, "la")) j++
+        if (wordIn(j, NEXT) || isWord(j, "following")) {
+            val stretch = PERIODS[word(j + 1)] ?: return null
+            if (wordIn(j + 2, NAMED_PERIODS) || owned(j + 2)) return null
+            return Read(stretch, j + 2)
+        }
+        val stretch = PERIODS[word(j)] ?: return null
+        return if (wordIn(j + 1, NEXT) && !owned(j + 2)) Read(stretch, j + 2) else null
+    }
+
+    /** After a week, a month, a year, whether what follows says whose it is, and makes it a name: «la prossima settimana di ferie». */
+    private fun owned(j: Int): Boolean = wordIn(j, OF_WORDS) && !wordIn(j + 1, PARTS)
+
+    /** «12 marzo dell'anno prossimo», «June 12 next year»: a date with no year, of the next year where that is said right after it. */
+    private fun nextYear(read: DayRead): DayRead {
+        val day = read.day as? Day.OfMonth ?: return read
+        if (day.month == null || day.year != null || day.ahead != null || wordIn(read.next, FROM_WORDS)) return read
+        val year = aheadAt(read.next)?.takeIf { it.value == Stretch.Year } ?: return read
+        return DayRead(day.copy(ahead = Stretch.Year), year.next, read.bare)
+    }
+
     /** Where a day and its month in letters begin at [i], the first piece after them: «20 settembre», «1° maggio», «primo maggio». */
     private fun spelled(i: Int): Int? {
         if (number(i)?.value == null && !isWord(i, "primo")) return null
@@ -1418,8 +1497,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
 
     /**
      * Whether what is left looks like a day that was not read: a number from 1 to 31 alone or with a dot («dentista 9 alle 16:30»), a
-     * day cut short, a week, a weekend, or a day, a month, «oggi», «domani», «stasera» as they are or with a letter wrong («mertedi»,
-     * «febbriao», «tomorow»). Not in a name, nor in a street.
+     * day and its month with a dot or a dash («12-04»), a day cut short, a week, a weekend, or a day, a month, «oggi», «domani»,
+     * «stasera» as they are or with a letter wrong («mertedi», «febbriao», «tomorow»). Not in a name, nor in a street.
      */
     fun daylike(): Boolean {
         for (i in t.indices) {
@@ -1432,19 +1511,37 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     /** A number that can be a day of the month: not a count, a measure, a price, a name with its number («Apollo 13»), an ordinal that says which. */
     private fun dayNumber(i: Int): Boolean {
         val n = t[i]
-        val v = n.value ?: return false
+        val v = n.value ?: return dated(i)
         if (n.plain.length > 2 || v !in 1..31 || !freeBefore(i) || !freeAfter(i)) return false
         if (wordIn(i - 1, COUNTS) || (i - 1 > 0 && t[i - 1].cased)) return false
         // «5th Avenue», «1° piano»
         return !(joined(i + 1) && (wordIn(i + 1, ORDINALS) || sign(i + 1) in DEGREES) && word(i + 2) != null)
     }
 
+    /**
+     * A day and its month with a dot or a dash, in the order of the country, as [numeric] reads them beside an hour: «12-04», «12.04»,
+     * «3.5.», «il 16.3». Not «costa 12.04», «versione 2.10», nor «sala 3-4», «partita 3-1», «aggiornamento 5.1»: a month of one digit
+     * is one only with a dot after it or an article before it.
+     */
+    private fun dated(i: Int): Boolean {
+        val n = t[i]
+        val g = n.groups
+        if (g.size != 2 || (n.signs != "." && n.signs != "-") || g[0].length > 2 || g[1].length > 2) return false
+        val dot = n.signs == "." && sign(i + 1) == "." && joined(i + 1)
+        if (g[1].length < 2 && !dot && !wordIn(i - 1, ARTICLES)) return false
+        if (!freeBefore(i) || !freeAfter(i) || wordIn(i - 1, PRICED)) return false
+        val (d, m) = if (monthFirst) g[1].toInt() to g[0].toInt() else g[0].toInt() to g[1].toInt()
+        return valid(d, m)
+    }
+
     /** A word that is a day, a month, a week, or one of them with a letter wrong. */
     private fun dayWord(i: Int): Boolean {
         val w = t[i].plain
         if (w in WEEK_WORDS || w == "weekend") return true
-        // «sun», «sat» are words, and days only with a capital; an Italian one with a capital is a name
-        if (w in SHORT_WEEKDAYS) return if (w in ITALIAN_SHORT) !(t[i].cased && i > 0) else w !in SHORT_WORDS || t[i].cased
+        // «sun», «sat» are words, and days only with a capital; «Gio», «Dom» with a capital are names
+        if (w in SHORT_WEEKDAYS) return if (w in NAMED_SHORT) !(t[i].cased && i > 0) else w !in SHORT_WORDS || t[i].cased
+        // «mar», «mart»: not read, but a day all the same; with a capital, after the start and with no dot, a name («cena al Mar Nero»)
+        if (w in UNREAD_SHORT) return !(t[i].cased && i > 0) || (sign(i + 1) == "." && joined(i + 1))
         if (w in NOT_DAYS) return false
         val name = t[i].cased && i > 0
         for (day in DAY_WORDS) {
@@ -1454,11 +1551,15 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         return false
     }
 
-    /** After a day, «del mese», «of the month»: where they are there, the first word after them. */
-    private fun ofTheMonth(k: Int): Int? {
+    /**
+     * After a day, «del mese», «of the month», or «del mese prossimo», «del prossimo mese», «of next month»: where they are there, the
+     * first word after them, and [Stretch.Month] where the month is the next one.
+     */
+    private fun ofTheMonth(k: Int): Read<Stretch?>? {
         if (!wordIn(k, OF_WORDS)) return null
+        aheadAt(k)?.let { return if (it.value == Stretch.Month) Read(Stretch.Month, it.next) else null }
         val j = if (isWord(k + 1, "the")) k + 2 else k + 1
-        return if (isWord(j, "mese") || isWord(j, "month")) j + 1 else null
+        return if (isWord(j, "mese") || isWord(j, "month")) Read(null, j + 1) else null
     }
 
     /** A date in numbers, in the order of the country: «12/1», «12/1/2027», «12.1.2027», «12-1-27», «2027-01-12». */
@@ -1473,10 +1574,13 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
                 if (wordIn(j + 1, OF) && !wordIn(j + 2, PARTS)) return null
                 pair(g[0], g[1])?.let { (d, m) -> Day.OfMonth(d, m) }
             }
-            // «24.02 alle 9:30», «alle 10 il 24-02», «3.5. alle 15»: only beside an hour, else a price or a version («costa 24.02»)
+            // «24.02 alle 9:30», «alle 10 il 24-02», «3.5. alle 15», «il 16.3 alle 10»: only beside an hour, else a price or a version
+            // («costa 24.02»); with a month of one digit, only with a dot after it or an article before it («aggiornamento 5.1»)
             g.size == 2 && (s == "." || s == "-") -> {
                 val dot = s == "." && sign(j + 1) == "." && joined(j + 1)
-                if (g[0].length > 2 || g[1].length > 2 || (g[1].length < 2 && !dot)) return null
+                if (g[0].length > 2 || g[1].length > 2 || (g[1].length < 2 && !dot && !wordIn(j - 1, ARTICLES))) return null
+                // «costa 12.04 alle 15», «versione 2.10 alle 15»: a price, a version
+                if (wordIn(j - 1, PRICED)) return null
                 if (!afterHour(j) && !hourAt(if (dot) j + 2 else j + 1)) return null
                 val (d, m) = if (monthFirst) g[1].toInt() to g[0].toInt() else g[0].toInt() to g[1].toInt()
                 if (!valid(d, m)) return null
@@ -1544,6 +1648,15 @@ private val NOT_DAYS = setOf("may", "maggior", "domain")
 
 /** The days cut short that are words of English too: days only with their capital, «Sat». */
 private val SHORT_WORDS = setOf("sun", "sat", "wed", "mon")
+
+/**
+ * Tuesday cut short, that is not read: «mar» is March too, and «mart» is not the way most write it. Left in the title it looks like
+ * a day that was not read.
+ */
+private val UNREAD_SHORT = setOf("mar", "mart")
+
+/** What lists days of the week one after the other: «lun, mer», «Mon/Wed», «lun-ven», «lun e mer». */
+private val LISTED = setOf(",", "/", "-", "–", "&", "+", "e", "ed", "and", "o", "or")
 
 /** What makes a number a count, or says which one, and no day: «cena per 4», «table for 2», «room 3», «binario 9», «lezione 2». */
 private val COUNTS = (
@@ -1653,10 +1766,19 @@ private fun Hour.readings(said: Part?, hints: Part?, today: Boolean, both: Boole
 
 /**
  * The begin of a range whose end says its half of the day: «dalle 7 alle 8 di sera» is from seven in the evening, «from 9 to 5pm» from
- * nine in the morning. The latest of its two readings that comes before the end.
+ * nine in the morning. The latest of its two readings that comes before the end. Where the end is an hour of a clock of 24 hours, or
+ * noon where the title doesn't say the evening ([hint]), one from 1 to 6, that by itself is of the afternoon, is of the morning where
+ * the afternoon would not come before it: «dalle 6 alle 14» is from six in the morning, and «dalle 3 alle 17» from three in the
+ * afternoon, «dalle 6 alle 02:00» from six in the evening.
  */
-private fun Hour.before(end: Hour): Hour {
-    if (sure || part != null || midnight || (end.part == null && end.pm == null && !end.midnight)) return this
+private fun Hour.before(end: Hour, hint: Part?): Hour {
+    if (sure || part != null || midnight) return this
+    if (end.part == null && end.pm == null && !end.midnight) {
+        if (h !in 1..6 || !(end.sure || (end.h == 12 && hint != Part.Evening))) return this
+        val until = end.readings(null, null, today = false)[0]
+        val am = h * 60 + m
+        return if (am + 720 >= until && am < until) Hour(h, m, sure = true) else this
+    }
     val until = end.readings(null, null, today = false)[0]
     val am = h % 12 * 60 + m
     val chosen = intArrayOf(am + 720, am).firstOrNull { it in 0 until until } ?: return this
@@ -1754,6 +1876,42 @@ private fun Day.OfMonth.latest(today: LocalDate): LocalDate? {
     return null
 }
 
+/**
+ * The same day in the week, the month or the year after this one ([stretch]), where only that is left to say: a day of the week, a day
+ * with no month, a day and its month with no year.
+ */
+private fun Day.into(stretch: Stretch): Day = when {
+    this is Day.Weekday -> if (stretch == Stretch.Week) copy(after = false, next = true) else this
+    this !is Day.OfMonth || year != null || this.ahead != null -> this
+    stretch == Stretch.Month && month == null -> copy(ahead = stretch)
+    stretch == Stretch.Year && month != null -> copy(ahead = stretch)
+    else -> this
+}
+
+/** Of the month or of the year after this one ([Day.OfMonth.ahead]), the date that it is from [today]: «il 5 del mese prossimo» on 3 March is 5 April. */
+private fun Day.on(today: LocalDate): Day {
+    if (this !is Day.OfMonth) return this
+    return when (ahead) {
+        Stretch.Month -> YearMonth.from(today).plusMonths(1).let { copy(month = it.monthValue, year = it.year, ahead = null) }
+        Stretch.Year -> copy(year = today.year + 1, ahead = null)
+        else -> this
+    }
+}
+
+/** The first day of the week (a Monday), of the month or of the year after those of [today]. */
+private fun Stretch.start(today: LocalDate): LocalDate = when (this) {
+    Stretch.Week -> today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).plusWeeks(1)
+    Stretch.Month -> YearMonth.from(today).plusMonths(1).atDay(1)
+    else -> LocalDate.of(today.year + 1, 1, 1)
+}
+
+/** Whether [date] is in the week (from Monday), the month or the year after those of [today]. */
+private fun Stretch.holds(date: LocalDate, today: LocalDate): Boolean = when (this) {
+    Stretch.Week -> start(today).let { !date.isBefore(it) && date.isBefore(it.plusWeeks(1)) }
+    Stretch.Month -> YearMonth.from(date) == YearMonth.from(today).plusMonths(1)
+    else -> date.year == today.year + 1
+}
+
 /** The first [day] of a month from [from] on, of the months that have it: «il 31» in April is the 31st of May. */
 private fun nextOfMonth(day: Int, from: LocalDate): LocalDate? {
     var month = YearMonth.from(from)
@@ -1784,6 +1942,15 @@ private fun nextAmong(days: Set<DayOfWeek>, from: LocalDate): LocalDate {
 private fun Collected.at(title: String, hint: Part?, early: Boolean, now: ZonedDateTime, zone: ZoneId): Written? {
     val today = now.toLocalDate()
     val clock = now.toLocalDateTime()
+    // The week, the month, the year said apart from the day («riunione il mese prossimo alle 10»): of a day, or of how it repeats
+    val apart = ahead
+    if (apart != null && days.isEmpty() && every == null) return null
+    // «la settimana prossima riunione venerdì», «il mese prossimo dentista il 5», «l'anno prossimo compleanno 12 marzo»: of that one
+    if (apart != null && !apart.of) days.replaceAll { it.into(apart.stretch) }
+    // «il 5 del mese prossimo», «12 marzo dell'anno prossimo»: the days become the dates that they are from today, and so what the
+    // event says it was understood by ([clue]) is a date
+    days.replaceAll { it.on(today) }
+    last = last?.on(today)
     val part = part
     val last = last
     val lastsDays = lastsDays
@@ -1800,17 +1967,19 @@ private fun Collected.at(title: String, hint: Part?, early: Boolean, now: ZonedD
     if (last != null && (every != null || lastsDays != null)) return null
     var start = begin ?: part?.usual()
     val end = end
-    if (start != null && end != null && part == null) start = start.before(end)
+    if (start != null && end != null && part == null) start = start.before(end, hint)
     if (start != null && part != null && start.sure && !start.midnight && !part.allows(start.h * 60 + start.m)) return null
     // «stasera alle 9 di mattina» can't be; «stanotte alle 3 del mattino» can
     if (start?.part != null && part != null && start.part != part && !part.allows(start.readings(null, null, today = false)[0])) return null
     for (day in days) if (day is Day.OfMonth && day.year != null && day.year !in today.year..today.year + 10) return null
     val spec = days.minByOrNull { it.rank }
     val on = every?.days.orEmpty()
+    // «palestra ogni lunedì dalla settimana prossima», «yoga every tuesday starting next month»: from the first day of that one
+    val since = if (apart?.from == true) apart.stretch.start(today) else today
     var date = when {
         spec != null -> spec.first(today) ?: return null
-        on.isNotEmpty() -> nextAmong(on, today)
-        else -> today
+        on.isNotEmpty() -> nextAmong(on, since)
+        else -> since
     }
     // «tra 99 anni»: no further than a year that is written can be
     if (date.year > today.year + 10) return null
@@ -1845,8 +2014,13 @@ private fun Collected.at(title: String, hint: Part?, early: Boolean, now: ZonedD
             else -> date
         }
         if (lastDay.isBefore(date) || lastDay.isAfter(date.plusDays(366))) return null
+        // «dal 28 dicembre al 6 gennaio dell'anno prossimo»: of days that begin before it, the last ones are in it
+        if (apart != null && !apart.stretch.holds(date, today) && !apart.stretch.holds(lastDay, today)) return null
         return Written(title, date, lastDay, every = every, by = clue)
     }
+    // «il menu della settimana prossima va fatto venerdì», «next week dentist tomorrow»: where the day is not in that week, month or
+    // year, nothing
+    if (apart != null && !apart.stretch.holds(date, today)) return null
     val from = date.atStartOfDay().plusMinutes(minutes.toLong())
     val until = end?.let { date.atStartOfDay().plusMinutes((it.after(minutes) ?: return null).toLong()) }
     return timed(title, from, until, lasts, zone, every, clue)
