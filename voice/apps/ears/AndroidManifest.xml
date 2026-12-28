@@ -3,6 +3,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="voicetry.ears">
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <queries>
+        <!-- A recognition service that cannot see who calls it answers that the caller has no microphone. -->
+        <package android:name="voicetry.client" />
+        <package android:name="voicetry.bare" />
         <intent><action android:name="voicetry.EARS" /></intent>
         <intent><action android:name="android.speech.RecognitionService" /></intent>
         <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>

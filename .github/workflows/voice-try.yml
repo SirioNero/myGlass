@@ -7,8 +7,10 @@ on:
   push:
     branches: [ci/try-voice]
 
+# A run per commit: one that only tries Home Assistant again ("(host only)" in its message) leaves the emulators of the
+# one before at work.
 concurrency:
-  group: try-voice
+  group: try-voice-${{ github.sha }}
   cancel-in-progress: true
 
 permissions:
@@ -34,6 +36,7 @@ jobs:
           path: ${{ runner.temp }}/in
 
   whisper:
+    if: ${{ !contains(github.event.head_commit.message, '(host only)') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -70,6 +73,7 @@ jobs:
 
   emulator:
     needs: [prep, whisper]
+    if: ${{ !contains(github.event.head_commit.message, '(host only)') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 80
     strategy:
@@ -199,6 +203,7 @@ jobs:
           path: ${{ runner.temp }}/up
 
   today:
+    if: ${{ !contains(github.event.head_commit.message, '(host only)') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -265,10 +270,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           if git fetch -q --depth 1 origin ci/try-voice-out 2> /dev/null; then git checkout -q -b ci/try-voice-out FETCH_HEAD; else git checkout -q --orphan ci/try-voice-out; fi
-          rm -rf latest
-          mkdir -p latest
-          cp -r "$RUNNER_TEMP/up/." latest/
-          echo "run $RUN of try-voice, commit ${GITHUB_SHA}" > latest/run.txt
+          mkdir -p "run-$RUN"
+          cp -r "$RUNNER_TEMP/up/." "run-$RUN/"
+          echo "run $RUN of try-voice, commit ${GITHUB_SHA}" > "run-$RUN/run.txt"
           git add -A
           git commit -q -m "Run $RUN of try-voice (${GITHUB_SHA::8})"
           git push -q origin ci/try-voice-out

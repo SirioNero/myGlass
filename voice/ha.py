@@ -122,7 +122,10 @@ async def main():
         await socket.send(json.dumps({"type": "auth", "access_token": token}))
         assert json.loads(await socket.recv())["type"] == "auth_ok"
         ws = Ws(socket)
-        area = await ws.command("config/area_registry/create", name="Cucina")
+        # In Italian Home Assistant makes a kitchen by itself, with the other rooms of a house.
+        areas = await ws.command("config/area_registry/list")
+        print(f"Areas: {[a['name'] for a in areas]}")
+        area = next((a for a in areas if a["name"].lower() == "cucina"), None) or await ws.command("config/area_registry/create", name="Cucina")
         await ws.command("config/entity_registry/update", entity_id="light.luce_cucina", area_id=area["area_id"])
         await ws.command("homeassistant/expose_entity", assistants=["conversation"],
                          entity_ids=["light.luce_cucina", "person.caterina"], should_expose=True)
