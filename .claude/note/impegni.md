@@ -140,8 +140,8 @@
   telefono senza calendari non basta, risponde «Non é stato trovato nessun calendario sincronizzabile» (52222479638). Prima
   serve un calendario di Android: lo fa un account, o Etar («Aggiungi calendario offline»); spuntato in Fossify, un impegno nuovo
   ci va da sé e myGlass lo trova subito (52224570464). Chi in Fossify aveva già salvato qualcosa ha ancora «Calendario locale»
-  scelto, e lo cambia in ogni impegno; quelli vecchi restano dov'erano (52227551906). Lì myGlass ha un calendario da leggere,
-  vuoto, e dice «Niente in programma»: di più non può sapere.
+  scelto: lo cambia una volta, e i nuovi ci vanno da sé (52229726349); quelli vecchi restano dov'erano (52227551906). Lì myGlass
+  ha un calendario da leggere, vuoto, e dice «Niente in programma»: di più non può sapere.
 
 ## Prove
 
@@ -154,5 +154,6 @@
   titolo di 10.000 lettere, il permesso tolto, il log e i file senza una parola degli impegni, e le foto in ogni tema. Del widget
   `AgendaTest` e i gruppi `agenda` e `agenda-more`, e nel debug le foto del gruppo `agenda`. Senza calendari `events-none` ed
   `events-none-seen`: il widget, «domani», «impegni», la pagina, la spiegazione che apre il Calendario dell'emulatore, poi un
-  calendario che arriva, si nasconde e torna; e le foto sopra la foto scura e al 200%. Con Fossify vero no: che prenda
-  `ACTION_INSERT` di un impegno, e che il tasto dica «Apri Fossify Calendar», non l'ha visto nessuna prova.
+  calendario che arriva, si nasconde e torna; e le foto sopra la foto scura e al 200%. Fossify prende `ACTION_INSERT` e Android
+  lo chiama «Calendario», quindi il tasto dice «Apri Calendario»: lo ha visto la scheda di `EventApp`, che fa la stessa domanda
+  (`ci/preview-try-fossify-row-17`), non una prova di questo ramo.
