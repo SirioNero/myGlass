@@ -45,7 +45,10 @@ import io.github.sirionero.myglass.ui.SearchScreen
 import io.github.sirionero.myglass.ui.fades
 import kotlin.math.roundToInt
 
-/** Around the field: the keyboard is asked not to learn what is typed in it, and what is typed stays nowhere. */
+/**
+ * Around the field: the keyboard is asked not to learn what is typed in it. What stays of that is only what the search keeps itself
+ * ([Keeping], [Recents]).
+ */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun NotLearned(field: @Composable () -> Unit) = InterceptPlatformTextInput(unlearned, field)
@@ -101,7 +104,7 @@ fun SearchPages(searching: Searching, extent: Extent, there: () -> Boolean) = Ov
         BackHandler { searching.held = null }
         // The row is seen, lit, through the slab, and the menu begins where it does: in the middle it would leave half of the
         // words beside it. As much of it as the pane shows: through the rest the field would be seen, or the apps found.
-        val at = remember(held) { extent.shows(held.at, held.keyboard) }
+        val at = remember(held) { (held.pane ?: extent).shows(held.at, held.keyboard) }
         val screen = LocalWindowInfo.current.containerSize.toSize()
         val side = (if (LocalLayoutDirection.current == LayoutDirection.Rtl) screen.width - at.right else at.left).roundToInt()
         // The menu is where it says, from the left of the screen: put from the right, where one reads from there, it would be moved
@@ -131,23 +134,28 @@ private fun choices(searching: Searching, found: Found): List<Choice> {
     val search = searching.search
     return when (found) {
         is Found.Human -> buildList {
-            for (number in found.person.numbers.take(4)) add(Choice(stringResource(R.string.find_call_number, number), null) { searching.start(People.call(number)) })
-            for (number in found.person.numbers.take(2)) add(Choice(stringResource(R.string.find_write_number, number), null) { searching.start(People.write(number)) })
+            for (number in found.person.numbers.take(4)) add(Choice(stringResource(R.string.find_call_number, number), null) { searching.start(People.call(number), found.reached) })
+            for (number in found.person.numbers.take(2)) add(Choice(stringResource(R.string.find_write_number, number), null) { searching.start(People.write(number), found.reached) })
             add(Choice(stringResource(R.string.find_open_contact), Glyph.Info) { searching.run(found) })
         }
         is Found.OfFile -> listOf(
-            Choice(stringResource(R.string.share), Glyph.Share) { searching.start(search.files.share(found.file)) },
-            Choice(stringResource(R.string.find_show_folder), Glyph.Files) { searching.start(search.files.folder(found.file)) },
+            Choice(stringResource(R.string.share), Glyph.Share) { searching.start(search.files.share(found.file), found.reached) },
+            Choice(stringResource(R.string.find_show_folder), Glyph.Files) { searching.start(search.files.folder(found.file), found.reached) },
         )
         // Where it is opened now is where the next ones are.
         is Found.Download -> buildList {
             fun opens(store: Store?) {
                 search.choices.change { it.copy(store = store?.id ?: "") }
-                searching.start(search.stores.open(found.app, store))
+                searching.start(search.stores.open(found.app, store), found.reached)
             }
             for (store in search.stores.all.value) if (store.pages) add(Choice(stringResource(R.string.find_open_in, store.name), null) { opens(store) })
             add(Choice(stringResource(R.string.find_open_browser), null) { opens(null) })
         }
+        // Of the recent searches: this one, or all of them, and the pane goes with the last.
+        is Found.Again -> listOf(
+            Choice(stringResource(R.string.remove), Glyph.Remove) { search.recents.remove(found.searched.words) },
+            Choice(stringResource(R.string.find_recent_remove_all), Glyph.Trash) { search.recents.forget() },
+        )
         else -> emptyList()
     }
 }

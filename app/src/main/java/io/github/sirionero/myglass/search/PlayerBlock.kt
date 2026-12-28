@@ -104,7 +104,7 @@ internal fun SendRow(searching: Searching, typed: String, apps: List<PlayerApp>,
                 } else {
                     SendChip(knock, name, said, Modifier.align(Alignment.CenterVertically)) {
                         quiet()
-                        if (own) app.search(words)?.let(searching::start) else players.ask(app, typed)
+                        if (own) app.search(words)?.let { searching.start(it, Reached(Reached.PACKAGE, app.app)) } else players.ask(app, typed)
                     }
                 }
             }
@@ -239,7 +239,10 @@ private fun SongRow(searching: Searching, track: Track, app: PlayerApp?, label: 
             state = asking.takeIf { waits },
             enabled = app != null && !waits,
             run = {
-                if (app != null) players.play(app, track) { played -> if (played == false) main.execute { if (seen()) open() } }
+                if (app != null) {
+                    players.play(app, track) { played -> if (played == false) main.execute { if (seen()) open() } }
+                    searching.reached(Reached(Reached.PACKAGE, app.app))
+                }
             },
         ) {
             if (track.cover != null) Frame(track.cover, ROW_PICTURE.dp, covers, Mark.Note) else MarkTile(Mark.Note)

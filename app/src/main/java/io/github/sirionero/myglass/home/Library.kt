@@ -12,14 +12,12 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imeAnimationTarget
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -78,7 +76,6 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.SemanticsModifierNode
@@ -124,6 +121,7 @@ import io.github.sirionero.myglass.search.Extent
 import io.github.sirionero.myglass.search.KeyboardLeaves
 import io.github.sirionero.myglass.search.MostUsed
 import io.github.sirionero.myglass.search.NotLearned
+import io.github.sirionero.myglass.search.RecentSearches
 import io.github.sirionero.myglass.search.SearchOptions
 import io.github.sirionero.myglass.search.SearchPages
 import io.github.sirionero.myglass.search.SearchResults
@@ -190,9 +188,9 @@ fun Library(
     var query by remember { mutableStateOf(TextFieldValue()) }
     // Read by what waits for a touch or for the keyboard, and as things are laid out: never here.
     val caret = remember { mutableStateOf(false) }
-    val most = remember { mutableIntStateOf(0) }
     val extent = remember { Extent() }
-    val under = below()
+    // Where the apps opened more and the recent searches are, for the search alone with nothing written.
+    val recent = remember { Extent() }
     val grid = rememberLazyGridState()
     val focus = remember { FocusRequester() }
     val menu by rememberUpdatedState(asked)
@@ -253,10 +251,21 @@ fun Library(
     }
     LaunchedEffect(sheet) {
         // What was written goes with it: also when the other of the two, the list or the search alone, is asked for before
-        // this one is all gone, and when a screen of another density has made the sheet again, closed.
+        // this one is all gone, and when a screen of another density has made the sheet again, closed. The search alone that
+        // has reached nothing is kept a while (Keeping), and its door opens it again with all its words chosen: a letter takes
+        // their place. Not after a page of Android, which brings back what was written itself.
+        val keeping = searching.search.keeping
         var was: Boolean? = null
         snapshotFlow { if (sheet.out) sheet.focus else null }.collect { now ->
+            if (was == true && now != true) keeping.leave(searching.leave(query.text))
             if (now == null || was != null && now != was) query = TextFieldValue()
+            if (now == true && was != true) {
+                val left = keeping.take()
+                if (left != null && query.text.isEmpty()) {
+                    searching.restored = left
+                    query = TextFieldValue(left.words, TextRange(0, left.words.length))
+                }
+            }
             was = now
             if (now == null) {
                 // Only asked for: a finger that is still scrolling them, when a key closes the list, would refuse
@@ -305,7 +314,7 @@ fun Library(
             }
             .onUntaken(sheet) { at ->
                 val written = query.text.isNotBlank()
-                val last = if (written) extent.end else if (most.intValue > 0) under.calculateTopPadding().roundToPx() + most.intValue else 0
+                val last = if (written) extent.end else recent.end
                 when (untaken(at, maxOf(travel.end, last).toFloat(), Motion.SearchStrip.toPx(), written, keyboard = coming.getBottom(this) > 0)) {
                     Untaken.Nothing -> {}
                     Untaken.Keyboard -> quiet()
@@ -332,15 +341,16 @@ fun Library(
             } else {
                 AllApps(sheet, apps, grid, iconSize, cols, hands, travel::end) { !sheet.focus && query.text.isBlank() }
             }
-            MostUsed(searching, apps, cols, looking = { sheet.focus }, Modifier.padding(under).onSizeChanged { most.intValue = it.height }.seen { sheet.focus && query.text.isBlank() }) {
-                ListedApp(it, iconSize, hands)
+            RecentSearches(searching, apps, recent, around(FIELD_SIDE, UNDER_PANE), travel::end, open = { sheet.out && sheet.focus }, Modifier.seen { sheet.focus && query.text.isBlank() }) {
+                MostUsed(searching, apps, cols, looking = { sheet.focus }) { ListedApp(it, iconSize, hands) }
             }
             if (query.text.isNotBlank()) {
                 DisposableEffect(sheet) {
                     sheet.found = true
                     onDispose { sheet.found = false }
                 }
-                SearchResults(searching, query.text, apps, cols, around(FIELD_SIDE, UNDER_PANE), travel::end, extent) { ListedApp(it, iconSize, hands) }
+                // An app found is reached as soon as it opens: the words are not kept, and are not among the recent searches either.
+                SearchResults(searching, query.text, apps, cols, around(FIELD_SIDE, UNDER_PANE), travel::end, extent) { ListedApp(it, iconSize, hands, opened = { searching.reached(null) }) }
             }
         }
         IconsAhead(apps, iconSize)
@@ -483,11 +493,6 @@ private fun UnderField(sheet: Sheet, travel: Travel, scrolled: () -> Boolean, co
 private fun around(side: Dp = 18.dp, over: Dp = 28.dp) =
     WindowInsets.systemBars.union(WindowInsets.imeAnimationTarget).add(WindowInsets(side, APPS_TOP, side, over)).asPaddingValues()
 
-/** Under the field, where all the apps begin too: for what doesn't scroll, and which the keyboard leaves as it is. */
-@Composable
-private fun below() =
-    WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal).add(WindowInsets(18.dp, APPS_TOP, 18.dp, 0.dp)).asPaddingValues()
-
 /** Composed and measured all the time, and only [now] and then to be seen, touched or read: nothing is made for it to come. */
 private fun Modifier.seen(now: () -> Boolean): Modifier = this then SeenElement(now)
 
@@ -588,10 +593,10 @@ private fun Context.keyboard(): String? = runCatching { Secure.getString(content
  * An app in the list, which goes up behind the [field], or among those opened more or found, that stay under it. One
  * [inSpace] is on the glass of the private space, which says whose it is: there it has no badge, nor has its copy when held.
  * Its icon is the picture of the list, [iconSize] large, and is seen as large as [shown]: under collections that are smaller,
- * as their icons, which are that picture too.
+ * as their icons, which are that picture too. Who has to know is told when it is [opened].
  */
 @Composable
-private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> Int = { 0 }, inSpace: Boolean = false, shown: Dp = iconSize) {
+private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> Int = { 0 }, inSpace: Boolean = false, shown: Dp = iconSize, opened: () -> Unit = {}) {
     val quiet = keyboardAway()
     val spot = remember { Placed() }
     val push = rememberPush(Motion.ICON_GIVES)
@@ -617,7 +622,7 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> In
             .semantics(mergeDescendants = true) {
                 contentDescription = dots.said(if (inSpace) app.label else app.said)
                 role = Role.Button
-                onClick { hands.launch(app, null); true }
+                onClick { hands.launch(app, null); opened(); true }
                 onLongClick { quiet(); hands.ask(app, spot.bounds, field(), picture?.whole, bare = inSpace); true }
             }
             .saysDots(dots)
@@ -641,6 +646,7 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> In
                     onTap = {
                         quiet()
                         hands.launch(app, picture?.bounds ?: iconBox(spot.bounds, iconSize.toPx(), 0f))
+                        opened()
                     },
                 )
             }

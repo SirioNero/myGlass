@@ -264,7 +264,7 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
                         Box(Modifier.size(ButtonHeight), Alignment.Center) {
                             way?.let { (to, app) ->
                                 val says = if (app == null) stringResource(R.string.house_way, event.place.orEmpty()) else stringResource(R.string.house_way_to, event.place.orEmpty(), app)
-                                WayButton(says) { searching.start(to.intent()) }
+                                WayButton(says) { searching.start(to.intent(), one.reached) }
                             }
                         }
                     }

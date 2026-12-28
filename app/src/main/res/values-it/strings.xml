@@ -120,6 +120,9 @@
     <string name="find_stores">Negli store</string>
     <string name="find_most">Più usate</string>
     <string name="find_more">Mostra altri</string>
+    <string name="find_recent">Ultime ricerche</string>
+    <string name="find_recent_again">Cerca di nuovo</string>
+    <string name="find_recent_remove_all">Rimuovi tutte</string>
     <string name="find_none">Niente con queste parole</string>
     <string name="find_copy">Tocca per copiare</string>
     <string name="find_action_in">In %1$s</string>

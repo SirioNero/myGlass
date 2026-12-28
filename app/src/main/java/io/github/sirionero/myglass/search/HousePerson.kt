@@ -92,7 +92,7 @@ internal fun PersonRow(searching: Searching, one: Found, best: Boolean, found: T
             // there, the one to where they were is not shown. With no place there is no arrow.
             way?.takeIf { it.leadsTo(position, thing.title) }?.let { to ->
                 val says = if (to.app == null) stringResource(R.string.house_way, thing.title) else stringResource(R.string.house_way_to, thing.title, to.app)
-                WayButton(says) { searching.start(to.way.intent()) }
+                WayButton(says) { searching.start(to.way.intent(), one.reached) }
             }
         },
     ) { if (contact != null) ContactFace(search.people, contact) else TintedInitials(thing.title, thing.id, Mark.Person) }

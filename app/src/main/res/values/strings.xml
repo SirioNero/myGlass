@@ -119,6 +119,9 @@
     <string name="find_stores">In the stores</string>
     <string name="find_most">Most used</string>
     <string name="find_more">Show more</string>
+    <string name="find_recent">Recent searches</string>
+    <string name="find_recent_again">Search again</string>
+    <string name="find_recent_remove_all">Remove all</string>
     <string name="find_none">Nothing with these words</string>
     <string name="find_copy">Tap to copy</string>
     <string name="find_action_in">In %1$s</string>

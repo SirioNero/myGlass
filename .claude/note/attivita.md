@@ -2,7 +2,10 @@
 
 - "Tutto in un file" (`Backup.kt`, Kotlin puro, con test; `ui/BackupCard.kt`): uno zip con `settings.json`, le foto che
   nomina e `search.json`, riletto tutto o niente (`docs/BACKUP.md`). Un campo nuovo delle impostazioni, della Home o
-  delle scelte della ricerca ci va da solo. Il conto delle app aperte non ci va mai: la pagina "Ricerca" lo promette.
+  delle scelte della ricerca ci va da solo. Il conto delle app aperte non ci va mai: la pagina "Ricerca" lo promette. Né le
+  ultime ricerche (`no_backup/recent.json`) né la ricerca tenuta in memoria: di loro va solo quanto tenerle (`Choices.keep`,
+  `Choices.recent`), e chi rimette una copia ha le sue ultime ricerche com'erano. Quando Android chiude myGlass la ricerca
+  tenuta se ne va con lei, e le ultime restano (`ricerca.md`).
   Un'app è scritta col numero del profilo, che in un altro telefono o per un altro utente è diverso: quelle del profilo
   da cui viene la copia si cercano in quello in cui gira myGlass (`Here`, `Backup.home`), e chi non c'è non lascia buchi.
   `app/src/test/resources/settings/` ha quello che salvavano le versioni pubblicate, scritto dal loro codice con qualcosa

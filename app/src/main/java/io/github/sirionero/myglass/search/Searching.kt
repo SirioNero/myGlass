@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
 import android.graphics.RenderNode
+import android.os.SystemClock
 import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -41,7 +42,7 @@ import java.time.ZoneId
 class Searching internal constructor(
     private val context: Context,
     internal val sources: Sources,
-    typed: () -> String,
+    private val typed: () -> String,
     private val beside: () -> Any?,
     internal val write: (String) -> Unit,
     private val open: (AppEntry) -> Unit,
@@ -49,8 +50,11 @@ class Searching internal constructor(
     internal val search = context.search
     private val launcher = context.getSystemService(LauncherApps::class.java)
 
-    /** What is held, where it is in the window, and whether the [keyboard] was up then, which its menu sends away. */
-    internal class Held(val found: Found, val at: Rect, val keyboard: Boolean = false)
+    /**
+     * What is held, where it is in the window, and whether the [keyboard] was up then, which its menu sends away. The [pane] it lies on,
+     * if it is not that of the results: the recent searches have their own.
+     */
+    internal class Held(val found: Found, val at: Rect, val keyboard: Boolean = false, val pane: Extent? = null)
 
     internal var held by mutableStateOf<Held?>(null)
 
@@ -126,9 +130,43 @@ class Searching internal constructor(
     /** Opens the best of what was found. As long as something better may still come, that is a moment later. */
     fun go() = onGo.press()
 
+    /** The words that reached something last, which the search alone, closed, does not keep: see [reached]. */
+    private var spent: String? = null
+
+    /** The row that is being run, whose [Found.reached] is what [start] opens, unless it is told otherwise. */
+    private var running: Found? = null
+
+    /**
+     * What the results show, for when the search alone is left: the groups whose other rows were asked for, and where their list is.
+     * Null while there are none.
+     */
+    internal var results: (() -> Showing)? = null
+
+    /** The search alone that was left without reaching anything and is back, for its results to be as they were, once: see [Keeping]. */
+    internal var restored: Left? = null
+
+    /**
+     * The words in the field have reached something: [what] it was, for the recent searches, or null for what is never one of them.
+     * The search alone that is closed with these same words leaves nothing to find again.
+     */
+    internal fun reached(what: Reached?) {
+        val words = typed()
+        spent = words
+        search.reached(words, what)
+    }
+
+    /** The search alone goes, with [written] in its field: what it leaves to be found again, if anything ([leftOf]). */
+    internal fun leave(written: String): Left? {
+        val shown = results?.invoke()
+        val left = leftOf(written, spent, shown?.opened.orEmpty(), shown?.at, SystemClock.elapsedRealtime())
+        spent = null
+        return left
+    }
+
     /** What touching a row does, or "Go" when it was not [touched]. */
     internal fun run(found: Found, touched: Boolean = true) {
         onGo.stop()
+        running = found
         when (found) {
             is Found.Sum -> copy(found.copied)
             is Found.App -> open(found.app)
@@ -162,7 +200,12 @@ class Searching internal constructor(
                 if (found.store.asks == Asks.Empty) copy(found.typed)
                 start(search.stores.search(found.typed, found.store))
             }
+            // Its words, in the field: they are looked for in the same frame.
+            is Found.Again -> write(found.searched.words)
         }
+        running = null
+        // What is done here and not by a page of another app has reached something as soon as it is done.
+        if (found is Found.Sum || found is Found.App || found is Found.Action || found is Found.Chat || found is Found.Notice) reached(found.reached)
     }
 
     /**
@@ -183,9 +226,10 @@ class Searching internal constructor(
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
     }
 
-    internal fun start(intent: Intent) {
+    /** Opens a page of another app, which is reaching something: [what], for the recent searches ([reached]). */
+    internal fun start(intent: Intent, what: Reached? = running?.reached) {
         onGo.stop()
-        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure(context::sayNotOpened)
+        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure(context::sayNotOpened).onSuccess { reached(what) }
     }
 }
 

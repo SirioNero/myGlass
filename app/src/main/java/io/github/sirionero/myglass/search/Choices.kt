@@ -27,6 +27,13 @@ data class Choices(
      * phone, a copy does not carry ([Grants.notes]): the name of a list is a name of the house.
      */
     val notes: String? = null,
+    /** For how many minutes a search alone closed without reaching anything is found again ([KEEPS]): none is "No". */
+    val keep: Int = KEEP_FIRST,
+    /**
+     * For how many days the words that reached something stay among the recent searches ([RECENT_DAYS]): none is "No". A copy carries
+     * this, and never the searches.
+     */
+    val recent: Int = RECENT_FIRST,
 ) {
     /**
      * Whether somebody wants it. One that is not written is off, but for those that are on [FROM_THE_START], and for two that
