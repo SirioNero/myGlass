@@ -1,0 +1,4 @@
+    561 s  playing, 45 pictures, after 78 s for the emulator to be made and started
+    561 s  agenda, 43 pictures, after 60 s for the emulator to be made and started
+
+   1143 s  the whole run, from the start of the build to the publishing of this
