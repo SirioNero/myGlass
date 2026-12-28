@@ -41,3 +41,15 @@ Ogni punto viene da chi ha riletto, guardato o provato la 0.9.0; chi lo prende g
 
 21. «domani» scritto subito dopo lo sblocco con 6.600 impegni (oltre 150 ms, 500 la prima volta, il gruppo «Impegni» finisce in fondo); la tastiera vera sopra la scheda «Nuovo impegno» e la riga della nota; il widget mentre DAVx⁵ sincronizza tutti gli anni; TalkBack su «Mostra altri, 18» e sull'Agenda con «Altri 12 oggi»; l'arancione di «Passato» al sole.
 22. La scheda «Ho trovato myCar»: come sale e come arrivano le icone a 120 Hz; la prima riga «Cerca “…” in Spotify» dopo il sì; la tastiera sopra le ultime ricerche; TalkBack sulla scheda.
+
+## Aggiunti dopo la prova con Baïkal, quella con la vera myCar e la rilettura delle 14
+
+23. **«dentista domani alle 15» non dice che quel giorno c'è già il dentista**: sotto la scheda «Nuovo impegno» si potrebbero mostrare gli impegni di quel giorno che hanno le altre parole («dentista»), contro i doppioni. Oggi un'ora fra le parole non trova niente.
+24. La riga «Altri N nel calendario» (`Beyond`, `search/PastRows.kt`) dice quanti ce ne sono e toccata non fa niente: potrebbe aprire il calendario su quel giorno. E prima di «Mostra altri 57» niente dice che dietro ce ne sono di più.
+25. L'Agenda 4×2 al 200% con un impegno solo non dice quanti altri ce ne sono; se ne resta fuori uno solo e sotto non c'è posto, non dice niente. Con più di 60 impegni in un giorno «Altri N oggi» dice meno del vero (`AGENDA_MOST`).
+26. Al 200% le parole sotto «Più usate» stanno strette accanto a «Dimentica».
+27. `SongRow` dopo 8 s segna come arrivate le parole di una ricerca scritta dopo.
+28. `Planner.watch()`: se `changes()` finisce subito (calendario di Android assente) il ciclo resta fermo e non si rimette in ascolto fino a `unwatch()`. Oggi non ci si arriva (`Sources.on` lo chiama solo col permesso).
+29. L'icona di YouTube non arriva dalla porta di myCar nelle prove su GitHub (la riga resta «Y» finché l'app non è sul telefono): `SiteIcons` la chiede a `www.youtube.com`, che lì dà forse la pagina del consenso. Da guardare in Italia, col telefono.
+30. Nelle prove: `baikal-found` legge lo schermo mentre il cursore lampeggia (si legge con `on_screen`; in `try/baikal-09` la ricerca si apre con `search_door()`), e ogni parola lì legge il calendario due volte a 7 s di distanza; nessuna prova che possa fallire guarda come il widget usa `stillAfter` e `sameAs`; la ricerca durante una sincronizzazione vera non è provata, solo il suo test; `CalendarStillTest` usa il tempo vero con finestre strette.
+31. `preview.yml`: il lavoro `publish` ha `if: always()`, e una corsa fermata riscrive i risultati di quella di prima con «not seen»: `if: ${{ !cancelled() }}`.
