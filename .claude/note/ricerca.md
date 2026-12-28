@@ -86,7 +86,9 @@
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
   vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, i tasti di
   una riga, i nomi di «Cerca … in:», che sotto il dito hanno l'inchiostro al 14%) ce l'ha del grigio del tema,
-  `Theme.hint`; le iniziali di chi non ha una foto, persona o conversazione, un colore suo (`FaceTint.kt`).
+  `Theme.hint`; le iniziali di chi non ha una foto, persona o conversazione, un colore suo (`FaceTint.kt`), il disco calcolato
+  sul vetro com'è visto (`Theme.foundOn`): sul velo di una Home, il velo sopra la foto chiara quanto è in tutto (`seenOver`), non
+  il solo colore del velo, che su Chiaro girato è più scuro di quello che si vede e il disco non staccava (`FaceTintTest`).
 - Il menu di un contatto, di un file o di un'app da scaricare comincia dove comincia la riga tenuta, e non è più largo di
   lei. La riga resta accesa finché il menu c'è (`Searching.holds`), e si vede: la lastra ha un buco grande quanto lei, con i
   suoi angoli tondi (`MenuCard` con `round`), come il widget della Home. È lei, e non una copia come quella che di un'app
@@ -158,15 +160,20 @@
   in memoria (`Memory`: quando si rilegge, quando si butta) e se adesso è permessa. Per farne una: un valore di `Group`, al suo
   posto tra i risultati; la riga in `Search.source`; dove trova, in `now` o in `slow`; la sua riga (`Found`, con `byGo`,
   `Searching.run`, `FoundRow` in `Results.kt`); il titolo e l'interruttore (`ui/SearchScreen.kt`), con quello che trova in una
-  riga, a 411 dp coi caratteri normali (la pagina è un elenco, non un modulo da firmare; la musica e la casa ne hanno di più,
-  e in inglese il web: sono rimaste com'erano, e quella della musica la legge `music-files`). Che myGlass legge e basta lì non
+  riga, a 411 dp coi caratteri normali, e con quello che Android chiede, finché manca, in due al più, in tutte e due le lingue
+  (la pagina è un elenco, non un modulo da firmare). Ne ha due anche senza la casa, col nome della sua app, e i nuovi impegni,
+  con quello del calendario; quella della musica la legge `music-files`. Le misure, col carattere dell'app, sono state prese
+  il 28 dicembre 2026 con PIL e tarate su `music-files-page.png`: 299 dp di colonna accanto all'interruttore, 363 per il
+  paragrafo sotto un titolo («Dentro le app di musica», due righe anche lui). Sullo schermo una riga viene dallo 0,7 al 2%
+  più larga che con PIL (`player-bad-player-refuses-page.png`, dove quel paragrafo andava su tre): una riga scelta che sta
+  sotto i 299 dp di meno di quel 2% non la si scrive, perché in inglese non la vede nessun controllo. Che myGlass legge e basta lì non
   si dice: lo dice una volta sola l'ultima frase della pagina
   (`search_private`), di messaggi e impegni insieme, che non vanno a nessuno «se non lo chiedi tu» (il luogo di un impegno,
   con un dito sulla sua freccia, va alla mappa: `impegni.md`). Del permesso lì non si scrive: finché manca lo dice
   `Sources.asks`, nella pagina e nelle proposte in fondo ai risultati.
   Senza che nessuno l'abbia scritto sono accese solo quelle di una lista chiusa (`FROM_THE_START` in `Choices.kt`), che
   non chiedono niente a nessuno, e due che vanno con un'altra finché non le si tocca: la musica coi file, e le
-  conversazioni con "Dentro le app", dove stavano fino alla 0.5.0. Una che manca in `search.json`, o che questa versione non
+  conversazioni con «Azioni delle app», dove stavano fino alla 0.5.0. Una che manca in `search.json`, o che questa versione non
   conosce, non accende mai niente. I nomi di `Group` sono in quel file: non si cambiano. Spenta, una fonte non chiede niente
   ad Android, nemmeno all'avvio (chi legge aspetta il file: `Remembered.known`), butta quello che teneva, e le sue righe se
   ne vanno subito (`Shelf.turn`, `without`).
@@ -185,7 +192,7 @@
 - Le conversazioni (`Chats.kt`, pura, con test; `Shortcuts.kt`) sono le scorciatoie che dicono in che posto dell'app
   portano (`LocusId`), o che Android tiene da parte per una notifica (`FLAG_MATCH_CACHED`: spesso ci sono solo lì), o che
   hanno la categoria delle conversazioni. Ognuna c'è una volta, anche se la sua app la pubblica in due modi, come fa
-  Telegram, e non sta anche in "Dentro le app". Si trovano per nome: di quello che c'è scritto Android non dice niente.
+  Telegram, e non sta anche in «Azioni delle app». Si trovano per nome: di quello che c'è scritto Android non dice niente.
   Una che c'è solo perché Android la tiene ancora si mostra finché la sua app ne pubblica un'altra, o qualcosa che ha una
   categoria (`sorted`). Telegram toglie ogni chat che ha un messaggio, e lascia quelle per condividere: così ci sono tutte. Con
   un codice suo non lascia che "Nuovo messaggio", e di un'app bloccata Android 17 dà solo quello che tiene: allora non si
@@ -244,7 +251,10 @@
   - Chi rifiuta o non sa cercare (non fa entrare, risponde con un errore o con quello che non si legge, ha un'altra firma):
     «Non si lascia cercare», lì e nella pagina, finché non lo si spegne e riaccende, e intanto nessuno gli chiede niente. Non
     lo si dimentica con la ricerca: `drop` viene anche col campo svuotato, che è la strada per la pagina. Nella riga resta solo
-    se ha un'activity per `MEDIA_SEARCH`: «Apri X e cerca» la apre con le parole, col componente intero.
+    se ha un'activity per `MEDIA_SEARCH`: «Apri X e cerca» la apre con le parole, col componente intero. Senza, per le parole a
+    cui ha detto di no il suo nome resta dov'era, più chiaro, e un tocco lì non fa niente (TalkBack: «X: non si lascia
+    cercare»): andando via avrebbe portato con sé la riga, se era la sola, e quello che c'è sotto sarebbe salito sotto il dito
+    (`inRow` in `Players.kt`, con test; controllo `player-stays`). Con altre parole non c'è più.
   - Chi non risponde in tempo, o se ne va mentre lo si chiede (il suo processo muore), non ha detto di no (`Heard.Late`,
     `after` in `Players.kt`): un'app può essere lenta una volta, quando parte a freddo o chiede a un suo server, come Xonos a
     Music Assistant. Lo dice la sua sezione, «X non ha risposto in tempo», per quelle parole; il nome resta nella riga, e un

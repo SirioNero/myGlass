@@ -69,17 +69,17 @@ class Searching internal constructor(
     /** Whether the page that says where to look is open, over the list. */
     internal var options by mutableStateOf(false)
 
-    /** What it was opened for, that has to be in sight there; null when it is all of it. */
-    internal var about by mutableStateOf<Group?>(null)
-        private set
+    /** What it was opened for, that has to be in sight there. */
+    private var openedFor by mutableStateOf(OpenedFor())
+
+    /** The place that it was opened for; null when it is all of it. */
+    internal val about: Group? get() = openedFor.about
 
     /** Whether it was opened for the music apps, that have to be in sight there. */
-    internal var players by mutableStateOf(false)
-        private set
+    internal val players: Boolean get() = openedFor.players
 
     internal fun show(about: Group? = null, players: Boolean = false) {
-        this.about = about
-        this.players = players
+        openedFor = OpenedFor(about, players)
         options = true
     }
 
@@ -94,14 +94,14 @@ class Searching internal constructor(
 
     /**
      * What there was when a page of Android came: the words that were [typed], whether the search was there [alone] or with
-     * all the apps, and whether the page that says where to look was open.
+     * all the apps, whether the page that says where to look was open, and what is to be in sight there when it is back ([shows]).
      */
-    private class Before(val typed: String, val alone: Boolean, val page: Boolean)
+    private class Before(val typed: String, val alone: Boolean, val page: Boolean, val shows: OpenedFor)
 
     private var before: Before? = null
 
     internal fun left(typed: String, alone: Boolean) {
-        before = Before(typed, alone, options)
+        before = Before(typed, alone, options, openedFor.back(sources.asking))
     }
 
     /** The Home button was pressed, here or on that page: nothing is to come back, and nothing to open by itself. */
@@ -116,6 +116,7 @@ class Searching internal constructor(
         before = null
         sources.look()
         again(was.typed, was.alone, !was.page)
+        openedFor = was.shows
         options = was.page
     }
 
@@ -258,4 +259,14 @@ private fun View.drawUnseen() {
     draw(nowhere.beginRecording())
     nowhere.endRecording()
     nowhere.discardDisplayList()
+}
+
+/**
+ * What the page that says where to look is opened for, to be in sight there: a place ([about]), or the music apps ([players]). It
+ * is for that opening only. Back from a page of Android where a place was being allowed, the page is brought to that place ([back]):
+ * the switches of the music apps open nothing of Android, and the page was not to come back to them.
+ */
+internal data class OpenedFor(val about: Group? = null, val players: Boolean = false) {
+    /** What is in sight once the page is back from Android, where the place [asked] was being allowed, or nothing was. */
+    fun back(asked: Group?): OpenedFor = OpenedFor(asked ?: about)
 }

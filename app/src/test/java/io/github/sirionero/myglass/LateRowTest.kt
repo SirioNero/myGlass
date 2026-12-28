@@ -57,12 +57,14 @@ class LateRowTest {
 
     @Test
     fun `what the word that shows the others shows comes where it was, and the second of two quick touches opens nothing`() {
-        // Over the rows of a group it is said whether it has others to show, as a row more: the word under the first three.
-        val pane = rows("more files", "file 1", "file 2", "file 3", "file 4")
-        pane.are(listOf("file 1", "file 2", "file 3", "file 4"), 1_000)
+        // Under the first three rows of a group the word that shows the others, as a row more.
+        val pane = rows("file 1", "file 2", "file 3", "more files")
+        pane.are(listOf("file 1", "file 2", "file 3", "file 4", "file 5"), 1_000)
         assertFalse("the fourth is where the word was", pane.counts("file 4", 1_250))
-        assertFalse(pane.counts("file 1", 1_250))
+        assertFalse(pane.counts("file 5", 1_250))
         assertTrue(pane.counts("file 4", 1_500))
+        assertTrue("those over the word have not moved", pane.counts("file 1", 1_250))
+        assertTrue(pane.counts("file 3", 1_250))
     }
 
     @Test
@@ -100,7 +102,7 @@ class LateRowTest {
         // "Search … in:" with the one music app that is on, what it said once it was touched, and the notifications that came after it.
         fun pane(sends: Boolean) =
             pieces(listOf(files), Answers(emptyList()), emptyList(), sends, listOf(Piece.Asked("player"), Piece.Rows(notices)))
-                .arrivals({ it }, { false }, listOf("player")) { songs }
+                .arrivals({ it }, { it.rows.size }, listOf("player")) { songs }
         val shown = Arrivals().apply { are(pane(sends = true), 0) }
         assertTrue(shown.counts("notice 3", 600))
         // It answers with twelve songs, over the notifications: the third of them is where nothing was.
@@ -120,7 +122,7 @@ class LateRowTest {
     fun `an offer that goes moves up what is under the offers, and nothing that is over them`() {
         fun pane(offers: List<Group>) =
             pieces(listOf(Section(Group.Pages, listOf("page"))), Answers(emptyList(), listOf(Section(Group.Notices, listOf("notice")))), offers)
-                .arrivals({ it }, { false }, emptyList()) { emptyList() }
+                .arrivals({ it }, { it.rows.size }, emptyList()) { emptyList() }
         val shown = Arrivals().apply { are(pane(listOf(Group.People, Group.Files)), 0) }
         // Silenced with its X.
         shown.are(pane(listOf(Group.People)), 1_000)
@@ -130,10 +132,35 @@ class LateRowTest {
     }
 
     @Test
-    fun `the word that shows the others of a group is over all of its rows, where it has others`() {
+    fun `the word that shows the others of a group is under the rows that it shows, and those behind it are not there`() {
         val files = listOf(Piece.Rows(Section(Group.Files, listOf("file 1", "file 2", "file 3", "file 4"))))
-        assertEquals(listOf(Group.Files, "file 1", "file 2", "file 3", "file 4"), files.arrivals({ it }, { true }, emptyList()) { emptyList() })
-        assertEquals(listOf("file 1", "file 2", "file 3", "file 4"), files.arrivals({ it }, { false }, emptyList()) { emptyList() })
+        assertEquals(listOf("file 1", "file 2", "file 3", Group.Files), files.arrivals({ it }, { 3 }, emptyList()) { emptyList() })
+        assertEquals(listOf("file 1", "file 2", "file 3", "file 4"), files.arrivals({ it }, { 4 }, emptyList()) { emptyList() })
+        assertEquals(listOf("file 1", Group.Files), files.arrivals({ it }, { 1 }, emptyList()) { emptyList() })
+    }
+
+    @Test
+    fun `a row that comes or goes behind the word that shows the others moves nothing, and the word that comes under three rows moves none of them`() {
+        val notices = Section(Group.Notices, listOf("notice"))
+        fun pane(files: List<String>) =
+            pieces(listOf(Section(Group.Files, files)), Answers(emptyList(), listOf(notices)), emptyList())
+                .arrivals({ it }, { minOf(it.rows.size, 3) }, emptyList()) { emptyList() }
+        val shown = Arrivals().apply { are(pane(listOf("file 1", "file 2", "file 3")), 0) }
+        // A fourth file: the word comes under the third, and what is under the group goes down by a row.
+        shown.are(pane(listOf("file 1", "file 2", "file 3", "file 4")), 1_000)
+        for (row in listOf("file 1", "file 2", "file 3")) assertTrue(row, shown.counts(row, 1_100))
+        assertFalse(shown.counts("notice", 1_100))
+        // A fifth, and then a sixth, behind the word: on the screen nothing has moved.
+        shown.are(pane(listOf("file 1", "file 2", "file 3", "file 4", "file 5")), 2_000)
+        shown.are(pane(listOf("file 1", "file 2", "file 3", "file 5", "file 4", "file 6")), 2_200)
+        assertTrue(shown.counts("notice", 2_300))
+        assertTrue(shown.counts("file 3", 2_300))
+        // And one of the three that were shown goes: one that was behind the word comes in its place, and is new there.
+        shown.are(pane(listOf("file 1", "file 3", "file 5", "file 4")), 3_000)
+        assertFalse(shown.counts("file 5", 3_100))
+        assertFalse(shown.counts("file 3", 3_100))
+        assertTrue(shown.counts("file 1", 3_100))
+        assertTrue("under the word nothing has moved", shown.counts("notice", 3_100))
     }
 
     @Test

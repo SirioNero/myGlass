@@ -5708,7 +5708,7 @@ def photo_used():
         """What it finds is over the dark photo too: neither its field nor the pane under it is a light sheet. Each is looked
         at where nothing is written on it, and beside it there is the photo, darker by the veil that the search has there."""
         look_for("cal", CALENDAR[0])
-        (x, y), title = centre(find("cal")), next(filter(None, map(find, ("Dentro le app", "Impostazioni di Android", "Da scaricare", on_web("cal")))), None)
+        (x, y), title = centre(find("cal")), next(filter(None, map(find, ("Azioni delle app", "Impostazioni di Android", "Da scaricare", on_web("cal")))), None)
         if not title:
             raise Unseen(f"cal found nothing that goes on the pane. On the screen: {words()}")
         # Between the name of a group and that of the store, at the end of the same line; and after the words of the web.
@@ -6665,6 +6665,86 @@ def search_most():
         raise Wrong(f"pulled up, the list has {MOST_OPENED} over it, or has not {CALENDAR[0]}. On the screen: {words()}")
 
 
+# What Android says of each frame of an app (dumpsys gfxinfo framestats), in ns of the clock of the phone: when it was meant to
+# begin, when the main thread gave it to the thread that draws, and when it was drawn.
+FRAME_COLUMNS = "IntendedVsync", "SyncQueued", "FrameCompleted"
+
+
+def frames_of(dump):
+    """The frames in a dump of gfxinfo with framestats, of every window of myGlass, each as (whole, main) in ms: from when it
+    was meant to begin to when it was drawn, and to when the main thread was done with it."""
+    frames, header, inside = [], None, False
+    for line in dump.splitlines():
+        line = line.strip()
+        if line == "---PROFILEDATA---":
+            inside, header = not inside, None
+            continue
+        if not inside or not line:
+            continue
+        cells = line.rstrip(",").split(",")
+        if header is None:
+            header = cells
+            continue
+        if any(name not in header for name in FRAME_COLUMNS) or len(cells) != len(header) or not all(c.lstrip("-").isdigit() for c in cells):
+            continue
+        row = dict(zip(header, map(int, cells)))
+        begun, given, drawn = (row[name] for name in FRAME_COLUMNS)
+        if begun > 0 and drawn > begun and given >= begun:
+            frames.append(((drawn - begun) / 1e6, (given - begun) / 1e6))
+    return frames
+
+
+def letter_frames(letter, rest=10):
+    """One letter more in the field of the search, open with its keyboard: the frames of myGlass from then until it has been
+    still for a while, as (the longest whole, the longest of the main thread, how many), in ms. Nothing is read on the screen
+    meanwhile: with the caret that blinks uiautomator finds no moment of rest, and its tries would be what is measured."""
+    adb("shell", "dumpsys", "gfxinfo", APP, "reset")
+    adb("shell", f"input text {letter}")
+    time.sleep(rest)
+    frames = frames_of(adb("shell", "dumpsys", "gfxinfo", APP, "framestats"))
+    if not frames:
+        raise Unseen(f"after the letter {letter}, Android said nothing of the frames of myGlass")
+    return round(max(whole for whole, _ in frames)), round(max(main for _, main in frames)), len(frames)
+
+
+def first_letter():
+    """The first letter typed in the search just opened, in a myGlass just started, beside the second and the third, a first one
+    again after the field was cleared, and the first in the search opened once more: how long their frames took, as Android
+    measures them, until myGlass was still. With myGlass as it is installed, which Android compiles bit by bit while it runs it,
+    and compiled whole first, as GrapheneOS has every app. A first letter has its rows in about the time of the others: its
+    longest frame is not longer than half as much again as the longest of theirs, and 200 ms (on these emulators one of 0.7.0
+    and of 0.8 took from half as long to as long). And Android never says that myGlass took more than two seconds for a key."""
+    begun, said, late = clock(), [], []
+    for compiled in (False, True):
+        if compiled:
+            subprocess.run(["adb", "shell", "cmd", "package", "compile", "-m", "speed", "-f", APP], capture_output=True, timeout=600)
+            settle(60)
+        restart()
+        search_alone()
+        field = find(FIELD)
+        times = {f"first {letter}" if at == 0 else letter: letter_frames(letter) for at, letter in enumerate("cal")}
+        begin_to_scroll(field)
+        if not wait("cal", CALENDAR[0], within=20):
+            raise Unseen(f"cal typed one letter at a time did not find {CALENDAR[0]}. On the screen: {words()}")
+        go(on(CLEAR), FIELD, fault=Unseen)
+        if not until(writing, 15):
+            raise Unseen("the field was cleared, and the keyboard did not come back")
+        times["c again"] = letter_frames("c")
+        home()
+        search_alone()
+        times["c reopened"] = letter_frames("c")
+        how = "compiled" if compiled else "as installed"
+        said.append(f"{how}: " + ", ".join(f"{name} {whole}/{main} ms in {count}" for name, (whole, main, count) in times.items()))
+        others = max(times[name][0] for name in ("a", "l", "c again"))
+        late += [f"{name} {how}" for name in ("first c", "c reopened") if times[name][0] > others * 1.5 + 200]
+    home()
+    slow = re.findall(r"spent (\d+)ms processing (\w+)", written(begun, f"InputDispatcher.*{re.escape(APP)}/"))
+    told = "; ".join(said) + f" (the longest frame / the longest on the main thread, in how many frames). Keys over 2 s: {', '.join(f'{ms} ms' for ms, _ in slow) or 'none'}"
+    if late or slow:
+        raise Wrong(f"a first letter took far longer than the others ({', '.join(late) or 'none'}), or a key more than two seconds: {told}")
+    return told
+
+
 def search_themes():
     """Pictures, to be looked at: all that is found for some letters, and the page that says where, on a light, a dark
     and a white ground. What it looks in is allowed here by the short way: how a person does it is for other steps."""
@@ -7548,7 +7628,7 @@ def focus_unmoved():
 
 FRIEND = Path(os.environ.get("FRIEND", "friend.apk"))
 FRIENDLY = "io.github.sirionero.myglass.friend"
-IN_APPS, IN_CHATS, IN_MUSIC, IN_FILES = "Dentro le app", "Conversazioni", "Musica", "File"
+IN_APPS, IN_CHATS, IN_MUSIC, IN_FILES = "Azioni delle app", "Conversazioni", "Musica", "File"
 # Its conversations. The first is published three times over, the second with a picture that is far too large, and the
 # third is only kept by Android, for a notification. And what it does that is no conversation.
 CHATTING = "Zoe Prova", "Olmo Prova", "Ines Prova"
@@ -7561,7 +7641,7 @@ BARE_SONG, BARE_MAKER = "Bonaccia", "Zufoli soli"
 NO_WORDS = "Pioggia in prova"
 VOICES = "Intervista in prova.mp3", "Vocale in prova.mp3"
 # What the page that says where to search says of the music, and what of the permission as long as it needs one.
-SONGS_SAID, ALLOW_THERE = "Le canzoni salvate sul telefono, per titolo, artista e album", "Lo permetti nella pagina di Android"
+SONGS_SAID, ALLOW_THERE = "Le canzoni del telefono: titolo, artista, album", "Lo permetti nella pagina di Android"
 # The folder that Android gives the friend for what its chats receive: there is the voice.
 FRIENDS_MEDIA = f"/sdcard/Android/media/{FRIENDLY}/Voice Notes"
 
@@ -11670,7 +11750,7 @@ IN_PLAYER, REFUSES_SAID = f"In {PLAYER_NAME}", "Non si lascia cercare"
 LATE_SAID = f"{PLAYER_NAME} non ha risposto in tempo"
 PLAYER_COPIED = "Era accesa nella copia: riaccendila qui"
 # What a music app receives: said once, under the title of the card; and with its switch, by its name, to who has the screen read.
-PLAYER_DETAIL = "Se nella ricerca tocchi il suo nome, un’app riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00a0servizi."
+PLAYER_DETAIL = "Un’app che tocchi nella ricerca riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00a0servizi."
 PLAYER_HEARD = f"{PLAYER_NAME}, Quando tocchi “Cerca in {PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
 # What is typed: a word that may go to an app, and that nothing on the phone has; then those of the apps that fail, one each.
 WIND = "maestrale"
@@ -12022,6 +12102,46 @@ def player_bad():
     player_is("player")
     home()
     return f"myGlass was there all the time with {', '.join(said)}"
+
+
+def player_stays():
+    """A music app that lets nobody in and has no search of its own, the only one in the row that sends the words: touched there,
+    it says no, and its name stays where it was until other words, paler, with what it said under the row where it came; a touch
+    on its name asks it nothing. With one letter more the row has gone, and so has what it said."""
+    typed = BAD_WINDS["player-refuses"]
+    row, chip = send_to(typed)
+    stays, own = f"{PLAYER_NAME}: non si lascia cercare", f"{FRIENDLY}/.Searches"
+    player_is("player-refuses")
+    try:
+        adb("shell", "pm", "disable", own)
+        if f"{FRIENDLY}.Searches" not in adb("shell", "dumpsys", "package", FRIENDLY).partition("disabledComponents:")[2]:
+            raise Unseen("the friend still has its own search: Android did not turn it off")
+        look_for(typed, row, chip)
+        before, there = friend_heard(), find(chip)
+        ask_friend(typed, REFUSES_SAID, within=20)
+        said = find(IN_PLAYER)
+        if not wait(stays, within=5) or not find(row) or find(f"Apri {PLAYER_NAME} e cerca"):
+            raise Wrong(f"the app said no to these words, and its name is not in the row where it was. On the screen: {words()}")
+        if max(abs(a - b) for a, b in zip(there, find(stays))) > 2:
+            raise Wrong(f"the app said no, and its name has moved from {there} to {find(stays)}")
+        picture("player-stays-row")
+        asked = len(heard_since(before)["asked"])
+        time.sleep(1)
+        on(stays)()
+        time.sleep(3)
+        if len(heard_since(before)["asked"]) != asked:
+            raise Wrong(f"a touch on the name of the app that said no asked it again: {heard_since(before)}")
+        if not said or not find(IN_PLAYER) or max(abs(a - b) for a, b in zip(said, find(IN_PLAYER))) > 2:
+            raise Wrong(f"what the app said was at {said}, and is at {find(IN_PLAYER)}")
+        more = typed + "x"
+        type_in("x")
+        if not wait(more, within=10) or not on_screen(lambda: not find(send_to(more)[0]) and not find(stays) and not find(REFUSES_SAID), 8):
+            raise Wrong(f"with one letter more the row still has the app that said no, or what it said is there. On the screen: {words()}")
+    finally:
+        adb("shell", "pm", "enable", own)
+    player_is("player")
+    home()
+    return f"its name stayed at {there}, and a touch on it asked nothing"
 
 
 def player_copy():
@@ -18087,6 +18207,9 @@ STEPS = [
     ("focus-early", "a finger that comes before the search is gone has the list if it goes up and the search with its keyboard if it goes down, twice in a row", focus_early),
     ("focus-closed", "with the search closed nothing of it is drawn: the phone turns in the hand, and at each frame the glass drawn is that of the Home", focus_closed),
     ("focus-unmoved", "with Android's movements taken away there is the button or the field, and nothing between the two", focus_unmoved),
+    # On an emulator of its own: it compiles myGlass whole, which no other check is to find.
+    group("letters", OPENED),
+    ("first-letter", "the first letter typed in the search just opened has its rows in about the time of the others, with myGlass as it is installed and compiled whole, and no key takes myGlass more than two seconds", first_letter),
     group("sources", OPENED, A_FRIEND),
     ("music-files", "a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing", music_files),
     ("chats", "the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode", chats),
@@ -18171,6 +18294,7 @@ STEPS = [
     # Apart, as with the others it would take longer than a group is meant to.
     group("players-bad", OPENED, A_PLAYER_ON),
     ("player-bad", "a music app that answers with what nobody knows or lets nobody in is said not to let itself be searched, there and on the page, and its own search opens with the words; one that never answers is said not to have answered in time, for those words, and its name stays for a second touch, which asks it again; one that dies while its cover is read, or has one far too large, has its songs without it; myGlass is there all the time", player_bad),
+    ("player-stays", "a music app without a search of its own that says no keeps its name in the row where it was, paler, until other words, and a touch there asks it nothing; with one letter more the row goes, as it was the only one", player_stays),
     ("players-bad-quiet", "nor is anything of that in the log, nor in the files", players_quiet),
     group("players-seen", OPENED, A_PLAYER_ON),
     ("players-themes", "pictures of the row that sends the words to a music app, of what it found and of its card on the page, light, dark, on white panels and with letters twice as large", players_themes),
@@ -18533,6 +18657,24 @@ def keep_logs():
     (OUT / "settings.json").write_text(adb("shell", "cat", SETTINGS))
 
 
+# Android writes how long an app took with a key or a touch when it is more than 2 s (InputDispatcher: "spent … ms
+# processing"). On these emulators, which draw about a frame a second, myGlass does so where they are most busy: in the
+# whole runs of the 0.8.0 with Android 15, 76 and 53 times (2002 to 3448 ms; 32 and 30 in house), once with the 17
+# (2697 ms); in that of the 0.7.0 with the 15, 24 times, up to 2567 ms. More than this, in any group, is a FAIL of the
+# group. At 5 s a phone says that myGlass does not respond, and health() fails the check where that happens.
+WAITED = 4000
+
+
+def kept_waiting(log):
+    """How many keys and touches myGlass took longer than WAITED with, as Android wrote it in [log], and the longest; or
+    None. Not the key: it is a letter that a check typed, and the time finds the line in log.txt."""
+    lines = re.findall(rf"^(\S+ \S+) .*InputDispatcher *:.*{re.escape(APP)}/.* spent (\d+)ms processing (\w+)", log, re.M)
+    over = sorted((int(ms), when, what) for when, ms, what in lines if int(ms) > WAITED)
+    if over:
+        ms, when, what = over[-1]
+        return f"{len(over)} times, the longest {ms} ms over a {what}, at {when} on the clock of log.txt"
+
+
 def grouped():
     """The groups, in the order of STEPS: {name: (what gets it ready, its checks)}. The install is the first check of
     the first group; for the others it is the first thing that gets them ready, but where the published version is."""
@@ -18716,6 +18858,9 @@ def main():
     except subprocess.TimeoutExpired:
         pass
     took(time.monotonic() - since, "the logs, at the end")
+    slow = kept_waiting((OUT / "log.txt").read_text()) if (OUT / "log.txt").exists() else None
+    if slow:
+        tell("FAIL", group, f"after its checks, myGlass took more than {WAITED} ms with a key or a touch", slow)
     whole = time.monotonic() - begun
     took(whole, f"all of {group}: {LIMIT - whole:.0f} s before the {LIMIT} s after which no other check starts"
          + (f", and more than the {ROOM} s that a group is meant to take" if whole > ROOM else ""))

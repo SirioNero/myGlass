@@ -83,6 +83,15 @@ internal fun laidOver(top: Int, alpha: Float, bottom: Int): Int {
     return (0xFF shl 24) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
 }
 
+/**
+ * [top] with so much [alpha] over a picture as bright as [behind] on the whole, as [io.github.sirionero.myglass.glass.brightness]
+ * tells it: what is seen there, as near as can be told without knowing its colours.
+ */
+internal fun seenOver(top: Int, alpha: Float, behind: Float): Int {
+    val grey = (behind.coerceIn(0f, 1f) * 255).roundToInt()
+    return laidOver(top, alpha, (0xFF shl 24) or (grey shl 16) or (grey shl 8) or grey)
+}
+
 /** How light a colour is, from 0 to 1, as HSL counts it. */
 private fun lightness(argb: Int): Float {
     val parts = intArrayOf(argb shr 16 and 0xFF, argb shr 8 and 0xFF, argb and 0xFF)

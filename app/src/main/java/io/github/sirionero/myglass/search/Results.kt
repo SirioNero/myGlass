@@ -187,13 +187,14 @@ fun SearchResults(
     // Who lives in the house is kept up to date as its things are, also among the people.
     val house = under.all.any { it.group == Group.House || it.rows.any { one -> one is Found.Somebody } }
     if (house) KeptUp(searching) { sight.within(extent) }
-    // Those that send the words to a music app.
-    val sendTo = remember(musicApps, chosen.players, granted.players, refused) {
-        musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On && (it.app !in refused || it.searches != null) }
+    val asked = replies.of(typed)
+    // Those that send the words to a music app: one that has just said no to these words keeps its place there until other words.
+    val saidNo = asked.filter { it.heard == Heard.Refused }.mapTo(HashSet()) { it.app }
+    val sendTo = remember(musicApps, chosen.players, granted.players, refused, saidNo) {
+        musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On }.inRow(refused, saidNo)
     }
     val sendable = remember(typed) { search.canSend(typed) }
     val sends = sendTo.isNotEmpty() && sendable
-    val asked = replies.of(typed)
     // The row that asks the web counts a touch only where nothing has just changed around it, as the buttons of a house, and so do
     // those that send the words to a music app, and play what it found.
     if (house || under.all.any { it.group == Group.FromWeb || it.group == Group.Jot } || sends || asked.isNotEmpty()) Around(searching, sight)
@@ -307,9 +308,10 @@ fun SearchResults(
         }
     }
     // Since when each row is where it is among the others, to tell whether a finger came for it (see Touched). The word that
-    // shows the other rows of a group is one of them: what it shows comes where it was. So are what is offered, the row that sends
-    // the words to the music apps and what those said: what grows or goes there moves all that is under it.
-    val arrivals = pane.arrivals({ it.arrival }, { others(it) }, sendTo.map { it.app }) { app ->
+    // shows the other rows of a group is one of them: what it shows comes where it was. Those behind it are not. So are what is
+    // offered, the row that sends the words to the music apps and what those said: what grows or goes there moves all that is
+    // under it.
+    val arrivals = pane.arrivals({ it.arrival }, { if (others(it)) few(it) else it.rows.size }, sendTo.map { it.app }) { app ->
         (asked.firstOrNull { it.app == app }?.heard as? Heard.Songs)?.songs.orEmpty().map { it.id }
     }
     SideEffect { searching.came.are(arrivals, SystemClock.uptimeMillis()) }

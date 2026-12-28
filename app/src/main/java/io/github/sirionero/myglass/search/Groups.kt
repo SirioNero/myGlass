@@ -129,14 +129,20 @@ fun <T> List<Piece<T>>.underTitledWeb(at: Int): Boolean = (1 until at.coerceAtMo
 
 /**
  * All that is on the pane, from its top, each by a key of its own, for [Arrivals]: a row is where it is among all of these, so that
- * one that something over it pushed down, or let come up, has moved. The rows of a group by their [key], and over them the word that
- * shows the others of it, where there is one ([more]); what is offered; the row that sends the words to the music apps, with each
- * name it has ([sendTo]); and what each of those said, with its [songs]: as they come, all that is under them goes down.
+ * one that something over it pushed down, or let come up, has moved. The rows of a group that it [shows], by their [key], and under
+ * them the word that shows the others, where there are others: those behind it are on no screen, and one that comes or goes there
+ * moves nothing, nor does the word that comes under the rows that were there; what is offered; the row that sends the words to the
+ * music apps, with each name it has ([sendTo]); and what each of those said, with its [songs]: as they come, all that is under them
+ * goes down.
  */
-fun <T> List<Piece<T>>.arrivals(key: (T) -> Any, more: (Section<T>) -> Boolean, sendTo: List<String>, songs: (app: String) -> List<String>): List<Any> =
+fun <T> List<Piece<T>>.arrivals(key: (T) -> Any, shows: (Section<T>) -> Int, sendTo: List<String>, songs: (app: String) -> List<String>): List<Any> =
     flatMap { piece ->
         when (piece) {
-            is Piece.Rows -> listOfNotNull<Any>(piece.section.group.takeIf { more(piece.section) }) + piece.section.rows.map(key)
+            is Piece.Rows -> {
+                val rows = piece.section.rows
+                val some = shows(piece.section).coerceIn(0, rows.size)
+                rows.take(some).map(key) + listOfNotNull<Any>(piece.section.group.takeIf { some < rows.size })
+            }
             is Piece.Offers -> piece.groups.map { "offer $it" } + listOfNotNull("offer players".takeIf { piece.players })
             Piece.SendTo -> listOf("send") + sendTo.map { "send $it" }
             is Piece.Asked -> listOf("asked ${piece.app}") + songs(piece.app).map { "song ${piece.app} $it" }

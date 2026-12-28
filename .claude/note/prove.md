@@ -185,7 +185,11 @@
   Android dice dei widget (`dumpsys appwidget`): quali offre ogni app, quali tiene per myGlass. `log-first-run.txt`
   ha ogni activity che parte, finisce o viene rifatta al primo avvio, e perché. Se va storto qualcosa prima dei
   controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
-  `<gruppo>-not-ready.png`.
+  `<gruppo>-not-ready.png`. Una riga così, `FAIL`, anche dopo i controlli, se nel `log.txt` del gruppo Android scrive che
+  myGlass ha tenuto un tasto o un tocco più di 4 s (`WAITED`, `kept_waiting`: le righe `InputDispatcher … spent … ms
+  processing` che le nominano, che Android scrive da 2 s in su). Con la 15 ce ne sono in ogni corsa, dove l'emulatore è più
+  carico: nelle corse intere della 0.8.0 76 e 53 (da 2002 a 3448 ms, una trentina in `house`), una con la 17 (2697 ms), 24 in
+  quella della 0.7.0 con la 15 (fino a 2567 ms). La riga dice quante, la più lunga e la sua ora in `log.txt`; il tasto no.
 - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
   lungo e altri 5-8 minuti, per compilare l'APK (il 26 dicembre 2026 da 2 minuti e mezzo a 5 e mezzo) e preparare
   l'emulatore, se nessun gruppo aspetta una macchina. Nelle corse intere di quel giorno, una con Android 15 e una con
