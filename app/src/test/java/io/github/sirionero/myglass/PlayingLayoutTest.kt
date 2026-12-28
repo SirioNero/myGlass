@@ -228,10 +228,24 @@ class PlayingLayoutTest {
             val small = PlayingLayout(w, h)
             assertEquals("$w by $h", Form.Cover, small.form)
             assertEquals(minOf(w, h), small.cover.width, 0.01f)
-            assertTrue(small.keys(Keys.All).isEmpty())
+            // At the top, where the widgets beside it begin, and in the middle across.
+            assertEquals("$w by $h", 0f, small.cover.top, 0f)
+            assertEquals("$w by $h", w / 2, small.cover.center.x, 0.01f)
             assertNull(small.across(Keys.All))
             assertTrue(small.grounds().words.isEmpty())
         }
+        // One cell has no key; one cell wide and two high, the one that plays under the cover, as low as the row of a large one.
+        assertTrue(PlayingLayout(48f, 69f).keys(Keys.All).isEmpty())
+        assertTrue(PlayingLayout(104f, 151f).keys(Keys.All).isEmpty())
+        for (which in listOf(Keys.All, Keys.Bare, Keys.Play)) {
+            val key = PlayingLayout(48f, 183f).keys(which).single()
+            assertEquals(Key.Play, key.key)
+            assertEquals(Offset(24f, 183f - 15f), key.centre)
+            assertEquals(34f, key.side, 0f)
+        }
+        assertTrue(PlayingLayout(48f, 183f).keys(Keys.None).isEmpty())
+        assertEquals(Key.Play, PlayingLayout(48f, 183f).key(Offset(24f, 170f), Keys.Play))
+        assertTrue("it is under the cover", PlayingLayout(48f, 183f).let { it.keys(Keys.All).single().centre.y - 17f >= it.cover.bottom + 40f })
         val short = PlayingLayout(142f, 69f)
         assertEquals(Form.Strip, short.form)
         assertNull("no room for a title", short.across(Keys.All))
