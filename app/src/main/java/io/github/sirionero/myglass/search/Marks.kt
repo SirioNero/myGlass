@@ -52,6 +52,11 @@ enum class Mark(val path: String) {
     /** What puts one of the suggestions of the web in the field. */
     Fill("M17.5 17.5L7 7M7 14.5V7H14.5"),
 
+    /** A note in a list of the house: lines, and the pen that writes the last one. That it is there, and that nobody knows. */
+    Jot("M4.5 6.5H17.5M4.5 11H14M4.5 15.5H10M12.5 20L13.1 17.6L18.8 11.9L20.6 13.7L14.9 19.4Z"),
+    Check(Glyph.Check.path),
+    Unsure("M8.25 8.75A3.75 3.75 0 1 1 14.41 11.62C13.1 12.7 12 13.4 12 14.75V15.25M12 18.75V18.85"),
+
     /** The house, and what is in one. */
     House(Glyph.Home.path),
     Lamp("M9.25 17.25V16.4C9.25 15.2 8.4 14.4 7.6 13.4A5.6 5.6 0 1 1 16.4 13.4C15.6 14.4 14.75 15.2 14.75 16.4V17.25M9.25 17.25H14.75M10.5 20H13.5"),

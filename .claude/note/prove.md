@@ -234,7 +234,7 @@
   Le app di musica (corse del 27 dicembre 2026 su `feature/search-players`): `players` da 6 e mezzo a 7 con Android 15
   (386-432 s) e 6 con la 17 (367 s), `players-bad` da 5 e mezzo a 6 e mezzo (322-395 s) e 6 (356 s), `players-seen` da 5
   a 6 (308-356 s) e 6 e mezzo (388 s).
-  I gruppi sono cinquantadue, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+  I gruppi sono cinquantasette, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
   volta, anche a più corse insieme: in una corsa intera almeno trentadue aspettano che altri finiscano. Il 26 dicembre con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
   hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
@@ -256,7 +256,8 @@
   lui hanno lasciato in quel gruppo, mai su un altro gruppo. Se nessuno ha posto, una riga `group("nome", OPENED)` ne
   comincia uno nuovo (`OPENED`: myGlass aperta la prima volta, Scuro scelto nel benvenuto e il benvenuto chiuso;
   `A_GUEST`: un widget di un'altra app sulla Home; `A_FRIEND`: l'amica installata, con le sue conversazioni; `TO_PLAY`: l'amica installata e basta;
-  `A_HOUSE`: con la sua casa, già accesa; `A_PLAYER`: l'amica app di musica, spenta per la ricerca; `A_PLAYER_ON`: accesa per la via corta):
+  `A_HOUSE`: con la sua casa, già accesa; `A_JOT_HOUSE`: con una casa che scrive note, accesa, e dove vanno le note non scelto; `A_JOT`: lo
+  stesso, con l'elenco Note scelto per la via corta; `A_PLAYER`: l'amica app di musica, spenta per la ricerca; `A_PLAYER_ON`: accesa per la via corta):
   costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
   fine.
 - **Un'impostazione nuova** va anche in `CHOSEN` di `preview-release.py`, con un valore diverso da quello di

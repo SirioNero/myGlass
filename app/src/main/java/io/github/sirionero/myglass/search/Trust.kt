@@ -30,10 +30,17 @@ internal fun trusted(app: String, self: String, own: String?, signs: (by: String
 
 /**
  * What somebody has allowed here with a finger, by who it was then: in a file that goes into no copy and into no backup. The
- * [house], and the music apps that have the words with a touch ([players]).
+ * [house], the music apps that have the words with a touch ([players]), and where [notes] go.
  */
 @Serializable
-internal data class Grants(val house: Signed? = null, val players: List<Signed> = emptyList())
+internal data class Grants(val house: Signed? = null, val players: List<Signed> = emptyList(), val notes: NotesTo? = null)
+
+/**
+ * Where notes were sent with a finger on this phone: the app that has them, [by] who it was then, and for a list of the house its id,
+ * its [title] as the source gave it, the [name] that the page showed for it, and how long a line it takes ([longest]).
+ */
+@Serializable
+internal data class NotesTo(val by: Signed, val list: String? = null, val title: String? = null, val name: String? = null, val longest: Int = 0)
 
 /** An app that can give the things of a house, as it is on the phone now: trusted, and with the name that Android gives it. */
 internal data class HouseApp(val signed: Signed, val label: String, val door: String?)

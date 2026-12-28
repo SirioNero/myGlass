@@ -96,8 +96,11 @@ internal val ROW_SIDE = 16.dp
 internal val ROW_GAP = 12.dp
 internal val ROW_TEXT = ROW_SIDE + MARK + ROW_GAP
 
-/** What the slow sources that were [on] found for the words [of]; it is [whole] when all of them have answered, and everything had been read. */
-private class Tail(val of: String, val on: Set<Group>, val found: Answers<Found>, val whole: Boolean)
+/**
+ * What the slow sources that were [on] found for the words [of]; it is [whole] when all of them have answered, and everything had been
+ * read. The groups [made] of the words alone (Search.last) were shown with it.
+ */
+private class Tail(val of: String, val on: Set<Group>, val found: Answers<Found>, val whole: Boolean, val made: Set<Group> = emptySet())
 
 /** What the page showed in the frame before: what was [typed], and the group that was [first]. */
 private class Shown(var typed: String, var first: Group?)
@@ -135,7 +138,9 @@ fun SearchResults(
     val on = sources.on
     val home = remember(stores, sources.choices.store) { search.stores.home(sources.choices.store) }
     val now = remember(typed, apps, on, ready) { search.now(typed, apps, on) }
-    val last = remember(typed, on, ready, stores) { search.last(typed, on) }
+    // Where a touch on the row of a note sends what is typed, if somebody chose that: it changes only on the page of the search.
+    val jotTo by search.notes.writes.collectAsStateWithLifecycle()
+    val last = remember(typed, on, ready, stores, now, jotTo) { search.last(typed, on, now, jots = jotTo != null) }
     var tail by remember { mutableStateOf(Tail("", emptySet(), Answers(emptyList()), false)) }
     var all by remember { mutableStateOf(emptySet<Group>()) }
     // The music apps that are on, those that refused, and what those that were asked said: all of it changes only with a touch.
@@ -146,13 +151,14 @@ fun SearchResults(
     val refused by players.refused.collectAsStateWithLifecycle()
     val replies by players.replies.collectAsStateWithLifecycle()
     LaunchedEffect(search, on) { search.begin(on) }
-    LaunchedEffect(typed, apps, on, ready) {
+    LaunchedEffect(typed, apps, on, ready, jotTo) {
         // The places that somebody has just allowed with these words already there.
         val more = if (tail.of == typed) on - tail.on else emptySet()
         val patience = patience(read = search.hasRead(on, typed), allowed = !search.hasRead(more, typed))
         var whole = false
+        val made = last.mapTo(HashSet()) { it.group }
         fun found(all: Answers<Found>) {
-            tail = Tail(typed, on, all, whole)
+            tail = Tail(typed, on, all, whole, made)
         }
         gather(
             search.slow(typed, on), last, patience, search.aside(typed, on),
@@ -165,12 +171,9 @@ fun SearchResults(
             show = ::found,
         )
     }
-    // Until the slow sources have answered, what they found for the letter before stays there, with the words of now.
-    val under = remember(tail, last, on) {
-        val ofNow = { old: Section<Found> -> last.firstOrNull { it.group == old.group } ?: old }
-        val found = tail.found.without(tail.on - on)
-        Answers(found.first.map(ofNow), found.late.map(ofNow))
-    }
+    // Until the slow sources have answered, what they found for the letter before stays there, with the words of now: what is made of
+    // them alone and is not there any more, as a row that writes them somewhere, goes with the letter.
+    val under = remember(tail, last, on) { tail.found.without(tail.on - on).ofNow(last, tail.made) }
     val answered = tail.of == typed && tail.whole
     val best = firstOf(now, under.waited, all = answered) { it.byGo }
     val sight = remember { InSight() }
@@ -186,7 +189,7 @@ fun SearchResults(
     val asked = replies.of(typed)
     // The row that asks the web counts a touch only where nothing has just changed around it, as the buttons of a house, and so do
     // those that send the words to a music app, and play what it found.
-    if (house || under.all.any { it.group == Group.FromWeb } || sends || asked.isNotEmpty()) Around(searching, sight)
+    if (house || under.all.any { it.group == Group.FromWeb || it.group == Group.Jot } || sends || asked.isNotEmpty()) Around(searching, sight)
 
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
@@ -202,7 +205,10 @@ fun SearchResults(
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
     val order = remember { Arrived() }
     val (late, lateOrder) = arrived(under.late, asked.map { it.app }, order.was)
-    val offered = offers(tail.of) { sources.offers(it) }
+    // Who has never said where notes go is offered to choose, where there could be a row for them and there is somewhere to choose.
+    val notesGo by search.notes.offers.collectAsStateWithLifecycle()
+    val jotOffered = notesGo && chosen.notes == null && Group.Jot.name !in chosen.quiet && writes(tail.of, now)
+    val offered = offers(tail.of) { if (it == Group.Jot) jotOffered else sources.offers(it) }
     // And last the music apps, where one lets itself be searched, none is on, and the words may go to one.
     val wordsGo = remember(tail.of) { search.canSend(tail.of) }
     val toPlayers = sources.offersPlayers && wordsGo && mayOfferPlayers(musicApps.orEmpty().map { it.app }, chosen.players, granted.players, refused)
@@ -238,7 +244,7 @@ fun SearchResults(
             // The row of the web says itself where it looks, and first on the pane it needs no more. Under the rows of a group it
             // has its title, or it would look like one more of them: a page of the settings, an app to download. What comes from
             // the web has its own, with the results.
-            val title = if (section.group == Group.FromWeb || section.group == Group.Web && at == 0) null else section.group.title
+            val title = if (section.group == Group.FromWeb || section.group == Group.Jot || section.group == Group.Web && at == 0) null else section.group.title
             val over = when {
                 // From the outline of the pane a title is as far as the others from what is over them, and a row as far as at its sides.
                 at == 0 -> if (title == null) 0.dp else 20.dp - EDGE
@@ -272,7 +278,7 @@ fun SearchResults(
             Column(Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else if (pane.underTitledWeb(at)) 20.dp else 12.dp)) {
                 for ((number, group) in piece.groups.withIndex()) key(group) {
                     if (number > 0) Hair()
-                    Offer(group, sources) { searching.show(group) }
+                    if (group == Group.Jot) JotOffer(sources) { searching.show(Group.Jot) } else Offer(group, sources) { searching.show(group) }
                 }
                 if (piece.players) key("players") {
                     if (piece.groups.isNotEmpty()) Hair()
@@ -425,6 +431,7 @@ private val Group.title: Int
         Group.Downloads -> R.string.find_downloads
         Group.Web -> R.string.find_web
         Group.Stores -> R.string.find_stores
+        Group.Jot -> R.string.search_notes
         Group.FromWeb -> R.string.find_from_web
     }
 
@@ -541,6 +548,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             }
         }
         is Found.FromWeb -> FromWebRow(searching, one, sight)
+        is Found.Jot -> JotRowView(searching, one, sight.calm, apps)
         is Found.InStore -> {
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
             Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
@@ -762,6 +770,20 @@ private fun OfferRow(mark: Mark, says: String, under: String?, ask: () -> Unit, 
     val no = stringResource(R.string.find_no_offer)
     // As far as the edge of the row, so that its sign is right under the one at the end of the field.
     Box(Modifier.press(onClick = quiet).semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
+}
+
+/**
+ * Where notes go, offered to who has never chosen: a touch opens the page of the search where that is chosen, and [show]s it. The
+ * words stay in the field, and go nowhere from here.
+ */
+@Composable
+private fun JotOffer(sources: Sources, show: () -> Unit) {
+    val quiet = keyboardAway()
+    val ask = {
+        quiet()
+        show()
+    }
+    OfferRow(Mark.Jot, stringResource(R.string.find_jot_offer), stringResource(R.string.find_jot_offer_where), ask) { sources.quiet(Group.Jot) }
 }
 
 /**

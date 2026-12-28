@@ -10385,9 +10385,13 @@ def certificate_of(file):
     return None
 
 
-def allow_house(app, by):
-    """It is written by hand that the house is on, and which app was allowed to have it, and myGlass is started again."""
-    old, files = running(), {LOOKS: {"groups": {**looks(), "House": True}}, GRANTED: {"house": {"app": app, "by": by}}}
+def allow_house(app, by, notes=None, choice="house"):
+    """It is written by hand that the house is on, and which app was allowed to have it, and myGlass is started again. With [notes],
+    what was allowed for the notes too, which go to the [choice]: a list of the house, as at first, or that app of notes."""
+    kept, allowed = {"groups": {**looks(), "House": True}}, {"house": {"app": app, "by": by}}
+    if notes:
+        kept["notes"], allowed["notes"] = choice, notes
+    old, files = running(), {LOOKS: kept, GRANTED: allowed}
     lines = [f"kill -STOP {old}"]
     for file, what in files.items():
         folder = os.path.dirname(file)
@@ -10583,6 +10587,562 @@ def house_themes(looks=HOUSE_ON):
         home()
     if hidden:
         raise Wrong(f"typing luce, the button of {LAMP} is not in the upper half of the screen: {hidden}")
+
+
+# The notes of the search (search/Jot.kt, JotBlock.kt, NoteDoor.kt). The friend opened as a house that writes notes has three lists,
+# Note and two called Spesa, which take lines of 30 letters, and is an app of notes too (tools/friend, House.kt): it writes in the
+# log what it is asked for and how that ended, and of a note it is given how long it is and its SHA-256, never what it says. What is
+# typed is short, as the emulator takes a moment for each letter, and has no word that finds an app: with one at the top there is no
+# row (writes), and "chiama" finds the phone (AppKind), "macchina" the camera.
+JOT = "comprare il latte"
+# Each way of failing has its own words, as each row is for its words.
+JOT_FAILS = (
+    ("house-notes-busy", "regalo per Ada", "Riprova tra poco"),
+    ("house-notes-away", "ritirare le scarpe", "L’elenco non risponde"),
+    ("house-notes-gone", "prenotare il dentista", "L’elenco non c’è più"),
+)
+# One that does not allow notes any more: the row says so before any touch, once a hello has told it.
+JOT_OFF = ("house-notes-off", "rinnovare il bollo", "Friend non lo permette ancora")
+# Longer than the 30 letters that the lists of the friend take; what is written late, taken back too late, given to the app of notes;
+# and three words, for which who has never chosen where notes go is offered to.
+JOT_LONG = "lavare bene il tappeto del salotto"
+JOT_SLOW, JOT_LATE, JOT_APP, JOT_THREE = "comprare il pane", "lavare le tende", "comprare le uova", "riparare il rubinetto"
+# All that is typed for notes; and of it, the words that nothing else of myGlass would write in the log.
+JOT_TYPED = (JOT, JOT_SLOW, JOT_APP, JOT_LATE, JOT_LONG, JOT_THREE, JOT_OFF[1], *(typed for _, typed, _ in JOT_FAILS))
+JOT_SECRET = {"comprare", "latte", "uova", "regalo", "ritirare", "scarpe", "prenotare", "dentista", "rinnovare", "bollo", "lavare", "tende", "tappeto", "salotto", "riparare", "rubinetto"}
+WRITE_NOTES, NOWHERE, SAME = "Scrivi le note in", "Nessun posto", "Spesa (2)"
+JOT_WRITTEN, MAYBE = f"Scritta in Note. {JOT}", "Forse scritta in Note. Controlla l’elenco"
+TOO_LONG, TOO_LATE = "Troppo lungo per Note. Al più 30 lettere", "Scritta in Note. Troppo tardi per annullare"
+JOT_OFFER, JOT_COPIED = "Fanne una nota", "Era scelto nella copia: sceglilo qui"
+# What the page says under the chips: of a list, of the app, of nowhere; and of a house from before notes.
+SAYS_LIST = "Quando tocchi “Scrivi in Note”, quello che hai scritto va nell’elenco Note di Home Assistant, con Friend. Annulla lo toglie dall’elenco."
+SAYS_APP = "Quando tocchi “Scrivi in Friend”, Friend riceve quello che hai scritto, e può mandarlo in rete ai suoi servizi."
+SAYS_NOWHERE, SAYS_UPDATE = "Nessuna riga in più quando cerchi.", "Aggiorna Friend per scrivere negli elenchi di casa."
+# And of a house that does not allow notes, with the chip that opens it.
+SAYS_SHUT = "Per gli elenchi di casa, in Friend accendi “myGlass può scrivere nei tuoi elenchi”: “Un elenco di casa” ti porta lì."
+JOT_SHUT_CHIP = "Un elenco di casa"
+# The list Note, as what was allowed for it has it.
+NOTE_LIST = {"list": "todo.note", "title": "Note", "name": "Note", "longest": 30}
+
+
+def jot_row(text=JOT, line="Elenco di casa, con Friend", to="Note"):
+    """The row that writes these words in that place, as who has the screen read hears it: where they go, and what is under it."""
+    return f"Scrivi “{text}” in {to}. {line}"
+
+
+def undo_of(text):
+    """Annulla on the row that has written these words, as who has the screen read hears it."""
+    return f"Annulla: togli “{text}” da Note"
+
+
+def notes_asked():
+    """How many lines the friend was asked to write, and to take back, since the emulator is there."""
+    asked = asked_house()
+    return asked.count("note"), asked.count("unnote")
+
+
+def friend_wrote():
+    """How the friend says that its writing and taking back ended, in order."""
+    return re.findall(r"The house has (?:written|taken back): (\w+)", adb("shell", "logcat", "-d", "-s", "Friend"))
+
+
+def notes_is(like):
+    """The friend is opened to be a house that writes notes, as [like] says, and an app of notes."""
+    house_is(like)
+    if not until(lambda: f"{FRIENDLY}.Notes" in adb("shell", "dumpsys", "package", FRIENDLY).partition("enabledComponents:")[2], 30):
+        raise Unseen(f"the friend was opened as {like}, and Android does not have it as an app of notes")
+
+
+def notes_chosen():
+    """Where notes go, as search.json has it, which a copy carries: None until somebody chooses, empty for nowhere."""
+    return chosen().get("notes")
+
+
+def notes_granted():
+    """And what was allowed for that with a finger here, in the file that goes in no copy."""
+    try:
+        return json.loads(adb("shell", "cat", GRANTED)).get("notes")
+    except ValueError:
+        return None
+
+
+def friend_key():
+    """The SHA-256 of the certificate of the friend, as what is allowed has it."""
+    signed = re.search(r"[0-9a-f]{64}", key_of(FRIENDLY) or "")
+    if not signed:
+        raise Unseen(f"Android does not say which key the friend was signed with: {key_of(FRIENDLY)}")
+    return signed[0]
+
+
+def to_note_list():
+    """Notes go to the list Note of the house of the friend, as written by hand, and myGlass is started again."""
+    by = friend_key()
+    allow_house(FRIENDLY, by, notes={"by": {"app": FRIENDLY, "by": by}, **NOTE_LIST})
+
+
+def a_jot_house():
+    """The friend is there with a house that writes notes, which is on: the short way. Where notes go nobody has chosen yet."""
+    put_app(FRIEND, "the friend")
+    notes_is("house-notes")
+    allow_house(FRIENDLY, friend_key())
+
+
+def a_jot():
+    """The same, and notes go to its list Note, chosen by the short way: how a person chooses it is for jot-choose."""
+    put_app(FRIEND, "the friend")
+    notes_is("house-notes")
+    to_note_list()
+
+
+def jot_page():
+    """The page of the search, with its block of notes in sight, from its title to what it says under the chips."""
+    house_page()
+    bring(WRITE_NOTES)
+    touch("swipe", 540, 1900, 540, 1100, 1500)
+    time.sleep(1)
+
+
+def jot_chip(name, wanted, fault=Wrong):
+    """That chip of the block of notes, touched until what is saved says that it is chosen, as [wanted] says."""
+    for _ in range(2):
+        tap(name)
+        if until(lambda: wanted(notes_chosen(), notes_granted() or {}), 8):
+            return
+    raise fault(f"{name} was chosen for the notes, and what is saved is {notes_chosen()}, what is allowed {notes_granted()}")
+
+
+def jot_opened(row, package, *then):
+    """A touch on this row, until that app is in front, with [then] on the screen."""
+    for _ in range(2):
+        on(row)()
+        if until(lambda: front() == package, 20) and wait(*then, within=10):
+            return
+    raise Wrong(f"{row} was touched, and in front there is {front()}. On the screen: {words()}")
+
+
+def jot_choose():
+    """On the page of the search there is where notes go: nowhere, as at the start, each list of the house, the two called the same
+    told apart, and the friend as an app of notes. The house is asked for its lists, and for no line. A list chosen with a finger is
+    allowed with its name where no copy goes; the choice, which a copy carries, says only that it is a list of the house."""
+    look_for("veranda", IN_HOUSE, LAMP)
+    jot_page()
+    if not wait(NOWHERE, "Note", "Spesa", SAME, "Friend", SAYS_NOWHERE, within=20):
+        raise Wrong(f"the page does not have where notes go. The friend was asked for {asked_house()[-4:]}. On the screen: {words()}")
+    if "lists" not in asked_house() or notes_asked() != (0, 0):
+        raise Wrong(f"the page was to ask the house for its lists, and for nothing else of notes: {asked_house()[-6:]}")
+    if read_aloud(NOWHERE) != "on" or notes_chosen() is not None:
+        raise Wrong(f"at the start notes go nowhere, and the page is to say so: {read_aloud(NOWHERE)}, {notes_chosen()}")
+    picture("jot-choose-first")
+    jot_chip("Note", lambda chosen, granted: chosen == "house" and granted.get("list") == "todo.note")
+    granted = notes_granted()
+    if granted.get("name") != "Note" or granted.get("longest") != 30 or (granted.get("by") or {}).get("app") != FRIENDLY:
+        raise Wrong(f"what is allowed is not the list as the friend has it: {granted}")
+    copied = adb("shell", "cat", LOOKS)
+    if "todo." in copied or '"Note"' in copied:
+        raise Wrong(f"which list it is, or its name, is in search.json, which goes in a copy: {copied[:300]}")
+    if not wait(SAYS_LIST, within=10) or read_aloud("Note") != "on" or read_aloud(NOWHERE) == "on":
+        raise Wrong(f"the page does not say where notes go now. On the screen: {words()}")
+    picture("jot-choose-list")
+    return f"lists asked {asked_house().count('lists')} times; allowed: {granted}"
+
+
+def jot_write():
+    """Two words or more have the row that says where they go, and nothing goes before a touch on it: not with Go on the keyboard. A
+    touch writes the line once, and the row says so with the words, and Annulla, which takes it back; two quick touches write once
+    too. A line whose answer does not come in time is maybe written, also when the answer comes after, and a touch on it does
+    nothing. The words stay in the field all the time."""
+    before = notes_asked()
+    look_for(JOT, read=False)
+    time.sleep(3)
+    touch("keyevent", "KEYCODE_ENTER")
+    time.sleep(4)
+    if notes_asked() != before:
+        raise Wrong(f"Go on the keyboard has written a line: {asked_house()[-4:]}")
+    look_for(JOT, jot_row())
+    time.sleep(1)
+    go(on(jot_row()), JOT_WRITTEN, undo_of(JOT), fault=Wrong, within=20)
+    if notes_asked() != (before[0] + 1, before[1]):
+        raise Wrong(f"one touch on the row was to write one line, and the friend was asked for {asked_house()[-4:]}")
+    if not find(JOT):
+        raise Wrong(f"the line was written, and the words are not in the field any more. On the screen: {words()}")
+    picture("jot-written")
+    # Annulla counts a touch only half a second after it came.
+    time.sleep(1)
+    taken = jot_row(line="Tolta dall’elenco")
+    go(on(undo_of(JOT)), taken, fault=Wrong, within=20)
+    if notes_asked() != (before[0] + 1, before[1] + 1) or friend_wrote()[-2:] != ["done", "done"]:
+        raise Wrong(f"Annulla was to take the line back once: {asked_house()[-4:]}, {friend_wrote()[-2:]}")
+    time.sleep(1)
+    two_touches(centre(find(taken)))
+    if not wait(JOT_WRITTEN, within=20):
+        raise Wrong(f"two quick touches on the row have not written the line. On the screen: {words()}")
+    time.sleep(3)
+    if notes_asked()[0] != before[0] + 2:
+        raise Wrong(f"two quick touches on the row have written {notes_asked()[0] - before[0] - 1} lines")
+    # One whose answer comes after myGlass has stopped waiting: maybe written, and so it stays.
+    notes_is("house-notes-slow")
+    ended = len(friend_wrote())
+    look_for(JOT_SLOW, jot_row(JOT_SLOW))
+    time.sleep(1)
+    go(on(jot_row(JOT_SLOW)), jot_row(JOT_SLOW, "Scrivo…"), fault=Wrong, within=10)
+    if not wait(MAYBE, within=25):
+        raise Wrong(f"the answer did not come in time, and the row does not say that the line is maybe written. On the screen: {words()}")
+    if not until(lambda: len(friend_wrote()) > ended, 15):
+        raise Unseen(f"the friend was to write the line late, and says {friend_wrote()[ended:]}")
+    time.sleep(2)
+    if not wait(MAYBE, within=5) or find(f"Scritta in Note. {JOT_SLOW}"):
+        raise Wrong(f"an answer that came late has changed what the row says. On the screen: {words()}")
+    tries = notes_asked()[0]
+    tap(MAYBE)
+    time.sleep(4)
+    if notes_asked()[0] != tries or not find(MAYBE) or not find(JOT_SLOW):
+        raise Wrong(f"a touch on a line that is maybe written did something: {asked_house()[-3:]}. On the screen: {words()}")
+    picture("jot-maybe")
+    notes_is("house-notes")
+    return f"the friend was asked {notes_asked()[0] - before[0]} times to write, {notes_asked()[1] - before[1]} to take back, and said {friend_wrote()}"
+
+
+def jot_fails():
+    """Where the house is busy, does not answer or has lost the list, the row says so, the words stay, and a touch does what it says:
+    once more, or the page, where a list that is gone is chosen no more. One that does not allow notes any more is said before any
+    touch, which opens the friend and writes nothing; the page says where to allow them, with a chip that opens it. A line longer than the list takes is said before any touch, and goes nowhere;
+    one taken back too late is said so. A house from before notes has no row, and the page says to update it."""
+    said = []
+    for like, typed, why in JOT_FAILS:
+        notes_is(like)
+        look_for(typed, jot_row(typed))
+        tries = notes_asked()[0]
+        time.sleep(1)
+        go(on(jot_row(typed)), jot_row(typed, why), fault=Wrong, within=25)
+        if notes_asked()[0] != tries + 1 or not find(typed):
+            raise Wrong(f"as {like} one touch was to ask once, and the friend was asked for {asked_house()[-4:]}. On the screen: {words()}")
+        picture(f"jot-fails-{like[12:]}")
+        said.append(f"{like[12:]}: {why}")
+    # The list is gone: the row opens the page, where it is chosen no more, and there is no row after that.
+    typed, why = JOT_FAILS[-1][1:]
+    time.sleep(1)
+    go(on(jot_row(typed, why)), WRITE_NOTES, fault=Wrong, within=20)
+    if not until(lambda: notes_chosen() == "" and notes_granted() is None, 20):
+        raise Wrong(f"the list is gone, and it is still chosen: {notes_chosen()}, {notes_granted()}")
+    if find("Note") or not wait(NOWHERE, SAME, SAYS_NOWHERE, within=10) or read_aloud(NOWHERE) != "on":
+        raise Wrong(f"the list is gone, and the page has it, or does not say that notes go nowhere. On the screen: {words()}")
+    picture("jot-fails-gone-page")
+    page_shut(typed, TRY_PEOPLE)
+    if find(jot_row(typed, why)) or find(jot_row(typed)):
+        raise Wrong(f"notes go nowhere, and there is still their row. On the screen: {words()}")
+    # Not allowed any more: said before the touch, once a hello has told it, and the touch opens the friend.
+    notes_is(JOT_OFF[0])
+    to_note_list()
+    typed, why = JOT_OFF[1:]
+    tries = notes_asked()[0]
+    look_for(typed, jot_row(typed, why))
+    picture("jot-fails-off")
+    time.sleep(1)
+    jot_opened(jot_row(typed, why), FRIENDLY, "Friend")
+    if notes_asked()[0] != tries:
+        raise Wrong(f"the row was to open the friend, and it was asked for {asked_house()[-3:]}")
+    back()
+    if not wait(typed, within=20):
+        raise Wrong(f"back from the friend, the words are not in the field any more. On the screen: {words()}")
+    said.append(f"off: {why}")
+    # There the page says where the lists are allowed, and has no list but a chip that opens the friend.
+    jot_page()
+    if not wait(JOT_SHUT_CHIP, SAYS_SHUT, within=20) or find("Note"):
+        raise Wrong(f"the friend does not allow notes, and the page does not say where to allow them, or has its lists. On the screen: {words()}")
+    picture("jot-fails-off-page")
+    jot_opened(JOT_SHUT_CHIP, FRIENDLY, "Friend")
+    back()
+    # Too long, before any touch; and one taken back too late.
+    notes_is("house-notes-late")
+    to_note_list()
+    tries = notes_asked()[0]
+    look_for(JOT_LONG, TOO_LONG)
+    tap(TOO_LONG)
+    time.sleep(4)
+    if notes_asked()[0] != tries:
+        raise Wrong(f"a line longer than the list takes was sent: {asked_house()[-3:]}")
+    picture("jot-fails-long")
+    look_for(JOT_LATE, jot_row(JOT_LATE))
+    time.sleep(1)
+    go(on(jot_row(JOT_LATE)), f"Scritta in Note. {JOT_LATE}", undo_of(JOT_LATE), fault=Wrong, within=20)
+    time.sleep(1)
+    go(on(undo_of(JOT_LATE)), TOO_LATE, fault=Wrong, within=20)
+    if find(undo_of(JOT_LATE)) or friend_wrote()[-1:] != ["late"]:
+        raise Wrong(f"it is too late to take the line back, and Annulla is still there, or the friend says {friend_wrote()[-2:]}. On the screen: {words()}")
+    picture("jot-fails-late")
+    # A Plancia from before notes: no row, and the page says to update it; it is not asked for lists.
+    house_is("house-open")
+    restart()
+    look_for(JOT_LATE, TRY_PEOPLE)
+    if find(jot_row(JOT_LATE)):
+        raise Wrong(f"the house writes no notes, and there is a row for them. On the screen: {words()}")
+    lists = asked_house().count("lists")
+    jot_page()
+    if not wait(SAYS_UPDATE, within=20):
+        raise Wrong(f"the house is from before notes, and the page does not say to update it. On the screen: {words()}")
+    time.sleep(3)
+    if asked_house().count("lists") != lists:
+        raise Wrong(f"the house is from before notes, and it was asked for its lists: {asked_house()[-4:]}")
+    picture("jot-fails-before")
+    return "; ".join(said)
+
+
+def jot_app():
+    """With the friend chosen as the app of notes, the row says that it opens with the words, and a touch opens it with them, by its
+    activity, and closes the search: nothing is asked of the house. With nowhere chosen there is no row, and no offer."""
+    look_for("veranda", IN_HOUSE, LAMP)
+    jot_page()
+    jot_chip("Friend", lambda chosen, granted: chosen == FRIENDLY and (granted.get("by") or {}).get("app") == FRIENDLY and granted.get("list") is None)
+    if not wait(SAYS_APP, within=10) or read_aloud("Friend") != "on":
+        raise Wrong(f"the page does not say what the app of notes receives. On the screen: {words()}")
+    picture("jot-app-page")
+    before = notes_asked()
+    row = jot_row(JOT_APP, "Si apre Friend col testo", "Friend")
+    page_shut(JOT_APP, row)
+    picture("jot-app-row")
+    time.sleep(1)
+    jot_opened(row, FRIENDLY, f"A note of {len(JOT_APP)} letters")
+    given = re.findall(r"The friend is given a note of (\d+) letters: (\w+)", adb("shell", "logcat", "-d", "-s", "Friend"))
+    if given[-1:] != [(str(len(JOT_APP)), hashlib.sha256(JOT_APP.encode()).hexdigest())]:
+        raise Wrong(f"the friend was not given the words that were typed: {given[-1:]}")
+    if notes_asked() != before:
+        raise Wrong(f"toward the app of notes the house was asked for {asked_house()[-3:]}")
+    home()
+    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    if find(JOT_APP):
+        raise Wrong("the search was to close when the app of notes opened, and its words are still there")
+    jot_page()
+    jot_chip(NOWHERE, lambda chosen, granted: chosen == "" and not granted)
+    page_shut(JOT_APP, TRY_PEOPLE)
+    if find(row) or find(jot_row(JOT_APP)) or find(JOT_OFFER):
+        raise Wrong(f"notes go nowhere, and there is a row for them, or an offer. On the screen: {words()}")
+    return f"the friend was given {given[-1][0]} letters, with the SHA-256 of what was typed"
+
+
+def jot_copy():
+    """A copy made while notes go to a list of the house has that they go to one, and nothing of which one, nor of its name, nor of
+    what was typed. Put back where nothing was allowed for it, the page says that it was chosen in the copy, and there is no row
+    until a finger chooses it."""
+    to_note_list()
+    adb("shell", "rm -f /sdcard/Download/myGlass-*.zip")
+    look()
+    unfold(COPY, "Esporta")
+    go(lambda: find("Save") or tap("Esporta"), "Save", within=25)
+    copies = lambda: adb("shell", "ls /sdcard/Download/myGlass-*.zip").split()
+    for _ in range(2):
+        if find("Save"):
+            tap("Save")
+        if until(lambda: front() == APP, 20):
+            break
+    if not wait("Il file è salvato.", within=20) or len(copies()) != 1:
+        raise Unseen(f"the copy was not made: {copies()}. On the screen: {words()}")
+    file = copies()[0]
+    copy = subprocess.run(["adb", "exec-out", "cat", file], capture_output=True, timeout=60).stdout
+    with zipfile.ZipFile(io.BytesIO(copy)) as inside:
+        has = {name: inside.read(name) for name in inside.namelist()}
+    if json.loads(has.get("search.json", b"{}")).get("notes") != "house":
+        raise Wrong(f"notes go to a list of the house, and the copy does not have that: {has.get('search.json')}")
+    told = [name for name, content in has.items() if re.search(rb'todo\.|Spesa|"Note"|' + FRIENDLY.encode(), content)]
+    if told:
+        raise Wrong(f"the copy says which list notes go to, or its name, or its app: {told}")
+    typed = [text for text in JOT_TYPED if any(text.lower().encode(way) in content.lower() for content in has.values() for way in ("utf-8", "utf-16-le"))]
+    if typed:
+        raise Wrong(f"the copy has what was typed: {typed}")
+    # As on another phone, where nothing was allowed for notes.
+    look_for("veranda", IN_HOUSE, LAMP)
+    jot_page()
+    jot_chip(NOWHERE, lambda chosen, granted: chosen == "" and not granted)
+    page_shut("veranda", IN_HOUSE)
+    before = notes_asked()
+    look()
+    unfold(COPY, "Importa")
+    name = file.rpartition("/")[2]
+    pick_file("Importa", name)
+    go(lambda: find(name) and tap(name), "Annulla", "Sostituisci", within=25)
+    for _ in range(2):
+        on("Sostituisci")()
+        if until(lambda: notes_chosen() == "house", 15):
+            break
+    else:
+        raise Unseen(f"the copy was not put back: {chosen()}. On the screen: {words()}")
+    if notes_granted():
+        raise Wrong(f"only a copy has where notes go, and it is allowed: {notes_granted()}")
+    look_for(JOT, TRY_PEOPLE)
+    if find(jot_row()):
+        raise Wrong(f"only a copy has where notes go, and there is their row. On the screen: {words()}")
+    jot_page()
+    if not wait(JOT_COPIED, within=20) or read_aloud("Note") == "on":
+        raise Wrong(f"only a copy has where notes go, and the page does not say so, or has it chosen. On the screen: {words()}")
+    picture("jot-copy-page")
+    jot_chip("Note", lambda chosen, granted: chosen == "house" and granted.get("list") == "todo.note")
+    page_shut(JOT, jot_row())
+    if notes_asked() != before:
+        raise Wrong(f"nothing was written, and the friend was asked for {asked_house()[len(before):]}")
+    return f"the copy has {has.get('search.json', b'')[:200]!r}"
+
+
+def jot_quiet():
+    """Nothing that was typed for a note is in what myGlass wrote in the log, nor in its files."""
+    said, files = nothing_told(JOT_SECRET), kept_by(APP)
+    ways = [phrase.lower().encode(way) for phrase in JOT_TYPED for way in ("utf-8", "utf-16-le")]
+    kept = [name for name, inside in files.items() if any(phrase in inside.lower() for phrase in ways)]
+    if kept:
+        raise Wrong(f"something that was typed for a note is in {kept}")
+    return f"{said}; nor in any of its {len(files)} files"
+
+
+# The pictures of the notes, as house-themes: the main ones with the light theme, the dark one, and letters twice as large; and all
+# that the row may say over a dark photo with the light theme.
+JOT_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), ("letters-200", "light", None, 2.0))
+JOT_OVER = (("light-on-a-dark-photo", "light", "night.png", 1.0),)
+
+
+def jot_themes(looks=JOT_ON):
+    """Pictures, to be looked at: the row of a note before the touch, written with Annulla, maybe written, and the page where notes go.
+    With JOT_OVER, all that the row may say, toward an app of notes too, and the offer to who has never chosen."""
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
+    put_photos()
+    first, larger = settings(), "settings put system font_scale {}"
+    try:
+        for name, id, behind, letters in looks:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            notes_is("house-notes")
+            # myGlass begins again with each look: what may have gone before is forgotten, and the words can be the same.
+            typed, slow = JOT, JOT_SLOW
+            look_for(typed, jot_row(typed))
+            picture(f"jot-themes-{name}-write")
+            time.sleep(1)
+            go(on(jot_row(typed)), undo_of(typed), fault=Wrong, within=20)
+            picture(f"jot-themes-{name}-written")
+            if looks == JOT_OVER:
+                jot_seen_all(name, typed)
+            notes_is("house-notes-slow")
+            look_for(slow, jot_row(slow))
+            time.sleep(1)
+            go(on(jot_row(slow)), jot_row(slow, "Scrivo…"), fault=Wrong, within=10)
+            if looks == JOT_OVER:
+                picture(f"jot-themes-{name}-writing")
+            if not wait(MAYBE, within=25):
+                raise Wrong(f"the answer did not come in time, and the row does not say maybe. On the screen: {words()}")
+            picture(f"jot-themes-{name}-maybe")
+            notes_is("house-notes")
+            jot_page()
+            picture(f"jot-themes-{name}-page")
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+
+
+def jot_seen_all(name, typed):
+    """The rest of what the row may say, in pictures: taken out, each way of failing, too long, too late, toward an app of notes;
+    and the offer to who has never chosen."""
+    time.sleep(1)
+    go(on(undo_of(typed)), jot_row(typed, "Tolta dall’elenco"), fault=Wrong, within=20)
+    picture(f"jot-themes-{name}-taken-out")
+    for like, words_, why in JOT_FAILS:
+        notes_is(like)
+        look_for(words_, jot_row(words_))
+        time.sleep(1)
+        go(on(jot_row(words_)), jot_row(words_, why), fault=Wrong, within=25)
+        picture(f"jot-themes-{name}-{like[12:]}")
+    # After the list that was gone, it is there again, chosen by the short way.
+    notes_is("house-notes-late")
+    to_note_list()
+    look_for(JOT_LONG, TOO_LONG)
+    picture(f"jot-themes-{name}-long")
+    look_for(JOT_LATE, jot_row(JOT_LATE))
+    time.sleep(1)
+    go(on(jot_row(JOT_LATE)), undo_of(JOT_LATE), fault=Wrong, within=20)
+    time.sleep(1)
+    go(on(undo_of(JOT_LATE)), TOO_LATE, fault=Wrong, within=20)
+    picture(f"jot-themes-{name}-too-late")
+    notes_is(JOT_OFF[0])
+    to_note_list()
+    look_for(JOT_OFF[1], jot_row(*JOT_OFF[1:]))
+    picture(f"jot-themes-{name}-off")
+    notes_is("house-notes")
+    by = friend_key()
+    allow_house(FRIENDLY, by, notes={"by": {"app": FRIENDLY, "by": by}}, choice=FRIENDLY)
+    row = jot_row(JOT_APP, "Si apre Friend col testo", "Friend")
+    look_for(JOT_APP, row)
+    picture(f"jot-themes-{name}-app")
+    allow_house(FRIENDLY, by)
+    look_for(JOT_THREE, JOT_OFFER)
+    picture(f"jot-themes-{name}-offer")
+    to_note_list()
+
+
+# The real apps of notes (real_apps.py) that F-Droid has among its apps of notes, by their packages.
+REAL_NOTES = ("com.omgodse.notally", "it.feio.android.omninotes.foss", "org.fossify.notes", "org.billthefarmer.notes")
+
+
+def notes_real_in():
+    """Gets a group ready with the real apps of notes alone, installed as real_apps_in does."""
+    apks = [REAL / f"{package}.apk" for package in REAL_NOTES if (REAL / f"{package}.apk").exists()]
+    if not apks:
+        raise NoStart(f"the workflow brought no APK of {', '.join(REAL_NOTES)}")
+    for apk in apks:
+        one = subprocess.run(["adb", "install", "-g", "--bypass-low-target-sdk-block", str(apk)], capture_output=True, text=True, timeout=120)
+        if "Success" not in one.stdout:
+            print(f"{apk.stem}: {(one.stdout + one.stderr).strip()[-300:]}", flush=True)
+    settle(30)
+
+
+def chips_of_notes():
+    """The chips of the block of notes but Nessun posto, by their names and where they are, in the order of the page: those from its
+    line down to the first thing that the block says under them."""
+    start = find(NOWHERE)
+    under = [box for names, box in screen() if len(box) == 4 and any(name == SAYS_NOWHERE or name.startswith("Quando tocchi") for name in names)]
+    if not start or not under:
+        raise Unseen(f"the block of notes is not all in sight. On the screen: {words()}")
+    end = min(box[1] for box in under)
+    chips = [(min(names), box) for names, box in screen() if len(box) == 4 and names and start[1] - 10 <= box[1] < end and NOWHERE not in names]
+    return sorted(chips, key=lambda chip: (chip[1][1] // 40, chip[1][0]))
+
+
+def real_notes():
+    """The real apps of notes are on the page of the search, by their names. Chosen there, each in its turn, a touch on the row opens
+    it with what was typed: in a picture of each, to be looked at, and said of each whether its screen has the words."""
+    look_for("note")
+    jot_page()
+    chips = chips_of_notes()
+    if not chips:
+        raise Wrong(f"the real apps of notes are not on the page of the search. On the screen: {words()}")
+    picture("apps-notes-page")
+    opened = {}
+    for at in range(len(chips)):
+        typed = f"nota di prova {at + 1}"
+        if at:
+            jot_page()
+        label, box = chips_of_notes()[at]
+        for _ in range(2):
+            touch("tap", *centre(box))
+            if until(lambda: notes_chosen() not in (None, "", *opened), 8):
+                break
+        else:
+            raise Wrong(f"{label} was chosen for the notes, and what is saved is {notes_chosen()}")
+        package = notes_chosen()
+        row = jot_row(typed, f"Si apre {label} col testo", label)
+        page_shut(typed, row)
+        time.sleep(1)
+        for _ in range(2):
+            on(row)()
+            if until(lambda: front() == package, 20):
+                break
+        else:
+            raise Wrong(f"the row of {label} was touched, and in front there is {front()}. On the screen: {words()}")
+        time.sleep(4)
+        picture(f"apps-notes-{package}")
+        has = any(typed in name for names, _ in ui.nodes() for name in names)
+        opened[package] = f"{label} ({package}) opens {'with the words' if has else 'without them'}"
+        adb("shell", "am", "force-stop", package)
+        home()
+    return "; ".join(opened.values())
 
 
 # The music apps that let somebody look for something in them (search/MusicApps.kt): in the emulator it is the friend, once it is
@@ -16853,6 +17413,9 @@ A_FRIEND = "the friend is installed, and tells Android about its conversations",
 MESSAGES_ON = "text messages come, the friend writes, and the search looks in both, allowed from the shell", messages_on
 A_PERSON = "somebody is put in the address book, with a number", a_person
 A_HOUSE = "the friend is installed with a house, which is on", a_house
+A_JOT_HOUSE = "the friend is installed with a house that writes notes, which is on", a_jot_house
+A_JOT = "the friend is installed with a house that writes notes, which is on, and notes go to its list Note", a_jot
+REAL_NOTES_IN = "the real apps of notes are installed", notes_real_in
 TO_PLAY = "the friend is installed, to play something", lambda: put_app(FRIEND, "the friend")
 A_PLAYER = "the friend is installed, and opened to be a music app", a_player
 A_PLAYER_ON = "the friend is installed as a music app, which is on for the search", a_player_on
@@ -17060,6 +17623,25 @@ STEPS = [
     ("house-people", "somebody of the house is with its things while its list is not here, and then over the contacts, with where they are and an arrow that opens the map there; their contact says the kind of its number, Go opens it, and where the house does not tell, the row says so", house_people),
     ("house-before", "with a house as the sources were before rooms and people, as the Plancia that is published, the search is as it was: a row for each thing of a room, and nobody of the house", house_before),
     ("house-people-quiet", "nor is anything of the house there after its people, nor where one of them is", house_quiet),
+    # The notes of the search: what is typed goes, with a touch, to a list of the house of the friend, or to the friend as an app of notes.
+    group("jot", OPENED, A_JOT_HOUSE),
+    ("jot-choose", "the page of the search has where notes go: nowhere at first, the lists of the house, two of the same name told apart, and the friend as an app of notes; a list chosen with a finger is allowed where no copy goes, and the choice says only that it is a list", jot_choose),
+    ("jot-write", "Go on the keyboard writes nothing; a touch on the row writes the line once, and says so with Annulla, which takes it back; two quick touches write once; an answer that does not come in time is maybe, also when it comes after, and a touch then does nothing; the words stay", jot_write),
+    # The last one: it is about all that was typed before it.
+    ("jot-quiet", "nothing that was typed for a note is in what myGlass wrote in the log, nor in its files", jot_quiet),
+    # Apart, as all of it would take longer than a group is meant to.
+    group("jot-more", OPENED, A_JOT),
+    ("jot-app", "with the friend chosen as the app of notes a touch on the row opens it with the words, asks nothing of the house, and closes the search; with nowhere chosen there is no row, and no offer", jot_app),
+    ("jot-copy", "a copy has that notes go to a list of the house, and nothing of which; put back where nothing was allowed, the page says it was chosen in the copy, and there is no row until a finger chooses it", jot_copy),
+    ("jot-more-quiet", "nor is anything that was typed there after the app of notes and a copy", jot_quiet),
+    group("jot-fails", OPENED, A_JOT),
+    ("jot-fails", "a house that is busy, does not answer or has lost the list has the row say so, and a touch does what it says; one that does not allow notes is said before any touch, which opens it; too long is said before, and goes nowhere; too late to take back is said; a house from before notes has no row, and the page says to update it", jot_fails),
+    ("jot-fails-quiet", "nor is anything that was typed there after all that failed", jot_quiet),
+    group("jot-seen", OPENED, A_JOT),
+    ("jot-themes", "pictures of the row of a note before the touch, written with Annulla and maybe written, and of the page where notes go, light, dark and with letters twice as large", jot_themes),
+    # Apart, as with the others it would take longer than a group is meant to.
+    group("jot-seen-more", OPENED, A_JOT),
+    ("jot-themes-photo", "and of all that the row may say, the offer and the row toward an app of notes, with the light theme over a dark photo", lambda: jot_themes(JOT_OVER)),
     # The music apps that let somebody look for something in them: here the friend is one, and the only one.
     group("players", OPENED, A_PLAYER),
     ("player-offer", "while none is on, the results offer the music apps last, where the places before leave room; a touch opens the page with them in sight, and the app is not turned on, asked, or even connected to; the X has them offered no more", player_offer),
@@ -17277,6 +17859,9 @@ STEPS = [
     ("apps-offers", "pictures of the page of the widgets with all that they offer", real_offers),
     ("apps-asks", "one of them asks for its widget on the Home, another for a shortcut", real_asks),
     group("apps-work", OPENED, REAL_APPS),
+    # The real apps of notes alone: those of F-Droid that take a text.
+    group("apps-notes", OPENED, REAL_NOTES_IN),
+    ("apps-notes", "the real apps of notes are on the page of the search, and a touch on the row opens each with what was typed: pictures of each, and whether its screen has the words", real_notes),
     ("apps-work", "pictures of the real apps of a profile for the work beside the same apps, on the Home, in a folder, in the dock, in the list and in the search, under four looks: under each one each has the sign of the profile at its corner, and a screen reader says it", real_work),
     group("browser", OPENED, A_BROWSER),
     ("browser-site", "a site that a real browser adds to the Home is there with its title, its icon and the mark of the browser, and a touch opens the browser on it", browser_site),
@@ -17289,7 +17874,7 @@ STEPS = [
     ("collections-away", "and with another app in front myGlass holds no more than without", memory_away),
 ]
 # So does the one of the profile for the work, which has the real apps too.
-BY_NAME += ("apps-work",)
+BY_NAME += ("apps-work", "apps-notes")
 
 
 def prepare(apk=None):

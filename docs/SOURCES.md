@@ -1,8 +1,8 @@
 # Sources: how an app gives results to the search of myGlass
 
 Version 1. myGlass has its side of it. Rooms, bars and people came later, in the same version (see "Versions"): myGlass has
-their side from 0.7.0. Notes came after them, in the same version too, and neither side has published them yet. Until both
-sides are published this page may still change without a new number.
+their side from 0.7.0. Notes came after them, in the same version too: myGlass has its side from 0.9.0, and Plancia has not
+published its own yet. Until both sides are published this page may still change without a new number.
 
 myGlass is a Home screen. A *source* is another app on the phone that has things with names — the lights and the blinds of a
 house, say — and lets the search of myGlass find them, show how they are, and run one action on each. A source may also have
@@ -499,7 +499,8 @@ asked, it would answer an empty `Bundle`, a failure with no words of its own. A 
   neither hands it to another app: it goes only to the list. What a source keeps to take a line back, and to know the same line
   again, is in memory, for a minute, and not the text: the id of the line in the list, and a SHA-256 of what was written. It
   forgets it when the person turns the switch for notes or the source off, or changes what it talks to; and once Android has
-  closed the source, it knows none of it: no `undo` works, and the same line could go again.
+  closed the source, it knows none of it: no `undo` works, and the same line could go again. myGlass too keeps, in memory and
+  for a minute, the list and a SHA-256 of a line that may have gone, and no touch sends that line to that list again meanwhile.
 - Where the list lives may keep more of a line than the list does. Home Assistant, as with every action, also notes it in its
   history, which it usually keeps for 10 days: "Undo" takes it out of the list, not out of the history. A source says so beside
   its switch for notes; myGlass says "out of the list", and promises nothing more.
