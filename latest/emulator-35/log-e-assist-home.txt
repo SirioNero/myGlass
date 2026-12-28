@@ -1,0 +1,66 @@
+--------- beginning of system
+12-28 07:50:31.540 D/ActivityManager(  566): freezing 9897 voicetry.client
+--------- beginning of main
+12-28 07:50:31.541 D/InetDiagMessage(  566): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 07:50:31.541 D/InetDiagMessage(  566): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 07:50:31.541 D/InetDiagMessage(  566): Destroyed live tcp sockets for uids={10149} in 2ms
+12-28 07:50:31.593 E/TaskPersister(  566): File error accessing recents directory (directory doesn't exist?).
+12-28 07:50:31.683 D/AutofillManagerService(  566): Close system dialogs
+12-28 07:50:31.684 W/ActivityTaskManager(  566): callingPackage for (uid=-1, pid=0) has no WPC
+12-28 07:50:31.685 W/OptProp (  566): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+12-28 07:50:31.685 W/OptProp (  566): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-28 07:50:31.685 I/vol.VolumeDialogImpl(  956): mDialog.dismiss() reason: volume_controller from: com.android.systemui.volume.VolumeDialogImpl$7.onDismissRequested:3
+12-28 07:50:31.685 W/OptProp (  566): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-28 07:50:31.685 V/GrammaticalInflectionUtils(  566): AttributionSource: AttributionSource { uid = 10120, packageName = null, attributionTag = null, token = android.os.Binder@4f50c0e, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-28 07:50:31.687 D/KeyguardService(  956): setOccluded(false)
+12-28 07:50:31.687 D/KeyguardViewMediator(  956): setOccluded(false)
+12-28 07:50:31.687 I/ActivityTaskManager(  566): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.uioverrides.QuickstepLauncher (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-28 07:50:31.688 W/SplitSelectStateCtor( 1383): Missing session instanceIds
+12-28 07:50:31.688 D/StatsLog( 1383): LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED
+12-28 07:50:31.688 D/OverviewCommandHelper( 1383): clearing pending commands - size: 0
+12-28 07:50:31.688 D/StatsLog( 1383): LAUNCHER_ONRESUME
+12-28 07:50:31.688 D/KeyguardViewMediator(  956): handleSetOccluded(false)
+12-28 07:50:31.688 D/WindowManagerShell(  956): onActivityRestartAttempt: ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+12-28 07:50:31.688 D/KeyguardViewMediator(  956): KeyguardViewMediator queue processing message: SET_OCCLUDED
+--------- beginning of kernel
+12-28 07:50:31.918 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10037 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:32.183 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10040 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:32.164 D/EGL_emulation( 1383): app_time_stats: avg=384.23ms min=29.43ms max=1519.31ms count=5
+12-28 07:50:32.449 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10043 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:32.714 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10046 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:32.980 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10049 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:33.245 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10052 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:33.510 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10055 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:33.775 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10058 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:34.040 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10061 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:34.306 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10064 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:34.572 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10067 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:34.837 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10070 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:35.103 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10073 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:35.368 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10076 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:35.633 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10079 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:35.899 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10082 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:36.165 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10085 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:36.431 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10088 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:36.697 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10091 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:36.962 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10094 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:37.228 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10097 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:37.493 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10100 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:37.759 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10103 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:38.025 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10106 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:38.291 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10109 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:38.556 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10112 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:38.823 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10115 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:39.089 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10118 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:39.355 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10121 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:39.621 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10124 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:39.886 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10127 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:40.152 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10130 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:40.417 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10133 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:40.684 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10136 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:40.949 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10139 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:41.215 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10142 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:41.481 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10145 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:41.747 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10148 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:42.013 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10151 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 07:50:42.279 I/logd    (    0): logdr: UID=2000 GID=2000 PID=10154 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
