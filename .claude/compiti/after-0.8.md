@@ -22,8 +22,10 @@ Prima i più in vista.
    sotto il numero, e la copia di prima in `assets/widgets/before/`. Occhio, misurato sulle foto.
 4. **I testi della pagina «Ricerca»** (occhio, sulle foto): `search_sms_detail` «Chi ti scrive e cosa, da tre lettere in su» /
    "Who wrote and what, once you type three letters" («from the third letter» sembra il terzo messaggio); `find_actions` «Azioni
-   delle app» / "App actions", che oggi si confonde con «Dentro le app di musica» (col titolo del gruppo nei risultati); senza
-   permesso `find_allow_sms` va su tre righe: «Android dirà “inviare”: myGlass li legge e basta»; senza i file
+   delle app» / "App actions", che oggi si confonde con «Dentro le app di musica» (col titolo del gruppo nei risultati; con lei
+   cambiano in `.github/preview-release.py` `IN_APPS` e il primo titolo che cerca `photo-used`, o `chats` è `FAIL`, e quello che
+   in `chats` e in `sources-off` boccia il gruppo dove non deve esserci non boccia più); senza permesso `find_allow_sms` va su tre
+   righe: «Android dirà “inviare”: myGlass li legge e basta»; senza i file
    `search_music_detail` anche: «Le canzoni del telefono: titolo, artista, album» (cambia `SONGS_SAID` di `music-files`);
    l'inglese ricalcato di `grid_moved` («Going back to the previous grid puts everything back.») e `player_refused` («Can’t be
    searched»).
