@@ -38,6 +38,7 @@ import io.github.sirionero.myglass.search.reached
 import io.github.sirionero.myglass.search.sameWords
 import io.github.sirionero.myglass.search.searchedOf
 import io.github.sirionero.myglass.search.sendable
+import io.github.sirionero.myglass.search.spentOn
 import io.github.sirionero.myglass.search.with
 import io.github.sirionero.myglass.search.without
 import io.github.sirionero.myglass.search.writtenIn
@@ -135,6 +136,27 @@ class RecallTest {
     }
 
     @Test
+    fun `the whole name of the private space is never left to be found again, touched or not`() {
+        val space = listOf("Spazio privato", "Private space")
+        fun left(written: String, spent: String? = null, names: List<String> = space) =
+            leftOf(written, spentOn(written, spent, names), opened = emptySet(), at = null, now = 7)
+        for (written in listOf("Spazio privato", "spazio  PRIVATO ", "private space")) {
+            assertNull(written, left(written))
+            assertNull(written, left(written, spent = written))
+            assertNull(written, left(written, spent = "altro"))
+        }
+        // Words that are not its whole name say nothing of it, and are kept; and so is its name where there is no space.
+        assertNotNull(left("spazio"))
+        assertNotNull(left("spazio privato casa"))
+        assertNotNull(left("spazio privato", names = emptyList()))
+        // What reached something stays spent as it was.
+        assertEquals("dentista", spentOn("dentista domani", "dentista", space))
+        assertNull(spentOn("dentista", null, space))
+        // Asked for from its row, it has reached something, and it is never among the recent searches either.
+        assertNull(Found.Space.reached)
+    }
+
+    @Test
     fun `words make a recent search with four signs and more, as typed but for their ends, and only those that say nothing of anybody`() {
         val now = at(wall = day)
         assertEquals(searched("Monte Bianco", now), searchedOf("  Monte Bianco ", wiki, sendable = true, now = now))
@@ -195,6 +217,32 @@ class RecallTest {
         assertEquals(listOf("ieri", "una settimana fa", "un mese fa"), all.fresh(now, 30).map { it.words })
         assertEquals(emptyList<Searched>(), all.fresh(now, 0))
         assertEquals(listOf("una settimana fa", "un mese fa"), all.without("IERI").map { it.words })
+    }
+
+    /** The block of braces that begins with the first one after [from] in [code]. */
+    private fun block(code: String, from: String): String {
+        val start = code.indexOf('{', code.indexOf(from).also { assertTrue("$from is not there", it >= 0) })
+        var depth = 0
+        for (at in start until code.length) {
+            if (code[at] == '{') depth++
+            if (code[at] == '}' && --depth == 0) return code.substring(start, at + 1)
+        }
+        throw AssertionError("$from has no end")
+    }
+
+    @Test
+    fun `the age of the recent searches is counted while the search is closed, never as it opens and the spring moves it`() {
+        val pane = java.io.File("src/main/java/io/github/sirionero/myglass/search/RecentPane.kt").readText()
+        val counts = block(pane, "val recount =")
+        assertTrue(counts, "recents.now()" in counts && "search.cleanRecents()" in counts)
+        // Nowhere else, but where it is made; and the file only once it is known for how long they stay (Search.cleanRecents).
+        val rest = pane.replace(counts, "").replace("mutableStateOf(recents.now())", "")
+        assertFalse("recents.now()" in rest || "cleanRecents()" in rest || "recents.clean(" in pane)
+        // Where it opens or closes, only once it is closed; and as the Home comes back on the screen, only if it is closed.
+        val turns = block(pane, "snapshotFlow(open).collect")
+        assertEquals(listOf("recount()"), Regex("""recount\(\)""").findAll(block(turns, "if (!now)")).map { it.value }.toList())
+        assertFalse(turns, "if (now)" in turns || "else" in turns.replace(block(turns, "if (!now)"), ""))
+        assertTrue(block(pane, "LifecycleStartEffect(").contains("if (!open()) recount()"))
     }
 
     @Test

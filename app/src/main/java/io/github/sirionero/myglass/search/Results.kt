@@ -204,7 +204,7 @@ fun SearchResults(
     // Each where it belongs among what the slow sources found in time, as the rows of the web are there.
     val within = remember(under, inside) { under.withInside(inside) }
     val answered = tail.of == typed && tail.whole
-    val best = firstOf(now, within.waited, all = answered) { it.byGo }
+    val best = firstOf(now, within.forGo, all = answered) { it.byGo }
     val sight = remember { InSight() }
     // Who lives in the house is kept up to date as its things are, also among the people.
     val house = within.all.any { it.group == Group.House || it.rows.any { one -> one is Found.Somebody } }

@@ -9,6 +9,8 @@
   letti e in quanti ms (`The calendar: N times read in M ms`, e per quelli più indietro `The calendar further back: N events
   read in M ms`, che non dice «times»: le prove contano le volte da quella), e di un errore solo il tipo. Quello che si scrive
   nel campo non va al calendario: si legge tutto qui e si confronta qui. Si tengono in memoria come i contatti, mai su disco.
+  Su disco restano solo le parole scritte che hanno portato a un impegno, tra le ultime ricerche (`no_backup/recent.json`,
+  `ricerca.md`), col tipo e il colore del suo calendario: mai il titolo, il luogo, l'ora o il nome del calendario.
 
 ## Il pacchetto `events/`
 

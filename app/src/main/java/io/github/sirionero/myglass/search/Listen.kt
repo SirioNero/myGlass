@@ -77,3 +77,10 @@ internal fun <T> Answers<T>.withInside(inside: List<Section<T>>): Answers<T> {
     }
     return Answers(placed, late.filter { it.group !in INSIDE })
 }
+
+/**
+ * Where "Go" looks for the best of these answers ([Answers.waited]): not among the rows that look inside the music and video apps.
+ * Made of the words alone, they are there for any words that may be a title, as the web is, and Go never opens them: it skips them,
+ * and opens what is under them, the web or an app to download, as it did under «Search … in:».
+ */
+internal val <T> Answers<T>.forGo: List<Section<T>> get() = waited.filter { it.group !in INSIDE }

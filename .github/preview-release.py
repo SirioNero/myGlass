@@ -7909,6 +7909,43 @@ def keep_space():
     return f"Clocks: {open_found} with the space open, {closed_found} in the search that came back with it locked"
 
 
+def keep_hidden():
+    """The name of the private space, written whole, is never kept, touched or not: whoever opened the search after it would read the
+    name of a space that is hidden while it is locked, with the row that opens it. Locked, and hidden where Android says so to a Home
+    (from 16), its name closed with Back; the space opened from that row, and the search closed with the Home button; open, where
+    the same words find its clock, closed with Back, and the space locked again: each time the search opens empty."""
+    sdk = int(adb("shell", "getprop", "ro.build.version.sdk").strip() or 0)
+    hidden, typed = sdk >= 36, "spazio privato"
+    try:
+        if hidden:
+            adb("shell", "settings put secure hide_privatespace_entry_point 1")
+        lock_space()
+        home()
+        at = find("Cerca")
+        look_for(typed, SPACE_ROW)
+        keyboard_gone("The first Back", back, typed, SPACE_ROW)
+        search_gone("The second Back", back, at)
+        opens_empty(f"With the space locked{' and hidden' if hidden else ''}, and its name closed with Back")
+        picture("keep-hidden-empty")
+        found_for(typed, SPACE_ROW)
+        tap(SPACE_ROW)
+        if not until(lambda: not space_said()[0], 30):
+            raise Wrong(f"the row of the search did not open the space: Android says {space_said()}. On the screen: {words()}")
+        if not on_screen(lambda: find(CLOCK[0]) and not find(SPACE_ROW), 20):
+            raise Wrong(f"the space is open, and the same words do not find its clock in place of the row. On the screen: {words()}")
+        home()
+        opens_empty("After its row opened the space, and the search was closed with the Home button")
+        found_for(typed, CLOCK[0])
+        keyboard_gone("The first Back, with the space open", back, typed, CLOCK[0])
+        search_gone("The second Back, with the space open", back, at)
+        lock_space()
+        opens_empty("With the space open, its name closed with Back, and the space locked again")
+    finally:
+        adb("shell", "settings delete secure hide_privatespace_entry_point")
+        home()
+    return f"Android {sdk}, the space {'hidden and ' if hidden else ''}locked, opened from its row and open: the search opened empty each time"
+
+
 # What keep_seen and recent_seen look at: a light theme over a dark photo, a dark one, a white one, and letters twice as large.
 KEEP_SEEN = (("light-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0), ("letters-200", "light", "night.png", 2.0))
 
@@ -8054,6 +8091,44 @@ def recent_menu():
     picture("recent-none")
     if not until(lambda: '"words"' not in adb("shell", "cat", RECENT_FILE), 10):
         raise Wrong(f"all the recent searches were removed, and {RECENT_FILE} still has some")
+
+
+def recent_cleaned():
+    """Those that are older than the time chosen go from no_backup/recent.json though nobody looks at them: as myGlass starts, one of
+    eight days ago with a week, before the search is opened; and with the page still open, as soon as 1 giorno is chosen there, one of
+    two days ago. The one of a minute ago stays."""
+    folder, now = os.path.dirname(RECENT_FILE), int(adb("shell", "date", "+%s")) * 1000
+    ages = 1, 2 * 24 * 60, 8 * 24 * 60
+    written = [{"words": typed, "at": {"wall": now - minutes * 60_000}, "reached": reached} for minutes, (typed, reached) in zip(ages, WRITTEN_RECENT)]
+    old = running()
+    put = (f"mkdir -p {folder}; cat > {RECENT_FILE}; chown $(stat -c %U:%G {folder}/..) {folder} {RECENT_FILE};"
+           f" chcon $(stat -c %C {folder}/..) {folder} {RECENT_FILE}")
+    restart(lambda: adb("shell", f"kill -STOP {old}; {put}; kill -9 {old}", input=json.dumps(written)))
+
+    def kept():
+        try:
+            return [one.get("words") for one in json.loads(adb("shell", "cat", RECENT_FILE) or "[]")]
+        except ValueError:
+            return None
+    words_of = [one["words"] for one in written]
+    if not until(lambda: kept() == words_of[:2], 20):
+        raise Wrong(f"myGlass started with 1 settimana, and {RECENT_FILE} has {kept()}, and not only {words_of[:2]}")
+    search_door()
+    where_to_look()
+    bring(RECENT_CHIPS[3])
+    try:
+        tap(RECENT_CHIPS[1], near=RECENT)
+        if not until(lambda: chosen_search().get("recent") == 1, 10):
+            raise Wrong(f"1 giorno was chosen, and search.json does not have it: {chosen_search()}")
+        if not until(lambda: kept() == words_of[:1], 10):
+            raise Wrong(f"1 giorno was chosen, and {RECENT_FILE} has {kept()}, and not only {words_of[:1]}")
+        picture("recent-cleaned-page")
+    finally:
+        if find(RECENT_CHIPS[2]):
+            tap(RECENT_CHIPS[2], near=RECENT)
+            until(lambda: chosen_search().get("recent", 7) == 7, 10)
+        page_closed()
+    return f"{words_of[2]!r}, of eight days ago, went as myGlass started; {words_of[1]!r}, of two, as soon as 1 giorno was chosen"
 
 
 def recent_chosen():
@@ -13414,6 +13489,42 @@ def player_now():
         raise Wrong(f"the button that plays at once also asked the music app through its service: {heard_since(before)}")
     home()
     return f"{room}; it opened the app on «{plays}»"
+
+
+def player_go():
+    """With a music app on, words that nothing on the phone has: its row is at the top, over the web, and Go on the keyboard
+    skips it, as it did under «Cerca … in:» in 0.8.1. It opens the row of the web, here in the browser on a search engine
+    written by the short way, and the music app is told nothing: no connection, no question, nothing to play."""
+    browsing_with = browser()
+    if not browsing_with:
+        raise Unseen("this emulator has no browser for the row of the web to open")
+    kept, folder = chosen(), os.path.dirname(LOOKS)
+    if FRIENDLY not in kept.get("players", []):
+        raise Unseen(f"the music app is not on for the search after player-ask: {kept}")
+
+    def looks(what):
+        old = running()
+        restart(lambda: adb("shell", f"kill -STOP {old}; echo {shlex.quote(json.dumps(what))} > {LOOKS}; chown $(stat -c %U:%G {folder}) {LOOKS};"
+                                     f" chcon $(stat -c %C {folder}) {LOOKS}; kill -9 {old}"))
+    looks({**kept, "engine": ENGINE_WRITTEN})
+    try:
+        row, _ = send_to(NOTHING)
+        look_for(NOTHING, row, ON_WEB, within=25, read=False)
+        mine, web = find(row), find(ON_WEB)
+        if not mine or not web or mine[1] > web[1]:
+            raise Unseen(f"the row of the music app, at {mine}, is not over the row of the web, at {web}. On the screen: {words()}")
+        picture("player-go-found")
+        before, at = friend_heard(), clock()
+        opens("Go on the keyboard, with the row of a music app at the top", "player-go-open", lambda: touch("keyevent", "KEYCODE_ENTER"), browsing_with)
+        began = written(at, rf"START u\d+ .*{re.escape(browsing_with)}")
+        if "dat=https://example.org/" not in began and "act=android.intent.action.WEB_SEARCH" not in began:
+            raise Wrong(f"Go opened the browser, and not with the words on the web: Android was asked for {began.strip() or 'nothing of it'}")
+        heard = heard_since(before)
+        if any(heard.values()):
+            raise Wrong(f"Go opened the web, and the music app was told something too: {heard}")
+    finally:
+        looks({key: value for key, value in chosen().items() if key != "engine"})
+    return f"Go opened the row of the web in {browsing_with}, under the row of the music app; the music app was told nothing"
 
 
 def player_late(typed, row):
@@ -20108,6 +20219,7 @@ STEPS = [
     ("keep-quiet", "nothing that was typed is in the log; the words that were only kept are in no file, and those that reached something only in no_backup/recent.json", keep_quiet),
     group("keep-space", OPENED, A_SPACE),
     ("keep-locked", "a search closed with the private space open comes back once it is locked with its words, and without the clock of the space", keep_space),
+    ("keep-hidden", "the name of the private space written whole is never kept: locked, and hidden from Android 16, and closed with Back, opened from its row and closed with the Home button, open and closed with Back: each time the search opens empty", keep_hidden),
     ("keep-expires", "five minutes after it was closed, as nobody chose otherwise, the search is gone, and its button opens it empty", keep_time),
     group("keep-seen", OPENED),
     ("keep-chosen", "the page has «Tieni la ricerca» with its four times, 5 minuti until somebody chooses; with No a search closed is not kept, and with 5 minuti again it is", keep_chosen),
@@ -20117,6 +20229,7 @@ STEPS = [
     ("recent-shown", "of eight recent searches three rows and «Mostra altri» are over the keyboard, the newest first; that shows all of them, in their order", recent_shown),
     ("recent-again", "Go with the field empty opens nothing; a touch on a recent search writes its words, with the keyboard and the caret at their end, and they find at once", recent_again),
     ("recent-menu", "held, a recent search has «Rimuovi» and «Rimuovi tutte», which take it away, and all of them with their title", recent_menu),
+    ("recent-cleaned", "those older than the time chosen go from their file though nobody looks: one of eight days ago as myGlass starts, with a week, and one of two days ago as soon as 1 giorno is chosen, with the page open; that of a minute ago stays", recent_cleaned),
     group("recent-more", OPENED),
     ("recent-chosen", "the page has «Ultime ricerche», 1 settimana until somebody chooses; No takes them all away and none comes, and with 1 settimana again they come", recent_chosen),
     ("recent-copy", "a copy of everything has none of the recent searches, nor their file, and put back it leaves those of the phone as they are", recent_copy),
@@ -20209,6 +20322,7 @@ STEPS = [
     ("player-ask", "turned on there with a finger, it has a row of its own under «Da ascoltare», and it is asked nothing until that is touched; a touch asks it once, and its songs come under the row with its own cover, and the row and what is over it do not move; again, and in the same place; a letter more, and they go", player_ask),
     ("player-play", "a touch on a song has the app play it, from the APK of the release, and myGlass stays in front; one that does not play in eight seconds opens the app while its row is in sight, and with the search closed nothing opens", player_play),
     ("player-now", "at the end of the row of an app that plays at once what it finds, a round button with room for a finger, heard by itself; a touch opens the app told to play the words at once, of any kind, and asks it nothing else", player_now),
+    ("player-go", "with words that the phone does not find, the row of the music app is at the top, and Go on the keyboard skips it: it opens the web in the browser, and the music app is told nothing", player_go),
     ("player-copy", "a copy made with a music app on is put back: the app is off, the page says that it was on, and it is asked nothing until somebody turns it on there", player_copy),
     # The last one: it is about all that was typed and found before it.
     ("players-quiet", "nothing that was typed for the music apps, nor what they found, is in what myGlass wrote in the log, nor in its files, but the words typed among the recent searches", players_quiet),

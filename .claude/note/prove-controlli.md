@@ -300,7 +300,10 @@
     `keep-reached.png`; myGlass fermata con una ricerca tenuta si riapre vuota, e le ultime ci sono ancora), `keep-quiet`
     (niente di quello che si è scritto nel log; «dentista» in nessun file, «vibraz» solo in `no_backup/recent.json`).
     `keep-space` (con lo spazio privato aperto): `keep-locked` («orologio» chiusa con lo spazio aperto, due orologi; bloccato lo
-    spazio torna con le parole e un orologio solo, `keep-space-locked.png`), `keep-expires` (cinque minuti e un quarto dopo
+    spazio torna con le parole e un orologio solo, `keep-space-locked.png`), `keep-hidden` («spazio privato», il suo nome intero,
+    non torna mai: con lo spazio bloccato, e da Android 16 nascosto, chiusa con Indietro; dopo che la sua riga lo ha aperto, chiusa
+    col tasto Home; con lo spazio aperto, dove trova il suo orologio, chiusa con Indietro e lo spazio bloccato: ogni volta il tasto
+    apre la ricerca vuota, `keep-hidden-empty.png`), `keep-expires` (cinque minuti e un quarto dopo
     la chiusura il tasto apre la ricerca vuota, `keep-expired.png`). `keep-seen`: `keep-chosen` («Tieni la ricerca» nella
     pagina coi quattro tempi, `keep-page.png`; niente in `search.json` finché nessuno sceglie, `keep: 0` con «No», e allora
     una ricerca chiusa non torna; con «5 minuti» di nuovo sì), `keep-themes` (`keep-seen-<tema>-reopened.png`, la ricerca
@@ -312,7 +315,9 @@
     `recent-three.png`; senza, «Mostra altri» le mostra tutte in ordine, `recent-all.png`), `recent-again` (Vai a campo vuoto
     non apre niente; un tocco su «dentista», la prima, la scrive e la cerca, con la tastiera, e una lettera va in fondo),
     `recent-menu` (tenuta, «Rimuovi» e «Rimuovi tutte», `recent-menu-open.png`: la prima toglie lei anche dal file, la seconda
-    tutte, e il titolo se ne va, `recent-none.png`). `recent-more`: `recent-chosen` («Ultime ricerche» nella pagina con
+    tutte, e il titolo se ne va, `recent-none.png`), `recent-cleaned` (nel file una di un minuto fa, una di due giorni e una di
+    otto: all'avvio di myGlass, con «1 settimana» e senza aprire la ricerca, quella di otto giorni non c'è più; scelto «1 giorno»,
+    con la pagina ancora aperta, nemmeno quella di due, `recent-cleaned-page.png`; poi di nuovo «1 settimana»). `recent-more`: `recent-chosen` («Ultime ricerche» nella pagina con
     «Dimentica», `recent-page.png`; «No» svuota il file e una pagina aperta non entra; con «1 settimana» di nuovo sì),
     `recent-copy` («Tutto in un file» non ha le ultime ricerche né il loro file; rimessa, quelle del telefono restano),
     `recent-quiet` (niente di loro nel log). `recent-seen`: `recent-themes` (`recent-seen-<tema>-three`, `-all`, `-menu`,
@@ -462,7 +467,9 @@
     dopo il tocco l'amica sente lo stesso, e non si apre niente), `player-now` (l'amica ha `MEDIA_PLAY_FROM_SEARCH` sulla sua
     ricerca: in fondo alla sua riga c'è il tasto tondo «Ascolta subito in Friend», con lo spazio di un dito (`finger_room`);
     un tocco apre l'amica con «Plays at once: maestrale, vnd.android.cursor.item/*», e il suo servizio non riceve domande; foto
-    `player-now-row` e `player-now-opened`), `player-copy` (una copia dice quali app di musica erano accese, e niente della
+    `player-now-row` e `player-now-opened`), `player-go` (con l'amica accesa e parole che il telefono non trova la sua riga è in
+    cima, sopra il web, e Vai la salta: apre la riga del web nel browser, su un motore scritto per la via corta e poi tolto, e
+    l'amica non riceve niente, né un collegamento né una domanda; foto `player-go-found` e `player-go-open`), `player-copy` (una copia dice quali app di musica erano accese, e niente della
     concessione né delle canzoni; rimessa, l'amica è spenta, la pagina dice che era accesa, e lei non riceve niente finché un
     dito non la riaccende), `players-quiet` (nel log di myGlass e nei suoi file niente di quello che è stato scritto, né delle
     canzoni, se non le parole tra le ultime ricerche: `kept_nowhere`).
