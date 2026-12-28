@@ -349,12 +349,12 @@ private fun Words.half(time: ZonedDateTime): String = DateTimeFormatter.ofPatter
 /**
  * When it is, in one piece or two: the day, and what is said of it, the hours. A card writes the second after a comma, and a row
  * after a dot, «Sabato 26 · 10:00 – 11:30». [withDay] false where the day is said over them already, as the title of a day. The
- * hours are written from the left wherever they are ([fromTheLeft]).
+ * hours alone are written from the left ([fromTheLeft]); after the day they go as its words do.
  */
 fun Words.pieces(said: Said, zone: ZoneId, withDay: Boolean = true): List<String> = when (said) {
     is Said.Now -> listOf(first(now), untilHour.format(hour(said.end, zone)))
     is Said.AllDay -> if (withDay) listOf(first(day(said.day)), allDay) else listOf(first(allDay))
-    is Said.Hours -> fromTheLeft(hours(said.begin, said.end, zone)).let { if (withDay) listOf(first(day(said.day)), it) else listOf(it) }
+    is Said.Hours -> hours(said.begin, said.end, zone).let { if (withDay) listOf(first(day(said.day)), it) else listOf(fromTheLeft(it)) }
     is Said.From -> fromHour.format(hour(said.begin, zone)).let { if (withDay) listOf(first(day(said.day)), it) else listOf(first(it)) }
     is Said.Days -> listOf(first(days.format(shortFirst(said.first, said.last), day(said.last))))
     is Said.Until -> listOf(first(untilDay.format(day(said.last))))
@@ -374,9 +374,10 @@ fun Words.spoken(said: Said, zone: ZoneId, withDay: Boolean = true): String = wh
 }
 
 /**
- * [hours] as they are written on a line that may be laid out from the right: from the left, kept apart from what is around them.
- * Alone on such a line, with no letter to say which way it is read, they would be read backwards, «13:00 – 12:30». The marks are
- * not seen, and are not in what is read aloud.
+ * [hours] as they are written alone on a line that may be laid out from the right: from the left, kept apart from what is around
+ * them. With no letter to say which way the line is read they would be read backwards there, «13:00 – 12:30». Not after the day:
+ * there they read as its words do, and kept apart from them the comma of the day would go to its other side, «,Tomorrow»
+ * (events-themes-right-to-left-card.png, 28 December 2026). The marks are not seen, and are not in what is read aloud.
  */
 internal fun fromTheLeft(hours: String): String = "\u2066$hours\u2069"
 

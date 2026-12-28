@@ -152,7 +152,7 @@ class AgendaTest {
         assertEquals("Dalle 10:00", said(timed("2026-12-25T10:00", "2026-12-28T12:00")))
         assertEquals("Fino a martedì 29", said(allDay("2026-12-27", "2026-12-29")))
         // A day that has no row of its own is said beside the hours.
-        assertEquals("Domani · \u206620:00 – 23:00\u2069", italian.agendaHours(timed("2026-12-24T20:00", "2026-12-24T23:00").inAgenda(now, rome), rome, withDay = true))
+        assertEquals("Domani · 20:00 – 23:00", italian.agendaHours(timed("2026-12-24T20:00", "2026-12-24T23:00").inAgenda(now, rome), rome, withDay = true))
     }
 
     @Test
