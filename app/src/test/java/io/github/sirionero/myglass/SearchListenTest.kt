@@ -13,6 +13,7 @@ import io.github.sirionero.myglass.search.Reply
 import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Track
 import io.github.sirionero.myglass.search.VIDEOS
+import io.github.sirionero.myglass.search.askAgain
 import io.github.sirionero.myglass.search.byGo
 import io.github.sirionero.myglass.search.few
 import io.github.sirionero.myglass.search.inRow
@@ -126,5 +127,15 @@ class SearchListenTest {
         assertEquals(songs, said.songsOf(friend, emptySet()))
         assertEquals(emptyList<Track>(), said.songsOf(friend, setOf(friend.app)))
         assertEquals(emptyList<Track>(), said.songsOf(xonos, emptySet()))
+    }
+
+    @Test
+    fun `an app that was waking and said nothing in time, or no song, is asked once more by itself, and no other`() {
+        assertTrue(askAgain(Heard.Late, woke = true))
+        assertTrue(askAgain(Heard.Songs(emptyList()), woke = true))
+        assertFalse(askAgain(Heard.Late, woke = false))
+        assertFalse(askAgain(Heard.Songs(emptyList()), woke = false))
+        assertFalse(askAgain(Heard.Songs(listOf(Track("1", "song", null, null))), woke = true))
+        assertFalse(askAgain(Heard.Refused, woke = true))
     }
 }

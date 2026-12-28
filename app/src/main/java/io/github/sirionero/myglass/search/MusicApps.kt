@@ -185,24 +185,32 @@ internal class MusicApps(
     fun isOn(app: PlayerApp): Boolean = app.app in choices.now.value.players && app.signed in grants.now.value.players
 
     /**
-     * Asks [app] for what was [typed], for one touch on its name: nothing goes to it before. What it says goes under all the rest,
-     * and with other words it goes. One that opens on its own results is never asked.
+     * Asks [app] for what was [typed], for one touch on its row: nothing goes to it before. What it says goes under its row, and
+     * with other words it goes. One that opens on its own results is never asked. One that was waking is asked once more by itself
+     * ([askAgain]), and meanwhile its row still says that it is asked.
      */
     fun ask(app: PlayerApp, typed: String) {
         if (!isOn(app) || !app.browses) return
         val words = askedFor(typed)
         val asked = times.incrementAndGet()
         synchronized(answering) { said.update { it.with(words, app.app, Heard.Asking, asked) } }
-        links.seek(app, words) { heard ->
+        seek(app, words, asked, again = true)
+    }
+
+    private fun seek(app: PlayerApp, words: String, asked: Long, again: Boolean) {
+        links.seek(app, words) { heard, woke ->
             // Let go, by who doesn't wait for it any more: what it was for is gone already.
             if (heard == null) return@seek
-            synchronized(answering) {
+            val more = synchronized(answering) {
                 // Nor is anything read of an answer that has no place any more: the words are others, or the app was turned off.
                 if (!said.value.awaits(app.app, asked)) return@seek
+                if (again && askAgain(heard, woke)) return@synchronized true
                 said.update { it.answered(app.app, asked, heard) }
                 refusing.update { it.after(app.app, heard) }
                 if (heard is Heard.Songs) covers.read(app.app, heard.songs.mapNotNull { it.cover })
+                false
             }
+            if (more) seek(app, words, asked, again = false)
         }
     }
 

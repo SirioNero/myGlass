@@ -257,7 +257,10 @@
   - Il tocco apre un collegamento su un thread suo, con un `Looper` suo: lì `androidx.media` legge quello che l'app manda, e
     con quella di una ricerca non si ripara da niente (una classe che non conosce, una lista d'altro). Un'eccezione finisce
     il collegamento, mai la Home. 5 secondi per entrare e 15 per rispondere, poi si lascia l'app: Xonos deve prima ricollegarsi
-    a Music Assistant, che poi cerca in tutti i suoi servizi, e intanto la riga dice «Chiedo a Xonos…». Nei `rootHints`
+    a Music Assistant, che poi cerca in tutti i suoi servizi, e intanto la riga dice «Chiedo a Xonos…». Una che si stava
+    svegliando (più di un secondo per far entrare, o non ancora) e dice niente in tempo, o nessuna canzone, la si chiede di
+    nuovo da sola, una volta, e la riga intanto dice ancora che la chiede (`askAgain` in `Players.kt`, `woke` in `PlayerLink`):
+    Xonos 0.1.59, dopo un collegamento andato a vuoto, risponde con una lista vuota finché non si ricollega. Nei `rootHints`
     `EXCLUDE_CAPABILITIES`, scritta col suo testo, perché Android 17 non le presti quello che può fare chi è in primo piano.
     Al più 12 canzoni, solo quelle che si suonano, come testo (`told`); mai `extras` né `iconBitmap`. Quello che dice viene sotto
     la sua riga: tre canzoni (copertina di 40, angoli di 8), poi «Mostra altri», che le mostra tutte per quelle parole; vale per

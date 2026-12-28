@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
+import android.os.SystemClock
 import android.support.v4.media.MediaBrowserCompat
 import android.util.Log
 
@@ -21,6 +22,9 @@ private const val ANSWERS = 15_000L
 
 /** How long a song has to begin to play, from the touch: the connection stays that long at the most. */
 internal const val PLAYS = 8_000L
+
+/** An app that takes longer than this to let myGlass in was waking: its process began cold, or it is still to come. */
+private const val WAKES = 1_000L
 
 /**
  * What Android 17 is told so that it doesn't lend the music app what myGlass may do while it is on the screen, as the place, the
@@ -61,6 +65,11 @@ private abstract class Link(protected val context: Context, protected val app: P
     @Volatile private var stopped = false
     private var browser: MediaBrowserCompat? = null
     private var over = false
+    private var begun = 0L
+    private var came: Long? = null
+
+    /** Whether the app was waking: it took long to let myGlass in, or it has not yet. On the thread of the connection. */
+    protected val woke: Boolean get() = came?.let { it - begun > WAKES } ?: true
 
     fun start() = Thread({ serve() }, "myGlass music").apply { isDaemon = true }.start()
 
@@ -81,6 +90,7 @@ private abstract class Link(protected val context: Context, protected val app: P
         Looper.prepare()
         val here = Handler(Looper.myLooper()!!)
         handler = here
+        begun = SystemClock.uptimeMillis()
         val service = app.service
         try {
             when {
@@ -92,6 +102,7 @@ private abstract class Link(protected val context: Context, protected val app: P
                     val callback = object : MediaBrowserCompat.ConnectionCallback() {
                         override fun onConnected() {
                             val one = browser ?: return
+                            came = SystemClock.uptimeMillis()
                             if (!over) connected(one, here)
                         }
 
@@ -139,10 +150,10 @@ private abstract class Link(protected val context: Context, protected val app: P
 
 /**
  * A search in a music app, for [words], with [heard] told what it said: its songs, those that can be played, as text; that it
- * refused or can't look for anything; or that it has not answered in time. Of what it sends nothing else is read, and no picture
- * that it sends whole is kept.
+ * refused or can't look for anything; or that it has not answered in time. And whether it was waking (Link.woke). Of what it
+ * sends nothing else is read, and no picture that it sends whole is kept.
  */
-private class Seek(context: Context, app: PlayerApp, private val words: String, private val heard: (Heard?) -> Unit) : Link(context, app, LETS_IN + ANSWERS) {
+private class Seek(context: Context, app: PlayerApp, private val words: String, private val heard: (Heard?, Boolean) -> Unit) : Link(context, app, LETS_IN + ANSWERS) {
     private var songs: List<Track>? = null
 
     override fun connected(browser: MediaBrowserCompat, handler: Handler) {
@@ -167,6 +178,7 @@ private class Seek(context: Context, app: PlayerApp, private val words: String, 
             Ended.Refused -> Heard.Refused
             Ended.Late -> Heard.Late
         },
+        woke,
     )
 }
 
@@ -215,13 +227,16 @@ internal class PlayerLinks(private val context: Context) {
     private val seeking = OnItsWay<String, Link> { it.stop() }
     private val playing = OnItsWay<Unit, Link> { it.stop() }
 
-    /** Asks [app] for [words]; what it was asked before is let go. [heard] is told on the thread of the connection. */
+    /**
+     * Asks [app] for [words]; what it was asked before is let go. [heard] is told on the thread of the connection, with whether the
+     * app was waking.
+     */
     @Synchronized
-    fun seek(app: PlayerApp, words: String, heard: (Heard?) -> Unit) {
+    fun seek(app: PlayerApp, words: String, heard: (Heard?, woke: Boolean) -> Unit) {
         lateinit var link: Link
-        link = Seek(context, app, words) { said ->
+        link = Seek(context, app, words) { said, woke ->
             seeking.ended(app.app, link)
-            heard(said)
+            heard(said, woke)
         }
         seeking.start(app.app, link)
         link.start()
