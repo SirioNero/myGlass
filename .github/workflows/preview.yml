@@ -82,13 +82,13 @@ jobs:
       # The friend: an app that gives the search what the apps of other people give it, for the emulators and for nobody
       # else. It is a project of its own (tools/friend), and needs nothing that has not just come for myGlass. For the checks
       # about a house it is there twice more, as the two that myGlass must not believe; for those of the card that finds the
-      # apps of the family, once more as myCar, with its door.
+      # apps of the family, and for those of the songs that myCar finds, once more as myCar, with its door.
       - name: Compile the friend
         if: inputs.variant == 'release'
         shell: bash
         env:
           STRANGERS: ${{ contains(steps.groups.outputs.groups, '"house') && 'assembleStranger assembleImpostor' || '' }}
-          CAR: ${{ contains(steps.groups.outputs.groups, '"family') && 'assembleCar' || '' }}
+          CAR: ${{ (contains(steps.groups.outputs.groups, '"family') || contains(steps.groups.outputs.groups, '"car-songs')) && 'assembleCar' || '' }}
         run: ./gradlew -p tools/friend assembleRelease $STRANGERS $CAR --stacktrace 2>&1 | tee -a build.log
 
       # The version that the phones have when this one comes to them: the newest Release with the APK, as
