@@ -1421,8 +1421,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
 
     /**
      * Whether what is left looks like a day that was not read: a number from 1 to 31 alone or with a dot («dentista 9 alle 16:30»), a
-     * day cut short, a week, a weekend, or a day, a month, «oggi», «domani», «stasera» as they are or with a letter wrong («mertedi»,
-     * «febbriao», «tomorow»). Not in a name, nor in a street.
+     * day and its month with a dot or a dash («12-04»), a day cut short, a week, a weekend, or a day, a month, «oggi», «domani»,
+     * «stasera» as they are or with a letter wrong («mertedi», «febbriao», «tomorow»). Not in a name, nor in a street.
      */
     fun daylike(): Boolean {
         for (i in t.indices) {
@@ -1435,11 +1435,26 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     /** A number that can be a day of the month: not a count, a measure, a price, a name with its number («Apollo 13»), an ordinal that says which. */
     private fun dayNumber(i: Int): Boolean {
         val n = t[i]
-        val v = n.value ?: return false
+        val v = n.value ?: return dated(i)
         if (n.plain.length > 2 || v !in 1..31 || !freeBefore(i) || !freeAfter(i)) return false
         if (wordIn(i - 1, COUNTS) || (i - 1 > 0 && t[i - 1].cased)) return false
         // «5th Avenue», «1° piano»
         return !(joined(i + 1) && (wordIn(i + 1, ORDINALS) || sign(i + 1) in DEGREES) && word(i + 2) != null)
+    }
+
+    /**
+     * A day and its month with a dot or a dash, in the order of the country, as [numeric] reads them beside an hour: «12-04», «12.04»,
+     * «3.5.», «il 16.3». Not «costa 12.04», «versione 2.10», nor «sala 3-4», «partita 3-1», «aggiornamento 5.1».
+     */
+    private fun dated(i: Int): Boolean {
+        val n = t[i]
+        val g = n.groups
+        if (g.size != 2 || (n.signs != "." && n.signs != "-") || g[0].length > 2 || g[1].length > 2) return false
+        val dot = n.signs == "." && sign(i + 1) == "." && joined(i + 1)
+        if (g[1].length < 2 && !dot && !wordIn(i - 1, ARTICLES)) return false
+        if (!freeBefore(i) || !freeAfter(i) || wordIn(i - 1, PRICED) || wordIn(i - 1, COUNTS)) return false
+        val (d, m) = if (monthFirst) g[1].toInt() to g[0].toInt() else g[0].toInt() to g[1].toInt()
+        return valid(d, m)
     }
 
     /** A word that is a day, a month, a week, or one of them with a letter wrong. */
@@ -1478,10 +1493,11 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
                 if (wordIn(j + 1, OF) && !wordIn(j + 2, PARTS)) return null
                 pair(g[0], g[1])?.let { (d, m) -> Day.OfMonth(d, m) }
             }
-            // «24.02 alle 9:30», «alle 10 il 24-02», «3.5. alle 15»: only beside an hour, else a price or a version («costa 24.02»)
+            // «24.02 alle 9:30», «alle 10 il 24-02», «3.5. alle 15», «il 16.3 alle 10»: only beside an hour, else a price or a version
+            // («costa 24.02»); with a month of one digit, only with a dot after it or an article before it («aggiornamento 5.1»)
             g.size == 2 && (s == "." || s == "-") -> {
                 val dot = s == "." && sign(j + 1) == "." && joined(j + 1)
-                if (g[0].length > 2 || g[1].length > 2 || (g[1].length < 2 && !dot)) return null
+                if (g[0].length > 2 || g[1].length > 2 || (g[1].length < 2 && !dot && !wordIn(j - 1, ARTICLES))) return null
                 if (!afterHour(j) && !hourAt(if (dot) j + 2 else j + 1)) return null
                 val (d, m) = if (monthFirst) g[1].toInt() to g[0].toInt() else g[0].toInt() to g[1].toInt()
                 if (!valid(d, m)) return null

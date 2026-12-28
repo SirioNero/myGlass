@@ -49,7 +49,8 @@
   «January 12», «12th of January», «primo maggio», «1° maggio», «May first», «il primo del mese», «il primo» da solo o prima di
   un'ora («affitto il primo»; non «il primo piatto», «il primo pomeriggio»), «il giorno 15»; in cifre «12/1», «12/1/2027»,
   «12.1.27», «2027-01-12», e accanto a un'ora «24.02», «24-02», «3.5.» («dentista 24.02 9:30»; da soli sono un prezzo, una
-  versione); «tra tre giorni», «in a week», «tra un mese».
+  versione), col mese di una cifra solo col punto in fondo o con l'articolo («il 16.3 alle 10»; non «aggiornamento 5.1 alle
+  10»); «tra tre giorni», «in a week», «tra un mese».
 - Ore: «alle 15», «15:30», «15.30», «ore 15», «h 15», «alle tre», «all'una», «alle 8 e mezza», «alle 7 meno un quarto», «4 e tre
   quarti», «9 e venti», «alle 8 di sera», «3 del pomeriggio», «mezzogiorno», «mezzanotte», «verso le», «intorno alle», «in punto»,
   «3pm», «3 p.m.», «half past three», «quarter to five», «ten past three», «three thirty», «noon», «12 noon», «@ 3pm», «o'clock».
@@ -68,8 +69,9 @@
 - Un'ora senza giorno è la prossima che viene: alle 15 in punto «alle 15» è domani. Ma se nel titolo resta qualcosa che sembra
   un giorno non letto, niente (meglio niente che il giorno sbagliato): un giorno o un mese, anche con una lettera sbagliata
   («mertedi», «febbriao», «tomorow»), un giorno corto (anche «mar» e «mart», che non si leggono; «cena al Mar Nero» no, con la
-  maiuscola dopo l'inizio e senza il punto), un numero da 1 a 31 da solo o col punto («dentista 9 alle 16:30»),
-  «settimana», «weekend». Una lettera sbagliata è una in più, una in meno, due scambiate, o una vicina sulla tastiera o una vocale
+  maiuscola dopo l'inizio e senza il punto), un numero da 1 a 31 da solo o col punto («dentista 9 alle 16:30»), un giorno e un
+  mese col punto o il trattino, come si leggono accanto a un'ora («alle 15 dentista 12-04»; non «sala 3-4», «partita 3-1»,
+  «aggiornamento 5.1», «costa 12.04»), «settimana», «weekend». Una lettera sbagliata è una in più, una in meno, due scambiate, o una vicina sulla tastiera o una vocale
   per un'altra, con la prima giusta: «aprire», «salato», «saggio» non sono aprile, sabato, maggio. Non contano un nome (`NAMES`,
   «Monday.com», una strada, una parola con la maiuscola dopo l'inizio: «Domenico», «Paolo Marzo»), un numero che conta o dice
   quale («per 4», «room 3», «binario 9», «Apollo 13»).

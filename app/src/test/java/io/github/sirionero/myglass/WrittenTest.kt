@@ -286,6 +286,9 @@ class WrittenTest {
         assertEquals("dentista | 2027-02-24 10:00", writtenLine("dentista 24-02 alle 10"))
         assertEquals("dentista | 2027-05-03 15:00", writtenLine("dentista 3.5. alle 15"))
         assertEquals("-", writtenLine("costa 24.02"))
+        // With a month of one digit, where a dot after it or an article before it says that it is one.
+        assertEquals("dentista | 2027-03-16 10:00", writtenLine("dentista il 16.3 alle 10"))
+        assertEquals("dentista | 2028-01-05 10:00", writtenLine("dentista il 5-1 alle 10"))
         assertEquals("dinner | 2027-01-15 20:00", writtenLine("dinner tmrw at 8"))
         assertEquals("dentista | 2027-01-15 15:00", writtenLine("dmn alle 15 dentista"))
         assertEquals("party | 2027-01-14 20:00", writtenLine("party tonite"))
@@ -311,15 +314,17 @@ class WrittenTest {
             "dentista 24 febbriao alle 15", "dentist tomorow at 3pm", "dentist wednsday at 3pm", "dentist thrusday at 3pm", "dentista 9 alle 16:30",
             "dentista 9. alle 16:30", "riunione settimana prossima alle 15", "brunch weekend alle 11", "dentist at 3pm, Tue", "riunione marzo alle 15",
             "una domenica alle 10", "dentista mar alle 15", "dentista mart 15:00", "dentista Mar. alle 15", "mar alle 15 dentista",
+            "alle 15 dentista 12-04", "15.30 visita 12.04", "alle 15 dentista il 16.3", "alle 15 dentista 3.5.",
         )
         for (one in typed) assertEquals(one, "-", writtenLine(one, at = "2027-02-22T07:05"))
-        // Not a word that is no day, a count, a name with its number, a name, a street.
+        // Not a word that is no day, a count, a name with its number, a name, a street, a room, a version, a score.
         val events = listOf(
             "aprire il negozio alle 9" to "aprire il negozio", "pranzo salato alle 13" to "pranzo salato", "saggio di danza alle 17" to "saggio di danza",
             "cena per 4 alle 20" to "cena per 4", "Meeting in room 3 at 4" to "Meeting in room 3", "cinema Apollo 13 alle 21" to "cinema Apollo 13",
             "cena con Domenico alle 20" to "cena con Domenico", "riunione con Paolo Marzo alle 15" to "riunione con Paolo Marzo",
             "Ruby Tuesday alle 15" to "Ruby Tuesday", "appuntamento in via 20 settembre alle 15" to "appuntamento in via 20 settembre",
             "sun cream at 3pm" to "sun cream", "Monday.com demo alle 15" to "Monday.com demo", "cena al Mar Nero alle 20" to "cena al Mar Nero",
+            "riunione alle 10 sala 3-4" to "riunione sala 3-4", "aggiornamento 5.1 alle 10" to "aggiornamento 5.1", "partita 3-1 alle 21" to "partita 3-1",
         )
         for ((one, title) in events) assertEquals(one, title, writtenLine(one, at = "2027-02-22T07:05").substringBefore(" |"))
         // With a day, what is left is the title.
