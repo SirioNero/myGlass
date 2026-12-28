@@ -74,7 +74,7 @@ private const val NOTES_SLOW = "house-notes-slow"
 private const val NOTES_LATE = "house-notes-late"
 
 /** The longest line that its lists take: short, so that a check can type a longer one. */
-private const val LONGEST = 60
+private const val LONGEST = 30
 
 /** How long one that writes late takes: more than the twelve seconds that myGlass waits for a note. */
 private const val LATE = 14_000L
