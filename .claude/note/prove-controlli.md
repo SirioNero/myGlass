@@ -292,6 +292,34 @@
     gruppi, con la 15 (76 nella corsa della 0.8.0, 47 nei gruppi della casa; 24 in quella della 0.7.0), vengono dove
     l'emulatore è carico, a ogni lettera di `type_in` e non alla prima: lì è `FAIL` solo una sopra i 4 s, `WAITED` in
     `prove.md`).
+  - La ricerca che ricorda (`ricerca.md`), in sei gruppi. `keep`: `keep-ways` (una ricerca sola con «dentista», che trova solo
+    il web, chiusa con Indietro torna dal tasto con le parole, la X e la tastiera, `keep-reopened.png`; «qx» ne prende il posto,
+    e torna dopo il tasto Home, un tocco fuori, un dito che la tira giù dal campo, lo schermo spento e riacceso; la Home non ha
+    mai le parole, e l'elenco tirato su ha il campo vuoto e la lascia com'era), `keep-ends` (la X la finisce; «vibraz» chiusa
+    senza aprire niente torna, e aperta da lì «Suoni e vibrazione» la ricerca si riapre vuota con «vibraz» tra le ultime,
+    `keep-reached.png`; myGlass fermata con una ricerca tenuta si riapre vuota, e le ultime ci sono ancora), `keep-quiet`
+    (niente di quello che si è scritto nel log; «dentista» in nessun file, «vibraz» solo in `no_backup/recent.json`).
+    `keep-space` (con lo spazio privato aperto): `keep-locked` («orologio» chiusa con lo spazio aperto, due orologi; bloccato lo
+    spazio torna con le parole e un orologio solo, `keep-space-locked.png`), `keep-expires` (cinque minuti e un quarto dopo
+    la chiusura il tasto apre la ricerca vuota, `keep-expired.png`). `keep-seen`: `keep-chosen` («Tieni la ricerca» nella
+    pagina coi quattro tempi, `keep-page.png`; niente in `search.json` finché nessuno sceglie, `keep: 0` con «No», e allora
+    una ricerca chiusa non torna; con «5 minuti» di nuovo sì), `keep-themes` (`keep-seen-<tema>-reopened.png`, la ricerca
+    tornata con le parole scelte e la tastiera, e `keep-seen-<tema>-page.png`, i due gruppi della pagina, sotto Chiaro sopra
+    la foto scura, Scuro, Carta e coi caratteri al 200%). `recent`: `recent-enters` (prima niente titolo; «orolog» che apre
+    Orologio dalla riga delle app non entra, «vib» che apre la pagina nemmeno, se la trova, e «vibraz» sì, sotto le Più usate,
+    `recent-one.png`), `recent-shown` (otto scritte per la via corta in `no_backup/recent.json`, la più nuova prima: con la
+    tastiera le prime tre e «Mostra altri», che finisce sopra la tastiera dove questa comincia a 571 dp o più giù,
+    `recent-three.png`; senza, «Mostra altri» le mostra tutte in ordine, `recent-all.png`), `recent-again` (Vai a campo vuoto
+    non apre niente; un tocco su «monte bianco» la scrive e la cerca, con la tastiera, e una lettera va in fondo),
+    `recent-menu` (tenuta, «Rimuovi» e «Rimuovi tutte», `recent-menu-open.png`: la prima toglie lei anche dal file, la seconda
+    tutte, e il titolo se ne va, `recent-none.png`). `recent-more`: `recent-chosen` («Ultime ricerche» nella pagina con
+    «Dimentica», `recent-page.png`; «No» svuota il file e una pagina aperta non entra; con «1 settimana» di nuovo sì),
+    `recent-copy` («Tutto in un file» non ha le ultime ricerche né il loro file; rimessa, quelle del telefono restano),
+    `recent-quiet` (niente di loro nel log). `recent-seen`: `recent-themes` (`recent-seen-<tema>-three`, `-all`, `-menu`,
+    `-one`, `-none`, negli stessi quattro temi).
+    Tutti i controlli che aprono la ricerca da «Cerca» passano da `search_door()`, che una ricerca tenuta la pulisce con la X:
+    senza, la prima dopo una chiusa con qualcosa scritto non trovava il campo vuoto. E `under()`, che conta le Più usate, si
+    ferma al titolo delle ultime ricerche.
   - `sources`, quello che la ricerca trova delle altre app, con l'amica: `music-files` (la musica accesa da sola nella
     pagina "Ricerca", che dice del permesso solo finché manca, `music-files-page.png`, passando dalla pagina di Android: una
     canzone scritta dallo script si trova da chi l'ha fatta, con la copertina, sta sopra la riga del web, al più tardi la
