@@ -11337,10 +11337,9 @@ def family_search():
     no_card(20, "over the search")
     if not find(FIELD):
         raise Unseen(f"the search did not stay open. On the screen: {words()}")
-    # The first Back may take only the keyboard away.
-    back()
-    if on_screen(lambda: find(FIELD), 3):
-        back()
+    # The Home button closes it at once; and only once, as a second press would take away the card that may be there by then.
+    # Under the card the Home is not read, and "Cerca" is not found: home() would press it again.
+    touch("keyevent", "KEYCODE_HOME")
     if not on_screen(lambda: find(FOUND_CAR), FOUND_WITHIN):
         raise Wrong(f"with the search closed and the Home still, the card did not come. On the screen: {words()}")
     back()
