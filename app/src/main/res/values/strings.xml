@@ -419,8 +419,8 @@
     <string name="search_downloads">Apps to download</string>
     <string name="search_downloads_detail">The F-Droid apps you don’t have</string>
     <string name="search_new_events">New events</string>
-    <string name="search_new_events_detail">Like “dentist on Tuesday at 3pm”: %1$s opens filled in, only if you tap the row</string>
-    <string name="search_new_events_detail_any">Like “dentist on Tuesday at 3pm”: the calendar opens filled in, only if you tap the row</string>
+    <string name="search_new_events_detail">Like “dentist on Tuesday at 3pm”: opens in %1$s, filled in, only if you tap the row</string>
+    <string name="search_new_events_detail_any">Like “dentist on Tuesday at 3pm”: opens in the calendar, filled in, only if you tap the row</string>
     <string name="search_web_detail">Your browser opens only if you pick that result</string>
     <string name="search_stores_detail">A row for each store that can search</string>
     <string name="search_from_web">Results from the web</string>

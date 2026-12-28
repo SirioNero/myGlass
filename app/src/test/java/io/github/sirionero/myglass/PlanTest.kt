@@ -197,6 +197,18 @@ class PlanTest {
     }
 
     @Test
+    fun `the page of the search makes the promise of the card, with its words`() {
+        // «Si apre in Calendario, già riempito» on the card is «Come …: si apre in Calendario, già riempito, solo se tocchi la riga» there.
+        for (folder in listOf("values", "values-it")) {
+            val texts = texts(folder)
+            for ((card, page) in listOf("find_plan_opens" to "search_new_events_detail", "find_plan_opens_any" to "search_new_events_detail_any")) {
+                val promise = texts.getValue(card).replaceFirstChar { it.lowercase() }
+                assertTrue("$folder: ${texts.getValue(page)}", ": $promise, " in texts.getValue(page))
+            }
+        }
+    }
+
+    @Test
     fun `next friday, written on three days`() {
         assertEquals("Domani, venerdì 1, alle 15:00", italian.card("dentista venerdì prossimo alle 15", at = "2026-12-31T10:00"))
         assertEquals("Venerdì 1, alle 15:00", italian.card("dentista venerdì prossimo alle 15", at = "2026-12-30T10:00"))

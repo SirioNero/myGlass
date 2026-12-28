@@ -421,8 +421,8 @@
     <string name="search_downloads">App da scaricare</string>
     <string name="search_downloads_detail">Le app di F-Droid che non hai</string>
     <string name="search_new_events">Nuovi impegni</string>
-    <string name="search_new_events_detail">Come “dentista martedì alle 15”: %1$s si apre già riempito, solo se tocchi la riga</string>
-    <string name="search_new_events_detail_any">Come “dentista martedì alle 15”: il calendario si apre già riempito, solo se tocchi la riga</string>
+    <string name="search_new_events_detail">Come “dentista martedì alle 15”: si apre in %1$s, già riempito, solo se tocchi la riga</string>
+    <string name="search_new_events_detail_any">Come “dentista martedì alle 15”: si apre nel calendario, già riempito, solo se tocchi la riga</string>
     <string name="search_web_detail">Il browser si apre solo se scegli quel risultato</string>
     <string name="search_stores_detail">Una riga per ogni store che sa cercare</string>
     <string name="search_from_web">Risultati dal web</string>
