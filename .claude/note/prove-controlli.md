@@ -300,7 +300,10 @@
     `keep-reached.png`; myGlass fermata con una ricerca tenuta si riapre vuota, e le ultime ci sono ancora), `keep-quiet`
     (niente di quello che si è scritto nel log; «dentista» in nessun file, «vibraz» solo in `no_backup/recent.json`).
     `keep-space` (con lo spazio privato aperto): `keep-locked` («orologio» chiusa con lo spazio aperto, due orologi; bloccato lo
-    spazio torna con le parole e un orologio solo, `keep-space-locked.png`), `keep-expires` (cinque minuti e un quarto dopo
+    spazio torna con le parole e un orologio solo, `keep-space-locked.png`), `keep-hidden` («spazio privato», il suo nome intero,
+    non torna mai: con lo spazio bloccato, e da Android 16 nascosto, chiusa con Indietro; dopo che la sua riga lo ha aperto, chiusa
+    col tasto Home; con lo spazio aperto, dove trova il suo orologio, chiusa con Indietro e lo spazio bloccato: ogni volta il tasto
+    apre la ricerca vuota, `keep-hidden-empty.png`), `keep-expires` (cinque minuti e un quarto dopo
     la chiusura il tasto apre la ricerca vuota, `keep-expired.png`). `keep-seen`: `keep-chosen` («Tieni la ricerca» nella
     pagina coi quattro tempi, `keep-page.png`; niente in `search.json` finché nessuno sceglie, `keep: 0` con «No», e allora
     una ricerca chiusa non torna; con «5 minuti» di nuovo sì), `keep-themes` (`keep-seen-<tema>-reopened.png`, la ricerca

@@ -7908,6 +7908,43 @@ def keep_space():
     return f"Clocks: {open_found} with the space open, {closed_found} in the search that came back with it locked"
 
 
+def keep_hidden():
+    """The name of the private space, written whole, is never kept, touched or not: whoever opened the search after it would read the
+    name of a space that is hidden while it is locked, with the row that opens it. Locked, and hidden where Android says so to a Home
+    (from 16), its name closed with Back; the space opened from that row, and the search closed with the Home button; open, where
+    the same words find its clock, closed with Back, and the space locked again: each time the search opens empty."""
+    sdk = int(adb("shell", "getprop", "ro.build.version.sdk").strip() or 0)
+    hidden, typed = sdk >= 36, "spazio privato"
+    try:
+        if hidden:
+            adb("shell", "settings put secure hide_privatespace_entry_point 1")
+        lock_space()
+        home()
+        at = find("Cerca")
+        look_for(typed, SPACE_ROW)
+        keyboard_gone("The first Back", back, typed, SPACE_ROW)
+        search_gone("The second Back", back, at)
+        opens_empty(f"With the space locked{' and hidden' if hidden else ''}, and its name closed with Back")
+        picture("keep-hidden-empty")
+        found_for(typed, SPACE_ROW)
+        tap(SPACE_ROW)
+        if not until(lambda: not space_said()[0], 30):
+            raise Wrong(f"the row of the search did not open the space: Android says {space_said()}. On the screen: {words()}")
+        if not on_screen(lambda: find(CLOCK[0]) and not find(SPACE_ROW), 20):
+            raise Wrong(f"the space is open, and the same words do not find its clock in place of the row. On the screen: {words()}")
+        home()
+        opens_empty("After its row opened the space, and the search was closed with the Home button")
+        found_for(typed, CLOCK[0])
+        keyboard_gone("The first Back, with the space open", back, typed, CLOCK[0])
+        search_gone("The second Back, with the space open", back, at)
+        lock_space()
+        opens_empty("With the space open, its name closed with Back, and the space locked again")
+    finally:
+        adb("shell", "settings delete secure hide_privatespace_entry_point")
+        home()
+    return f"Android {sdk}, the space {'hidden and ' if hidden else ''}locked, opened from its row and open: the search opened empty each time"
+
+
 # What keep_seen and recent_seen look at: a light theme over a dark photo, a dark one, a white one, and letters twice as large.
 KEEP_SEEN = (("light-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0), ("letters-200", "light", "night.png", 2.0))
 
@@ -19633,6 +19670,7 @@ STEPS = [
     ("keep-quiet", "nothing that was typed is in the log; the words that were only kept are in no file, and those that reached something only in no_backup/recent.json", keep_quiet),
     group("keep-space", OPENED, A_SPACE),
     ("keep-locked", "a search closed with the private space open comes back once it is locked with its words, and without the clock of the space", keep_space),
+    ("keep-hidden", "the name of the private space written whole is never kept: locked, and hidden from Android 16, and closed with Back, opened from its row and closed with the Home button, open and closed with Back: each time the search opens empty", keep_hidden),
     ("keep-expires", "five minutes after it was closed, as nobody chose otherwise, the search is gone, and its button opens it empty", keep_time),
     group("keep-seen", OPENED),
     ("keep-chosen", "the page has «Tieni la ricerca» with its four times, 5 minuti until somebody chooses; with No a search closed is not kept, and with 5 minuti again it is", keep_chosen),
