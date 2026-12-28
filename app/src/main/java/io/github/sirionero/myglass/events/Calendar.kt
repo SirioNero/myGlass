@@ -130,8 +130,10 @@ class PhoneCalendar(private val context: Context) {
         return try {
             // Of all day its last moment is a midnight in UTC: a day more on each side, and what is too much is cut in over().
             val asked = "${CalendarContract.Events.VISIBLE} = ? AND ${CalendarContract.Events.DELETED} = ? AND ${CalendarContract.Events.LAST_DATE} >= ? AND ${CalendarContract.Events.LAST_DATE} < ?"
+            // In the order of the table, which costs nothing: the same each time for the same calendar (Diary.sameAs). Which comes first
+            // is said by those that look through them (apart, nextFirst), and sorting thousands here was time the first answer waited.
             context.contentResolver.query(
-                CalendarContract.Events.CONTENT_URI, ROWS, asked, arrayOf("1", "0", "${from - DAY}", "${to + DAY}"), null,
+                CalendarContract.Events.CONTENT_URI, ROWS, asked, arrayOf("1", "0", "${from - DAY}", "${to + DAY}"), CalendarContract.Events._ID,
             )?.use { rows ->
                 val all = ArrayList<Entry>()
                 while (rows.moveToNext()) {
@@ -151,9 +153,11 @@ class PhoneCalendar(private val context: Context) {
                         dates = rows.getString(ROW_DATES),
                     )
                 }
-                // How many and how long, which says nothing of what they are; and not «times», which the line of the times says.
+                val over = all.over(from, to, zone)
+                // How many and how long, all that the first answer may wait for here, which says nothing of what they are; and not
+                // «times», which the line of the times says.
                 Log.i("myGlass", "The calendar further back: ${all.size} events read in ${SystemClock.elapsedRealtime() - began} ms")
-                all.over(from, to, zone).byTime(zone)
+                over
             }
         } catch (e: Exception) {
             Log.w("myGlass", "The calendar further back can't be read: ${e.javaClass.simpleName}")

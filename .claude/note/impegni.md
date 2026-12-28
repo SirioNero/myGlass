@@ -119,7 +119,11 @@
   di serie porta sul telefono solo gli impegni finiti negli ultimi 90 giorni, più le serie (1.366 righe di `Events`): il dentista
   di tre anni fa c'è solo se in DAVx⁵ si allunga quel limite (il limite degli impegni passati, nelle impostazioni dell'account), o
   con un calendario che li tiene tutti. Quanto costa la lettura più indietro con migliaia di impegni lo misura `events-past-far`
-  (sotto, e accanto al suo esito).
+  (sotto, e accanto al suo esito). Le due letture vanno insieme, ma Android può farle una dopo l'altra: con 2.930 impegni più
+  indietro e 1.360 volte nell'anno (corsa 52265979281, Android 15) l'anno ha messo 505, 377 e 69 ms, più indietro 433, 406 e 36
+  ms; una volta su tre più indietro ha finito dopo, di 29 ms. Per questo più indietro si legge nell'ordine della tabella, che non
+  costa niente, e non si mette in ordine qui (lo fanno `apart` e `nextFirst`); la sua riga del log dice anche quel tempo, tutto
+  quello che la prima risposta può aspettare lì.
 - Il primo è una scheda (`EventCard.kt`, il pezzo 8 del design): titolo, quando in grande (in `soft` se è passato), il luogo
   con la freccia che lo apre sulla mappa del telefono (`placeWay`: `geo:0,0?q=` con le sole parole del calendario), in una
   riga alta 40 dp (`PLACE_ROW`). Di uno che si ripete senza luogo, come un compleanno, «Ogni anno» sta nella stessa riga, e
