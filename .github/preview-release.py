@@ -12494,23 +12494,27 @@ def players_quiet():
 
 
 # What players_themes looks at: as house_themes, on a light, a dark and a white ground, and there with letters twice as large.
-PLAYERS_ON = (("light", "light", 1.0), ("dark", "dark", 1.0), (PAPER, PAPER, 1.0), ("letters-200", "light", 2.0))
+# What players_themes looks at: the name of its pictures, the theme, the photo behind it, and how large the letters are.
+PLAYERS_ON = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0),
+              ("letters-200", "light", "night.png", 2.0))
 
 
 def players_themes():
     """Pictures, to be looked at: what is typed, with the keyboard; the row of a music app under «Da ascoltare», with the button
-    that plays at once; what it found under it, with its cover; its card on the page of the search. On a light, a dark and a white
-    ground, and there with letters twice as large; on the light one also the other things that the row may say (players_said)."""
+    that plays at once; what it found under it, with its cover; its card on the page of the search. With the light theme over a
+    dark photo, on a dark and a white ground, and over the photo with letters twice as large; over the photo also the other
+    things that the row may say (players_said)."""
     # As in the checks of "focus": of the keyboard the emulator of Android 17 would show only a bar.
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
     first, larger, missing = settings(), "settings put system font_scale {}", []
     row, _ = send_to(WIND)
+    put_photos()
     try:
-        for name, id, letters in PLAYERS_ON:
+        for name, id, behind, letters in PLAYERS_ON:
             if letters > 1:
                 adb("shell", larger.format(letters))
                 time.sleep(3)
-            start_with({**first, "theme": id})
+            start_with({**first, "theme": id, "photo": behind})
             home()
             go(lambda: find("Cerca") and tap("Cerca"), FIELD)
             field = find(FIELD)
@@ -12541,7 +12545,7 @@ def players_themes():
                 continue
             on_screen(lambda: covered(SONGS[0]), 8)
             picture(f"players-themes-{name}-found")
-            if name == "light":
+            if name == PLAYERS_ON[0][0]:
                 missing += players_said()
             where_to_look()
             bring(PLAYERS_CARD)
@@ -12559,7 +12563,7 @@ def players_themes():
 
 
 def players_said():
-    """Pictures of the row of the friend on the theme there is: while it is asked, when it did not answer in time, when it found
+    """Pictures of the row of the friend on the theme and the photo there are: while it is asked, when it did not answer in time, when it found
     nothing, when it found more songs than a row has under it, before and after «Mostra altri», which shows all of them, and
     while it looks in its other services too, before the rest comes under its first songs. With what was not as it should be."""
     missing, more = [], "Mostra altri"

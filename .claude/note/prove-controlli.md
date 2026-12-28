@@ -439,7 +439,8 @@
     ha una riga; foto `player-stays-row`), `players-bad-quiet` (come `players-quiet`, dopo tutto questo).
   - `players-seen`, con l'amica già accesa: `players-themes` (foto: le parole scritte, con la tastiera, la riga «Cerca … in
     Friend» col tasto tondo, le canzoni che l'amica ha trovato sotto la riga, con la sua copertina, e la sua scheda nella pagina
-    "Ricerca", sotto Chiaro, Scuro e Carta, e sotto Chiaro coi caratteri al 200%; sotto Chiaro anche `players_said`: la riga
+    "Ricerca", sotto Chiaro sopra la foto scura, Scuro e Carta, e sopra la foto coi caratteri al 200%; sopra la foto anche
+    `players_said`: la riga
     mentre l'amica è chiesta e quando non risponde in tempo (`player-silent`), quando non trova niente (`player-none`, «Niente
     con queste parole»), con cinque canzoni (`player-many`): tre e «Mostra altri», e dopo il tocco tutte, sotto la riga; e
     mentre cerca anche negli altri servizi (`player-parts`, «Cerco anche negli altri servizi…» con tre canzoni), poi col resto
