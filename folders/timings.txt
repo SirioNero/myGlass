@@ -1,0 +1,15 @@
+folders
+     82 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     25 s  folder-born
+     46 s  folder-open
+     16 s  folder-fill
+     53 s  folder-name
+     30 s  folder-dock
+     40 s  folder-out
+     51 s  folder-menu
+     62 s  folder-large
+     45 s  folder-mirrored
+      9 s  the logs, at the end
+    449 s  all of folders: 751 s before the 1200 s after which no other check starts
