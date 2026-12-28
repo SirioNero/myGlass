@@ -422,15 +422,18 @@
     L'icona myCar la va a prendere la prima volta che gliela si chiede, e ce l'ha qualche secondo dopo: finché la riga c'è la si
     richiede dopo 3 e altri 10 secondi (`askedAgain` con `ICON_AGAIN` di `PlayerBlock.kt`), o la prima ricerca dopo il sì avrebbe
     solo lettere. Ogni domanda sveglia myCar, che va sul sito di quel servizio: così una che non arriva mai (YouTube, nelle prove)
-    `Family.icon` la chiede alla porta solo nei 30 secondi dopo la prima risposta vuota (`ICON_TRIES`: tengono i tentativi delle
-    righe anche con la porta lenta, 8 s), e poi non per un'ora (`ICON_REST`; `iconDue` e `iconMissed` in `CarSongs.kt`, con
-    test), e la riga ha l'iniziale; se no il sito vedrebbe il momento di ogni ricerca, senza che nessuno abbia toccato niente. Il
+    `Family.icon` la chiede a ogni tentativo e a ogni ricerca finché una risposta vuota non arriva almeno 10 secondi dopo la
+    prima (`ICON_FETCH`, il tempo che myCar ha avuto per prenderla: una ricerca chiusa prima, la porta lenta o niente rete non
+    dicono ancora niente), e da lì non per un'ora (`ICON_REST`), e la riga ha l'iniziale: se no il sito vedrebbe il momento di
+    ogni ricerca, senza che nessuno abbia toccato niente. Passata l'ora si ricomincia allo stesso modo. Sono poche domande: 0, 3 e
+    13 s se la riga resta, o una sola in più alla ricerca dopo. Il segno ha due tempi, la prima risposta vuota e l'inizio del
+    riposo (`IconMissed`, con `iconDue` e `iconMissed` in `CarSongs.kt`, con test); l'orologio tornato indietro la richiede. Il
     segno è per servizio, non per misura, solo in memoria, sull'orologio che va dall'accensione; se ne va quando l'icona arriva, e
     tutti col sì della scheda o con l'interruttore riacceso, dopo che la porta l'ha saputo: lì myCar comincia appena a prenderle.
     Una risposta chiesta prima di quel momento non segna niente (`cleared`): le domande vanno su `Dispatchers.IO`, più righe
     insieme, e quella vuota della scheda, che prima del sì ha solo le icone che myCar ha già, farebbe tacere le righe dopo.
-    Controllo `car-rows`: quella di Deezer, che l'amica non dà mai, si chiede due volte con la riga sullo schermo, e la ricerca
-    dopo, passati i 30 secondi, non la chiede.
+    Controllo `car-rows`: quella di Deezer, che l'amica non dà mai, si chiede tre volte con la riga sullo schermo (che resta fino
+    al terzo tentativo, perché Vai può chiudere la ricerca), e la ricerca dopo, passati 36 secondi, non la chiede.
     In ogni gruppo vengono prima quelli che portano qui quello che trovano, poi gli altri, ognuno per nome: conta quello che sanno
     fare (`answers` del servizio, se no `browses` dell'app), non se hanno appena detto di no, così in una ricerca aperta niente si
     sposta. Per nome soltanto, dei video si vedeva RaiPlay, che si apre sui risultati, e YouTube stava dietro «Mostra altri».
