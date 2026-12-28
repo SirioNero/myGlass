@@ -164,7 +164,7 @@ jobs:
           cd "$RUNNER_TEMP/plancia"
           newest='[.[] | select(.draft | not) | {tag: .tag_name, at: .published_at} + (.assets[] | select(.name == "Plancia-debug.apk") | {id, digest})]
             | max_by(.at) // empty | "id=\(.id)\ntag=\(.tag)\ndigest=\(.digest // "")"'
-          if ! gh api "repos/$GITHUB_REPOSITORY_OWNER/home-assistant-on-gearslip/releases?per_page=30" > releases.json 2> error.txt; then
+          if ! gh api "repos/$GITHUB_REPOSITORY_OWNER/plancia/releases?per_page=30" > releases.json 2> error.txt; then
             echo "GitHub did not say which Releases of it there are: $(tail -n 1 error.txt)" | tee plancia.txt
           elif ! found=$(jq -er "$newest" releases.json); then
             echo "no Release of it has a Plancia-debug.apk" | tee plancia.txt
@@ -193,7 +193,7 @@ jobs:
             echo "The Plancia of $TAG comes from the cache."
           else
             rm -f plancia.apk
-            if ! gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY_OWNER/home-assistant-on-gearslip/releases/assets/$ID" > coming.apk 2> error.txt; then
+            if ! gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY_OWNER/plancia/releases/assets/$ID" > coming.apk 2> error.txt; then
               said="the APK of $TAG did not come: $(tail -n 1 error.txt)"
             elif ! right coming.apk; then
               said="the APK of $TAG came, but it is not the one that GitHub gives the SHA-256 of"
