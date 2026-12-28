@@ -144,7 +144,7 @@ private fun RecentRows(searching: Searching, shown: List<Searched>, all: Boolean
         }
         if (others) {
             Hair(seen = !searching.holds(rows.last()))
-            More(more)
+            More(shown.size - seen.size, more)
         }
     }
 }

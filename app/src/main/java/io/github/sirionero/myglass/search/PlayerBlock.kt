@@ -147,7 +147,7 @@ internal fun ListenRow(
     }
     if (!all && songs.size > FEW_SONGS) {
         Hair()
-        More { unfold(app.app) }
+        More(songs.size - FEW_SONGS) { unfold(app.app) }
     }
 }
 

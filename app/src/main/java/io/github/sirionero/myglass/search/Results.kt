@@ -301,7 +301,7 @@ fun SearchResults(
                 }
                 if (more) {
                     Hair(seen = !lit(some.last()))
-                    More { all += section.group }
+                    More(section.rows.size - some.size) { all += section.group }
                 }
                 if (pieces != null) EventsUnder(searching, pieces, past, ::lit, { all += section.group }) { FoundRow(searching, it, it == best, home, typed, sight, apps, jotted, extent, unfolded) { app -> unfolded += app } }
             }
@@ -429,12 +429,28 @@ private fun Heading(group: Group, title: String, home: Store?) =
 internal fun Hair(seen: Boolean = true) =
     Box(Modifier.padding(start = ROW_TEXT, end = ROW_SIDE).fillMaxWidth().height(1.dp).background(LocalTheme.current.ink.copy(alpha = if (seen) 0.12f else 0f)))
 
-/** The last row of a group that has others, and under the first songs that a music app found, where it found more. */
+/**
+ * The last row of a group that has others, and under the first songs that a music app found, where it found more: «Mostra altri»,
+ * and at its end how many are not there ([left]) with the arrow, drawn as on the row of the events over ([Tally]). Where letters are
+ * large its words take more lines, and the number stays at the end. TalkBack says it as a button, with the number: «Mostra altri, 18».
+ */
 @Composable
-internal fun More(show: () -> Unit) = Box(
-    Modifier.fillMaxWidth().press(onClick = show).heightIn(min = RowHeight).padding(start = ROW_TEXT, end = ROW_SIDE),
-    Alignment.CenterStart,
-) { Say(stringResource(R.string.find_more), Type.Small.copy(fontWeight = FontWeight.Medium), lines = 1) }
+internal fun More(left: Int, show: () -> Unit) {
+    val words = stringResource(R.string.find_more)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = "$words, $left" }
+            .press(onClick = show)
+            .heightIn(min = RowHeight)
+            .padding(start = ROW_TEXT, end = ROW_SIDE),
+        Arrangement.spacedBy(ROW_GAP),
+        Alignment.CenterVertically,
+    ) {
+        Say(words, Type.Small.copy(fontWeight = FontWeight.Medium), modifier = Modifier.weight(1f).padding(vertical = 8.dp))
+        Tally(left)
+    }
+}
 
 /** What is said over the rows of a group. Over the row of the web only where something is over it (see rows). */
 private val Group.title: Int

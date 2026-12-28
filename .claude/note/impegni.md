@@ -151,6 +151,8 @@
   di quella che il tema calcola. TalkBack comincia la scheda con «Passato, 3 settimane fa.».
 - La riga dei passati è come «Mostra altri» (48 dp, Small Medium a `ROW_TEXT`), con in fondo il numero (Small Medium `soft`) e la
   freccia `Glyph.Fold` di 18 dp, che gira aprendosi con `Motion.Unfold`, letta dove si disegna (niente si ricompone mentre gira).
+  Numero e freccia sono un pezzo solo, `Tally`, che ha anche «Mostra altri», col numero di quelli che non si vedono (`EventsPiece.More`
+  e `MorePast` con `left`: degli aperti fino a 60, dei passati quelli che restano dietro).
   Coi caratteri grandi il testo va a capo e il numero resta in fondo. È alta quanto la più alta delle sue due parole, chiusa e
   aperta (`AsHighAsBoth`: misura tutte e due, disegna una): al 200% «Mostra gli impegni passati» va su due righe e «Impegni
   passati» su una, e la riga cambiando parole non si accorcia, né sposta quello che c'è sotto. Il numero e la freccia restano

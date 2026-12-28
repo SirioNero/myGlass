@@ -133,17 +133,17 @@ internal fun EventsUnder(searching: Searching, pieces: List<EventsPiece>, fold: 
                 if (before is EventsPiece.Row) Hair(seen = seen && !lit(piece.found))
                 row(piece.found)
             }
-            EventsPiece.More -> {
+            is EventsPiece.More -> {
                 Hair(seen)
-                More(all)
+                More(piece.left, all)
             }
             is EventsPiece.Past -> {
                 if (before != null) Hair(seen)
                 PastRow(searching, piece, fold)
             }
-            EventsPiece.MorePast -> {
+            is EventsPiece.MorePast -> {
                 Hair(seen)
-                More(fold::more)
+                More(piece.left, fold::more)
             }
         }
     }
@@ -152,9 +152,9 @@ internal fun EventsUnder(searching: Searching, pieces: List<EventsPiece>, fold: 
 private val EventsPiece.key: Any
     get() = when (this) {
         is EventsPiece.Row -> found.id
-        EventsPiece.More -> "more"
+        is EventsPiece.More -> "more"
         is EventsPiece.Past -> "past"
-        EventsPiece.MorePast -> "more past"
+        is EventsPiece.MorePast -> "more past"
     }
 
 /**
@@ -166,7 +166,6 @@ private val EventsPiece.key: Any
  */
 @Composable
 private fun PastRow(searching: Searching, piece: EventsPiece.Past, fold: PastFold) {
-    val theme = LocalTheme.current
     val words = stringResource(pastWords(piece.open, piece.others).text)
     val turnedWords = stringResource(pastWords(!piece.open, piece.others).text)
     val spoken = "$words, ${piece.count}"
@@ -189,12 +188,22 @@ private fun PastRow(searching: Searching, piece: EventsPiece.Past, fold: PastFol
         Arrangement.spacedBy(ROW_GAP),
         Alignment.CenterVertically,
     ) {
-        val style = Type.Small.copy(fontWeight = FontWeight.Medium)
-        AsHighAsBoth(words, turnedWords, style, Modifier.weight(1f).padding(vertical = 8.dp).clearAndSetSemantics { })
-        Row(Modifier.clearAndSetSemantics { }, Arrangement.spacedBy(COUNT_GAP), Alignment.CenterVertically) {
-            Say("${piece.count}", style, theme.soft, lines = 1)
-            GlyphIcon(Glyph.Fold, theme.soft, Modifier.graphicsLayer { rotationZ = 180f * turned.value }, size = ARROW)
-        }
+        AsHighAsBoth(words, turnedWords, Type.Small.copy(fontWeight = FontWeight.Medium), Modifier.weight(1f).padding(vertical = 8.dp).clearAndSetSemantics { })
+        Tally(piece.count) { turned.value }
+    }
+}
+
+/**
+ * At the end of a row that shows more under itself, as the row of those over and «Mostra altri» do: how many they are ([count]), and
+ * the arrow, [turned] as far as it is open, read where it is drawn: nothing is composed again while it turns. Neither is read out:
+ * the row says them in its words.
+ */
+@Composable
+internal fun Tally(count: Int, turned: () -> Float = { 0f }) {
+    val theme = LocalTheme.current
+    Row(Modifier.clearAndSetSemantics { }, Arrangement.spacedBy(COUNT_GAP), Alignment.CenterVertically) {
+        Say("$count", Type.Small.copy(fontWeight = FontWeight.Medium), theme.soft, lines = 1)
+        GlyphIcon(Glyph.Fold, theme.soft, Modifier.graphicsLayer { rotationZ = 180f * turned() }, size = ARROW)
     }
 }
 
