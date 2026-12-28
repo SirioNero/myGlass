@@ -247,12 +247,12 @@ def main():
     data = json.loads(pathlib.Path(sys.argv[2]).read_bytes()) if len(sys.argv) > 2 else index()
     if os.environ.get("ICONS"):
         # Only on this branch: what real_apps.py needs of an app, as the signed index says it.
-        for package in ("org.fossify.calendar", "ws.xsoh.etar", "org.sufficientlysecure.localcalendar", "com.simplemobiletools.calendar.pro"):
+        for package in ("at.bitfire.davdroid", "at.techbee.jtx", "org.tasks", "org.dmfs.tasks", "org.fossify.calendar"):
             app = data["packages"].get(package) or {}
-            for version in sorted((app.get("versions") or {}).values(), key=lambda one: -one["manifest"]["versionCode"])[:4]:
+            for version in sorted((app.get("versions") or {}).values(), key=lambda one: -one["manifest"]["versionCode"])[:3]:
                 m = version["manifest"]
                 print("ROW", package, m["versionCode"], m["versionName"], version["file"]["sha256"], version["file"]["name"], version["file"]["size"], m.get("usesSdk"), m.get("nativecode"),
-                      [one["name"] for one in m.get("usesPermission") or [] if "CALENDAR" in one["name"]], flush=True)
+                      [one["name"].rpartition(".")[2] for one in m.get("usesPermission") or []], flush=True)
         for name in (out, packed, whose):
             name.write_bytes(b"")
         return
