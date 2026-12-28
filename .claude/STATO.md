@@ -8,7 +8,7 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
 **Un coordinatore alla volta.** Dalle 18:30 UTC del 28 dicembre è quello dei commit firmati `session_01SncfSqiDYyCw5s3UwnTBm3`. Quello di prima
 (`session_01DJSPDvKbqeokE6uhtcXkHa`) ha fermato le sue squadre alle 18:10 UTC e non scrive più: il lavoro è tutto sui rami. Chi riprende guarda prima chi ha scritto gli ultimi commit, poi va in quest'ordine:
 
-1. **Chiudere la 0.9.0** (qui sotto): leggere le due corse dell'aggiornamento, `saved.sh`, unire `feature/saved-0.9`.
+1. ~~Chiudere la 0.9.0~~: fatto (qui sotto).
 2. **Quello che l'utente dice della 0.9.0** appena la usa: viene prima di tutto. Un guasto esce con una 0.9.1, da `release/v0.9.0`.
 3. **I lavori che aspettano**: `compiti/next-1.0.md`, cinque, in ordine (la voce per prima). Quello che è rimasto di piccolo è in `compiti/after-0.9.md`.
 
@@ -23,12 +23,13 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
 - **myCar**: l'ultima uscita è la 0.8.4-alpha. La porta per le canzoni dentro myGlass è nella 0.8.5-alpha2 (`release/v0.8.5-alpha2`), che prepara **un altro coordinatore**, quello
   di myCar: detto dall'utente alle 16:40 UTC, da qui non se ne prepara un'altra e si parte da quel ramo.
 
-### Cosa manca alla 0.9.0
+### La 0.9.0 è chiusa (28 dicembre, 18:55 UTC)
 
-- **L'aggiornamento dalla 0.9.0 pubblicata**: due Preview della release coi gruppi `published published-photo`, partite alle 18:13: 52355638388 (`main`, Android 15) e
-  52355642480 (`try/v0.9.0-out-17`, Android 17). Si leggono `checks.txt` e `crash.txt` su `ci/preview-main` e `ci/preview-try-v0.9.0-out-17` (`prove.md`, «Quando esce una Release»).
-- **Quello che la 0.9.0 salva, per i test**: ramo `feature/saved-0.9`, con le impostazioni e la copia già scritte. Quando la corsa su `main` è finita si rilancia lì
-  `bash .claude/compiti/saved.sh v0.9.0`, che aggiunge `0.9.0-home.json`; Build verde, poi in `main`.
+- **L'aggiornamento dalla 0.9.0 pubblicata**: le due Preview coi gruppi `published published-photo`, 52355638388 (`main`, Android 15) e 52355642480
+  (`try/v0.9.0-out-17`, Android 17), hanno tutte le righe `ok` («From v0.9.0») e `crash.txt` vuoto.
+- **Quello che la 0.9.0 salva, per i test**: `feature/saved-0.9` è in `main` (fa3a0106), con `0.9.0-home.json` dalla corsa su `main` e `BackupTest` che sa che una
+  copia della 0.9.0 porta anche dove vanno le note, quanto si tiene una ricerca e i giorni delle ultime ricerche (`noted`). Riletto da chi non l'ha scritto.
+- **Xonos 0.1.60**: la Release c'è dalle 18:20, con `Xonos.apk` (pacchetto `it.xonos.ma`, 0.1.60, certificato `18ef3fc3…c836`).
 
 ### Cosa sa l'utente, e cosa gli si è chiesto
 
