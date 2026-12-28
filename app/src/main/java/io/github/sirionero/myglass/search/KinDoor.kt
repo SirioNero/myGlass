@@ -49,7 +49,8 @@ internal class KinDoor(private val context: Context, private val app: Signed, va
     /** The icon of [service], as small as [side] pixels; null where there is none yet, as the pact says can be. */
     suspend fun icon(service: CarService, side: Int): android.graphics.Bitmap? = ask { door ->
         val address = Uri.parse(service.icon ?: return@ask null)
-        val bytes = door.openTypedAssetFile(address, "image/png", null, null)?.use { file ->
+        // Of any type that myCar says, or none: what it is, the decoder sees.
+        val bytes = door.openTypedAssetFile(address, "*/*", null, null)?.use { file ->
             file.createInputStream().use { it.readNBytes(ICON_BYTES + 1) }
         } ?: return@ask null
         if (bytes.size > ICON_BYTES) return@ask null
