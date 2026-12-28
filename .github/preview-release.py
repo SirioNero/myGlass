@@ -19781,11 +19781,21 @@ def together_new_high():
     opens_empty("With events on four Saturdays to come and two over")
     from_recent(NEW_TOGETHER["both"])
     over = past_row(2)
-    if not on_screen(lambda: plan_said() and find(IN_EVENTS) and find(over) and find("Mostra altri"), 20):
-        raise Unseen(f"«cena sabato» has not, with the keyboard, the events with «Mostra altri», the row of those over and the card of a "
-                     f"new event, or the screen could not be read. On the screen: {words()}")
+    if not on_screen(lambda: find(IN_EVENTS) and find(over) and find("Mostra altri"), 20):
+        raise Unseen(f"«cena sabato» has not, with the keyboard, the events with «Mostra altri» and the row of those over, or the screen "
+                     f"could not be read. On the screen: {words()}")
+    # The card comes with the events, or right after them; under them it may be where the keyboard covers the list.
+    on_screen(plan_said, 3)
     as_it_comes("together-new-high", 1)
-    card, events = plan_said()[1], find(IN_EVENTS)
+    seen, events = plan_said(), find(IN_EVENTS)
+    if not seen:
+        begin_to_scroll(find(CLEAR))
+        if not on_screen(plan_said, 10):
+            raise Unseen(f"«cena sabato» has no card of a new event, also without the keyboard. On the screen: {words()}")
+        as_it_comes("together-new-high-down", 1)
+        raise Wrong(f"with the keyboard the card of a new event is not on the screen, under the events: it may end at {PLAN_HIGH} dp from "
+                    f"the top at the most, and further down the group Plan goes over Events")
+    card = seen[1]
     density = int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1])
     end = card[3] * 160 / density
     under = card[1] > events[1]
