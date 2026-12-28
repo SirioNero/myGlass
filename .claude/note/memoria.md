@@ -119,9 +119,10 @@
     la scheda grafica fa mentre disegna. Quella che cresce ha gli angoli del suo viaggio, e lì il taglio resta.
   - Le barre di Android il benvenuto le prende dal primo fotogramma, anche quando non si vedono (`rootWindowInsets`):
     disposte senza, le schede sono più grandi (nell'emulatore 713×1584 invece di 660×1470) e ognuna disegna uno sfondo di
-    quella misura, che resta da parte sulla scheda grafica quando arriva quello giusto. Erano i 13 MB da parte che
-    `memory-welcome` trovava, tre immagini da 4,31 MB, in un processo appena nato, e non sempre: in una prova su dieci
-    (corsa 52183217501). Lo guarda `memory-welcome`.
+    quella misura, che resta da parte sulla scheda grafica quando arriva quello giusto: tre immagini da 4,31 MB, in un
+    processo appena nato, e non sempre (corse 52176179059 e 52183217501). Prese così, col benvenuto sulla scheda grafica
+    ci sono 27,5 MB, e 0,25 da parte, con Android 15 e con 17 (corse 52187857178 e 52190357812). Lo guarda
+    `memory-welcome`.
   - Due `MainActivity` hanno ognuna il suo sfondo, ma insieme durano mezzo secondo: appena quella del tasto Home copre
     quella dell'icona, Android finisce la prima (`recent-task-trimmed` nel log: il suo task non è tra le app recenti;
     visto nell'emulatore con Android 15 e 17), e il suo sfondo se ne va con lei.

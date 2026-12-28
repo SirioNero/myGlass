@@ -18,7 +18,8 @@
     apre la Home di myGlass come un'app; Indietro lascia l'app e il benvenuto resta. Alla domanda di Android si dice no:
     con «Cancel», poi con «Cancel» e «Don't ask again» spuntato (Android chiede ancora), poi con la casella spuntata e
     «Set as default»; da lì Android risponde no da sé, senza mostrare niente, e il benvenuto apre la pagina delle app Home
-    di Android. Lì si sceglie myGlass: la pagina se ne va da sola, o con Indietro, e il benvenuto va nella Home. Accanto
+    di Android. Lì si sceglie myGlass (Android 17 chiede ancora se cambiare la Home, e gli si dice «Change»): la pagina se ne
+    va da sola, o con Indietro, e il benvenuto va nella Home. Accanto
     all'esito quanto ha messo Android a rispondere ogni volta, scritto da myGlass nel log (da sé, 230 ms nell'emulatore con
     Android 15); foto `first-run-ask-*.png`, con la casella com'era al tocco), `search-themes` (foto dei
     risultati della ricerca e della sua pagina con un tema chiaro, uno scuro e Carta: sta qui perché qui c'è posto),
