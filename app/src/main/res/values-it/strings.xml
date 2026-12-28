@@ -345,6 +345,14 @@
     <string name="events_untitled">Senza titolo</string>
     <string name="events_nothing">Niente in programma</string>
     <string name="events_open">Apri nel calendario</string>
+    <!-- Where Android has no calendar that the person sees: never «Nothing planned», which would be false. -->
+    <string name="events_none">Nessun calendario</string>
+    <string name="events_none_why">Tocca per sapere\u00A0perché</string>
+    <string name="events_none_title">Nessun calendario da\u00A0leggere</string>
+    <string name="events_none_detail">Android non ne ha da mostrare: li crea un account o un’app. Poi, se %1$s tiene gli impegni per sé, accendi la sincronizzazione.</string>
+    <string name="events_none_detail_any">Android non ne ha da mostrare: li crea un account o un’app. Poi, se un’app tiene gli impegni per sé, accendi la sincronizzazione.</string>
+    <string name="events_open_any">Apri il calendario</string>
+    <string name="why">Perché?</string>
     <!-- The language of these texts, in which the names of the days and of the months beside them are written: never another one. -->
     <string name="events_language">it</string>
     <string name="search_clear">Cancella</string>
@@ -473,6 +481,7 @@
     <string name="part_bar">Barra</string>
     <string name="part_dial">Orologio</string>
     <string name="part_month">Mese</string>
+    <string name="part_date">Data</string>
     <string name="part_app">App</string>
     <string name="part_photo">Foto</string>
     <string name="part_shape">Forma</string>

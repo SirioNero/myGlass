@@ -369,7 +369,7 @@
     con le sue canzoni sotto tutto il resto, senza l'album che non si suona, la prima con la copertina del suo provider,
     l'unica letta, e niente di quello che c'era si sposta; un secondo tocco la richiede, e quello che dice sta allo stesso
     posto; una lettera in più lo porta via, senza domande), `player-play` (un tocco su una canzone e l'amica la suona: è
-    la prova di R8 sull'APK della release, con `player-ask`; myGlass resta davanti; una che non suona in 4 secondi, con la
+    la prova di R8 sull'APK della release, con `player-ask`; myGlass resta davanti; una che non suona in 8 secondi, con la
     riga in vista, apre l'amica; con la ricerca chiusa subito dopo il tocco l'amica sente lo stesso, e non si apre niente),
     `player-copy` (una copia dice quali app di musica erano accese, e niente della concessione né delle canzoni; rimessa,
     l'amica è spenta, la pagina dice che era accesa, e lei non riceve niente finché un dito non la riaccende),
@@ -524,6 +524,21 @@
     stesso processo; poi la shell li toglie. Ogni giorno e non ogni ora: di dodici ogni due ore (`FREQ=HOURLY`) il calendario
     dell'emulatore non ha dato nessuna volta), `agenda-taken-back` (Android toglie il permesso e chiude myGlass: riparte con la
     Home com'era, il widget dice cosa manca e nessuno chiede), `agenda-more-quiet` (come `agenda-quiet`).
+  - `events-none`, un telefono senza calendari che si vedano, come uno con Fossify Calendar e nessun account (`impegni.md`):
+    `no_calendar` nasconde quelli dell'emulatore, se ne ha (`visible` a 0, come fa un'app di calendario), permette il calendario
+    dalla shell, accende gli impegni della ricerca e mette il widget in cima alla prima pagina. `events-none-widget` (il widget
+    dice a TalkBack «Lunedì 28. Nessun calendario. Tocca per sapere perché»; un tocco porta la spiegazione, col nome del
+    calendario dell'emulatore, «Non ora» e «Apri Calendario»; «Non ora» la chiude; nel log solo «Calendars that can be read: 0»),
+    `events-none-search` («domani» ha la riga sotto il suo giorno, «impegni» sotto Impegni, mai «Niente in programma»; un tocco
+    porta la spiegazione sopra i risultati e Indietro la chiude; «dentista» non trova impegni), `events-none-page` (sotto
+    l'interruttore degli impegni la riga con «Perché?», che porta la spiegazione sopra la pagina), `events-none-comes` («Apri
+    Calendario» apre il calendario dell'emulatore, che se ne fa uno suo viene nascosto; poi la shell fa un calendario vuoto, e il
+    widget dice da sé «Niente in programma»; nascosto, di nuovo «Nessun calendario»; mostrato con «domani» aperto, la riga
+    diventa da sé «Niente in programma»; con la pagina aperta, tornati dalle impostazioni di Android la riga non c'è più: se
+    intanto la ricerca si è chiusa lo dice accanto all'esito, e la pagina si riapre), `events-none-quiet` (dei calendari il log
+    dice solo quanti, mai «Prova»).
+  - `events-none-seen`: `events-none-themes` (foto: il widget, «domani» e «impegni» senza calendari, sotto Chiaro sopra la foto
+    scura, e lì coi caratteri al 200% anche la spiegazione e la pagina).
   - `pins`, quello che un'app chiede di mettere sulla Home. Nell'emulatore chiede la rubrica: la scheda di un contatto ha
     "Create shortcut" nel suo menu. `pin-asked` (sopra la rubrica sale il pannello; "Annulla", Indietro e un tocco fuori
     non lasciano niente: né sulla Home, né in quello che Android conta, `dumpsys shortcut`, né in `pins.json`; e nemmeno

@@ -152,6 +152,43 @@ fun List<Event>.between(from: Long, to: Long, zone: ZoneId): List<Event> = filte
 fun asked(from: Long, to: Long): LongRange = (from - DAY)..(to + DAY)
 
 /**
+ * What a reading of the calendar says, the same for the search and for the widget: what is in it, also where that is nothing
+ * ([Read]); that the phone has no calendar that the person sees, so that nothing can be in one ([NoCalendar]); or nothing at all,
+ * where it could not be read ([Unread]).
+ */
+enum class Reading {
+    /** What was read is what there is: where that is nothing, nothing is planned. */
+    Read,
+
+    /**
+     * Android has no calendar that the person sees: nothing can be planned in one, and saying that nothing is planned would be false.
+     * A calendar app may keep its events to itself, as Fossify Calendar does until it is told to sync with one of Android's.
+     */
+    NoCalendar,
+
+    /** It could not be read: nothing is known, which is not that nothing is there. */
+    Unread,
+}
+
+/**
+ * What a reading says of what was [read], null where it could not be. Where that is nothing, and only there, it asks how many
+ * [calendars] the person sees: with none there is no calendar to read. Where they can't be counted (null) what was read is what
+ * there is.
+ */
+fun reading(read: List<Event>?, calendars: () -> Int?): Reading = when {
+    read == null -> Reading.Unread
+    read.isEmpty() && calendars() == 0 -> Reading.NoCalendar
+    else -> Reading.Read
+}
+
+/**
+ * The app that is named where there is no calendar to read, as the one that may keep the events to itself: of the [apps] that open
+ * a new event, by package, the one that Android opens for it ([chosen]), or else the only one. Null where more do and none of them
+ * is that one, or where none does: then no app is named.
+ */
+fun keeperOf(apps: List<String>, chosen: String?): String? = chosen?.takeIf { it in apps } ?: apps.distinct().singleOrNull()
+
+/**
  * By when they begin on the clock of the phone: of those that begin together, those all day first, as on a page of a diary;
  * then the one that ends first.
  */
@@ -308,17 +345,26 @@ fun Words.hour(at: Long, zone: ZoneId): String {
     return if (hours24) clock(time) else "${clock(time)} ${half(time)}"
 }
 
-/** From an hour to another of the same day: «16:30 – 17:15», «4:30 – 5:15 PM», «11:30 AM – 12:15 PM». A moment is its hour. */
+/**
+ * From an hour to another of the same day: «16:30 – 17:15», «4:30 – 5:15 PM», «11:30 AM – 12:15 PM». A moment is its hour. Two
+ * hours with nothing between them that has a way of its own are read from the right where all the rest is, «13:00 – 12:30»: so
+ * they are set apart, and read from the left, wherever they are written ([LTR] … [ALONE]).
+ */
 fun Words.hours(begin: Long, end: Long, zone: ZoneId): String {
     if (end <= begin) return hour(begin, zone)
     val from = Instant.ofEpochMilli(begin).atZone(zone)
     val to = Instant.ofEpochMilli(end).atZone(zone)
-    return when {
+    val both = when {
         hours24 -> "${clock(from)} – ${clock(to)}"
         (from.hour < 12) == (to.hour < 12) -> "${clock(from)} – ${clock(to)} ${half(to)}"
         else -> "${clock(from)} ${half(from)} – ${clock(to)} ${half(to)}"
     }
+    return "$LTR$both$ALONE"
 }
+
+/** What sets apart words that are read from the left, wherever they are, and where that ends: neither is seen. */
+const val LTR = '\u2066'
+const val ALONE = '\u2069'
 
 private fun Words.clock(time: ZonedDateTime): String =
     if (hours24) "%02d:%02d".format(Locale.ROOT, time.hour, time.minute) else "%d:%02d".format(Locale.ROOT, (time.hour + 11) % 12 + 1, time.minute)

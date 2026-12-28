@@ -56,6 +56,14 @@ sealed interface Agenda {
     data class Known(val events: List<Event>, val at: Long, val zone: ZoneId, val hours24: Boolean) : Agenda {
         val today: LocalDate get() = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
     }
+
+    /**
+     * Android has no calendar that the person sees ([io.github.sirionero.myglass.events.Reading.NoCalendar]), at the moment [at]
+     * on the clock of the phone ([zone]): nothing can be planned in one, and that is what is said, never that nothing is planned.
+     */
+    data class NoCalendar(val at: Long, val zone: ZoneId) : Agenda {
+        val today: LocalDate get() = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
+    }
 }
 
 /** When what is shown from [at] is over: as the seventh day ends, on the clock of the phone. What Android is asked for. */
@@ -156,6 +164,9 @@ fun Agenda.Known.told(shown: List<AgendaLine>, words: Words, nothing: String): S
     return sentences.joinToString(". ", postfix = ".")
 }
 
+/** And where there is no calendar to read: today, that, and what a touch tells. «Lunedì 28. Nessun calendario. Tocca per sapere perché» */
+fun Agenda.NoCalendar.told(words: Words, none: String, why: String): String = "${words.first(words.day(DayWord.Weekday(today)))}. $none. $why"
+
 /** One of what is listed, where it lies in the part: its top, in dp from that of the part. */
 @Immutable
 data class AgendaLine(val listed: Listed, val top: Float)
@@ -174,7 +185,7 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
     val form: Form = when {
         wide < (IN + TITLE_LEAST) * letters -> Form.Day
         high < STRIP -> Form.Strip
-        wide >= (COLUMN + IN + TITLE_LEAST) * letters -> Form.Wide
+        wide >= (COLUMN + IN + TITLE_WIDE) * letters -> Form.Wide
         else -> Form.Narrow
     }
 
@@ -285,6 +296,24 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
     val across: ClosedFloatingPointRange<Float> get() = (if (form == Form.Narrow || form == Form.Day) 0f else left)..wide
 
     /**
+     * Where there is no calendar to read it is said where nothing for seven days would be, and laid out as that is: a title of
+     * [titles] lines, and under it what a touch tells, its first line a [STEP] under the last of the title and each other one a
+     * [LINE] under that. How many lines that has room for, the last resting [TAIL] over the bottom as the second of nothing does: two
+     * at the most, one in a line, none where there is less than one. The drawing writes it only where all of it has room in them.
+     */
+    fun noneLines(titles: Int): Int {
+        val under = high + NOTHING_SPILLS - (if (form == Form.Strip) 0f else top) - (TITLE_BASE + STEP * (titles - 1) + STEP + TAIL) * letters
+        return if (under < 0f) 0 else (floor(under / (LINE * letters)).toInt() + 1).coerceAtMost(if (form == Form.Strip) 1 else 2)
+    }
+
+    /** And where its title rests over so many [lines] of what a touch tells: under the top, and in a line in the middle of what is written. */
+    fun noneFirst(lines: Int): Float {
+        if (form != Form.Strip) return top + TITLE_BASE * letters
+        val tall = (TITLE_BASE + TAIL + if (lines == 0) 0f else STEP + LINE * (lines - 1)) * letters
+        return (high - tall) / 2 + TITLE_BASE * letters
+    }
+
+    /**
      * The event whose row a finger [at] this point is on, of those [shown]; null beside all of them. A row has its whole step, half
      * of what is between it and the next on each side, and all the width of the column.
      */
@@ -297,24 +326,33 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
     /**
      * Where it is said that the calendar may not be read, as what plays says it without a song: the sign of a calendar in the place
      * of today, [SIGN] large and [SIGN_IN] out of its corner, and the name of the widget with what to do under it, from the left,
-     * the last line resting [TAIL] over the bottom; in a line beside the sign, in the middle of it. From where across they are
-     * written, how many lines what to do has room for, and where the name rests over so many of them.
+     * the last line resting [TAIL] over the bottom; in a line beside the sign, all of them in the middle of it. From where across
+     * they are written, how many lines what to do has room for, and where the name rests over so many of them. Over the name there
+     * is as much room as its capitals take ([CAPS]), as over the words of what plays: with more, two of them side by side, as high
+     * as each other, said it in another way.
      */
     val refusedFrom: Float get() = if (form == Form.Strip) SIGN - SIGN_IN + IN * letters else 0f
-    val refusedLines: Int get() = linesBelow(if (form == Form.Strip) 0f else SIGN - SIGN_IN + 8f)
+    val refusedLines: Int get() = if (form == Form.Strip) linesBeside() else linesBelow(SIGN - SIGN_IN + 8f)
 
     /** As many where the sign isn't drawn, and the words have its place too: in a line, where it is beside them, they are as many. */
-    val unsignedLines: Int get() = linesBelow(0f)
+    val unsignedLines: Int get() = if (form == Form.Strip) linesBeside() else linesBelow(0f)
 
     /** How many lines what to do has room for under the name, with so much [over] it: none where there is less than one. */
     private fun linesBelow(over: Float): Int {
-        val under = high - (TAIL + TITLE_BASE) * letters - over
+        val under = high - (TAIL + CAPS) * letters - over
         return (floor((under - STEP * letters) / (LINE * letters)).toInt() + 1).coerceIn(0, 4)
     }
 
-    fun refusedFirst(lines: Int): Float {
-        val tall = (TITLE_BASE + if (lines == 0) 0f else STEP + LINE * (lines - 1)) * letters
-        return TITLE_BASE * letters + if (form == Form.Strip) (high - tall - TAIL * letters) / 2 else high - TAIL * letters - tall
+    /** And beside the sign in a line, from the top of the name to the end of the last of them, which may go out of it as far as in what plays ([STRIP_SPILLS]). */
+    private fun linesBeside(): Int = (4 downTo 0).first { lines -> lines == 0 || (CAPS + refusedBelow(lines) + TAIL) * letters <= high + STRIP_SPILLS }
+
+    /** From where the name rests to where the last of so many [lines] under it does, in letters of the usual size. */
+    private fun refusedBelow(lines: Int): Float = if (lines == 0) 0f else STEP + LINE * (lines - 1)
+
+    fun refusedFirst(lines: Int): Float = when (form) {
+        // From the top of the name to where the last line rests, in the middle: as the words of what plays in a strip.
+        Form.Strip -> high / 2 + (CAPS - refusedBelow(lines)) / 2 * letters
+        else -> high - (TAIL + refusedBelow(lines)) * letters
     }
 
     /**
@@ -343,13 +381,20 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         /** Where a title would have less room than this there is none. */
         private const val TITLE_LEAST = 90f
 
+        /**
+         * And beside today it has this much at the least, or today is over what comes: «Cena della vigilia» is so wide, and a title
+         * of three words was cut in three cells. Only there: a [TITLE_LEAST] as large would leave two cells of a grid of five
+         * columns, right on the wallpaper, with today alone.
+         */
+        private const val TITLE_WIDE = 131f
+
         /** Today written over what comes. */
         const val HEADER = 27f
 
-        /** A row, and from one to the next; that of a day. */
+        /** A row, and from one to the next; that of a day, whose name is nearer to its first event than to what is over it. */
         const val ROW = 37f
         const val PITCH = 48f
-        const val DAY = 26f
+        const val DAY = 23f
 
         /** The line of colour: so wide and so long, so far under the top of its row. */
         const val STROKE = 3f
@@ -373,12 +418,13 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         const val SIGN = 40f
         const val SIGN_IN = 4f
 
-        /** What goes under the line that a word rests on. */
+        /** What goes under the line that a word rests on, and how high the capitals of a title are over it. */
         const val TAIL = 3.6f
+        const val CAPS = 11.6f
 
         /** How high the digits are of how large they are written, and how wide two of them, more or less. */
-        private const val DIGITS_HIGH = 0.74f
-        private const val DIGITS_WIDE = 1.1f
+        const val DIGITS_HIGH = 0.74f
+        const val DIGITS_WIDE = 1.1f
 
         /** How large the letters are: a title, the hours and the rest, and the name of a day. */
         const val TITLE = 16f
@@ -386,8 +432,8 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         const val LABEL = 12f
 
         /** How large the number has to be at least for the name to be over it, and how far it is written to the left of what it is as large as. */
-        private const val NAMED = 2 * LABEL
-        private const val NUMBER_IN = 0.05f
+        const val NAMED = 2 * LABEL
+        const val NUMBER_IN = 0.05f
 
         /** From the base of a line to that of the next, after one of a title and after one of what is under it. */
         const val STEP = 20.5f
@@ -395,6 +441,12 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
 
         /** What a row may go beyond the part: no more than what is lost in counting. */
         private const val SPILLS = 0.5f
+
+        /** And what goes under the last line of what is said where there is nothing, as much as the drawing lets that of nothing go. */
+        private const val NOTHING_SPILLS = 2f
+
+        /** The lines of what is said in a strip may go out of it by so much, over and under together, as those of what plays: there the pane still goes on. */
+        private const val STRIP_SPILLS = 4.5f
     }
 }
 

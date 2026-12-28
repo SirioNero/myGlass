@@ -34,7 +34,9 @@ import io.github.sirionero.myglass.widget.AgendaLaid
 import io.github.sirionero.myglass.widget.AgendaLayout
 import io.github.sirionero.myglass.widget.Asked
 import io.github.sirionero.myglass.widget.Dated
+import io.github.sirionero.myglass.widget.DayLaid
 import io.github.sirionero.myglass.widget.Ground
+import io.github.sirionero.myglass.widget.Leaf
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.Pieces
@@ -44,6 +46,9 @@ import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.Standing
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.agenda
+import io.github.sirionero.myglass.widget.day
+import io.github.sirionero.myglass.widget.dayNames
+import io.github.sirionero.myglass.widget.days
 import io.github.sirionero.myglass.widget.fit
 import io.github.sirionero.myglass.widget.inset
 import io.github.sirionero.myglass.widget.longest
@@ -156,6 +161,8 @@ internal suspend fun standing(
         }
         Triple(tile, box, laid)
     }
+    // And how wide the names of a date are, where a widget shows one: measured there too, once.
+    val names = if (widgets.any { (tile, _) -> tile.widget?.days()?.isNotEmpty() == true }) measurer.dayNames(density, now.locale, now.now.year) else null
     return withContext(Dispatchers.Default) {
         val asked = places.map { (tile, box, laid) ->
             val spec = checkNotNull(tile.widget)
@@ -207,7 +214,23 @@ internal suspend fun standing(
                     onPane(there.lines)?.let { mean(backdrop.softUnder(it)) },
                 )
             }
-            val marks = spec.marks(written, { theme.named(it).toArgb() }, playing, agenda) { at ->
+            // The same for today and its month: behind what is in the colour of the text, and behind the name.
+            val day = { at: Int ->
+                fun behind(box: Rect, stand: Stand): Pair<DayLaid, (Rect?) -> Rect?> = with(density) {
+                    val laid = base.day(spec.parts[at], Size(box.width.toDp().value, box.height.toDp().value), stand, fontScale, checkNotNull(names))
+                    laid to { piece -> piece?.translate(laid.at)?.let { Rect(box.left + it.left.dp.toPx(), box.top + it.top.dp.toPx(), box.left + it.right.dp.toPx(), box.top + it.bottom.dp.toPx()) } }
+                }
+                val (bare, onScreen) = behind(box, Stand(bare = true))
+                val (framed, onPane) = behind(inner, if (base.inset(framed = true) > 0f) Stand(came = true) else Stand())
+                val here = bare.layout.grounds()
+                val there = framed.layout.grounds()
+                fun seen(here: Rect?, there: Rect?, body: Float): Seen? {
+                    val sharp = onScreen(here) ?: return null
+                    return Seen(lights(backdrop.seenUnder(sharp), SPECKS), lights(backdrop.softUnder(onPane(there) ?: sharp)), body)
+                }
+                Leaf(seen(here.words, there.words, here.body), seen(here.label, there.label, bare.layout.label?.size ?: 0f))
+            }
+            val marks = spec.marks(written, { theme.named(it).toArgb() }, playing, agenda, day) { at ->
                 val part = spec.parts[at]
                 // As high as its box, where a shorter text may be laid out larger, and no wider than what is written.
                 fun place(box: Rect): Rect {

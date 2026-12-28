@@ -3,10 +3,12 @@ package io.github.sirionero.myglass
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import io.github.sirionero.myglass.events.ALONE
 import io.github.sirionero.myglass.events.DAY
 import io.github.sirionero.myglass.events.DayWord
 import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Every
+import io.github.sirionero.myglass.events.LTR
 import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.nextChange
@@ -71,6 +73,9 @@ class AgendaTest {
     /** Wednesday 23 December 2026, at 9:41 in Rome. */
     private val now = at("2026-12-23T09:41")
 
+    /** Two hours as they are written: set apart, and read from the left wherever they are. */
+    private fun lr(hours: String) = "$LTR$hours$ALONE"
+
     private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())
         .associate { it.groupValues[1] to it.groupValues[2] }
 
@@ -133,8 +138,8 @@ class AgendaTest {
     @Test
     fun `when it is goes with the hours under the day, and with the days for one that lasts more`() {
         fun said(event: Event, at: Long = now) = italian.agendaHours(event.inAgenda(at, rome), rome)
-        assertEquals("12:30 – 13:00", said(timed("2026-12-23T12:30", "2026-12-23T13:00")))
-        assertEquals("12:30 – 1:00 PM", english.agendaHours(timed("2026-12-23T12:30", "2026-12-23T13:00").inAgenda(now, rome), rome))
+        assertEquals(lr("12:30 – 13:00"), said(timed("2026-12-23T12:30", "2026-12-23T13:00")))
+        assertEquals(lr("12:30 – 1:00 PM"), english.agendaHours(timed("2026-12-23T12:30", "2026-12-23T13:00").inAgenda(now, rome), rome))
         assertEquals("Tutto il giorno", said(allDay("2026-12-25")))
         // Going on, it says until when, and once it is over it isn't there.
         val coffee = timed("2026-12-23T09:00", "2026-12-23T10:15")
@@ -152,7 +157,7 @@ class AgendaTest {
         assertEquals("Dalle 10:00", said(timed("2026-12-25T10:00", "2026-12-28T12:00")))
         assertEquals("Fino a martedì 29", said(allDay("2026-12-27", "2026-12-29")))
         // A day that has no row of its own is said beside the hours.
-        assertEquals("Domani · 20:00 – 23:00", italian.agendaHours(timed("2026-12-24T20:00", "2026-12-24T23:00").inAgenda(now, rome), rome, withDay = true))
+        assertEquals("Domani · ${lr("20:00 – 23:00")}", italian.agendaHours(timed("2026-12-24T20:00", "2026-12-24T23:00").inAgenda(now, rome), rome, withDay = true))
     }
 
     @Test
@@ -162,7 +167,7 @@ class AgendaTest {
         val gap = timed("2026-03-29T01:30", "2026-03-29T03:30", "Notte")
         val sunday = allDay("2026-03-29", title = "Domenica")
         assertEquals(listOf("2026-03-29", "Domenica", "Notte"), known(spring, gap, sunday).titles())
-        assertEquals("01:30 – 03:30", italian.agendaHours(gap.inAgenda(spring, rome), rome))
+        assertEquals(lr("01:30 – 03:30"), italian.agendaHours(gap.inAgenda(spring, rome), rome))
         assertEquals(at("2026-04-04T00:00"), agendaEnd(spring, rome))
         assertEquals(at("2026-03-29T00:00"), emptyList<Event>().nextChange(spring, rome))
         val autumn = at("2026-10-25T23:30")
@@ -182,7 +187,7 @@ class AgendaTest {
         val trip = known(now, dinner, allDay("2026-12-25", title = "Natale"), zone = newYork)
         assertEquals(day("2026-12-23"), trip.today)
         assertEquals(listOf("2026-12-24", "Cena", "2026-12-25", "Natale"), trip.titles())
-        assertEquals("2:00 – 5:00 PM", english.agendaHours((trip.listed()[1] as Listed.Planned).said, newYork))
+        assertEquals(lr("2:00 – 5:00 PM"), english.agendaHours((trip.listed()[1] as Listed.Planned).said, newYork))
     }
 
     @Test
@@ -219,9 +224,65 @@ class AgendaTest {
             assertEquals(100f, left)
         }
         assertFalse("two cells across have no room for the number in a line", AgendaLayout(142f, 69f).numbered)
-        // Larger letters: what is two cells wide with them has today over what comes.
-        assertEquals(Form.Narrow, AgendaLayout(235f, 183f, letters = 1.3f).form)
-        assertEquals(Form.Wide, AgendaLayout(235f, 183f).form)
+        // Larger letters: what has today on the left with the usual ones has it over what comes with them.
+        assertEquals(Form.Narrow, AgendaLayout(300f, 183f, letters = 1.3f).form)
+        assertEquals(Form.Wide, AgendaLayout(300f, 183f).form)
+    }
+
+    /** Beside today a title has room for «Cena della vigilia», or today is over what comes: in three cells three words were cut. */
+    @Test
+    fun `today is on the left only where a title of three words has room beside it`() {
+        val bare = 215f / 183f
+        // 4×6 on a screen 411 wide, as in the Preview: 3×2 has today over what comes, on a pane and right on the wallpaper; 4×2 beside.
+        assertEquals(Form.Narrow, AgendaLayout(235.6f, 183f).form)
+        assertEquals(Form.Narrow, AgendaLayout(251.6f, 199f, bare).form)
+        assertEquals(Form.Wide, AgendaLayout(329.4f, 183f).form)
+        assertEquals(Form.Wide, AgendaLayout(345.4f, 199f, bare).form)
+        // 5×7: 4×2 right on the wallpaper has it over them too, and 2×2 is still two cells, and not today alone.
+        assertEquals(Form.Narrow, AgendaLayout(270f, 170f, bare).form)
+        assertEquals(Form.Narrow, AgendaLayout(120.2f, 170f, bare).form)
+        // Where it is beside them, the titles have 131 at the least.
+        for (wide in 200..420) for (letters in listOf(1f, bare, 1.3f)) AgendaLayout(wide.toFloat(), 183f, letters).run {
+            if (form == Form.Wide) assertTrue("$wide at $letters", this.wide - words >= 131f * letters - 0.01f)
+        }
+        // The number of a line goes on the left where a title of the usual 90 has room beside it, as before.
+        assertTrue(AgendaLayout(240f, 69f).numbered)
+    }
+
+    /** Two events, a day and one more: 27 + 48 + 48 + 23 + 37 is what 2×2 on a pane has, where with a day of 26 the last one wasn't there. */
+    @Test
+    fun `the name of a day is nearer to its event than to the one over it`() {
+        val narrow = AgendaLayout(141.7f, 183f)
+        assertEquals(Form.Narrow, narrow.form)
+        val all = listOf(planned("a"), planned("b"), dayRow("2026-12-24"), planned("c"))
+        assertEquals(listOf(27f, 75f, 123f, 146f), narrow.lines(all).map { it.top })
+        // From where the name of the day rests to where the title after it does, and from the hours over it.
+        assertEquals(22.5f, narrow.title(146f) - narrow.dayName(123f), 0.01f)
+        assertTrue(narrow.dayName(123f) - narrow.hours(75f) > narrow.title(146f) - narrow.dayName(123f))
+    }
+
+    /** What to do where the calendar may not be read has as many lines, and in the same place, as what plays says without a song: two of them side by side, as high, say it alike. */
+    @Test
+    fun `where it may not be read it chooses as what plays does`() {
+        // Under the sign, where what plays has its words under the note: as many lines as there, that is, as many as they ask.
+        for (letters in listOf(1f, 215f / 183f, 1.3f)) for (wide in listOf(142f, 236f, 329f)) for (high in 120..420 step 2) {
+            val agenda = AgendaLayout(wide, high.toFloat(), letters)
+            val playing = PlayingLayout(wide, high.toFloat(), letters)
+            if (agenda.form != Form.Wide && agenda.form != Form.Narrow) continue
+            if (playing.form == PlayingLayout.Form.Cover || playing.form == PlayingLayout.Form.Strip) continue
+            val said = playing.write(Art.Note, Keys.None, label = false, { 1 }, { it })
+            assertEquals("$wide × $high at $letters", said.unders, agenda.refusedLines)
+            assertEquals("$wide × $high at $letters", said.title, agenda.refusedFirst(said.unders), 0.01f)
+        }
+        // And beside it in a line: what plays has three at the most there.
+        for (letters in listOf(1f, 215f / 183f, 1.3f)) for (high in 40..99) {
+            val agenda = AgendaLayout(329f, high.toFloat(), letters)
+            val playing = PlayingLayout(329f, high.toFloat(), letters)
+            if (agenda.form != Form.Strip || playing.form != PlayingLayout.Form.Strip) continue
+            val said = playing.write(Art.Note, Keys.None, label = false, { 1 }, { it })
+            assertEquals("329 × $high at $letters", said.unders, agenda.refusedLines.coerceAtMost(3))
+            assertEquals("329 × $high at $letters", said.title, agenda.refusedFirst(said.unders), 0.01f)
+        }
     }
 
     /** «Android non lo permette ancora» is said as what plays says it, and the wide one wrote it at the top of the column of the events. */
@@ -242,18 +303,26 @@ class AgendaTest {
                 assertEquals("$size, $lines lines", end, last, 0.01f)
             }
         }
-        // In a line beside the sign, also where the number of today would be on the left, and in the middle of it.
+        // In a line beside the sign, also where the number of today would be on the left, and in the middle of it: from the top of
+        // the capitals of the name to where the last line rests, as the words of what plays in a strip.
         for ((wide, high) in listOf(329f to 69f, 142f to 69f)) {
             val strip = AgendaLayout(wide, high)
             assertEquals(Form.Strip, strip.form)
             assertEquals(AgendaLayout.SIGN - AgendaLayout.SIGN_IN + AgendaLayout.IN, strip.refusedFrom, 0f)
             for (lines in 0..strip.refusedLines) {
-                val top = strip.refusedFirst(lines) - AgendaLayout.TITLE_BASE
-                val bottom = strip.refusedFirst(lines) + (if (lines == 0) 0f else AgendaLayout.STEP + AgendaLayout.LINE * (lines - 1)) + AgendaLayout.TAIL
-                assertEquals("$wide × $high, $lines lines", high / 2, (top + bottom) / 2, 0.01f)
+                val top = strip.refusedFirst(lines) - AgendaLayout.CAPS
+                val last = strip.refusedFirst(lines) + if (lines == 0) 0f else AgendaLayout.STEP + AgendaLayout.LINE * (lines - 1)
+                assertEquals("$wide × $high, $lines lines", high / 2, (top + last) / 2, 0.01f)
+                // Out of it, over and under together, by no more than the lines of what plays in a strip.
+                assertTrue("$wide × $high, $lines lines", last + AgendaLayout.TAIL - top <= high + 4.5f + 0.01f)
             }
         }
-        assertEquals("in 4×1 two lines of what to do, if all of it has room in them", 2, AgendaLayout(329f, 69f).refusedLines)
+        // 4×1 on a pane has room for three, and «Android non lo permette ancora: tocca per chiederlo.» takes two there; right on the
+        // wallpaper, 85 high, the two of it are 62.5. In 6×8, 56 high there, no more than one, and the words don't have room in it.
+        assertEquals(3, AgendaLayout(329f, 69f).refusedLines)
+        assertEquals(3, AgendaLayout(345.4f, 85.2f, 215f / 183f).refusedLines)
+        assertEquals(62.5f, (AgendaLayout.CAPS + AgendaLayout.STEP + AgendaLayout.LINE + AgendaLayout.TAIL) * 215f / 183f, 0.05f)
+        assertEquals(1, AgendaLayout(220f, 56.4f, 215f / 183f).refusedLines)
     }
 
     /** What to do is there whole or not at all: where it has no room under the sign it has the place of the sign too, which isn't drawn then. */
@@ -271,8 +340,8 @@ class AgendaTest {
             val layout = AgendaLayout(w.toFloat(), h.toFloat(), letters)
             if (layout.form != Form.Wide && layout.form != Form.Narrow) continue
             val size = "$w × $h at $letters"
-            // Where the name begins over so many lines, and where the last of them ends: always at the bottom.
-            fun top(lines: Int) = layout.refusedFirst(lines) - AgendaLayout.TITLE_BASE * letters
+            // Where the capitals of the name begin over so many lines, and where the last of them ends: always at the bottom.
+            fun top(lines: Int) = layout.refusedFirst(lines) - AgendaLayout.CAPS * letters
             fun end(lines: Int) = layout.refusedFirst(lines) + (if (lines == 0) 0f else AgendaLayout.STEP + AgendaLayout.LINE * (lines - 1)) * letters + AgendaLayout.TAIL * letters
             assertTrue(size, layout.unsignedLines >= layout.refusedLines)
             // Under the sign the name is 8 under it at least, and in its place never over the top; one line more would not have room.
@@ -286,6 +355,34 @@ class AgendaTest {
         }
         // In a line the sign is beside the words, and without it they would have no more lines.
         AgendaLayout(329f, 69f).run { assertEquals(refusedLines, unsignedLines) }
+    }
+
+    /**
+     * Where there is no calendar to read, «Nessun calendario» is where «Niente in programma» would be, and what a touch tells where
+     * «nei prossimi sette giorni» would be under it: two lines at the most, one in a line, and in a line both in its middle.
+     */
+    @Test
+    fun `with no calendar to read it is said where nothing planned would be, and in a line in the middle of it`() {
+        val title = AgendaLayout.TITLE_BASE
+        // 4×2 on a pane, right on the wallpaper with the largest letters, and 2×2 under today.
+        for (layout in listOf(AgendaLayout(329f, 183f), AgendaLayout(345f, 199f, 1.3f * 215f / 183f), AgendaLayout(142f, 183f, 1.3f))) {
+            assertEquals("${layout.form}", layout.top + title * layout.letters, layout.noneFirst(2), 0.01f)
+            assertEquals("${layout.form}", 2, layout.noneLines(2))
+        }
+        // 4×1: one line under the title, and both in the middle of the line, or the title alone where it is alone.
+        val strip = AgendaLayout(329f, 69f)
+        assertEquals(1, strip.noneLines(1))
+        for (lines in 0..1) {
+            val top = strip.noneFirst(lines) - title
+            val bottom = strip.noneFirst(lines) + (if (lines == 0) 0f else AgendaLayout.STEP) + AgendaLayout.TAIL
+            assertEquals("$lines", 69f / 2, (top + bottom) / 2, 0.01f)
+        }
+        // Where the second line of «Niente in programma» has no room, neither has the first of what a touch tells.
+        for (letters in listOf(1f, 1.3f)) for (high in 20..120) for (titles in 1..2) {
+            val layout = AgendaLayout(329f, high.toFloat(), letters)
+            val nothing = (if (layout.form == Form.Strip) 0f else layout.top) + (title + AgendaLayout.STEP * titles + AgendaLayout.TAIL) * letters <= high + 2f
+            assertEquals("$high at $letters, $titles", nothing, layout.noneLines(titles) > 0)
+        }
     }
 
     @Test
@@ -335,22 +432,22 @@ class AgendaTest {
         assertEquals(listOf(0f, 48f, 96f, 144f), wide.lines(five).map { it.top })
         val withDay = listOf(planned("a"), planned("b"), dayRow("2026-12-24"), planned("c"), planned("d"))
         assertEquals(3 to 1, count(wide, withDay))
-        assertEquals(listOf(0f, 48f, 96f, 122f), wide.lines(withDay).map { it.top })
-        // 2×2: three, or two and a day.
+        assertEquals(listOf(0f, 48f, 96f, 119f), wide.lines(withDay).map { it.top })
+        // 2×2: three, also with a day among them.
         val narrow = AgendaLayout(142f, 183f)
         assertEquals(3 to 0, count(narrow, five))
         assertEquals(27f, narrow.lines(five).first().top)
-        assertEquals(2 to 1, count(narrow, listOf(planned("a"), dayRow("2026-12-24"), planned("b"), planned("c"))))
+        assertEquals(3 to 1, count(narrow, listOf(planned("a"), dayRow("2026-12-24"), planned("b"), planned("c"))))
         // A day with no room for its first event under it isn't there.
         val dayLast = listOf(planned("a"), planned("b"), planned("c"), dayRow("2026-12-24"), planned("d"))
         assertEquals(3 to 0, count(wide, dayLast))
         assertTrue(wide.lines(dayLast).last().listed is Listed.Planned)
-        // Taller: as many as (H + 11 − 26 × days) / 48.
+        // Taller: as many as (H + 11 − 23 × days) / 48.
         for (high in listOf(183f, 250f, 322f, 400f, 474f)) {
             val today = List(30) { planned("$it") }
             assertEquals("$high", 0 to ((high + 11) / 48).toInt(), count(AgendaLayout(329f, high), today).let { it.second to it.first })
             val tomorrow = listOf(planned("a"), dayRow("2026-12-24")) + today
-            assertEquals("$high", 1 to ((high + 11 - 26) / 48).toInt(), count(AgendaLayout(329f, high), tomorrow).let { it.second to it.first })
+            assertEquals("$high", 1 to ((high + 11 - 23) / 48).toInt(), count(AgendaLayout(329f, high), tomorrow).let { it.second to it.first })
         }
         // With larger letters rows and steps grow, and fewer have room.
         assertEquals(3 to 0, count(AgendaLayout(329f, 183f, letters = 1.3f), five))
@@ -359,7 +456,7 @@ class AgendaTest {
         // A line has one, the next, with its day over it where there is room, and beside its hours where there isn't.
         val line = AgendaLayout(329f, 69f)
         val tomorrow = listOf(dayRow("2026-12-24"), planned("a"), planned("b"))
-        assertEquals(listOf(3f, 29f), line.lines(tomorrow).map { it.top })
+        assertEquals(listOf(4.5f, 27.5f), line.lines(tomorrow).map { it.top })
         assertFalse(line.dayBeside)
         val larger = AgendaLayout(329f, 69f, letters = 1.3f)
         assertTrue(larger.dayBeside)
@@ -402,6 +499,14 @@ class AgendaTest {
         assertEquals("Mercoledì 23. Caffè con Elena, fino alle 10:15.", agenda.told(AgendaLayout(329f, 69f).lines(agenda.listed()), italian, "Niente"))
         assertEquals("Mercoledì 23. Caffè con Elena, fino alle 10:15.", agenda.told(emptyList(), italian, "Niente"))
         assertEquals("Mercoledì 23. Niente in programma nei prossimi sette giorni", known(now).told(emptyList(), italian, "Niente in programma nei prossimi sette giorni"))
+    }
+
+    @Test
+    fun `with no calendar to read TalkBack says today, that, and what a touch tells`() {
+        val monday = Agenda.NoCalendar(at("2026-12-28T09:41"), rome)
+        assertEquals(day("2026-12-28"), monday.today)
+        assertEquals("Lunedì 28. Nessun calendario. Tocca per sapere perché", monday.told(italian, "Nessun calendario", "Tocca per sapere perché"))
+        assertEquals("Monday 28. No calendar. Tap to see why", monday.told(english, "No calendar", "Tap to see why"))
     }
 
     @Test
@@ -450,7 +555,7 @@ class AgendaTest {
             val shown = Base(ground = Ground.Auto).agenda(all, Size(330f, 186f), stand, phone = 1f, framed = true)
             assertEquals("not as far in again", Offset.Zero, shown.at)
             assertEquals("nor larger", listOf(330f, 186f, 1f), shown.layout.run { listOf(wide, high, letters) })
-            assertEquals(listOf(0f, 48f, 96f, 122f), shown.layout.lines(sample).map { it.top })
+            assertEquals(listOf(0f, 48f, 96f, 119f), shown.layout.lines(sample).map { it.top })
             assertEquals("the line of a calendar, 3 by 33", Rect(100f, 2f, 103f, 35f), shown.layout.stroke(0f))
         }
         // Laid out as right on the wallpaper in the same room, the dinner had no room.

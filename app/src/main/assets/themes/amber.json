@@ -5,6 +5,7 @@
     "wallpaper": "amber.webp",
     "ink": "#FFF6E3",
     "accent": "#FFC24A",
+    "turnedAccent": "#5F3F00",
     "palette": ["#FFC24A", "#FFE2A6", "#D98E1A"],
     "system": ["#FFCA1F", "#B8860F", "#FFE0A3"],
     "icons": "glass",

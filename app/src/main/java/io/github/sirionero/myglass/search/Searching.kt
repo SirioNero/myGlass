@@ -82,8 +82,11 @@ class Searching internal constructor(
         options = true
     }
 
-    /** Either of them is over the search. */
-    internal val covered: Boolean get() = options || held != null
+    /** Whether it tells why there is no calendar to read, over the list ([io.github.sirionero.myglass.events.NoCalendar]). */
+    internal var calendarless by mutableStateOf(false)
+
+    /** Any of them is over the search. */
+    internal val covered: Boolean get() = options || held != null || calendarless
 
     /** What there is around what is found, or null if something is over it: see [Calm]. */
     internal val around: Any? get() = if (covered) null else beside()
@@ -136,6 +139,7 @@ class Searching internal constructor(
             // That time of it, in the calendar app of the phone: the way to its place is only for a finger on its arrow.
             is Found.Event -> start(search.calendar.open(found.event))
             is Found.Free -> {}
+            is Found.NoCalendar -> calendarless = true
             is Found.OfHouse -> search.keeper.open(found.thing.id)?.let(::start)
             is Found.Board -> search.keeper.openRoom(found.rooms.first().id)?.let(::start)
             // "Go" comes here only with a contact, which it opens: somebody is opened in the source only by a finger.
@@ -217,6 +221,7 @@ fun rememberSearching(
             } else {
                 searching.options = false
                 searching.held = null
+                searching.calendarless = false
                 searching.search.rest()
                 val messages = sources.on.any { it in MESSAGES }
                 delay(RESTS)

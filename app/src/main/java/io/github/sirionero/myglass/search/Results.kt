@@ -179,7 +179,7 @@ fun SearchResults(
     if (house) KeptUp(searching) { sight.within(extent) }
     // Those that send the words to a music app.
     val sendTo = remember(musicApps, chosen.players, granted.players, refused) {
-        musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On && (it.app !in refused || it.searches != null) }
+        musicApps.orEmpty().filter { playerLine(it.app, chosen.players, granted.players) == PlayerLine.On && (it.app !in refused || it.searches != null || it.opens) }
     }
     val sendable = remember(typed) { search.canSend(typed) }
     val sends = sendTo.isNotEmpty() && sendable
@@ -488,6 +488,10 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.Event -> if (one.card) EventCard(searching, one, best) else EventRow(searching, one, best)
         is Found.Free -> FreeDay()
+        is Found.NoCalendar -> {
+            val title = stringResource(R.string.events_none_title)
+            Touched(searching, one, best, title, stringResource(R.string.events_none_why), title) { MarkTile(Mark.Calendar, bare) }
+        }
         is Found.Text -> MessageRow(searching, one, best, one.sms.said, stringResource(R.string.find_open_chat)) {
             // Who is not in the address book has the colour of their number, however each message writes it.
             one.sms.person?.let { ContactFace(search.people, it) } ?: TintedInitials(one.sms.said.who, one.sms.message.who.key, Mark.Write)

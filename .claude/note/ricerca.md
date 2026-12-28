@@ -110,8 +110,8 @@
   (`keyboardAway`), o la ricerca se ne andrebbe con lei. Un tocco non chiude fino a 24 dp sotto l'ultima cosa che c'è
   (`untaken`). Nell'elenco Indietro a campo vuoto toglie la tastiera e basta, e un tocco a vuoto non fa niente.
 - Senza tastiera una ricerca vuota non serve a niente. Qualunque cosa l'abbia mandata via, un dito che la tira o
-  qualcosa che le è venuto sopra (la pagina "Ricerca", il menu di un'app o di quello che si è trovato, una finestra di
-  Android), quando non c'è più il cursore torna, e la tastiera con lui. È una regola sola, in `home/Library.kt`: una
+  qualcosa che le è venuto sopra (la pagina "Ricerca", il menu di un'app o di quello che si è trovato, la spiegazione di un
+  telefono senza calendari, una finestra di Android), quando non c'è più il cursore torna, e la tastiera con lui. È una regola sola, in `home/Library.kt`: una
   cosa nuova che copre la ricerca si aggiunge lì. Aspetta un ottavo di secondo (`Motion.KEYBOARD_BACK`): quel che si è
   toccato può stare aprendo un'altra app, e la tastiera si vedrebbe andare e venire.
 - Due tocchi non sono per quello che hanno sotto (`strayTouches` in `home/Stage.kt`): il secondo di due svelti, che
@@ -136,7 +136,8 @@
   abbiano risposto tutti (`firstOf` e `Go`), o al nome di un contatto risponderebbe la riga del web, che c'è sempre. Una
   riga che suona, una canzone o una registrazione, non la apre e non la evidenzia mai: se è la prima Vai abbassa la
   tastiera e basta, e non apre quella che ha sotto, che nessuno ha chiesto. Così una cosa di casa che la sua app non mostra;
-  e non ne comanda nessuna. Una riga di un tipo nuovo lo deve dire in `Found.byGo`, che è un `when` senza `else`.
+  e non ne comanda nessuna. Così un giorno vuoto, e la riga che dice che non c'è un calendario da leggere (`Found.NoCalendar`,
+  `impegni.md`): il suo perché lo apre solo un dito, sopra i risultati (`Searching.calendarless`, in `covered`). Una riga di un tipo nuovo lo deve dire in `Found.byGo`, che è un `when` senza `else`.
   `SearchSpeedTest` guarda quanto ci mette una lettera.
 - Una riga vale un tocco solo mezzo secondo dopo che è arrivata dov'è tra le altre, come un tasto di casa (`Arrivals` in
   `Press.kt`, con `LateRowTest`; la guarda `Touched`): chi tarda va in fondo, ma può arrivare dove andava un dito, e le
@@ -195,11 +196,12 @@
   una lettera (`initials` in `Names.kt`): chi si chiama come un numero di telefono ha un segno. Sono disegnate come quelle di
   un contatto, su un colore suo (`TintedInitials`, `FaceTint.kt`), e così il segno: la chiave è l'app con l'id della
   scorciatoia, che restano se il nome cambia.
-- Dentro le app di musica (`MusicApps.kt`, `PlayerLink.kt`, `PlayerCovers.kt`, `PlayerBlock.kt`; le regole in `Players.kt`,
-  pura, con test): sono quelle che per Android hanno il servizio `android.media.browse.MediaBrowserService`, aperto a tutti,
+- Dentro le app di musica (`MusicApps.kt`, `PlayerLink.kt`, `PlayerCovers.kt`, `PlayerBlock.kt`; le regole in `Players.kt` e
+  `PlayerPages.kt`, pure, con test): sono quelle che per Android hanno il servizio `android.media.browse.MediaBrowserService`, aperto a tutti,
   firmate da un certificato solo e che si possono aprire, con la schermata che cerca l'elenco delle app (`offered`): Android
   ha servizi suoi che nessuno chiama app di musica, come quello del Bluetooth, senza icona. Una accesa che non si apre più è
-  come una tolta dal telefono (`keptPlayers`). Nessun pacchetto è speciale. È l'unica azione di `<queries>` (`.github/apk_guard.txt`),
+  come una tolta dal telefono (`keptPlayers`). Nessun pacchetto è speciale, tranne quelli che aprono i loro risultati (sotto). È
+  l'unica azione di `<queries>` (`.github/apk_guard.txt`),
   e la libreria è `androidx.media`, quella con `MediaBrowserCompat.search`: niente media3. Finché nessuno tocca, a quelle app
   non arriva niente e non ci si collega: `look()`, in `warm` e nella pagina, chiede solo ad Android.
   - La pagina "Ricerca" ha "Dentro le app di musica" solo se ce n'è una, dopo quello che si sceglie delle fonti accese sopra
@@ -229,7 +231,8 @@
     non la propone più: tra i posti da non proporre (`Choices.quiet`) c'è `Players`, che non è il nome di nessun gruppo.
   - Il tocco apre un collegamento su un thread suo, con un `Looper` suo: lì `androidx.media` legge quello che l'app manda, e
     con quella di una ricerca non si ripara da niente (una classe che non conosce, una lista d'altro). Un'eccezione finisce
-    il collegamento, mai la Home. 2 secondi per entrare e 3 per rispondere, poi si lascia l'app; nei `rootHints`
+    il collegamento, mai la Home. 5 secondi per entrare e 15 per rispondere, poi si lascia l'app: Xonos deve prima ricollegarsi
+    a Music Assistant, che poi cerca in tutti i suoi servizi, e intanto la riga dice «Chiedo a Xonos…». Nei `rootHints`
     `EXCLUDE_CAPABILITIES`, scritta col suo testo, perché Android 17 non le presti quello che può fare chi è in primo piano.
     Al più 12 canzoni, solo quelle che si suonano, come testo (`told`); mai `extras` né `iconBitmap`. Quello che dice va in
     fondo a tutto, nell'ordine in cui arriva, e lì resta (`arrived`, anche per le fonti lente); vale per le parole con cui è
@@ -243,13 +246,22 @@
     «Non si lascia cercare», lì e nella pagina, finché non lo si spegne e riaccende, e intanto nessuno gli chiede niente. Non
     lo si dimentica con la ricerca: `drop` viene anche col campo svuotato, che è la strada per la pagina. Nella riga resta solo
     se ha un'activity per `MEDIA_SEARCH`: «Apri X e cerca» la apre con le parole, col componente intero.
+  - Chi apre da fuori una pagina dei suoi risultati non si chiede mai (`RESULTS_AT` in `PlayerPages.kt`, una tabella di dati: per
+    ora Spotify, che col suo `MediaBrowserService` fa entrare solo chi è nella sua lista, con `spotify:search:` e in riserva
+    `https://open.spotify.com/search/`, il «content linking» della sua documentazione). Vale solo se Android dice che un'attività
+    sua, esportata e senza permesso, apre quell'indirizzo, chiesto col suo pacchetto in `look()` con parole di nessuno
+    (`resultsIn`; il pacchetto si vede per la `<queries>` del servizio). Allora dal primo momento il suo nome nella riga è «Apri
+    Spotify e cerca» (`PlayerApp.opens`), e non cambia sotto il dito; un tocco la apre lì col componente intero, con le parole
+    scritte come in un indirizzo (`WebPlaces.encoded`) e la «/», che lascerebbe la pagina vuota, diventata uno spazio
+    (`resultsFor`). Nella pagina non dice mai «Non si lascia cercare», e `ask` non la chiede nemmeno se qualcuno lo chiamasse.
+    Non provato su un telefono: l'amica non ha un servizio che rifiuta col pacchetto di Spotify.
   - Chi non risponde in tempo, o se ne va mentre lo si chiede (il suo processo muore), non ha detto di no (`Heard.Late`,
     `after` in `Players.kt`): un'app può essere lenta una volta, quando parte a freddo o chiede a un suo server, come Xonos a
     Music Assistant. Lo dice la sua sezione, «X non ha risposto in tempo», per quelle parole; il nome resta nella riga, e un
     secondo tocco la chiede di nuovo.
   - Un tocco su una canzone apre un altro collegamento: il `MediaController` di Android dal token della sessione, e
     `playFromMediaId`. Si ascoltano solo i suoi avvisi, sul thread del collegamento: un `get…` entrerebbe nell'altra app e
-    aspetterebbe. Resta finché lo stato dice che suona, o per 4 secondi, anche a ricerca chiusa; poi non lo tiene più nessuno,
+    aspetterebbe. Resta finché lo stato dice che suona, o per 8 secondi, anche a ricerca chiusa; poi non lo tiene più nessuno,
     come quello di una ricerca (`OnItsWay` in `Players.kt`, con test): quello che deve dire alla riga tiene la schermata che
     l'ha chiesto, che intanto può essere chiusa. Se non suona e la riga è ancora sullo schermo (nel riquadro, myGlass
     davanti, niente sopra) si apre l'app come dall'elenco, mai il suo `sessionActivity`.

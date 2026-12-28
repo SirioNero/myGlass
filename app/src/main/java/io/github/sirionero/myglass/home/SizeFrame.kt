@@ -366,6 +366,12 @@ class SizeFrame(
     private val firm = Shade(scope, clock)
     private val path = Path()
 
+    /** How much there is of a frame for the buttons of the tiles, which go as it comes and are back as it goes: from one widget to another it stays. */
+    private val up = Shade(scope, clock)
+
+    /** How much is seen of the buttons that take a tile away: nothing while a frame is up. To be read where they are drawn, and nowhere else. */
+    val buttons: Float get() = 1f - up.seen.coerceIn(0f, 1f)
+
     /** Where the line lies now. To be read where it is drawn, and where what is in it is: nowhere else. */
     internal val edge: Rect get() = box + pulled + glide.off
 
@@ -411,6 +417,7 @@ class SizeFrame(
             if (around == null) return
             around = null
             line.show(false)
+            up.show(false)
             return
         }
         if (tile.id != around) begin(tile) else if (held == null) settle(tile)
@@ -439,6 +446,7 @@ class SizeFrame(
         line.gone()
         dots.values.forEach { it.gone() }
         line.show(true)
+        up.show(true)
     }
 
     /** The frame goes from where it is seen to the cells of [tile]; as fast as the finger that [leaves] it. */
@@ -477,10 +485,10 @@ class SizeFrame(
         val page = page()
         val there = if (page == null) emptyMap() else there(page, home, state.sizing, arcs)
         val tiles = if (state.editing) minuses() else emptyList()
-        // One in the frame has a dot where the button is on the others, and still has it when a tap beside it closes the frame.
-        // And with the frame there a button is only where it is seen: a touch that closes the frame takes nothing else away.
-        val within = if (around == null) reach else NEAR.value * unit
-        val minus = tiles.filter { it.tile.id != state.sizing && it.tile.id != around && far(it.at) <= within }.minByOrNull { far(it.at) }
+        // While a frame is up no tile has its button: the dots of the frame were where the button of the one beside it is. A
+        // touch where one was closes the frame, as any other touch out of it, and takes nothing away; also the one that closes
+        // it, until the Home is composed without the frame.
+        val minus = if (around != null) null else tiles.filter { it.tile.id != state.sizing && far(it.at) <= reach }.minByOrNull { far(it.at) }
         val grip = nearest(at, there, reach)?.takeIf { minus == null || far(there.getValue(it)) <= far(minus.at) + TIE }
         val meant = when {
             grip != null -> Meant(far(there.getValue(grip)), grip = grip)

@@ -52,6 +52,11 @@
     o brillerebbe più del tasto da premere; lo guarda `PlaneTest`). L'accento pieno è della cosa
     da fare (`PillButton(main = true)`), una alla volta: nella scheda "Su tutto il telefono" il primo passo non ancora
     fatto, nell'editor «Salva»; e di quello che è acceso: un interruttore, la parte piena di un cursore, il tema in uso.
+    È l'accento del tema (`Theme.main`), e sulla Home, quando la Home ha quello della sua foto, quello: «Fine» di "Modifica
+    Home" e di "Regola", «Salva» dell'editor. Il «sì» di una domanda resta del tema anche sopra la Home (`Ask`).
+    In una domanda (`Ask` in `ui/Ask.kt`) le due risposte stanno a destra, una accanto all'altra col no prima; dove non ci
+    stanno, coi caratteri grandi, sono una sotto l'altra, a 10 dp, quella che non è un no sopra, tutte e due larghe quanto la
+    colonna (`answersWide`, `answersAt`, con `AskTest`).
   - Quello che si preme, colori compresi (`Swatches`), è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i
     tocchi è più grande del disegno, e chi impagina vede solo il disegno, così niente si sposta. Da solo Compose dà a un
     tasto piccolo un tocco vicino solo dove sotto non c'è altro che prende tocchi (letto nei sorgenti).
@@ -89,12 +94,16 @@
   dp, sarebbe una capsula). I cursori dicono ai due vetri un altro vetro, e non nasce nessuno shader. Con «Segui il
   telefono» acceso sotto c'è `Segments` «Di giorno · Di notte»: tutta la pagina si veste del tema di quella metà, che è
   quello che si sceglie. È uno stato della pagina (`HomeState.half`, letto da `HomeState.dark` in `Root` al posto della
-  modalità del telefono, con test), non un'impostazione, e `LookScreen` lo dimentica quando se ne va. Andandosene con
-  «Chiudi», con Indietro, verso Licenze o Misure, la pagina rimette prima la metà del telefono e se ne va quando quel tema è
+  modalità del telefono, con test in `HalfTest`), non un'impostazione. Licenze e Misure, pagine di Aspetto, la portano anche
+  loro, e Aspetto la ritrova quando torna da lì: verso di loro va subito, e nessun tema cambia. Si dimentica quando nessuna
+  delle tre è aperta, o il telefono non si segue più, anche per una copia rimessa (`HomeState.halved`, guardato da `Root`), e
+  col tasto Home; una registrazione di Misure passa dalla Home, e la dimentica. Se Android chiude myGlass mentre un selettore
+  aperto da lì è davanti, la ridà con la schermata (`again`, `attivita.md`): una foto scelta su «Di notte» va al tema della
+  notte. Andandosene con «Chiudi» o con Indietro, la pagina rimette prima la metà del telefono e se ne va quando quel tema è
   sullo schermo, al più dopo 300 ms (`leave` in `LookScreen`): andata nell'altra, pagina e Home cambierebbero tema a metà
   della dissolvenza, quando `Root` ha lo sfondo di questa. Il tasto Home non passa dalla pagina: per lui `Root` tiene pronto
-  lo sfondo della metà del telefono finché Aspetto mostra l'altra (`HomeState.spare`, con test; il perché dell'immagine in
-  più in `memoria.md`), e il tema torna nel fotogramma dopo. I due temi scelti hanno accanto al nome un sole e una luna
+  lo sfondo della metà del telefono finché Aspetto o una sua pagina mostra l'altra (`HomeState.spare`, con test; il perché
+  dell'immagine in più in `memoria.md`), e il tema torna nel fotogramma dopo. I due temi scelti hanno accanto al nome un sole e una luna
   (`Glyph.Sun`, `Glyph.Moon`, 14 dp), con la linea del nome che hanno accanto: 1,8 per il tema in uso, che è semigrassetto,
   1,6 per gli altri. Il sole ha i raggi lunghi, da 8 a 10,4 dal centro attorno a un disco di 4,2: corti, a 14 dp, con la
   linea e le punte tonde sono punti attorno a un anello, e accanto al nome sembra una rotella. TalkBack li dice; la scheda "Su
@@ -122,7 +131,9 @@
     c'è il velo (sotto). In mezzo ci sono l'ora, l'anello della batteria e il giorno, di quando la pagina si è aperta. È un
     disegno, più fitto della Home; ma come stanno i suoi tre widget, la lastra e le tinte, non lo decide lei: lo sfondo è steso
     come su questo schermo, in piccolo (la scheda ne ha il mezzo), e lì si chiede a `standing`, la regola della Home, coi widget
-    nei loro posti veri (`FirstHome` in `ui/FirstHome.kt`, pura, con test). È anche sfocato quanto lei: di più, i nastri di
+    nei loro posti veri (`FirstHome` in `ui/FirstHome.kt`, pura, con test). Del giorno, che sulla Home è una parte sola che si
+    impagina da sé (`widget.md`), la scheda disegna il nome col colore del suo segno, quello dopo tutte le parti, e il numero con
+    quello della parte (`Shown.mark`). È anche sfocato quanto lei: di più, i nastri di
     Monokai dietro al giorno sbiadivano, e la sua data era verde dove la Home la scrive bianca. Torna con la Home in otto temi
     su nove, a ogni larghezza di una scheda; in Laguna la cresta chiara dell'onda in piccolo si perde, e su certi schermi la data
     è nell'accento dove la Home la scrive nel colore del testo.

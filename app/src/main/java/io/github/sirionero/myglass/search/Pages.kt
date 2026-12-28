@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.events.NoCalendar
 import io.github.sirionero.myglass.home.Choice
 import io.github.sirionero.myglass.home.MenuCard
 import io.github.sirionero.myglass.ui.FieldSign
@@ -83,8 +84,8 @@ fun Modifier.underPages(searching: Searching, away: State<Float>): Modifier = th
     .then(if (searching.options) Modifier.clearAndSetSemantics { } else Modifier)
 
 /**
- * What comes over the list, as long as the list is [there]: the page that says where to look, and the menu of what is held, on
- * the pane that [extent] says where it is.
+ * What comes over the list, as long as the list is [there]: the page that says where to look, the menu of what is held, on the
+ * pane that [extent] says where it is, and why there is no calendar to read.
  */
 @Composable
 fun SearchPages(searching: Searching, extent: Extent, there: () -> Boolean) = OverHome {
@@ -108,6 +109,10 @@ fun SearchPages(searching: Searching, extent: Extent, there: () -> Boolean) = Ov
         Box(Modifier.fillMaxSize().keepsDrags(), AbsoluteAlignment.TopLeft) {
             MenuCard(at, choices(searching, held.found), screen, side, ROUND - EDGE) { searching.held = null }
         }
+    }
+    if (searching.calendarless && there()) {
+        BackHandler { searching.calendarless = false }
+        Box(Modifier.fillMaxSize().keepsDrags()) { NoCalendar { searching.calendarless = false } }
     }
 }
 

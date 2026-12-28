@@ -18,6 +18,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,6 +32,7 @@ import io.github.sirionero.myglass.events.first
 import io.github.sirionero.myglass.events.firstDay
 import io.github.sirionero.myglass.events.line
 import io.github.sirionero.myglass.home.nameScale
+import io.github.sirionero.myglass.playing.evenly
 import io.github.sirionero.myglass.search.Mark
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.DisplayFont
@@ -113,9 +115,10 @@ internal class AgendaInks(val ink: Color, val label: Color, val ground: Int, val
 
 /**
  * The words it is written with, in the language of the texts of myGlass: those that say when an event is, with the hours of 24
- * and of 12 ([at]), and what it says when there is nothing to show, or nothing it may read.
+ * and of 12 ([at]), and what it says when there is nothing to show, or nothing it may read; and where there is no calendar to read,
+ * that ([none]), and what a touch tells ([why]).
  */
-class AgendaWords(private val of24: Words, private val of12: Words, val name: String, val refused: String, val nothing: String, val week: String) {
+class AgendaWords(private val of24: Words, private val of12: Words, val name: String, val refused: String, val nothing: String, val week: String, val none: String, val why: String) {
     fun at(hours24: Boolean): Words = if (hours24) of24 else of12
     val locale: Locale get() = of24.locale
 }
@@ -136,25 +139,30 @@ private val SIGN_LINE = 2.dp
 
 /** Writes on a canvas, in dp from the top left corner of the part, as large as it is written there ([letters]). */
 private class Pen(private val scope: DrawScope, private val measurer: TextMeasurer, private val letters: Float) {
-    /** Laid out in as many [lines] as it needs and has, no wider than [wide]; what is left over ends with dots, or is [overflow]. */
+    /**
+     * Laid out in as many [lines] as it needs and has, no wider than [wide]; what is left over ends with dots, or is [overflow]. On
+     * more than one, they are as alike as they can be where it is all there ([evenly]).
+     */
     private fun laid(text: String, large: Float, weight: Int, wide: Float, lines: Int, step: Float, overflow: TextOverflow): TextLayoutResult = with(scope) {
-        measurer.measure(
-            text,
-            TextStyle(
-                fontFamily = TextFont,
-                fontWeight = FontWeight(weight),
-                fontSize = (large * letters).dp.toSp(),
-                lineHeight = (step * letters).dp.toSp(),
-                // All of it begins on one line, in whatever way it is read; and it is read in its own way, which Compose would
-                // take from the screen: the dots after a title read from the right would go after its first word.
-                textAlign = TextAlign.Left,
-                textDirection = TextDirection.Content,
-            ),
-            overflow,
-            softWrap = lines > 1,
-            maxLines = lines,
-            constraints = Constraints(maxWidth = wide.coerceAtLeast(1f).dp.roundToPx()),
-        )
+        evenly { even ->
+            measurer.measure(
+                text,
+                TextStyle(
+                    fontFamily = TextFont,
+                    fontWeight = FontWeight(weight),
+                    fontSize = (large * letters).dp.toSp(),
+                    lineHeight = (step * letters).dp.toSp(),
+                    // All of it begins on one line, in whatever way it is read; and it is read in its own way, which Compose would
+                    // take from the screen: the dots after a title read from the right would go after its first word.
+                    textAlign = TextAlign.Left,
+                    textDirection = TextDirection.Content,
+                ).let { if (even) it.copy(lineBreak = LineBreak.Heading) else it },
+                overflow,
+                softWrap = lines > 1,
+                maxLines = lines,
+                constraints = Constraints(maxWidth = wide.coerceAtLeast(1f).dp.roundToPx()),
+            )
+        }
     }
 
     /** Whether all of it has room on a line no wider than [wide]. */
@@ -206,7 +214,7 @@ internal fun DrawScope.drawAgenda(agenda: Agenda?, today: LocalDate, laid: Agend
         val pen = Pen(this, measurer, layout.letters)
         if (agenda == Agenda.Refused) return@translate drawRefused(layout, inks, words, pen)
         val known = agenda as? Agenda.Known
-        val day = known?.today ?: today
+        val day = known?.today ?: (agenda as? Agenda.NoCalendar)?.today ?: today
         val locale = words.locale
         val l = layout.letters
         // Today: its name over the number, or over what comes; in a line the number alone, and alone where its name has no room.
@@ -218,6 +226,7 @@ internal fun DrawScope.drawAgenda(agenda: Agenda?, today: LocalDate, laid: Agend
             AgendaLayout.Form.Strip -> Unit
         }
         if (layout.numbered || layout.form == AgendaLayout.Form.Day) pen.put(pen.number("${day.dayOfMonth}", layout.numberSize), layout.numberX, layout.number, inks.ink)
+        if (agenda is Agenda.NoCalendar) return@translate drawNone(layout, inks, words, pen)
         known ?: return@translate
         val all = known.listed()
         if (all.isEmpty()) return@translate drawNothing(layout, inks, words, pen)
@@ -294,4 +303,21 @@ private fun drawNothing(layout: AgendaLayout, inks: AgendaInks, words: AgendaWor
     val first = if (strip) (layout.high - tall) / 2 + AgendaLayout.TITLE_BASE * l else layout.top + AgendaLayout.TITLE_BASE * l
     pen.put(title, x, first, inks.ink)
     if (second) pen.put(under, x, first + titles + AgendaLayout.STEP * l, inks.ink)
+}
+
+/**
+ * Where there is no calendar to read: that, and what a touch tells, where [drawNothing] would say that nothing is planned and laid
+ * out as it does it ([AgendaLayout.noneLines]). What a touch tells is there only if all of it has room: cut, it would not say what
+ * it says. In a line what is written is in the middle of it, both or the first alone.
+ */
+private fun drawNone(layout: AgendaLayout, inks: AgendaInks, words: AgendaWords, pen: Pen) {
+    if (layout.form == AgendaLayout.Form.Day) return
+    val strip = layout.form == AgendaLayout.Form.Strip
+    val x = layout.across.start
+    val wide = layout.across.endInclusive - x
+    val title = pen.lay(words.none, AgendaLayout.TITLE, 600, wide, if (strip) 1 else 2, AgendaLayout.STEP)
+    val under = layout.noneLines(title.lineCount).takeIf { it > 0 }?.let { pen.uncut(words.why, AgendaLayout.SMALL, 500, wide, it) }
+    val first = layout.noneFirst(under?.lineCount ?: 0)
+    pen.put(title, x, first, inks.ink)
+    under?.let { pen.put(it, x, first + AgendaLayout.STEP * layout.letters * title.lineCount, inks.ink) }
 }

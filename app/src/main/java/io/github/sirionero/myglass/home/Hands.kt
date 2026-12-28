@@ -307,12 +307,14 @@ class Hands(
 
     /**
      * What a tap [at] this point of the widget of this [tile] does, where it is on the events: where Android doesn't let myGlass read
-     * the calendar it asks; on the row of an event it opens that, and elsewhere the calendar. Null away from them.
+     * the calendar it asks, and where there is no calendar to read it tells why; on the row of an event it opens that, and elsewhere
+     * the calendar. Null away from them.
      */
     private fun dated(tile: Tile, spec: WidgetSpec, at: Offset, size: Size): (() -> Unit)? {
         if (part(tile, spec, at, size)?.kind != PartKind.Agenda) return null
         val known = when (val now = Agendas.of(context).now.value) {
             Agenda.Refused -> return { state.dating = true }
+            is Agenda.NoCalendar -> return { state.calendarless = true }
             is Agenda.Known -> now
             null -> null
         }

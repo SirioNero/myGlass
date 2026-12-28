@@ -344,6 +344,14 @@
     <string name="events_untitled">No title</string>
     <string name="events_nothing">Nothing planned</string>
     <string name="events_open">Open in the calendar</string>
+    <!-- Where Android has no calendar that the person sees: never «Nothing planned», which would be false. -->
+    <string name="events_none">No calendar</string>
+    <string name="events_none_why">Tap to see\u00A0why</string>
+    <string name="events_none_title">No calendar to\u00A0read</string>
+    <string name="events_none_detail">Android has none to show: an account or an app makes them. Then, if %1$s keeps your events to itself, turn on its sync.</string>
+    <string name="events_none_detail_any">Android has none to show: an account or an app makes them. Then, if an app keeps your events to itself, turn on its sync.</string>
+    <string name="events_open_any">Open the calendar</string>
+    <string name="why">Why?</string>
     <!-- The language of these texts, in which the names of the days and of the months beside them are written: never another one. -->
     <string name="events_language">en</string>
     <string name="search_clear">Clear</string>
@@ -472,6 +480,7 @@
     <string name="part_bar">Bar</string>
     <string name="part_dial">Clock</string>
     <string name="part_month">Month</string>
+    <string name="part_date">Date</string>
     <string name="part_app">App</string>
     <string name="part_photo">Photo</string>
     <string name="part_shape">Shape</string>

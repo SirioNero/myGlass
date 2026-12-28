@@ -99,8 +99,10 @@
     Così il menu di un'icona non è mai più largo di prima, e quello di un widget largo è largo quanto lui.
     Tra le azioni dell'app e le voci di myGlass c'è un filo. Una domanda sopra la Home è sempre `Ask` (`ui/Ask.kt`: il titolo, una
     frase, il no e il sì), come quella prima di togliere una cartella (`LeavingFolder`): sta al centro, larga 320 dp al più, e
-    dove i due tasti non stanno affiancati, coi caratteri grandi, li ha uno sotto l'altro, il sì sopra e il no sotto, a destra
-    e a 10 dp (`answersAt`, pura, con test: TalkBack li dice nell'ordine in cui si vedono); un tocco fuori e Indietro sono un no.
+    dove i due tasti non stanno affiancati, coi caratteri grandi, li ha uno sotto l'altro, il sì sopra e il no sotto, a 10 dp,
+    larghi tutti e due quanto la colonna: ognuno largo quanto la sua parola faceva un moncone accanto al bordo dell'altro
+    (`answersWide` e `answersAt`, pure, con test: quanto sarebbero larghi da soli si chiede prima di misurarli, una volta; TalkBack
+    li dice nell'ordine in cui si vedono). Affiancati restano a destra. Un tocco fuori e Indietro sono un no.
     Dove quello che dice non ci sta scorre, e i tasti restano sotto, interi: in una colonna gli ultimi prendono solo l'altezza che
     avanza, e al 200% non ne restava.
   - Dietro un menu la Home va sotto una lastra (`Frost` in `home/TileMenu.kt`): lo sfondo come lo vede il vetro, sfocato (la
@@ -147,15 +149,22 @@
 - La Home mentre si modifica è la Home com'è, con sopra il meno che serve per cambiarla. Lì tutto trema, e un vetro che si
   muove si ridisegna a ogni fotogramma: niente di quello che ha ogni riquadro è di vetro (`edit-panes`, vedi Preview).
   - Il tasto che toglie un riquadro (`home/Minus.kt`, con test) è un disco piatto di 22 dp nel colore delle pagine del tema,
-    sull'angolo di quello che toglie: di un'icona è l'angolo del disegno, non della cella. A chi non vede dice cosa toglie
-    («Togli Calendario»).
+    sull'angolo di quello che toglie: di un'icona è l'angolo del disegno, non della cella. Il centro sta 4 dp dentro il bordo
+    che si vede, la curva dell'icona o della lastra, e lì non copre niente. Un widget senza niente dietro (`Tile.nude`, la
+    stessa regola del filo) un bordo non ce l'ha, e la sua prima lettera comincia a 8,8 dp dall'angolo del riquadro: il centro
+    va proprio su quell'angolo, 4 dp fuori dalla cella, e alla «L» di Oggi lascia 2,1 dp (dentro di 4 ne copriva 3,5; il
+    direttore artistico, 28 dicembre 2026). A chi non vede dice cosa toglie («Togli Calendario»).
   - Il disco non riceve tocchi. Un dito che resta fermo è per lui da 24 dp dal suo centro, qualunque cosa ci sia lì: un altro
     riquadro, lo sfondo, il dock, il pannello di una cartella. Tranne dove è più vicino un punto o un arco della cornice, o
     il centro di un riquadro. Lo dice un posto solo, `SizeFrame.meant`, a cui chi legge un tocco chiede prima di farne altro
     (`TileTouch.press`, `Hands.press`). Un dito che si muove porta via il riquadro anche se è partito da lì: in 6×8 i tasti
     stanno a 62 dp l'uno dall'altro, e se quei 24 dp fossero del tasto un'icona non si prenderebbe quasi più.
-  - Il widget dentro la cornice non ha il tasto, e un tocco dove lo aveva fa andare via la cornice e basta. Così anche un tocco
-    accanto al tasto di un altro riquadro: finché c'è la cornice un tasto vale solo sul suo disco, da 14 dp (`NEAR`).
+  - Mentre una cornice è aperta nessun riquadro ha il tasto: i suoi punti cadevano sul disco del vicino (a 0,8 dp in
+    `resize-left-frame`, e col disco sull'angolo il punto ci entrava di 4,8). Se ne va mentre la cornice arriva e torna mentre
+    se ne va, nello stesso tempo (`SizeFrame.buttons`, letto solo dove si disegna; da un widget all'altro non torna), e
+    intanto TalkBack non lo trova: se la cornice c'è lo chiede il tasto (`hidden`), e come sta un widget lo chiede chi lo
+    piazza, così una cornice che arriva non rifà ogni riquadro (`resize-moves`: i riquadri rifatti restano quelli di prima).
+    Un tocco dove era fa andare via la cornice e basta, come ogni tocco fuori.
   - Due tocchi di seguito sullo stesso tasto tolgono una cosa sola: nel dock e in una cartella aperta quella dopo arriva subito
     sotto il dito, e il secondo tocco, se scende lì entro 300 ms da quando il primo l'ha tolta, non fa niente
     (`SizeFrame.press`).
@@ -230,7 +239,8 @@
   - Il filo è 4 dp fuori dalla lastra (`APART`), uguale per ogni widget: uno senza niente dietro comincia proprio sul suo bordo,
     e a 2 dp il punto di sinistra stava a 3 dp dalla prima cifra dell'orologio grande. A 5, coi punti più grandi, quello in basso
     copriva il tasto che toglie il riquadro sotto. Col suo bordo un punto è largo 12 dp, e a 4 non copre il vicino
-    (`SizeFrameTest`) né il suo tasto (`MinusTest`), e non esce dallo schermo. Un arco è a 2 (`ARC_APART`).
+    (`SizeFrameTest`), e non esce dallo schermo; il tasto del vicino, con la cornice, non c'è (`MinusTest`). Un arco è a 2
+    (`ARC_APART`).
   - Un punto e un arco si prendono da 24 dp dal loro centro. Sotto l'ultima riga, dove ci sono i tasti, solo da 14 (`NEAR`):
     il punto in basso è lì a 7 dp da loro, e un dito che mira a lui scende tante volte sotto il centro quante sopra. Un
     arco lascia al widget il dito che è più vicino al centro di un riquadro: in una griglia fitta uno di una cella si

@@ -51,9 +51,13 @@ class MinusTest {
     private var page: Int? = 0
     private var saved = HomeLayout()
     private var time = 0L
+    private val frames = BroadcastFrameClock()
+
+    /** The widgets, by the ids of their tiles, that have nothing behind them. */
+    private var nude = emptySet<String>()
     private val frame = SizeFrame(
         state,
-        CoroutineScope(Dispatchers.Unconfined + BroadcastFrameClock()),
+        CoroutineScope(Dispatchers.Unconfined + frames),
         saved,
         sizes = { tile, cells -> tile.sizes(cells, null) },
         save = { _, how -> saved = how(saved) },
@@ -77,8 +81,14 @@ class MinusTest {
         frame.measured(home, false, grid, CellGrid(fit.cellW, fit.cellH, CELL_ROOM, shape.cols, shape.rows), 1f, 2.6f)
         frame.arcs(state.editing)
         frame.around(null, home)
-        frame.minuses = { grid.minusesOn(page, Shown(home.tiles, home.docked, names), Density(1f)) }
+        frame.minuses = { grid.minusesOn(page, Shown(home.tiles, home.docked, names), Density(1f)) { it.id in nude } }
         return grid
+    }
+
+    /** The Home on the screen after as many frames, 8 milliseconds apart. */
+    private fun pass(count: Int = 200) = repeat(count) {
+        time += 8_000_000
+        frames.sendFrame(time)
     }
 
     private fun minus(id: String): Minus = frame.minuses().first { it.tile.id == id }
@@ -102,7 +112,8 @@ class MinusTest {
             listOf(app(0, 4), widget("w", 0, 1, 2, 2), Tile("f", folder = Folder(listOf("x/.A#0", "y/.A#0")), col = 2, w = 2, h = 2)),
             dock = listOf("d/.A#0", "e/.A#0"),
         )
-        for (names in listOf(true, false)) for (size in listOf(0.7f, 1f, 1.3f)) {
+        for (names in listOf(true, false)) for (size in listOf(0.7f, 1f, 1.3f)) for (bare in listOf(false, true)) {
+            nude = if (bare) setOf("w") else emptySet()
             val grid = lay(home, size = size, names = names)
             assertEquals(5, frame.minuses().size)
             for (minus in frame.minuses()) {
@@ -113,11 +124,33 @@ class MinusTest {
                     index >= 0 -> grid.picture(tile, grid.docked(index, 2), named = false)
                     else -> grid.picture(tile, grid.cells(tile), names)
                 }
-                // A little inside that corner: the disc comes 7 dp out of it, as far as a cell leaves room for.
+                // A little inside that corner: the disc comes 7 dp out of it, as far as a cell leaves room for. On a widget with
+                // nothing behind it right on the corner of its box, where there is no edge to lie on.
                 val far = minus.at - picture.topLeft
-                assertEquals("${tile.id} at $size", 4f, far.x, 0.01f)
-                assertEquals("${tile.id} at $size", 4f, far.y, 0.01f)
+                val inside = if (tile.id in nude) 0f else 4f
+                assertEquals("${tile.id} at $size, nude $bare", inside, far.x, 0.01f)
+                assertEquals("${tile.id} at $size, nude $bare", inside, far.y, 0.01f)
                 assertEquals(if (index >= 0) Origin.Dock else Origin.Page, minus.from)
+            }
+        }
+    }
+
+    @Test
+    fun `on a widget with nothing behind it the disc leaves its first letter alone, in every grid`() {
+        for ((wide, high) in listOf(360f to 780f, 411f to 891f)) for (cols in Shape.COLS) for (rows in Shape.ROWS) {
+            val home = HomeLayout(listOf(widget("one", 0, 0, 1, 1), widget("two", 1, 1, 2, 2), app(cols * 3 + 2, cols)), shape = Shape(cols, rows, 4))
+            nude = setOf("one", "two")
+            val grid = lay(home, wide, high)
+            val which = "$cols by $rows on $wide"
+            for (tile in home.tiles.filter { it.widget != null }) {
+                val box = grid.cells(tile).deflate(CELL_ROOM)
+                val minus = minus(tile.id)
+                assertEquals("$which: ${tile.id}", 0f, (minus.at - box.topLeft).getDistance(), 0.01f)
+                // The first letter of Oggi with nothing behind it begins 8.8 dp in from there and 9.7 down; the disc is 11 from its middle.
+                val air = (box.topLeft + Offset(8.8f, 9.7f) - minus.at).getDistance() - 11f
+                assertTrue("$which: ${tile.id} leaves $air dp to its first letter", air >= 2f)
+                assertEquals("$which: a finger on it means it", tile.id, gone(minus.at))
+                for (way in around) assertEquals("$which: 5 dp from the button of ${tile.id}", tile.id, gone(minus.at + way * 5f))
             }
         }
     }
@@ -149,6 +182,8 @@ class MinusTest {
             val at = arc.value + (minus.at - arc.value) * (part / 20f)
             val taken = frame.take(at)
             if (taken) frame.giveUp()
+            // Before the next finger the Home is composed again: without the frame that this one brought, and gave up.
+            frame.around(null, home)
             assertEquals("$part of 20", if (part <= 10) null else "two", gone(at))
             assertEquals("$part of 20: never both", part <= 10, taken)
         }
@@ -181,6 +216,7 @@ class MinusTest {
         val home = HomeLayout(listOf(widget("w", 0, 0, 2, 2), app(6, 4)))
         lay(home)
         val at = minus("w").at
+        val other = minus("a6").at
         assertTrue(frame.choose(home.tiles[0]))
         frame.around(home.tiles[0], home)
         assertNull(gone(at))
@@ -189,27 +225,47 @@ class MinusTest {
         assertFalse(frame.aside(beside))
         assertNull(state.sizing)
         assertNull(gone(beside))
-        assertEquals("the others have theirs", "a6", gone(minus("a6").at))
-        // Beside those too: the finger that closes the frame came down for that.
-        assertNull(gone(minus("a6").at - Offset(20f, 0f)))
+        // On the button of another tile too, and beside it: the finger that closes the frame came down for that.
+        assertNull(gone(other))
+        assertNull(gone(other - Offset(20f, 0f)))
         // By the next touch the Home has been composed without the frame.
         frame.around(null, home)
         assertEquals("w", gone(beside))
-        assertEquals("a6", gone(minus("a6").at - Offset(20f, 0f)))
+        assertEquals("a6", gone(other))
+        assertEquals("a6", gone(other - Offset(20f, 0f)))
     }
 
     @Test
-    fun `no dot of a frame lies on the button of a widget beside it`() {
-        // As on a new phone: right under the middle of a wide one another begins, or beside the middle of a high one.
-        val under = listOf(widget("wide", 0, 0, 4, 2), widget("one", 0, 2, 2, 2), widget("two", 2, 2, 2, 2))
-        val beside = listOf(widget("high", 0, 0, 2, 4), widget("one", 2, 0, 2, 2), widget("two", 2, 2, 2, 2))
-        for (home in listOf(HomeLayout(under), HomeLayout(beside))) for ((wide, high) in listOf(411f to 891f, 360f to 780f)) {
+    fun `while a frame is up no tile has a minus`() {
+        // As on a new phone: right under the middle of a wide one another begins, or beside the middle of a high one. There the dots
+        // of a frame lay on the button of the widget beside it.
+        val under = listOf(widget("wide", 0, 0, 4, 2), widget("one", 0, 2, 2, 2), widget("two", 2, 2, 2, 2), app(16, 4))
+        val beside = listOf(widget("high", 0, 0, 2, 4), widget("one", 2, 0, 2, 2), widget("two", 2, 2, 2, 2), app(16, 4))
+        for (home in listOf(HomeLayout(under), HomeLayout(beside))) for ((wide, high) in listOf(411f to 891f, 360f to 780f)) for (bare in listOf(false, true)) {
+            nude = if (bare) home.tiles.filter { it.widget != null }.mapTo(mutableSetOf()) { it.id } else emptySet()
             lay(home, wide, high)
-            for (framed in home.tiles) for ((dot, at) in frame.there(0, home, framed.id, emptyMap())) for (minus in frame.minuses()) {
-                // From its middle a dot is 6 with its rim, and the button 11.
-                val far = (at - minus.at).getDistance()
-                assertTrue("${dot.second} of ${framed.id} is $far from the button of ${minus.tile.id}", minus.tile.id == framed.id || far > 6f + 11f)
+            val which = "${home.tiles.first().id} on $wide, nude $bare"
+            val buttons = frame.minuses()
+            assertEquals(which, 1f, frame.buttons, 0f)
+            var was: Tile? = null
+            for (framed in home.tiles.filter { it.widget != null }) {
+                state.sizing = framed.id
+                frame.around(framed, home)
+                // From one widget to the next they don't come back meanwhile.
+                if (was != null) assertEquals("$which: from ${was.id} to ${framed.id}", 0f, frame.buttons, 0f)
+                pass()
+                assertEquals("$which: around ${framed.id}", 0f, frame.buttons, 0f)
+                for (minus in buttons) for (way in listOf(Offset.Zero) + around) {
+                    assertNull("$which: around ${framed.id}, the button of ${minus.tile.id}", frame.minusAt(minus.at + way * 5f))
+                }
+                was = framed
             }
+            // They are back as the frame goes.
+            state.sizing = null
+            frame.around(null, home)
+            pass()
+            assertEquals(which, 1f, frame.buttons, 0f)
+            for (minus in buttons) assertEquals(which, minus.tile.id, gone(minus.at))
         }
     }
 

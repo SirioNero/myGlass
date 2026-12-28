@@ -9,7 +9,7 @@ main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
 # Each is the function with its name. A group is meant to take 17 minutes at most (see the end): one more costs an
 # emulator, not time.
-groups="themes library look whole turned veiled phone web playing agenda"
+groups="themes library look whole turned veiled phone web playing agenda days"
 # The groups with these names, or all of them, as the workflow wants them. A name that none has stops the run there.
 asked() {
   local name chosen=""
@@ -387,12 +387,15 @@ two = [{"id": "dial", "widget": dial, "w": 2, "h": 2}, {"id": "month", "widget":
 print(json.dumps({"home": home | {"tiles": two + [tile for tile in home["tiles"] if tile.get("app")]}, "photos": {"light": "one.png"}}))' "$before")"
   show --es theme light; shot turned-accent 4
   # The same Home with the accent taken from its photo, as the drawing of the 0.8.0 has it (7-colore-della-foto.png): that is all its
-  # accent then, and of nothing that covers it. Being changed, where «Fine» is beside it in the accent of the theme; and over the photo
-  # darkened, where the colour has back the light that the darkening took.
+  # accent then, and of nothing that covers it. Being changed, where «Fine» is of that accent too; in Regola, over the photo, where
+  # its «Fine» is; and over the photo darkened, where the colour is the same: it is looked for before the darkening.
   chosen '{"tunings": {"light": {"accent": "photo"}}}'
   show --es theme light; shot turned-photo 4
   show --es theme light --es screen edit; shot turned-photo-edit 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
+  show --es theme light --es screen look; sleep 2
+  reach Regola; shot turned-photo-adjust 4
+  ui tap Fine; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 1
   chosen '{"lays": {"one.png": {"dark": 0.3}}}'
   show --es theme light; shot turned-photo-dark 4
   chosen "$(python3 -c 'import json, sys; saved = json.loads(sys.argv[1]); print(json.dumps({"home": saved["home"], "photos": {}, "lays": saved.get("lays", {}), "tunings": saved.get("tunings", {})}))' "$before")"
@@ -1222,8 +1225,20 @@ apps = [tile["app"] for tile in home["tiles"] if tile.get("app")]
 tiles += [{"id": f"app-{at}", "app": app, "col": col, "row": row} for at, (app, (col, row)) in enumerate(zip(apps, free))]
 print(json.dumps({"home": home | {"tiles": tiles}}))' "$@"
 }
+# The explanation of a phone with no calendar to read, from a touch on the widget that says so (invented), and its picture by
+# this name; then the same in English, and Italian again.
+no_calendar_why() {
+  ui tap "$none"; shot $1 2
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  adb shell cmd locale set-app-locales $app --user 0 --locales en-US; sleep 3
+  show --es agenda none; sleep 2
+  ui tap "$none_en"; shot $1-en 2
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  adb shell cmd locale set-app-locales $app --user 0 --locales it-IT; sleep 3
+}
 agenda() {
   local first theme state name with try sizes drawn part=0 refused=$'Agenda. Android non lo permette ancora: tocca per\u00a0chiederlo.'
+  local none=$'Mercoledì 23. Nessun calendario. Tocca per sapere\u00a0perché' none_en=$'Wednesday 23. No calendar. Tap to see\u00a0why'
   first=$(adb shell cat $settings)
   one_photo
   python3 .github/photo.py day > day.png
@@ -1236,10 +1251,17 @@ agenda() {
   events_are coffee; shot agenda-drawn-coffee 3
   chosen "$(agendas "$first" 0,0,4,3 0,3,2,2 2-battery:2,3,2,2)"
   show --es theme light; shot agenda-drawn-tall 4
-  for state in nothing refused; do show --es theme light --es agenda $state; shot agenda-says-$state 3; done
+  for state in nothing refused none; do show --es theme light --es agenda $state; shot agenda-says-$state 3; done
+  # With no calendar to read it says so where nothing planned would be, and a touch anywhere on it says why: in Italian and
+  # in English, in the words that the explanation has where the phone has one calendar app.
+  no_calendar_why agenda-none-why
+  # And what it says where Android doesn't let it, in every size, in a line too, where it is beside its sign as what plays is.
+  chosen "$(agendas "$first" 0,0,4,1 0,1,2,1 2,1,1,1 3,1,1,2 0,2,3,2 3,3,1,1 0,4,2,2 2,4,1,1)"
+  show --es theme light --es agenda refused; shot agenda-says-refused-sizes 3
   # In each theme over its own wallpaper, and over photos that are not like their theme.
   chosen "$(agendas "$first" 0,0,4,2 0,2,2,2 2,2,2,1 2,3,1,1 3,3,1,1 0,4,4,1)"; chosen '{"photos": {}, "lays": {}}'
   for theme in light dark monokai $others; do show --es theme $theme; shot agenda-theme-$theme 4; done
+  for theme in light dark; do show --es theme $theme --es agenda none; shot agenda-none-$theme 4; done
   # Held, with its menu: under the light theme over the dark photo, and under the dark one over its own wallpaper. What it says
   # to who doesn't see it begins with today.
   while read -r -u 3 name theme with; do
@@ -1277,7 +1299,8 @@ PHOTOS
   chosen "$(agendas "$first" 0,0,4,2 0,2,2,2 2,2,2,2 0,4,4,1 0,5,2,1 2,5,1,1)"
   adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
   show --es theme dark; shot agenda-large 4
-  for state in nothing refused; do show --es theme dark --es agenda $state; shot agenda-large-$state 4; done
+  for state in nothing refused none; do show --es theme dark --es agenda $state; shot agenda-large-$state 4; done
+  no_calendar_why agenda-large-none-why
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
   # Where it may not read the calendar a touch asks, first in our words, then Android does; after a no the Home is as it was. The
   # yes comes back from the shell, which Android tells to nobody: the time put back for the next picture has it read again.
@@ -1303,6 +1326,48 @@ PHOTOS
   reach "Agenda"; shot agenda-editor 2
   adb shell input keyevent KEYCODE_HOME; sleep 1
   weigh "after the pictures of the events"
+}
+# The first page with these widgets, each as the name of a file of those of myGlass and column,row,width,height; on a Home of
+# cols by rows, and with panel=on or off each with its pane or with none, as the menu of a widget gives it.
+dates() {
+  python3 -c '
+import json, os, sys
+home, tiles = json.loads(sys.argv[1])["home"], []
+for at, tile in enumerate(sys.argv[2:]):
+    name, _, place = tile.rpartition(":")
+    col, row, w, h = map(int, place.split(","))
+    one = json.load(open(f"app/src/main/assets/widgets/{name}.json"))
+    tiles.append({"id": f"date-{at}", "widget": one, "col": col, "row": row, "w": w, "h": h, "panel": os.environ.get("panel", "auto")})
+shape = home.get("shape", {}) | {"cols": int(os.environ.get("cols", 4)), "rows": int(os.environ.get("rows", 6))}
+print(json.dumps({"home": home | {"tiles": tiles, "shape": shape}}))' "$@"
+}
+# Today and its month, that lay themselves out (widget/DayLayout.kt): in a line, in one cell, one wide and two high, two by one,
+# two by two, three by two and four by two, on the Home of 4 by 6, of 5 by 7 and of 6 by 8, without a pane and with one, beside
+# what plays and the events, which are laid out on the same lines. In Italian and in English, and with letters and display as
+# large as Android makes them. What plays and the events are invented, as on the page of the widgets.
+days() {
+  local first lang kind panel name grid sizes
+  first=$(adb shell cat $settings)
+  for lang in it-IT en-US large; do
+    adb shell cmd locale set-app-locales $app --user 0 --locales ${lang/large/it-IT}
+    [ $lang = large ] && { adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3; }
+    for kind in 3-date 5-month; do
+      for panel in off on; do
+        while read -r -u 3 name grid sizes; do
+          [[ $lang = large && $grid != 4x6 ]] && continue
+          chosen "$(cols=${grid%x*} rows=${grid#*x} panel=$panel dates "$first" ${sizes//K/$kind})"
+          show --es theme light --es app com.android.deskclock --es plays song --es agenda sample; shot days-$name-${kind#*-}-$panel-${lang%-*} 4
+        done 3<<'SIZES'
+46 4x6 K:0,0,4,2 K:0,2,2,2 10-playing:2,2,2,2 K:0,4,3,2 K:3,4,1,2
+46-more 4x6 K:0,0,4,1 K:0,1,2,1 K:2,1,1,1 10-playing:3,1,1,1 K:0,2,2,2 11-agenda:2,2,2,2 11-agenda:0,4,4,1 10-playing:0,5,4,1
+57 5x7 K:0,0,4,2 K:4,0,1,2 K:0,2,2,2 10-playing:2,2,2,2 K:4,2,1,1 10-playing:4,3,1,1 K:0,4,3,2 K:3,4,2,1 11-agenda:3,5,2,1 K:0,6,4,1 11-agenda:4,6,1,1
+68 6x8 K:0,0,4,2 K:4,0,1,2 K:5,0,1,1 10-playing:5,1,1,1 K:0,2,2,2 10-playing:2,2,2,2 11-agenda:4,2,2,2 K:0,4,3,2 11-agenda:3,4,3,2 K:0,6,4,1 K:4,6,2,1 11-agenda:0,7,4,1 10-playing:4,7,2,1
+SIZES
+      done
+    done
+  done
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
+  weigh "after the pictures of today and its month"
 }
 
 $group

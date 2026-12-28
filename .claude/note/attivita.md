@@ -31,8 +31,9 @@
   fotogramma vuoto viene prima (`holdFirst`).
 - Android può chiudere myGlass anche mentre un suo selettore di file è davanti, e rifarla per darle quello che è stato
   scelto. Lo prende solo il tasto che lo ha chiesto, e Compose lo riconosce da dove sta: per questo `MainActivity` si fa
-  tenere da Android quale schermata era aperta e quante volte era stato premuto il tasto Home quando si è aperta
-  (`HomeState.again`), e la schermata è detta con una parola che non cambia (`Screen.word`), non con la sua classe, che in
+  tenere da Android quale schermata era aperta, quante volte era stato premuto il tasto Home quando si è aperta e la metà
+  del giorno che Aspetto mostrava (`HomeState.again`; senza, una foto scelta su «Di notte» andava al tema del giorno), e la
+  schermata è detta con una parola che non cambia (`Screen.word`), non con la sua classe, che in
   ogni processo ha un altro numero. Senza, un tema o una copia scelti così si perdevano senza una riga, e di "Tutto in un
   file" restava un file vuoto (visto nell'emulatore, con Android 15 e 17). Quello che era rimasto di una pagina chiusa col
   tasto Home non va a una aperta dopo. Il numero è quello di quando si è aperta (`opens`) e non quello di adesso: il tasto

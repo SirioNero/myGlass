@@ -166,7 +166,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * and the choices of the search.
  *
  * @param dark the theme of the night is on the screen: the phone is in dark mode, or it is the half of the day that the
- *   page shows, which [half] chooses (null for the one the phone is in) and is forgotten when the page goes
+ *   page shows, which [half] chooses (null for the one the phone is in). Licenze and Misure wear it too, and it is forgotten
+ *   once they and the page are closed (HomeState.halved)
  */
 @Composable
 fun LookScreen(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, front: Front, licenses: () -> Unit, measures: () -> Unit, close: () -> Unit) = Box(Modifier.fillMaxSize()) {
@@ -191,11 +192,11 @@ fun LookScreen(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, fron
         alpha = if (covered) 0f else here
         compositingStrategy = CompositingStrategy.ModulateAlpha
     }
-    DisposableEffect(Unit) { onDispose { half(null) } }
     // Going, it gives back the half of the day that the phone is in first, and goes when that theme is on the screen, or
     // after HALF_GOES: gone in the other half, the page and the Home under it would change theme halfway through its
-    // fading, when the wallpaper of this one is ready. By its close, by Back, and towards Licenze and Misure; the Home
-    // button doesn't ask the page, and for that one Root keeps that wallpaper ready.
+    // fading, when the wallpaper of this one is ready. By its close and by Back. Licenze and Misure, its pages, wear the half
+    // that it shows, and it has that again when it is back from them: towards them it goes at once. The Home button doesn't
+    // ask the page, and for that one Root keeps that wallpaper ready.
     val app = LocalContext.current.myGlass
     val phone = isSystemInDarkTheme()
     val onScreen by rememberUpdatedState(LocalTheme.current.look)
@@ -216,7 +217,7 @@ fun LookScreen(settings: Settings, dark: Boolean, half: (Boolean?) -> Unit, fron
     // Where the page lies, for what asks where on the screen it will be seen: it slides as it comes.
     val placed = remember { Placed() }
     Box(pale.then(if (laying.targetState || searching) Modifier.clearAndSetSemantics { } else Modifier)) {
-        LookPage(page, dark, half, front, placed, { leave(licenses) }, { leave(measures) }, { laying.targetState = true }, { searching = true }, { leave(close) })
+        LookPage(page, dark, half, front, placed, { if (!going) licenses() }, { if (!going) measures() }, { laying.targetState = true }, { searching = true }, { leave(close) })
     }
     AnimatedVisibility(laying, enter = EnterTransition.None, exit = ExitTransition.None) {
         Box(fades(going = 180)) { WallpaperEditor(settings, laying.targetState) { laying.targetState = false } }
@@ -862,7 +863,7 @@ private fun rememberFirst(front: Front, wide: Int): OnCards? {
  */
 private fun DrawScope.drawWidgets(first: OnCards, said: Map<String, Stand>, theme: Theme, pane: (DpRect, Float, Stand) -> Unit) {
     val home = first.home
-    fun ink(of: FirstHome.Shown) = said.getValue(of.tile).colours[of.at]?.let { Color(it) } ?: theme.named(of.part.colour)
+    fun ink(of: FirstHome.Shown) = said.getValue(of.tile).colours[of.mark]?.let { Color(it) } ?: theme.named(of.colour)
 
     /** Draws the pane under one, and says how far in it is then. */
     fun paned(of: FirstHome.Shown, box: DpRect, radius: Float): Dp {

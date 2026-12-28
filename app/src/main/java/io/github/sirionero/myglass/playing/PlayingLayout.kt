@@ -54,9 +54,9 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         else -> Form.Cover
     }
 
-    /** Where the cover is, and whatever is there in its place. */
+    /** Where the cover is, and whatever is there in its place. Alone, it is at the top, on the line where the widgets beside it begin, and in the middle across. */
     val cover: Rect = when (form) {
-        Form.Cover -> min(wide, high).let { side -> Rect(Offset((wide - side) / 2, (high - side) / 2), Size(side, side)) }
+        Form.Cover -> min(wide, high).let { side -> Rect(Offset((wide - side) / 2, 0f), Size(side, side)) }
         Form.Strip, Form.Wide -> Rect(0f, 0f, high, high)
         Form.Tall -> min(wide - BESIDE, high - UNDER).let { Rect(0f, 0f, it, it) }
         Form.Large -> min(wide, high - UNDER_KEYS).let { Rect(0f, 0f, it, it) }
@@ -83,11 +83,14 @@ class PlayingLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
     /** How much of a strip there is for words, beside so many keys. */
     private fun words(keys: Int) = wide - cover.right - 12f - if (keys == 0) 0f else EDGE + BETWEEN * (keys - 1) + BETWEEN / 2
 
-    /** The keys that there are. A narrow strip has only the one in the middle, and one that is narrower still has no words beside it. */
+    /**
+     * The keys that there are. A narrow strip has only the one in the middle, and one that is narrower still has no words beside it.
+     * The cover alone has the one that plays under it, where there is room for that as under a tall one: one cell wide and two high.
+     */
     fun keys(which: Keys): List<Spot> {
         if (which == Keys.None) return emptyList()
         return when (form(which)) {
-            Form.Cover -> emptyList()
+            Form.Cover -> if (high >= cover.height + UNDER) listOf(Spot(Key.Play, Offset(wide / 2, high - ROW), LARGE_SIGN)) else emptyList()
             Form.Strip -> {
                 val two = which.song && words(2) >= WORDS
                 listOfNotNull(

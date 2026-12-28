@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -269,8 +270,10 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
         val darkest by remember(id, photo, screen) { derivedStateOf { sheet?.let { it.lit.lights(lay.part(it.size, screen), lay.dark, out = 10).start } } }
         val plain = photo == null && lay == Lay()
         val theme = remember(now, light, lights, darkest, plain) {
-            // As a theme is over a wallpaper that isn't its own as it was drawn, see [Settings.readable].
-            light.takeUnless { plain }?.let { Theme(now.look.overPhoto(), if (it) 1f else 0f, lights, settings.clear(id), settings.frost(id), now.drawn.glass.cover, darkest) } ?: now
+            // As a theme is over a wallpaper that isn't its own as it was drawn, see [Settings.readable]. With the accent that the
+            // Home has of its photo, if it has one: read here as it is there.
+            val lit = now.litBy?.toArgb()
+            light.takeUnless { plain }?.let { Theme(now.look.overPhoto(), if (it) 1f else 0f, lights, settings.clear(id), settings.frost(id), now.drawn.glass.cover, darkest, lit, lit != null) } ?: now
         }
         val apps = rememberSomeApps(settings, 4)
         val names = settings.names
@@ -281,7 +284,8 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Say(stringResource(R.string.wallpaper), Type.Title, theme.onWallpaper, Modifier.weight(1f), lines = 1)
-                    PillButton(stringResource(R.string.done), main = true, onClick = ::leave)
+                    // It lies on the photo, as «Fine» does on a Home that is being changed: in the accent that Home has.
+                    OnHome { PillButton(stringResource(R.string.done), main = true, onClick = ::leave) }
                 }
                 val there by animateFloatAsState(if (moving) 0f else 1f, tween(180), label = "there")
                 UnderIcons(Modifier.fillMaxWidth().weight(1f), { there }) {

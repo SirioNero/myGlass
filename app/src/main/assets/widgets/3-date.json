@@ -4,8 +4,6 @@
     "h": 2,
     "base": {"ground": "auto"},
     "parts": [
-        {"kind": "text", "x": 0.046, "y": 0.03, "w": 0.93, "h": 0.08, "text": "{WEEKDAY}", "weight": 600, "colour": "accent", "tap": "calendar"},
-        {"kind": "text", "x": 0.026, "y": 0.13, "w": 0.95, "h": 0.60, "text": "{day}", "weight": 300, "tap": "calendar"},
-        {"kind": "text", "x": 0.046, "y": 0.82, "w": 0.95, "h": 0.088, "text": "{month} {year}", "weight": 500, "tap": "calendar"}
+        {"kind": "date", "measure": "day", "x": 0, "y": 0, "w": 1, "h": 1, "colour": "accent", "tap": "calendar"}
     ]
 }
