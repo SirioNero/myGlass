@@ -576,6 +576,9 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     /** The first piece after the last hour that was read: «3pm tue», «06:40 sat». */
     private var hourEnd = -1
 
+    /** The first piece after the last day that was read: «lunedì 9-11». */
+    private var dayEnd = -1
+
     /** The pieces of a name, of a name with dots, of a street: none of them is a day that was not read. */
     private val names = BooleanArray(t.size)
 
@@ -599,6 +602,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
             if (to > i && t[to - 1].kind == Shape.Word && word(to) == "s" && t[to].from == t[to - 1].to + 1) to++
             for (k in i until to) taken[k] = true
             if (hit.bits.any { it is AtTime || it is Hours }) hourEnd = to
+            if (hit.bits.any { it is OnDay }) dayEnd = to
             heard.add(hit)
             if (heard.clash) return null
             i = to
@@ -976,7 +980,11 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
                 if (end.h !in 1..12) return null
                 end = Hour(end.h % 12 + if (half.value) 12 else 0, end.m, sure = true, pm = half.value)
                 k = half.next
-            } else if (g.size == 2 && !cued) return null
+            } else if (g.size == 2 && !cued && (j != dayEnd || (g[1].toInt() < g[0].toInt() && !pair.first.sure))) {
+                // Two numbers and a dash are hours with a word, a half of the day, or right after a day: «riunione lunedì 9-11», «turno
+                // sabato 22-6»; not «partita domenica 3-1»
+                return null
+            }
             if (!freeAfter(k - 1)) return null
             return Match(k, Hours(pair.first, end))
         }
