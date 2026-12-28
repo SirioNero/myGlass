@@ -76,8 +76,9 @@
   "Regola" gli ha tolto (`darkened`, cioè `shade`), fino a 255, e ai punti no: un colore chiaro scurito è più spento, e schiarito
   per leggersi sulla Home restava un beige quasi grigio. I gruppi si fanno sulla copia scurita, come prima: lo scurimento toglie a
   ogni parte di ogni punto in proporzione, ma la copia si arrotonda a ogni passo (lo scurimento, la copia piccola, la sfocatura), e
-  dove due gruppi sono vivi quasi uguali uno scurimento può far vincere l'altro. La foto della Preview è così: com'è e scurita di
-  0,55 ha il pesco del tramonto, scurita di 0,3 l'azzurro del cielo (`turned-photo`, `laid-home-dark-photo`, `turned-photo-dark`).
+  dove due gruppi sono vivi quasi uguali uno scurimento, o un altro Android, può far vincere l'altro. La foto della Preview è così:
+  com'è e scurita di 0,55 ha il pesco del tramonto; scurita di 0,3 con Android 17 lo stesso pesco, `#CA9F88` come com'è, e con
+  Android 15 l'azzurro del cielo (`turned-photo`, `laid-home-dark-photo`, `turned-photo-dark`).
   `Theme.photoAccent` lo fa più chiaro o più scuro, con la
   sua tinta, da `standingOut` fino a 4,5:1 sul vetro di quella Home (il velo, o il vetro del tema) dove sta sulla foto, chiara
   quanto è in media. Scelto è l'accento di `Theme.home` e di nient'altro (`Theme.litBy`): l'anello e le scritte nell'accento
