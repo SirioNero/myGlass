@@ -18,6 +18,7 @@ import itertools
 import json
 import subprocess
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -52,6 +53,9 @@ SLOW_PORT = 8770
 # once. OWN_WORDS_OTHERS: those that this script looks for.
 OTHERS_PORT = 8771
 OWN_WORDS_OTHERS = ("vetro", "isole")
+# How long the service with songs may be held while Music Assistant loads it (/try/hold, then /try/release from
+# try_music.py), at the most: so that it is loaded as late after Xonos has connected as the script says, and never not at all.
+HOLD_MAX = 25.0
 
 
 def run(*args, check=True, **more):
@@ -220,16 +224,35 @@ class Slow(http.server.BaseHTTPRequestHandler):
 
 
 class Others(http.server.BaseHTTPRequestHandler):
-    """What the slow service with songs answers, as an OpenSubsonic server: only what Music Assistant asks of it."""
+    """What the slow service with songs answers, as an OpenSubsonic server: only what Music Assistant asks of it. While it is
+    held (/try/hold, from try_music.py) the loading of the service waits: Music Assistant asks for the extensions only when it
+    loads it (handle_async_init of opensubsonic in 2.10.8), and that answer waits for /try/release, [HOLD_MAX] at the most."""
     delay = 0.0
+    free = threading.Event()
 
     def do_GET(self):
         url = urllib.parse.urlparse(self.path)
+        if url.path in ("/try/hold", "/try/release"):
+            if url.path == "/try/hold":
+                Others.free.clear()
+            else:
+                Others.free.set()
+            print(url.path, flush=True)
+            data = b"ok"
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         method = url.path.rstrip("/").rpartition("/")[2].removesuffix(".view")
         asked = urllib.parse.parse_qs(url.query)
         body = {"status": "ok", "version": "1.16.1", "type": "try-music", "serverVersion": "1", "openSubsonic": True}
         if method == "getOpenSubsonicExtensions":
             body["openSubsonicExtensions"] = []
+            if not Others.free.is_set():
+                begun = time.monotonic()
+                released = Others.free.wait(HOLD_MAX)
+                print(f"loading held {time.monotonic() - begun:.1f} s, {'released' if released else 'not released: let go'}", flush=True)
         elif method == "search3":
             query = (asked.get("query") or [""])[0].strip().strip('"').strip()
             offset = int((asked.get("songOffset") or ["0"])[0] or 0)
@@ -273,6 +296,7 @@ class Others(http.server.BaseHTTPRequestHandler):
 
 def serve_others(seconds):
     Others.delay = float(seconds)
+    Others.free.set()
     http.server.ThreadingHTTPServer(("127.0.0.1", OTHERS_PORT), Others).serve_forever()
 
 

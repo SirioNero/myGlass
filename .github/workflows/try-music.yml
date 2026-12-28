@@ -8,6 +8,9 @@ name: Try music
 # ci/try-music-nine, what the user will do: the real myGlass with the real Xonos.
 # ci/try-music-servizi: the same, with the Xonos of claude/myglass-servizi (the search in all the services waits until Music
 # Assistant has loaded them), the server that starts at the touch and then a state as any other (STATES), others6 only.
+# ci/try-music-attesa: as ci/try-music-servizi, with the Xonos of claude/myglass-attesa (the 0.9.0 waits for the services up to
+# 10 s, no more 5), and the service with songs loaded by Music Assistant LOADED_AFTER s after Xonos has connected to the server
+# that starts at the touch, as Spotify on the phone may be: more than 5 s, less than 10.
 # - myGlass `signed`: the APK that goes out, as the Release signed it with the key of myGlass: the artifact «myGlass» of the run
 #   SIGNED_RUN of the workflow Release, which lasts a day. It is read with the preview-release.py of the commit of that run,
 #   which knows its screens.
@@ -42,7 +45,10 @@ env:
   SIGNED_RUN: "52306193226"
   # The Xonos that the user has (latest, or a tag), and the branch with what it does for myGlass, built here.
   XONOS_RELEASE: latest
-  XONOS_REF: "claude/myglass-servizi"
+  XONOS_REF: "claude/myglass-attesa"
+  # With others…, in the state server-starting: the service with songs loaded so many seconds after Xonos has connected (0: as
+  # Music Assistant does it, 2.4-4.3 s before the last of the other services here).
+  LOADED_AFTER: "7"
   # The 0.9.0 as it is: this branch, with that one merged in.
   NINE_REF: "try/v0.9.0-both"
   NINE_WITH: "feature/music-found"
