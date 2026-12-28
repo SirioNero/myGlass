@@ -154,8 +154,10 @@ jobs:
             "$tools/zipalign" -f -P 16 4 .github/probe/build/outputs/apk/release/probe-release-unsigned.apk "$RUNNER_TEMP/probe-aligned.apk"
             "$tools/apksigner" sign --ks "$RUNNER_TEMP/probe.p12" --ks-pass pass:throwaway --out "$RUNNER_TEMP/apks/probe-$code.apk" "$RUNNER_TEMP/probe-aligned.apk"
           done
-          sha=$("$tools/apksigner" verify --print-certs "$RUNNER_TEMP/apks/probe-801.apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          # The SHA-256 of the certificate, as Android has it (hasSigningCertificate, CERT_INPUT_SHA256): of its DER bytes.
+          sha=$(keytool -exportcert -keystore "$RUNNER_TEMP/probe.p12" -storetype PKCS12 -storepass throwaway -alias probe | sha256sum | cut -d ' ' -f 1)
           echo "the probe is signed with $sha"
+          "$tools/apksigner" verify --print-certs "$RUNNER_TEMP/apks/probe-801.apk" | grep -i "sha-256" || true
           [ ${#sha} -eq 64 ]
           cd xonos-src
           file=app/src/main/java/it/xonos/ma/playback/MyGlass.kt
