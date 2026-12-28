@@ -1,0 +1,38 @@
+# A Home Assistant for the phrases: a light in the kitchen and a person, in Italian.
+homeassistant:
+  name: Prova
+  language: it
+  country: IT
+  time_zone: Europe/Rome
+  unit_system: metric
+  currency: EUR
+  latitude: 45.46
+  longitude: 9.19
+  elevation: 120
+
+frontend:
+api:
+config:
+conversation:
+assist_pipeline:
+person:
+  - name: Caterina
+    id: caterina
+
+input_boolean:
+  cucina:
+    name: Interruttore della cucina
+
+template:
+  - light:
+      - name: Luce cucina
+        unique_id: luce_cucina
+        state: "{{ is_state('input_boolean.cucina', 'on') }}"
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.cucina
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.cucina

@@ -1,0 +1,5 @@
+p1|attiva un timer di dieci minuti
+p2|dov'è Caterina
+p3|accendi la luce in cucina
+p4|dentista martedì alle quindici
+p5|metti la sveglia alle sette

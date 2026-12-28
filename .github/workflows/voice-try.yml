@@ -1,0 +1,239 @@
+# The proofs for .claude/compiti/design-1.0-voice.md of myGlass (branch docs/voice-1.0): who can listen for an app that has
+# no microphone, who understands Italian and how long it takes, which clocks take a timer, what Home Assistant answers.
+# Nothing of myGlass is built or tried here. What each run saw goes to the branch ci/try-voice-out, as one more commit.
+name: Try voice
+
+on:
+  push:
+    branches: [ci/try-voice]
+
+concurrency:
+  group: try-voice
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  prep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: The three test apps
+        run: bash voice/build_apks.sh "$RUNNER_TEMP/in/apks"
+      - name: The phrases, said by Piper and by espeak-ng
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng > /dev/null
+          bash voice/tts.sh "$RUNNER_TEMP/in/wav"
+      - name: What the index of F-Droid says, and two clocks from it
+        run: python3 -I voice/fdroid.py "$RUNNER_TEMP/in/clocks"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: in
+          path: ${{ runner.temp }}/in
+
+  whisper:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # The tag V4.0 of woheller69/whisperIME, the version of F-Droid; debug, because the release keeps only ARM code. Gradle
+      # is the one its wrapper names, taken from Gradle with its SHA-256, not the jar of the repository.
+      - name: Whisper 4.0, built from its source
+        run: |
+          git clone -q --depth 1 --branch V4.0 https://github.com/woheller69/whisperIME "$RUNNER_TEMP/whisperIME"
+          test "$(git -C "$RUNNER_TEMP/whisperIME" rev-parse HEAD)" = 7b12ff47bfb5ecf933f862f2daddc21627c4f33b
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o gradle.zip https://services.gradle.org/distributions/gradle-8.14.5-bin.zip
+          echo "$(curl -sSfL https://services.gradle.org/distributions/gradle-8.14.5-bin.zip.sha256)  gradle.zip" | sha256sum -c
+          unzip -q gradle.zip
+          cd whisperIME
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          "$RUNNER_TEMP/gradle-8.14.5/bin/gradle" --no-daemon -q assembleDebug
+          mkdir -p "$RUNNER_TEMP/out"
+          cp app/build/outputs/apk/debug/app-debug.apk app/src/main/assets/filters_vocab_multilingual.bin "$RUNNER_TEMP/out/"
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -E 'lib/x86_64/' || echo "::warning::no x86_64 code"
+      - name: Its models, from Hugging Face, with the MD5 that Whisper checks
+        run: |
+          cd "$RUNNER_TEMP/out"
+          base=https://huggingface.co/DocWolle/whisper_tflite_models/resolve/main
+          curl -sSfL -o whisper-base.TOP_WORLD.tflite "$base/whisper-base.TOP_WORLD.tflite"
+          curl -sSfL -o whisper-small.TOP_WORLD.tflite "$base/whisper-small.TOP_WORLD.tflite"
+          echo "9e43f385a916ac4b2e48760ce1fa70fc  whisper-base.TOP_WORLD.tflite" | md5sum -c
+          echo "d3badbb86c9bcc7312c19167acac7133  whisper-small.TOP_WORLD.tflite" | md5sum -c
+          ls -l
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: whisper
+          path: ${{ runner.temp }}/out
+          compression-level: 0
+
+  emulator:
+    needs: [prep, whisper]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ["35", "37.0"]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: in
+          path: ${{ runner.temp }}/in
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: whisper
+          path: ${{ runner.temp }}/whisper
+      - name: Where the script wants them
+        run: |
+          mkdir -p "$RUNNER_TEMP/in/whisper" "$RUNNER_TEMP/in/models"
+          mv "$RUNNER_TEMP/whisper/app-debug.apk" "$RUNNER_TEMP/in/whisper/"
+          mv "$RUNNER_TEMP"/whisper/*.tflite "$RUNNER_TEMP"/whisper/*.bin "$RUNNER_TEMP/in/models/"
+          ls -lR "$RUNNER_TEMP/in" | head -40
+      # The emulator takes its microphone from the default source of PulseAudio: the monitor of a sink of nothing, where
+      # paplay puts the phrases.
+      - name: A microphone for the emulator
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq pulseaudio pulseaudio-utils > /dev/null
+          mkdir -p "$RUNNER_TEMP/pulse"
+          export PULSE_RUNTIME_PATH="$RUNNER_TEMP/pulse"
+          pulseaudio --daemonize=yes --exit-idle-time=-1 --log-target=file:"$RUNNER_TEMP/pulse.log" -n \
+            -L "module-native-protocol-unix socket=$RUNNER_TEMP/pulse/native auth-anonymous=1" \
+            -L "module-null-sink sink_name=vmic" -L module-always-sink
+          export PULSE_SERVER="unix:$RUNNER_TEMP/pulse/native"
+          pactl set-default-sink vmic
+          pactl set-default-source vmic.monitor
+          pactl info | grep -E 'Default (Sink|Source)'
+          echo "PULSE_SERVER=$PULSE_SERVER" >> "$GITHUB_ENV"
+          echo "PULSE_RUNTIME_PATH=$RUNNER_TEMP/pulse" >> "$GITHUB_ENV"
+          "$ANDROID_HOME/emulator/emulator" -version | head -1 || true
+          "$ANDROID_HOME/emulator/emulator" -help-all 2>&1 | grep -n -i -E 'audio|microphone' || true
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # As in Preview of myGlass: the lines after the script close the emulator, by force if it does not go.
+      - name: The tries
+        id: emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        timeout-minutes: 60
+        continue-on-error: true
+        env:
+          EMULATOR_NAMES: qemu-system|crashpad_handl|netsimd
+          QEMU_AUDIO_DRV: pa
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: default
+          profile: pixel_7
+          cores: 4
+          ram-size: 6144M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -allow-host-audio
+          script: |
+            bash voice/emu.sh "$RUNNER_TEMP/in" "$RUNNER_TEMP/out"; echo $? > "$RUNNER_TEMP/script.status"
+            echo "The script ended with $(cat "$RUNNER_TEMP/script.status"). Closing the emulator:"; pgrep -l "$EMULATOR_NAMES"; timeout 10 adb emu kill || true
+            n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done; echo "Waited $n seconds for the emulator to go."
+            pkill -e -KILL "$EMULATOR_NAMES" && echo "::warning::The emulator had not closed: stopped by force." || echo "The emulator closed by itself."
+      - name: In a folder of its own
+        if: always()
+        env:
+          API: ${{ matrix.api }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/up/emulator-$API"
+          if [ -d "$RUNNER_TEMP/out" ]; then cp -r "$RUNNER_TEMP/out/." "$RUNNER_TEMP/up/emulator-$API/"; fi
+          cp "$RUNNER_TEMP/pulse.log" "$RUNNER_TEMP/up/emulator-$API/" 2> /dev/null || true
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: out-emulator-${{ matrix.api }}
+          path: ${{ runner.temp }}/up
+
+  host:
+    needs: prep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: in
+          path: ${{ runner.temp }}/in
+      - name: myCar's Italian ear (Parakeet TDT 0.6B v3 int8, sherpa-onnx), on the runner
+        run: |
+          mkdir -p "$RUNNER_TEMP/up/host"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q sherpa-onnx numpy websockets
+          "$RUNNER_TEMP/venv/bin/pip" show sherpa-onnx | grep -E '^(Name|Version)' | tee "$RUNNER_TEMP/up/host/parakeet.txt"
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o parakeet.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2
+          tar xjf parakeet.tar.bz2
+          du -sh sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8 | tee -a "$RUNNER_TEMP/up/host/parakeet.txt"
+          nproc | sed 's/^/cores: /' | tee -a "$RUNNER_TEMP/up/host/parakeet.txt"
+          "$RUNNER_TEMP/venv/bin/python" -I "$GITHUB_WORKSPACE/voice/parakeet.py" sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8 \
+            "$RUNNER_TEMP"/in/wav/*.wav 2>&1 | tee -a "$RUNNER_TEMP/up/host/parakeet.txt"
+      - name: Home Assistant in Docker, with Wyoming and faster-whisper
+        run: |
+          docker network create ha
+          docker run -d --name whisper --network ha -p 10300:10300 rhasspy/wyoming-whisper --model small-int8 --language it
+          mkdir -p "$RUNNER_TEMP/ha"
+          cp voice/ha/configuration.yaml "$RUNNER_TEMP/ha/"
+          docker run -d --name ha --network ha -p 8123:8123 -v "$RUNNER_TEMP/ha:/config" -e TZ=Europe/Rome \
+            ghcr.io/home-assistant/home-assistant:stable
+          for i in $(seq 150); do curl -sf http://localhost:8123/api/onboarding > /dev/null && break; sleep 2; done
+          for i in $(seq 150); do (echo > /dev/tcp/127.0.0.1/10300) 2> /dev/null && break; sleep 2; done
+          sleep 5
+          "$RUNNER_TEMP/venv/bin/python" -I voice/ha.py http://localhost:8123 "$RUNNER_TEMP/in/wav" stt 2>&1 | tee "$RUNNER_TEMP/up/host/ha.txt"
+      - name: The logs of the two
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/up/host"
+          docker logs ha > "$RUNNER_TEMP/up/host/ha-log.txt" 2>&1 || true
+          docker logs whisper > "$RUNNER_TEMP/up/host/whisper-log.txt" 2>&1 || true
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: out-host
+          path: ${{ runner.temp }}/up
+
+  publish:
+    needs: [prep, emulator, host]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: out-*
+          path: ${{ runner.temp }}/up
+          merge-multiple: true
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        continue-on-error: true
+        with:
+          name: in
+          path: ${{ runner.temp }}/in
+      - name: To ci/try-voice-out, as one more commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_number }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/up/prep"
+          cp "$RUNNER_TEMP/in/clocks/fdroid.txt" "$RUNNER_TEMP"/in/wav/*.txt "$RUNNER_TEMP/up/prep/" 2> /dev/null || true
+          cd "$RUNNER_TEMP"
+          git init -q out
+          cd out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin ci/try-voice-out 2> /dev/null; then git checkout -q -b ci/try-voice-out FETCH_HEAD; else git checkout -q --orphan ci/try-voice-out; fi
+          rm -rf latest
+          mkdir -p latest
+          cp -r "$RUNNER_TEMP/up/." latest/
+          echo "run $RUN of try-voice, commit ${GITHUB_SHA}" > latest/run.txt
+          git add -A
+          git commit -q -m "Run $RUN of try-voice (${GITHUB_SHA::8})"
+          git push -q origin ci/try-voice-out
