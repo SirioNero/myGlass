@@ -285,6 +285,13 @@ def ask(words, service, picture, within=25):
     return seen
 
 
+def page_said_no(seen):
+    """Where the service's page asked whether a person is there (from the addresses of GitHub it may), and myGlass said that it
+    did not answer in time, as it should: that is the service, not the apps, and it is said so."""
+    if seen["answers"] is None and seen["said"] and any("asked whether a person is there" in line for line in seen["door"]):
+        raise Unseen(f"the service's page asked whether a person is there, and the row said «{seen['said']}», as it should: {timeline(seen)}")
+
+
 def timeline(seen):
     parts = []
     if seen["asking"] is not None:
@@ -409,6 +416,7 @@ def cold():
     times["cold"] = seen["answers"]
     note(f"cold: {timeline(seen)}")
     note(f"cold, the answers: {seen['lines'][:12]}")
+    page_said_no(seen)
     if seen["answers"] is None:
         raise Wrong(f"no songs under Spotify's row in 25 s: {timeline(seen)}. On the screen: {pr.words()}")
     found = under(look(), WORDS, "Spotify")
@@ -480,6 +488,7 @@ def warm():
     times["warm"] = seen["answers"]
     note(f"warm ({'myCar awake' if awake else 'myCar was not running'}): {timeline(seen)}")
     note(f"warm, the answers: {seen['lines'][:12]}")
+    page_said_no(seen)
     if seen["answers"] is None:
         raise Wrong(f"no songs: {timeline(seen)}. On the screen: {pr.words()}")
     if not any("ABBA" in line for line in seen["lines"]):
@@ -540,6 +549,7 @@ def videos():
     times["videos"] = seen["answers"]
     note(f"YouTube: {timeline(seen)}")
     note(f"YouTube, the answers: {seen['lines'][:12]}")
+    page_said_no(seen)
     if seen["answers"] is None:
         raise Wrong(f"no videos under YouTube's row: {timeline(seen)}. On the screen: {pr.words()}")
     found = under(look(), WORDS, "YouTube")
@@ -668,6 +678,7 @@ def switch():
     bring_row(WORDS, "Spotify", SONGS_HERE)
     seen = ask(WORDS, "Spotify", "20-search-on")
     note(f"switched on again ({on}): {timeline(seen)}")
+    page_said_no(seen)
     if seen["answers"] is None:
         raise Wrong(f"switched on again, the touch brought nothing: {timeline(seen)}")
     return f"off: the switch says {off}, the door is {door_off}, no rows of myCar; on again: {on}, {timeline(seen)}"
