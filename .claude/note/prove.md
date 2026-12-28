@@ -235,7 +235,9 @@
   `feature/agenda`): `events` da 4 e mezzo a 7 minuti con Android 15 (282-427 s) e 4 e mezzo con la 17 (263-273 s), `events-more` 4
   (242-257 s, e 248-251 con la 17), `events-seen` da 8 a 12 con Android 15 (494-712 s, quasi tutti di `events-themes`) e 7 e
   mezzo con la 17 (445 s); con la pagina in ebraico, dal 28 dicembre, 9 con Android 15 (554 s) e 10 con la 17 (600 s), e una
-  volta 14 con Android 15 (858 s, 785 di `events-themes`, su `fix/own-calendars`). Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
+  volta 14 con Android 15 (858 s, 785 di `events-themes`, su `fix/own-calendars`), e 762 s con la 17 nella corsa intera della 0.8.1
+  (52251311103), con le ultime foto `not seen`: da lì quelle da destra e al 200% sono in `events-seen-more`. `plan` 730 s con
+  Android 15 e 573 con la 17 (`feature/new-events`): un controllo in più va in `plan-more`. Col widget degli impegni (corse del 27 dicembre su `feature/agenda-widget`): `agenda` 4 (225-239
   s con Android 15, 255 con la 17), `agenda-more` 7 (397-419 s, e 441 con la 17). Senza calendari (corse del 28 dicembre su
   `fix/own-calendars`): `events-none` 4 con Android 15 (237-243 s) e 4 e mezzo con la 17 (280 s), `events-none-seen` da 3 a 3
   e mezzo (186-217 s) e 4 con la 17 (250 s). Su una macchina lenta un gruppo dura anche un quarto di
@@ -269,8 +271,8 @@
   a 6 (308-356 s) e 6 e mezzo (388 s).
   Le note (corse del 28 dicembre 2026 su `feature/notes`), con Android 15 e 17: `jot` 452 e 308 s, `jot-more` 420 e 384,
   `jot-fails` 425 e 435, `jot-seen` 540 e 514, `jot-seen-more` 426 e 600, `apps-notes` 296 e 303.
-  I gruppi sono sessantotto, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
-  volta, anche a più corse insieme: in una corsa intera almeno quarantadue aspettano che altri finiscano. Il 26 dicembre con
+  I gruppi sono settantaquattro, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+  volta, anche a più corse insieme: in una corsa intera almeno cinquantaquattro aspettano che altri finiscano. Il 26 dicembre con
   Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
   hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
   Nelle corse intere della 0.7.0 (27 dicembre 2026, una con Android 15 e una con la 17, lanciate con quella del debug e

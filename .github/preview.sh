@@ -1397,7 +1397,8 @@ family() {
   show --es theme light --es found car,house,music; shot family-still 3; card_away
   adb shell settings put global animator_duration_scale 1
   # The page of the search, with the row of the three of them at its top; and the card that a touch on it opens over the page.
-  show --es theme light --es found car,house,music --el found_at 600; card_away
+  # The card comes some time after the Home is drawn: a Back before it takes away nothing, and the card stays over Cerca.
+  show --es theme light --es found car,house,music --el found_at 600; sleep 3; card_away
   ui tap Cerca; sleep 3
   ui tap "Impostazioni della ricerca"; shot family-page 3
   ui tap "Ho trovato myCar, Plancia e Xonos. Possono rispondere nella ricerca"; shot family-page-card 3
