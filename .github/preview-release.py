@@ -5790,8 +5790,15 @@ def begin_to_scroll(field):
     """What a person does to look at what was found: the finger moves the list a little, and the keyboard goes, with the
     caret. That one blinks twice a second, and with much glass on the screen the emulator takes longer than that to
     draw it again: uiautomator would never find it at rest. The finger begins under the [field], where nothing can be
-    held by mistake."""
-    y = centre(field)[1] + 40 * int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1]) // 160
+    held by mistake. One that was seen while it still came up from the button is looked for again: as low as that the finger
+    would be on the keyboard, and type (three spaces in the place of the words, 28 December 2026)."""
+    down = 40 * int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1]) // 160
+    y, keys = centre(field)[1] + down, keyboard_top()
+    if keys is not None and y >= keys:
+        called = next((names for names, box in seen or [] if box == field), [])
+        above = lambda: next((box for name in called for box in [find(name)] if box and centre(box)[1] + down < keys), None)
+        if on_screen(above, 12):
+            y = centre(above())[1] + down
     for _ in range(3):
         touch("swipe", 540, y, 540, y - 50, 800)
         if until(lambda: not writing(), 6):
@@ -7673,9 +7680,11 @@ def page_closed():
     go(lambda: find("Chiudi") and tap("Chiudi"), FIELD, fault=Wrong)
 
 
-def found_again(how, typed, letter=None, name=None):
+def found_again(how, typed, letter=None, name=None, field=None):
     """The search from its button, after [how]: [typed] in its field, with the X and no hint, and the keyboard; a picture of it,
-    with a [name]. With a [letter] typed, that is all there is in the field: the words had come back all chosen."""
+    with a [name]. With a [letter] typed, that is all there is in the field: the words had come back all chosen. [field] is where
+    the field is at rest, for the finger that goes under it: here it may be seen while it still comes up from the button, and a
+    finger as low as that is on the keyboard, where it types."""
     home()
     for _ in range(2):
         if find("Cerca"):
@@ -7689,7 +7698,7 @@ def found_again(how, typed, letter=None, name=None):
     if name:
         as_it_comes(name, 1)
     if letter:
-        field = find(typed)
+        field = field or find(typed)
         type_in(letter)
         begin_to_scroll(field)
         if not on_screen(lambda: find(letter) and not find(typed), 15):
@@ -7772,11 +7781,12 @@ def keep_ways():
     type_in(LEFT_WORDS)
     if not wait(LEFT_WORDS, on_web(LEFT_WORDS), within=25):
         raise Unseen(f"{LEFT_WORDS} was typed, and there is not the row of the web. On the screen: {words()}")
+    field = find(LEFT_WORDS)
     keyboard_gone("The first Back", back, LEFT_WORDS, on_web(LEFT_WORDS))
     search_gone("The second Back", back, at)
     if find(LEFT_WORDS):
         raise Wrong(f"the search was closed, and the Home has its words. On the screen: {words()}")
-    found_again("Closed with Back", LEFT_WORDS, letter="qx", name="keep-reopened")
+    found_again("Closed with Back", LEFT_WORDS, letter="qx", name="keep-reopened", field=field)
     search_gone("The Home button", lambda: touch("keyevent", "KEYCODE_HOME"), at)
     found_again("Closed with the Home button", "qx")
     keyboard_gone("The first touch outside", outside, "qx")
@@ -7896,10 +7906,11 @@ def keep_space():
 
     look_for("orologio", CLOCK[0])
     open_found = clocks()
+    # Where the field is at rest: once it is back it may be seen while it still comes up from the button (found_again).
+    field = field_of("orologio")
     home()
     lock_space()
     found_again("With the space locked after the search was closed", "orologio")
-    field = find("orologio")
     begin_to_scroll(field)
     if not wait(CLOCK[0], within=20):
         raise Wrong(f"the search came back, and has not found {CLOCK[0]} again. On the screen: {words()}")
@@ -20508,7 +20519,8 @@ def together_kept():
     again (Left, Opened)."""
     opens_empty("With two music apps, the notes and the calendar on")
     from_recent(TOGETHER_FOUND)
-    begin_to_scroll(field_of(TOGETHER_FOUND))
+    field = field_of(TOGETHER_FOUND)
+    begin_to_scroll(field)
     over, opened, row = past_row(4), past_row(4, open=True), f"Cerca “{TOGETHER_FOUND}” in\u00a0{STRANGER_NAME}"
     if not wait(over, within=20):
         raise Wrong(f"«{TOGETHER_FOUND}» has not the row of the four events over. On the screen: {words()}")
@@ -20536,7 +20548,8 @@ def together_kept():
     go(on("Cerca"), CLEAR, fault=Wrong)
     if not find(TOGETHER_FOUND):
         raise Wrong(f"the search closed with Back did not come back with its words. On the screen: {words()}")
-    begin_to_scroll(field_of(TOGETHER_FOUND))
+    # Where the field is at rest: this look may have caught it on its way up from the button.
+    begin_to_scroll(field)
     for _ in range(4):
         if find(MORE_SONGS[0]):
             break
