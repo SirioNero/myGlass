@@ -21,9 +21,9 @@ concurrency:
 env:
   # The Xonos that the user has, and that of the branch with the fix, built here.
   XONOS_RELEASE: v0.1.59
-  XONOS_REF: ""
+  XONOS_REF: claude/myglass-ricerca
   # How long Xonos is left alone before the state "left-ten-minutes"; frozen from the script after, if Android did not.
-  IDLE_MINUTES: "10"
+  IDLE_MINUTES: "0"
 
 jobs:
   apks:
@@ -146,7 +146,7 @@ jobs:
       matrix:
         api: ["35", "37.0"]
         # Which Xonos: that of its Release, or that built from XONOS_REF.
-        xonos: ["published"]
+        xonos: ["published", "branch"]
         # The server: fast (the songs only), or slow6 (a service more that takes 6 s to answer each search).
         server: ["slow6"]
     steps:
