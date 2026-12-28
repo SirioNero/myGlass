@@ -20,6 +20,16 @@
   `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti tranne quelli che scaricano
   qualcosa, le app vere (`apps…`) e un browser (`browser`), e `memory-collections`, che partono solo col loro nome:
   `BY_NAME` in `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
+- Solo sui rami `try/baikal-…`, per provare: i gruppi `apps-baikal…` rifanno il telefono di chi ha migliaia di impegni su un
+  server CalDAV. `.github/baikal.py serve` accende sulla macchina della corsa un Baïkal vero (docker, per digest), con un utente e
+  una parola inventati lì, e lo riempie mentre l'emulatore parte (passo apposta in `preview.yml`): 6.608 impegni in otto anni da
+  un seme fisso, con le prove che i controlli cercano in `made.json`. L'emulatore lo raggiunge con `adb reverse` su
+  `localhost:8800`; DAVx5, Fossify Calendar, jtx Board e Tasks.org vengono da F-Droid (`NAMED` in `real_apps.py`). Quello che
+  si vede e si misura va in `baikal.txt`, accanto alle foto. `apps-baikal`: la prima sincronizzazione e la ricerca;
+  `apps-baikal-more`: tutti gli anni e il costo di guardare più indietro; `apps-baikal-changes`: il server che cambia, il
+  telefono spento e senza rete; `apps-baikal-look`: Fossify e il widget di ogni misura; sulla 0.9.0 anche `apps-baikal-new`
+  (un impegno nuovo scritto a parole) e `apps-baikal-notes` (una nota a jtx Board). DAVx5 comincia a sincronizzare appena un
+  calendario è spuntato, e di suo porta solo gli impegni finiti da meno di 90 giorni.
 - Le foto del debug sono in dieci gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
   release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
   - `themes`: il benvenuto della prima volta, con myGlass già Home (`first-run.png`); poi con un'altra Home, nei suoi tre
