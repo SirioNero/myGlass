@@ -36,6 +36,7 @@ import io.github.sirionero.myglass.search.reached
 import io.github.sirionero.myglass.search.sameWords
 import io.github.sirionero.myglass.search.searchedOf
 import io.github.sirionero.myglass.search.sendable
+import io.github.sirionero.myglass.search.spentOn
 import io.github.sirionero.myglass.search.with
 import io.github.sirionero.myglass.search.without
 import kotlinx.serialization.builtins.ListSerializer
@@ -86,21 +87,6 @@ class RecallTest {
     }
 
     @Test
-    fun `the whole name of the private space is never left to be found again, touched or not`() {
-        val space = listOf("Spazio privato", "Private space")
-        for (written in listOf("Spazio privato", "spazio  PRIVATO ", "private space")) {
-            assertNull(written, leftOf(written, spent = null, opened = emptySet(), at = null, now = 7, space = space))
-            assertNull(written, leftOf(written, spent = written, opened = emptySet(), at = null, now = 7, space = space))
-        }
-        // Words that are not its whole name say nothing of it, and are kept; and so is its name where there is no space.
-        assertNotNull(leftOf("spazio", spent = null, opened = emptySet(), at = null, now = 7, space = space))
-        assertNotNull(leftOf("spazio privato casa", spent = null, opened = emptySet(), at = null, now = 7, space = space))
-        assertNotNull(leftOf("spazio privato", spent = null, opened = emptySet(), at = null, now = 7, space = emptyList()))
-        // Asked for from its row, it has reached something, and it is never among the recent searches either.
-        assertNull(Found.Space.reached)
-    }
-
-    @Test
     fun `the age of a recent search is not fooled by a hand on the clock, and a clock put back makes nothing younger`() {
         val then = at(wall = 10 * day, since = 5 * day)
         // The same start of the phone: the clock that no hand moves, whatever the wall one says.
@@ -111,6 +97,27 @@ class RecallTest {
         assertEquals(0L, then.age(at(wall = 9 * day, boot = 4, since = minute)))
         // Without the number of the start, the wall clock.
         assertEquals(day, Moment(wall = 10 * day).age(Moment(wall = 11 * day)))
+    }
+
+    @Test
+    fun `the whole name of the private space is never left to be found again, touched or not`() {
+        val space = listOf("Spazio privato", "Private space")
+        fun left(written: String, spent: String? = null, names: List<String> = space) =
+            leftOf(written, spentOn(written, spent, names), opened = emptySet(), at = null, now = 7)
+        for (written in listOf("Spazio privato", "spazio  PRIVATO ", "private space")) {
+            assertNull(written, left(written))
+            assertNull(written, left(written, spent = written))
+            assertNull(written, left(written, spent = "altro"))
+        }
+        // Words that are not its whole name say nothing of it, and are kept; and so is its name where there is no space.
+        assertNotNull(left("spazio"))
+        assertNotNull(left("spazio privato casa"))
+        assertNotNull(left("spazio privato", names = emptyList()))
+        // What reached something stays spent as it was.
+        assertEquals("dentista", spentOn("dentista domani", "dentista", space))
+        assertNull(spentOn("dentista", null, space))
+        // Asked for from its row, it has reached something, and it is never among the recent searches either.
+        assertNull(Found.Space.reached)
     }
 
     @Test

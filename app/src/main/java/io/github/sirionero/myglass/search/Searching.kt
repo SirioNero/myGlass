@@ -158,8 +158,9 @@ class Searching internal constructor(
 
     /** The search alone goes, with [written] in its field: what it leaves to be found again, if anything ([leftOf]). */
     internal fun leave(written: String): Left? {
+        spent = spentOn(written, spent, spaceNames())
         val shown = results?.invoke()
-        val left = leftOf(written, spent, shown?.opened.orEmpty(), shown?.at, SystemClock.elapsedRealtime(), spaceNames())
+        val left = leftOf(written, spent, shown?.opened.orEmpty(), shown?.at, SystemClock.elapsedRealtime())
         spent = null
         return left
     }

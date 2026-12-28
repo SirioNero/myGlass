@@ -52,11 +52,10 @@ internal fun Left.alive(now: Long, minutes: Int): Boolean = minutes > 0 && words
 
 /**
  * What closing the search alone leaves [now]: what was [written], unless it reached something with those very words ([spent]), and
- * nothing for nothing written. Nor the whole name of the private space, as one of its names that find it says it ([space]), touched
- * or not: whoever opened the search after that would read it, with the row that opens a space that is hidden while it is locked.
+ * nothing for nothing written.
  */
-internal fun leftOf(written: String, spent: String?, opened: Set<Group>, at: Scrolled?, now: Long, space: Collection<String> = emptyList()): Left? =
-    if (written.isBlank() || written == spent || asksForSpace(written, space)) null else Left(written, opened, at, now)
+internal fun leftOf(written: String, spent: String?, opened: Set<Group>, at: Scrolled?, now: Long): Left? =
+    if (written.isBlank() || written == spent) null else Left(written, opened, at, now)
 
 /**
  * A moment, as two clocks have it: the [wall] one, in milliseconds since 1970 everywhere in the world, which a change of the hour does
@@ -199,3 +198,10 @@ internal val Found.reached: Reached?
         is Found.App, is Found.Sum, is Found.Call, is Found.Chat, is Found.Text, is Found.Notice, is Found.Plan, is Found.Jot, Found.Space,
         is Found.Free, is Found.NoCalendar, is Found.FromWeb, is Found.Again -> null
     }
+
+/**
+ * The words that are spent as the search alone goes, as those that reached something ([spent], for [leftOf]): and so is what was
+ * [written] when it is the whole name of the private space, as one of its names that find it says it ([space]), touched or not.
+ * Whoever opened the search after that would read it, with the row that opens a space that is hidden while it is locked.
+ */
+internal fun spentOn(written: String, spent: String?, space: Collection<String>): String? = if (asksForSpace(written, space)) written else spent
