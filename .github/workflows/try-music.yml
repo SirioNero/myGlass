@@ -1,25 +1,28 @@
 name: Try music
 
 # Only to try, on the branches ci/try-music…, which no Build follows: the search of myGlass in Xonos, as the user does it
-# (.github/try_music.py), with the myGlass that is published and a Xonos, and a Music Assistant on this machine with songs made
-# up here (.github/music_server.py). Each job of the matrix is one emulator; the results of all of them go to
-# ci/preview-<branch>, a folder for each job: music.txt says what was seen and when, music-log.txt what Xonos and Android
-# wrote, the pictures are beside them.
+# (.github/try_music.py), with a Music Assistant on this machine with songs made up here (.github/music_server.py). Each job of
+# the matrix is one emulator; the results of all of them go to ci/preview-<branch>, a folder for each job: music.txt says what
+# was seen and when, music-log.txt what Xonos and Android wrote, the pictures are beside them.
 #
-# What is tried is in the matrix of `emulator`: which Xonos (`published`, the APK of the Release XONOS_RELEASE; `branch`, built
-# here from XONOS_REF of its repository and signed with a key that goes with the machine), which server (`fast`, the songs
-# only; `slow6`, a service more that takes 6 s to answer each search), which Android. A push of this branch runs it: about
-# 20 minutes with the published Xonos, 5 more to build one, 10 less with IDLE_MINUTES at 0. Another branch ci/try-music-<x>
-# runs beside it, with its results in ci/preview-ci-try-music-<x>.
-#
-# ci/try-music-patto, for the agreement of myGlass 0.9.0 with Xonos (AGAIN, ALL, MORE): the job `probe` puts on the emulator,
-# instead of myGlass, a small app with its name (.github/probe) that asks Xonos as myGlass does, with those signs and without,
-# and writes what came back and when (.github/try_patto.py). Xonos takes it for myGlass because the Xonos of that job is built
-# from XONOS_REF with the certificate of the probe in place of myGlass's: here only, never in Xonos. Its results are in the
-# folders probe-<server>-<api>.
+# ci/try-music-nine, what the user will do: the real myGlass with the real Xonos.
+# - myGlass `signed`: the APK that goes out, as the Release signed it with the key of myGlass: the artifact «myGlass» of the run
+#   SIGNED_RUN of the workflow Release, which lasts a day. It is read with the preview-release.py of the commit of that run,
+#   which knows its screens.
+# - myGlass `nine`: the 0.9.0 as it is now, NINE_REF with NINE_WITH merged in, built here as the Preview builds it (the APK of
+#   the release, made smaller by R8) and signed with a key made here. Left out by itself when the signed one is a 0.9.0 or newer.
+# - Xonos `published`: the APK of its Release XONOS_RELEASE, with its own signature, which myGlass trusts as one of the family.
+#   `branch`: built from XONOS_REF, which knows myGlass by the certificate of its key, signed with a key made here. `nine`: the
+#   same with the certificate of the key of the 0.9.0 in place of myGlass's, and signed with that key too, as myGlass trusts one
+#   of the family that has its own signature: here only, never in Xonos.
+# - the server: `fast` (the songs only), `others6` (a service more that answers each search after 6 s, with two songs of its
+#   own for each word), `slow6` (the same with none).
+# What is tried is TRY. A push runs it when this file changes, and not for the scripts alone: so to try another myGlass that
+# goes out, a push of the line SIGNED_RUN is all it takes. About 25 minutes, and the queue for the machines.
 on:
   push:
     branches: ["ci/try-music", "ci/try-music-*"]
+    paths: [".github/workflows/try-music.yml"]
 
 permissions: {}
 
@@ -28,61 +31,111 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The Xonos that the user has, and that of the branch with the fix, built here.
+  # The run of Release whose artifact «myGlass» is tried as `signed`: now the 0.8.1, which the user has the link to publish.
+  SIGNED_RUN: "52252222762"
+  # The Xonos that the user has, and the branch with what it does for myGlass, built here.
   XONOS_RELEASE: v0.1.59
   XONOS_REF: "claude/myglass-ricerca"
-  # The myGlass that the phones have: this Release; empty for the newest one.
-  MYGLASS_RELEASE: v0.8.0
+  # The 0.9.0 as it is: this branch, with that one merged in.
+  NINE_REF: "try/v0.9.0-both"
+  NINE_WITH: "feature/music-found"
   # How long Xonos is left alone before the state "left-ten-minutes"; frozen from the script after, if Android did not.
   IDLE_MINUTES: "0"
+  # myglass:xonos:server:api, with spaces between. At most eight jobs at once for all of them, the builds included.
+  TRY: >-
+    signed:published:fast:37.0 signed:published:others6:37.0 signed:branch:fast:37.0 signed:branch:others6:37.0
+    nine:nine:fast:37.0 nine:nine:others6:37.0
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      nine: ${{ steps.plan.outputs.nine }}
+      signed: ${{ steps.plan.outputs.signed }}
+      signed_sha: ${{ steps.signed.outputs.sha }}
+      cert: ${{ steps.key.outputs.cert }}
+    steps:
+      # The APK as the Release left it for its Release, with the key of myGlass: GitHub keeps it for a day.
+      - name: The myGlass that goes out, from the run of Release
+        id: signed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/signed"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SIGNED_RUN" --jq '"sha=\(.head_sha)\nbranch=\(.head_branch)\nworkflow=\(.name)"' | tee -a "$GITHUB_OUTPUT"
+          gh run download "$SIGNED_RUN" -n myGlass -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/signed"
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -name '[0-9]*' ! -name '*-*' | sort -V | tail -n 1)
+          badging=$("$tools/aapt2" dump badging "$RUNNER_TEMP/signed/myGlass.apk" | head -n 1)
+          echo "$badging"
+          name=$(sed -nE "s/.* versionName='([^']+)'.*/\1/p" <<< "$badging")
+          echo "version=$name" | tee -a "$GITHUB_OUTPUT"
+          "$tools/apksigner" verify --print-certs "$RUNNER_TEMP/signed/myGlass.apk" | grep -i "SHA-256" | head -n 1 || true
+          echo "myGlass $name of the run $SIGNED_RUN of Release ($(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SIGNED_RUN" --jq '"\(.head_branch) \(.head_sha[:8])"')), SHA-256 $(sha256sum < "$RUNNER_TEMP/signed/myGlass.apk" | cut -d ' ' -f 1)" | tee "$RUNNER_TEMP/signed/signed.txt"
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: signed
+          path: ${{ runner.temp }}/signed
+          retention-days: 1
+
+      # The jobs of TRY; without those of the 0.9.0 built here where the signed one is a 0.9.0 already, which says the same.
+      - name: What is tried
+        id: plan
+        env:
+          VERSION: ${{ steps.signed.outputs.version }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, re
+          version = tuple(int(n) for n in re.findall(r"\d+", os.environ["VERSION"])[:3])
+          signed_nine = version >= (0, 9, 0)
+          jobs = []
+          for one in os.environ["TRY"].split():
+              myglass, xonos, server, api = one.split(":")
+              if myglass == "nine" and signed_nine:
+                  print(f"left out, as the signed one is {os.environ['VERSION']}: {one}")
+                  continue
+              jobs.append({"myglass": myglass, "xonos": xonos, "server": server, "api": api})
+          nine = any(job["myglass"] == "nine" or job["xonos"] == "nine" for job in jobs)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"matrix={json.dumps({'include': jobs})}\nnine={str(nine).lower()}\nsigned={str(signed_nine).lower()}\n")
+          print(json.dumps(jobs, indent=1))
+          EOF
+
+      # One key for the 0.9.0 built here and for the Xonos that takes it for myGlass, made here; it goes with the machines of
+      # this run, as an artifact of a day, and signs nothing else.
+      - name: A key for the 0.9.0
+        id: key
+        if: steps.plan.outputs.nine == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/key"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/key/nine.p12" -storetype PKCS12 -storepass throwaway \
+            -alias throwaway -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Throwaway"
+          # The SHA-256 of the certificate, as Android has it (hasSigningCertificate, CERT_INPUT_SHA256): of its DER bytes.
+          cert=$(keytool -exportcert -keystore "$RUNNER_TEMP/key/nine.p12" -storetype PKCS12 -storepass throwaway -alias throwaway | sha256sum | cut -d ' ' -f 1)
+          [ ${#cert} -eq 64 ]
+          echo "cert=$cert" | tee -a "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: steps.plan.outputs.nine == 'true'
+        with:
+          name: nine-key
+          path: ${{ runner.temp }}/key
+          retention-days: 1
+
   apks:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          persist-credentials: false
-
-      # The myGlass that the phones have: the newest Release with the APK, as the Preview finds it, kept in the cache under
-      # the same key, so that GitHub does not count one more download.
-      - name: The myGlass that is published
-        id: newest
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/published"
-          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
-          jq -er --arg want "$MYGLASS_RELEASE" '[.[] | select(.draft | not) | select($want == "" or .tag_name == $want)
-            | {tag: .tag_name, at: .published_at} + (.assets[] | select(.name == "myGlass.apk") | {id, digest})]
-            | max_by(.at) | "id=\(.id)\ntag=\(.tag)\ndigest=\(.digest // "")"' "$RUNNER_TEMP/releases.json" | tee -a "$GITHUB_OUTPUT"
-
-      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-        with:
-          path: ${{ runner.temp }}/published/myGlass.apk
-          key: published-${{ steps.newest.outputs.id }}
-
-      - name: Its APK, as it is, with its own signature
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ID: ${{ steps.newest.outputs.id }}
-          TAG: ${{ steps.newest.outputs.tag }}
-          DIGEST: ${{ steps.newest.outputs.digest }}
-        run: |
-          cd "$RUNNER_TEMP/published"
-          if [ ! -f myGlass.apk ]; then
-            gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$ID" > myGlass.apk
-            echo "myGlass.apk of $TAG was downloaded"
-          fi
-          [ -z "$DIGEST" ] || echo "${DIGEST#sha256:}  myGlass.apk" | sha256sum --check
-          mkdir -p "$RUNNER_TEMP/apks"
-          cp myGlass.apk "$RUNNER_TEMP/apks/myGlass.apk"
-          echo "$TAG" > "$RUNNER_TEMP/apks/myGlass.txt"
-
-      # The Xonos that the user has: the APK of its Release, kept in the cache too.
+      # The Xonos that the user has: the APK of its Release, kept in the cache.
       - name: The Xonos that is published
         id: xonos
         env:
@@ -101,15 +154,15 @@ jobs:
           URL: ${{ steps.xonos.outputs.url }}
           DIGEST: ${{ steps.xonos.outputs.digest }}
         run: |
-          mkdir -p "$RUNNER_TEMP/xonos"
+          mkdir -p "$RUNNER_TEMP/xonos" "$RUNNER_TEMP/apks"
           cd "$RUNNER_TEMP/xonos"
           [ -f Xonos.apk ] || curl -fsSL -o Xonos.apk "$URL"
           [ -z "$DIGEST" ] || echo "${DIGEST#sha256:}  Xonos.apk" | sha256sum --check
           cp Xonos.apk "$RUNNER_TEMP/apks/xonos-published.apk"
+          echo "Xonos $XONOS_RELEASE, published" > "$RUNNER_TEMP/apks/xonos-published.txt"
 
       # A Xonos built from a branch of its repository, as its own workflow builds the release, and signed with a key made here.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        if: env.XONOS_REF != ''
         with:
           repository: ${{ github.repository_owner }}/MusicAssistantServer-on_Android
           ref: ${{ env.XONOS_REF }}
@@ -117,22 +170,19 @@ jobs:
           persist-credentials: false
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
-        if: env.XONOS_REF != ''
         with:
           distribution: temurin
           java-version: "17"
 
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
-        if: env.XONOS_REF != ''
         with:
           gradle-version: "8.14.3"
 
       - name: Xonos from its branch
-        if: env.XONOS_REF != ''
         working-directory: xonos-src
         run: |
           set -o pipefail
-          git log -1 --format='%h %s' | tee "$RUNNER_TEMP/apks/xonos-branch.txt"
+          git log -1 --format="Xonos of $XONOS_REF, %h %s" | tee "$RUNNER_TEMP/apks/xonos-branch.txt"
           gradle :app:assembleRelease --no-daemon --stacktrace 2>&1 | tail -n 40
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -name '[0-9]*' ! -name '*-*' | sort -V | tail -n 1)
           keytool -genkeypair -keystore "$RUNNER_TEMP/throwaway.p12" -storetype PKCS12 -storepass throwaway \
@@ -140,33 +190,30 @@ jobs:
           "$tools/zipalign" -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
           "$tools/apksigner" sign --ks "$RUNNER_TEMP/throwaway.p12" --ks-pass pass:throwaway --out "$RUNNER_TEMP/apks/xonos-branch.apk" "$RUNNER_TEMP/aligned.apk"
 
-      # The probe, as myGlass 0.8.1 (801) and 0.8.0 (800), signed with a key made here; and the same Xonos with the certificate
-      # of that key in place of myGlass's, so that it takes the probe for myGlass. Only here.
-      - name: The probe, and a Xonos that takes it for myGlass
-        if: env.XONOS_REF != ''
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        if: needs.plan.outputs.nine == 'true'
+        with:
+          name: nine-key
+          path: ${{ runner.temp }}/key
+
+      # The same Xonos with the certificate of the key of the 0.9.0 in place of myGlass's, so that it takes it for myGlass; signed
+      # with that key, so that the 0.9.0 trusts it as one of the family. Only here.
+      - name: A Xonos that takes the 0.9.0 built here for myGlass
+        if: needs.plan.outputs.nine == 'true'
+        working-directory: xonos-src
+        env:
+          CERT: ${{ needs.plan.outputs.cert }}
         run: |
           set -o pipefail
-          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -name '[0-9]*' ! -name '*-*' | sort -V | tail -n 1)
-          keytool -genkeypair -keystore "$RUNNER_TEMP/probe.p12" -storetype PKCS12 -storepass throwaway \
-            -alias probe -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Probe"
-          for code in 801 800; do
-            gradle -p .github/probe assembleRelease -PprobeVersion=$code --no-daemon --stacktrace 2>&1 | tail -n 20
-            "$tools/zipalign" -f -P 16 4 .github/probe/build/outputs/apk/release/probe-release-unsigned.apk "$RUNNER_TEMP/probe-aligned.apk"
-            "$tools/apksigner" sign --ks "$RUNNER_TEMP/probe.p12" --ks-pass pass:throwaway --out "$RUNNER_TEMP/apks/probe-$code.apk" "$RUNNER_TEMP/probe-aligned.apk"
-          done
-          # The SHA-256 of the certificate, as Android has it (hasSigningCertificate, CERT_INPUT_SHA256): of its DER bytes.
-          sha=$(keytool -exportcert -keystore "$RUNNER_TEMP/probe.p12" -storetype PKCS12 -storepass throwaway -alias probe | sha256sum | cut -d ' ' -f 1)
-          echo "the probe is signed with $sha"
-          "$tools/apksigner" verify --print-certs "$RUNNER_TEMP/apks/probe-801.apk" | grep -i "sha-256" || true
-          [ ${#sha} -eq 64 ]
-          cd xonos-src
           file=app/src/main/java/it/xonos/ma/playback/MyGlass.kt
-          sed -i "s/e477a4794b984927360e9ae4a31e87cb08a26c54e0e27e4334116d1c7cdccc31/$sha/" "$file"
-          grep -n "$sha" "$file"
+          sed -i "s/e477a4794b984927360e9ae4a31e87cb08a26c54e0e27e4334116d1c7cdccc31/$CERT/" "$file"
+          grep -n "$CERT" "$file"
           gradle :app:assembleRelease --no-daemon --stacktrace 2>&1 | tail -n 20
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -name '[0-9]*' ! -name '*-*' | sort -V | tail -n 1)
           "$tools/zipalign" -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          "$tools/apksigner" sign --ks "$RUNNER_TEMP/throwaway.p12" --ks-pass pass:throwaway --out "$RUNNER_TEMP/apks/xonos-probe.apk" "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/key/nine.p12" --ks-pass pass:throwaway --out "$RUNNER_TEMP/apks/xonos-nine.apk" "$RUNNER_TEMP/aligned.apk"
           git checkout -- "$file"
+          git log -1 --format="Xonos of $XONOS_REF, %h %s, with the certificate of the 0.9.0 built here, and its key" > "$RUNNER_TEMP/apks/xonos-nine.txt"
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
@@ -174,24 +221,88 @@ jobs:
           path: ${{ runner.temp }}/apks
           retention-days: 1
 
+  # The 0.9.0 as it is, built as the Preview builds it: its own action, the APK of the release with R8, and the same signature.
+  nine:
+    needs: plan
+    if: needs.plan.outputs.nine == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ env.NINE_REF }}
+          fetch-depth: 300
+          persist-credentials: false
+
+      - name: With ${{ env.NINE_WITH }} merged in
+        run: |
+          set -o pipefail
+          base=$(git rev-parse --short HEAD)
+          git fetch -q --no-tags --depth=300 origin "+refs/heads/$NINE_WITH:refs/remotes/origin/$NINE_WITH"
+          merge() { git -c user.name=try-music -c user.email=try-music@users.noreply.github.com merge -q --no-edit "origin/$NINE_WITH"; }
+          if ! merge; then
+            git merge --abort 2> /dev/null || true
+            git fetch -q --no-tags --deepen=3000 origin "+refs/heads/$NINE_REF:refs/remotes/origin/$NINE_REF" "+refs/heads/$NINE_WITH:refs/remotes/origin/$NINE_WITH"
+            merge
+          fi
+          mkdir -p "$RUNNER_TEMP/nine"
+          { echo "myGlass of $NINE_REF $base with $NINE_WITH $(git rev-parse --short "origin/$NINE_WITH") merged in: $(git log -1 --format='%h %s')"
+            grep -E 'versionName = ' app/build.gradle.kts | head -n 1; } | tee "$RUNNER_TEMP/nine/nine.txt"
+
+      - uses: ./.github/actions/apk
+        with:
+          variant: release
+
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: nine-key
+          path: ${{ runner.temp }}/key
+
+      # As the Preview signs it (preview.yml), with the key of this run; and its scripts, which know its screens.
+      - name: Signed with the key of this run
+        run: |
+          set -o pipefail
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -name '[0-9]*' ! -name '*-*' | sort -V | tail -n 1)
+          "$tools/zipalign" -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/key/nine.p12" --ks-pass pass:throwaway --min-sdk-version 33 \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
+            --out "$RUNNER_TEMP/nine/myGlass-nine.apk" "$RUNNER_TEMP/aligned.apk"
+          cp -r .github "$RUNNER_TEMP/nine/github"
+          cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/nine/" || true
+          echo "SHA-256 $(sha256sum < "$RUNNER_TEMP/nine/myGlass-nine.apk" | cut -d ' ' -f 1)" | tee -a "$RUNNER_TEMP/nine/nine.txt"
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: nine
+          path: ${{ runner.temp }}/nine
+          retention-days: 1
+
   emulator:
-    name: ${{ matrix.xonos }} ${{ matrix.server }} on ${{ matrix.api }}
-    needs: apks
+    name: ${{ matrix.myglass }} ${{ matrix.xonos }} ${{ matrix.server }} on ${{ matrix.api }}
+    needs: [plan, apks, nine]
+    if: always() && needs.plan.result == 'success' && needs.apks.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     permissions:
       contents: read
     strategy:
       fail-fast: false
-      matrix:
-        api: ["35", "37.0"]
-        # Which Xonos: that of its Release, or that built from XONOS_REF.
-        xonos: ["branch"]
-        # The server: fast (the songs only), or slow6 (a service more that takes 6 s to answer each search).
-        server: ["fast", "slow6"]
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          persist-credentials: false
+
+      # The scripts of the commit that the signed myGlass was built from: they know its screens.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        if: matrix.myglass == 'signed'
+        with:
+          ref: ${{ needs.plan.outputs.signed_sha }}
+          path: signed-src
+          sparse-checkout: .github
           persist-credentials: false
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
@@ -204,96 +315,25 @@ jobs:
           name: apks
           path: ${{ runner.temp }}/apks
 
-      - name: Music Assistant on this machine, with its songs
-        run: |
-          python3 -m pip install -q --user --break-system-packages websockets 2> /dev/null || python3 -m pip install -q --user websockets
-          mkdir -p "$RUNNER_TEMP/ma"
-          python3 .github/music_server.py songs "$RUNNER_TEMP/ma"
-          python3 .github/music_server.py start "$RUNNER_TEMP/ma"
-          python3 .github/music_server.py ready "$RUNNER_TEMP/ma"
-          case "$SERVER" in slow*) python3 .github/music_server.py slow "$RUNNER_TEMP/ma" "${SERVER#slow}" ;; esac
-        env:
-          SERVER: ${{ matrix.server }}
-
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - name: The search of myGlass in Xonos
-        id: emulator
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        timeout-minutes: 60
-        continue-on-error: true
-        env:
-          MYGLASS: ${{ runner.temp }}/apks/myGlass.apk
-          XONOS: ${{ runner.temp }}/apks/xonos-${{ matrix.xonos }}.apk
-          SERVER: ${{ matrix.server }}
-          IDLE_MINUTES: ${{ env.IDLE_MINUTES }}
-          EMULATOR_NAMES: qemu-system|crashpad_handl|netsimd
-        with:
-          api-level: ${{ matrix.api }}
-          arch: x86_64
-          target: default
-          profile: pixel_7
-          cores: 4
-          ram-size: 6144M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            python3 -u .github/try_music.py docker; echo $? > "$RUNNER_TEMP/script.status"
-            timeout 10 adb emu kill || true
-            n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done
-            pkill -e -KILL "$EMULATOR_NAMES" || true
-            exit "$(cat "$RUNNER_TEMP/script.status")"
-
-      - name: In a folder of the name of the job
-        if: always()
-        env:
-          NAME: ${{ matrix.xonos }}-${{ matrix.server }}-${{ matrix.api }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/up/$NAME" previews
-          cp "$RUNNER_TEMP/ma/server.txt" previews/ || true
-          docker logs ma > previews/musicassistant.log 2>&1 || true
-          docker logs slow > previews/slow.log 2>&1 || true
-          cp "$RUNNER_TEMP"/apks/*.txt previews/ || true
-          mv previews/* "$RUNNER_TEMP/up/$NAME/" || true
-
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        if: always()
-        with:
-          name: results-${{ matrix.xonos }}-${{ matrix.server }}-${{ matrix.api }}
-          path: ${{ runner.temp }}/up
-          retention-days: 3
-
-  probe:
-    name: probe ${{ matrix.server }} on ${{ matrix.api }}
-    needs: apks
-    runs-on: ubuntu-latest
-    timeout-minutes: 50
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        api: ["35", "37.0"]
-        # The server: fast (the songs only), slow6 (a service more that takes 6 s to answer each search, with nothing), or
-        # others6 (one that takes 6 s and has two songs of its own for each word: those that ALL brings more than AGAIN).
-        server: ["fast", "slow6", "others6"]
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
-        with:
-          distribution: temurin
-          java-version: "21"
-
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          name: apks
-          path: ${{ runner.temp }}/apks
+          name: ${{ matrix.myglass }}
+          path: ${{ runner.temp }}/${{ matrix.myglass }}
+
+      - name: Which myGlass, which Xonos
+        env:
+          MYGLASS_KIND: ${{ matrix.myglass }}
+          XONOS_KIND: ${{ matrix.xonos }}
+        run: |
+          if [ "$MYGLASS_KIND" = nine ]; then
+            echo "MYGLASS=$RUNNER_TEMP/nine/myGlass-nine.apk" >> "$GITHUB_ENV"
+            echo "PREVIEW=$RUNNER_TEMP/nine/github/preview-release.py" >> "$GITHUB_ENV"
+          else
+            echo "MYGLASS=$RUNNER_TEMP/signed/myGlass.apk" >> "$GITHUB_ENV"
+            echo "PREVIEW=$GITHUB_WORKSPACE/signed-src/.github/preview-release.py" >> "$GITHUB_ENV"
+          fi
+          echo "XONOS=$RUNNER_TEMP/apks/xonos-$XONOS_KIND.apk" >> "$GITHUB_ENV"
+          cat "$RUNNER_TEMP/$MYGLASS_KIND"/*.txt "$RUNNER_TEMP/apks/xonos-$XONOS_KIND.txt"
 
       - name: Music Assistant on this machine, with its songs
         run: |
@@ -315,15 +355,12 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: The probe asks Xonos as myGlass does
+      - name: The search of myGlass in Xonos
         id: emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        timeout-minutes: 35
+        timeout-minutes: 60
         continue-on-error: true
         env:
-          PROBE: ${{ runner.temp }}/apks/probe-801.apk
-          PROBE_OLD: ${{ runner.temp }}/apks/probe-800.apk
-          XONOS: ${{ runner.temp }}/apks/xonos-probe.apk
           SERVER: ${{ matrix.server }}
           IDLE_MINUTES: ${{ env.IDLE_MINUTES }}
           EMULATOR_NAMES: qemu-system|crashpad_handl|netsimd
@@ -336,7 +373,7 @@ jobs:
           ram-size: 6144M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            python3 -u .github/try_patto.py; echo $? > "$RUNNER_TEMP/script.status"
+            python3 -u .github/try_music.py docker; echo $? > "$RUNNER_TEMP/script.status"
             timeout 10 adb emu kill || true
             n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done
             pkill -e -KILL "$EMULATOR_NAMES" || true
@@ -345,34 +382,36 @@ jobs:
       - name: In a folder of the name of the job
         if: always()
         env:
-          NAME: probe-${{ matrix.server }}-${{ matrix.api }}
+          NAME: ${{ matrix.myglass }}-${{ matrix.xonos }}-${{ matrix.server }}-${{ matrix.api }}
+          MYGLASS_KIND: ${{ matrix.myglass }}
+          XONOS_KIND: ${{ matrix.xonos }}
         run: |
           mkdir -p "$RUNNER_TEMP/up/$NAME" previews
           cp "$RUNNER_TEMP/ma/server.txt" previews/ || true
           docker logs ma > previews/musicassistant.log 2>&1 || true
           docker logs slow > previews/slow.log 2>&1 || true
           docker logs others > previews/others.log 2>&1 || true
-          cp "$RUNNER_TEMP"/apks/*.txt previews/ || true
+          cat "$RUNNER_TEMP/$MYGLASS_KIND"/*.txt "$RUNNER_TEMP/apks/xonos-$XONOS_KIND.txt" > previews/apks.txt || true
           mv previews/* "$RUNNER_TEMP/up/$NAME/" || true
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
-          name: results-probe-${{ matrix.server }}-${{ matrix.api }}
+          name: results-${{ matrix.myglass }}-${{ matrix.xonos }}-${{ matrix.server }}-${{ matrix.api }}
           path: ${{ runner.temp }}/up
           retention-days: 3
 
-      # Red when the probe did not hear what was agreed, or did not get to the end: its folder says what and where.
-      - name: As agreed
+      # Red when the script did not get to the end: its folder says where it stopped.
+      - name: To the end
         if: steps.emulator.outcome != 'success'
         env:
-          NAME: probe-${{ matrix.server }}-${{ matrix.api }}
+          NAME: ${{ matrix.myglass }}-${{ matrix.xonos }}-${{ matrix.server }}-${{ matrix.api }}
         run: |
-          echo "::error::not as agreed, or not to the end: see $NAME/music.txt in the published results"
+          echo "::error::the script did not get to the end: see $NAME/music.txt in the published results"
           exit 1
 
   publish:
-    needs: [apks, emulator, probe]
+    needs: [plan, apks, nine, emulator]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
