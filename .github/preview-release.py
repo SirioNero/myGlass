@@ -17925,10 +17925,11 @@ def ask_for_space():
 
 def write_pin():
     """The PIN, written where Android asks for it, whose field takes a while to be there: whether the space has opened. Then it is
-    a finger again, over the clock of the phone, where a touch is for nothing: see space_pin."""
+    a finger again, over the clock of the phone, where a touch is for nothing: see space_pin. For nothing to myGlass: once in a
+    while Android 17 opens its own notifications for it, over whatever is there, and they are closed at once."""
     for _ in range(4):
         time.sleep(2)
-        adb("shell", f"input text {PIN}; sleep 1; input keyevent KEYCODE_ENTER; sleep 1; input tap 540 40")
+        adb("shell", f"input text {PIN}; sleep 1; input keyevent KEYCODE_ENTER; sleep 1; input tap 540 40; sleep 1; cmd statusbar collapse")
         if until(lambda: not lock_asked(), 12):
             break
     return until(lambda: space_said()[:2] == (False, "RUNNING_UNLOCKED"), 60)
