@@ -330,7 +330,7 @@ class SearchPlayersTest {
     }
 
     @Test
-    fun `Go skips the rows inside the music and video apps, and opens what is under them, as it did under «Search … in:»`() {
+    fun `Go skips the rows inside the music and video apps, and opens what is under them, as it did under «Search … in»`() {
         val typed = "ricetta tiramisù"
         val inside = insideRows(typed, listOf(PlayerApp(mine, "org.example.Browse", "Friend", searches = "org.example.Search")))
         fun found(vararg them: Section<Found>) = Answers(them.toList()).withInside(inside)
