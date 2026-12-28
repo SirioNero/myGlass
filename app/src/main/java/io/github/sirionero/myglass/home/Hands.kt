@@ -187,13 +187,13 @@ class Hands(
      * The menu of an app held in the list of all of them, beside where it is, [at]. That scrolls behind its [field], which ends
      * so far down. Its icon is at the top of its place, as large as on the Home, or lies in [picture] where that says: on a
      * collection, which can have it larger, on [glass]. One [from] a collection that is open is as one in a folder that is
-     * open, which has said where it is ([opened]).
+     * open, which has said where it is ([opened]). One [bare] has no badge there: on the glass of the private space.
      */
-    fun ask(app: AppEntry, at: Rect, field: Int, picture: Rect? = null, from: Origin = Origin.Page, glass: Boolean = false) {
+    fun ask(app: AppEntry, at: Rect, field: Int, picture: Rect? = null, from: Origin = Origin.Page, glass: Boolean = false, bare: Boolean = false) {
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         // There an icon is at the top of its place.
         val drawn = picture ?: grid.copy(room = 0f).drawn(Tile(app.key, app.key), at, named = true)
-        state.listed = Menu(at, app, null, from = from, picture = drawn, field = field.toFloat(), glass = glass)
+        state.listed = Menu(at, app, null, from = from, picture = drawn, field = field.toFloat(), glass = glass, bare = bare)
     }
 
     /** What a [menu] doesn't lie across, from the top of the screen: the dock, for one of what is on a page. */

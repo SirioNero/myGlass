@@ -14621,7 +14621,12 @@ def space_pin_letters():
     """The space asked for from its row at the end of the list from A to Z. On a phone without a lock Android opens it at once,
     and the list goes with it until its clock is in sight under its name (GoesOnWithSpace). With a PIN on the phone, once it is
     written the list is there as it was, from A to Z, and the space is open at its end, under its name, with its clock: who
-    waits for the lock is said where the space is asked for, whoever asks (Apps.openSpace). The keys that write the PIN give
+    waits for the lock is said where the space is asked for, whoever asks (Apps.openSpace). That is wanted only where Android
+    asks on a page of its own, which stops the Home: Android 15, the first time after the phone is turned on, and so here
+    it is turned on again first. Over the Home, as always after that and with Android 17, the Home only stands still, and the
+    list stayed there even when nobody said who asked (27 December 2026): with Android 15 a PIN asked so leaves the check not
+    seen, and with Android 17, which never asks on a page of its own, what is seen is that the list stays over the Home. The
+    keys that write the PIN give
     the field a caret, as in space_pin: with Android 17 it blinked over the list, and uiautomator never found the screen at
     rest; with Android 15 the keyboard came with it, over the space (27 December 2026). The first letter that a finger touches
     at the edge of the list sends both away (Index, in AToZ.kt): here the one over the first letter, where the pane begins and
@@ -14667,7 +14672,10 @@ def space_pin_letters():
         with suppress(Wrong, Unseen):
             start_with(first)
         raise
+    sdk = int(adb("shell", "getprop", "ro.build.version.sdk").strip() or 0)
     with locked_by_pin(first):
+        if sdk < 36:
+            turned_on_again()
         page = asked_elsewhere(ask)
         # The caret may take a moment more than the space.
         time.sleep(4)
@@ -14693,12 +14701,18 @@ def space_pin_letters():
             clocks = [box for names, box in screen() if len(box) == 4 and any(name.startswith(CLOCK[0]) for name in names)]
             raise Wrong(f"after the PIN, asked by {page} from the list from A to Z, the list is not there from A to Z with the clock of the space in sight under its name: "
                         f"the name at {find(SPACE_NAME)}, the clocks at {clocks}. On the screen: {words()}")
-    return f"Opened from the list from A to Z, the space came in sight under its name; asked by {page}, after the PIN the list was there from A to Z, with the space open in sight"
+    how = "which stopped the Home" if page == "ConfirmLockPassword" else "over the Home, which only stood still"
+    if sdk < 36 and page != "ConfirmLockPassword":
+        raise Unseen(f"with Android {sdk} just turned on again the PIN was asked by {page}, {how}: after it the list was there from A to Z, with the space open "
+                     "in sight, but the page that stops the Home, where the list stays only for who asked, did not come")
+    return f"Opened from the list from A to Z, the space came in sight under its name; asked by {page}, {how}, after the PIN the list was there from A to Z, with the space open in sight"
 
 
 def space_pin_search():
     """On a phone with a lock, the space asked for from the row that its name finds in the search: once the PIN is written the
-    search is there with its words, which find the apps of the space in place of that row."""
+    search is there with its words, which find the apps of the space in place of that row. Android asks over the Home here,
+    which only stands still, and the search stayed even when nobody said who asked: where Android stops the Home, it stays
+    for who asked, as from the list from A to Z, which goes the same way (Apps.openSpace) and is seen so by space_pin_letters."""
     first = settings()
     start_with({**first, "collections": True})
 
@@ -14713,7 +14727,8 @@ def space_pin_search():
         if not shown:
             unread(f"after the PIN, asked by {page} from the search")
             raise Wrong(f"after the PIN, asked by {page} from the search, the search is not there with its words and the clock of the space. On the screen: {words()}")
-    return f"Asked by {page} from the search: after the PIN the search is there, with the clock of the space"
+    how = "which stopped the Home" if page == "ConfirmLockPassword" else "over the Home, which only stood still"
+    return f"Asked by {page} from the search, {how}: after the PIN the search is there, with the clock of the space"
 
 
 def space_kept():
@@ -14768,7 +14783,8 @@ def space_kept():
 def space_collections():
     """With the list in collections the private space is after them, open with its clock, and when it is opened there the list
     goes on with it; and in the list from A to Z, which the field brings, it is at the end under its name, with its clock there
-    too. Then the list is as it was."""
+    too, whose menu there has no Aggiungi alla Home, and whose copy over the slab has the badge, as its row (to be looked at in
+    space-letters-menu-held.png). Then the list is as it was."""
     first = settings()
     start_with({**first, "collections": True})
     try:
@@ -14794,9 +14810,22 @@ def space_collections():
         picture("space-collections-letters")
         if not heading or not under:
             raise Wrong(f"at the end of the list from A to Z there is not the private space with its clock. On the screen: {words()}")
+        # Held there it has the menu of the list, with no Aggiungi alla Home; and the copy lifted over the slab has the badge,
+        # as the row has: only on the glass of the space is it without (Menu.bare). That is to be looked at in the picture.
+        for _ in range(3):
+            touch("swipe", *centre(under[0]) * 2, 900)
+            if wait("Informazioni app", within=10):
+                break
+        else:
+            raise Wrong(f"held in the list from A to Z, the clock of the space did not open a menu with Informazioni app. On the screen: {words()}")
+        picture("space-letters-menu-held")
+        added = find("Aggiungi alla Home")
+        back()
+        if added:
+            raise Wrong("held in the list from A to Z, the clock of the space has a menu with Aggiungi alla Home")
     finally:
         start_with(first)
-    return f"After the collections, and at the end of the list from A to Z: {SPACE_NAME}, with {CLOCK[0]}"
+    return f"After the collections, and at the end of the list from A to Z: {SPACE_NAME}, with {CLOCK[0]}, whose menu there has no Aggiungi alla Home"
 
 
 # The list of the apps in collections, which Aspetto turns on (Settings.collections). Those of the calls and of the tools are
@@ -17092,14 +17121,14 @@ STEPS = [
     ("space-menu", "held on its glass, its clock has a menu with no Aggiungi alla Home, and is lifted over the slab as it is there, flat and with no badge", space_menu),
     ("space-lock", "Blocca locks it: Android has it quiet, its clock leaves the list, and Sblocca is in its place", space_lock),
     ("space-unlock", "Sblocca opens it, on a phone with no lock at once, and its clock is back", space_unlock),
-    ("space-collections", "with the list in collections it is after them, open with its clock, which comes in sight by itself when it is opened, and at the end of the list from A to Z", space_collections),
+    ("space-collections", "with the list in collections it is after them, open with its clock, which comes in sight by itself when it is opened, and at the end of the list from A to Z, where the menu of its clock has no Aggiungi alla Home", space_collections),
     ("space-search", "the search finds its clock only while it is open, and its whole name a row that opens it", space_search),
     ("space-hidden", "from Android 16, hidden by Android while locked it is not in the list, and the search opens it", space_hidden),
     ("space-kept", "nothing of it in opened.json, settings.json, search.json, the copy of everything or the log", space_kept),
     # With the ones above it would take longer than a group is meant to; and if ever its PIN stayed, no other check would find it.
     group("space-pin", OPENED, A_SPACE),
     ("space-pin", "on a phone with a lock, also just turned on, after Sblocca and the PIN the list is still open, with the space open at its end; who goes Home instead has the Home", space_pin),
-    ("space-pin-letters", "asked for from the list from A to Z: without a lock the list goes with the space that opens, until its clock is in sight under its name; with a PIN, after it the list is still there from A to Z, with the space open at its end", space_pin_letters),
+    ("space-pin-letters", "asked for from the list from A to Z: without a lock the list goes with the space that opens, until its clock is in sight under its name; with a PIN, after it the list is still there from A to Z, with the space open at its end, also where Android 15, just turned on, asks on a page that stops the Home", space_pin_letters),
     ("space-pin-search", "asked for from the search, after the PIN the search is there with its words, which find the clock of the space", space_pin_search),
     group("collections", OPENED),
     ("collections-off", "on a new phone Raccolte is not chosen, in Elenco delle app, and the list is as it was", collections_off),

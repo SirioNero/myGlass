@@ -584,7 +584,7 @@ private fun Context.keyboard(): String? = runCatching { Secure.getString(content
 
 /**
  * An app in the list, which goes up behind the [field], or among those opened more or found, that stay under it. One
- * [inSpace] is on the glass of the private space, which says whose it is: there it has no badge.
+ * [inSpace] is on the glass of the private space, which says whose it is: there it has no badge, nor has its copy when held.
  */
 @Composable
 private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> Int = { 0 }, inSpace: Boolean = false) {
@@ -606,7 +606,7 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> In
                 contentDescription = dots.said(if (inSpace) app.label else app.said)
                 role = Role.Button
                 onClick { hands.launch(app, null); true }
-                onLongClick { quiet(); hands.ask(app, spot.bounds, field()); true }
+                onLongClick { quiet(); hands.ask(app, spot.bounds, field(), bare = inSpace); true }
             }
             .saysDots(dots)
             .pointerInput(app.key, hands) {
@@ -624,7 +624,7 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> In
                         push.up(true)
                         // Not for the menu that comes: closed, it is over the same search.
                         quiet()
-                        hands.ask(app, spot.bounds, field())
+                        hands.ask(app, spot.bounds, field(), bare = inSpace)
                     },
                     onTap = {
                         quiet()
