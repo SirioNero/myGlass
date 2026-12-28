@@ -19579,6 +19579,17 @@ def from_recent(typed, field=FIELD, clear=CLEAR, more="Mostra altri"):
         raise Unseen(f"a touch on the recent search {typed} did not write it in the field. On the screen: {words()}")
 
 
+def keyboard_up(typed):
+    """The keyboard brought by a touch on these words in the field, as for who has typed them: a touch on their recent search leaves
+    it down (from_recent)."""
+    field = find(typed)
+    if not field:
+        raise Unseen(f"{typed} is not in the field. On the screen: {words()}")
+    touch("tap", *centre(field))
+    if not until(writing, 10):
+        raise Unseen(f"a touch on {typed} in the field did not bring the keyboard")
+
+
 def group_of(names):
     """The group of the search that these names of a thing on the screen say is there, if they say one."""
     for name in names:
@@ -19626,16 +19637,17 @@ def together_order():
     rows = [f"Cerca “{TOGETHER}” in {PLAYER_NAME}", f"Cerca “{TOGETHER}” in {STRANGER_NAME}"]
     note, written = jot_row(TOGETHER), f"Scritta in Note. {TOGETHER}"
     from_recent(TOGETHER)
+    keyboard_up(TOGETHER)
     if not wait(PLAN, *rows, within=20):
         raise Wrong(f"{TOGETHER} has not the rows of the two music apps and the new event, with the keyboard. On the screen: {words()}")
     asked, noted = players_asked(), notes_asked()
     touch("keyevent", "KEYCODE_ENTER")
     time.sleep(5)
     if front() != APP or players_asked() != asked or notes_asked() != noted:
-        raise Wrong(f"Go on the keyboard, with a music app first, did something: in front {front()}, the music apps asked "
-                    f"{players_asked()} times and before {asked}, lines written and taken back {notes_asked()} and before {noted}")
+        raise Wrong(f"Go on the keyboard, with a row that Go does not open first, did something: in front {front()}, the music apps "
+                    f"asked {players_asked()} times and before {asked}, lines written and taken back {notes_asked()} and before {noted}")
     if not until(lambda: not writing(), 10):
-        raise Wrong("Go on the keyboard, with a music app first, left the keyboard there")
+        raise Wrong("Go on the keyboard, with a row that Go does not open first, left the keyboard there")
     begin_to_scroll(find(TOGETHER) or find(CLEAR))
     if not wait(note, within=20):
         raise Wrong(f"{TOGETHER} has no row of the note, as {note!r}. On the screen: {words()}")
@@ -19742,6 +19754,7 @@ def together_themes(looks):
             for typed, kind, wanted in ((TOGETHER, "plan", PLAN), (TOGETHER_FOUND, "events", IN_EVENTS)):
                 from_recent(typed)
                 if kind == "plan":
+                    keyboard_up(typed)
                     # As long as the caret blinks the screen can't be read.
                     as_it_comes(f"together-{name}-typed", 4)
                 begin_to_scroll(find(typed) or find(CLEAR))
@@ -19792,13 +19805,7 @@ def together_new_high():
     opens_empty("With events on four Saturdays to come and two over")
     typed = NEW_TOGETHER["both"]
     from_recent(typed)
-    # As who has typed them: a touch on the recent search leaves the keyboard down, and one on the words brings it.
-    field = find(typed)
-    if not field:
-        raise Unseen(f"{typed} is not in the field. On the screen: {words()}")
-    touch("tap", *centre(field))
-    if not until(writing, 10):
-        raise Unseen(f"a touch on {typed} in the field did not bring the keyboard")
+    keyboard_up(typed)
     over = past_row(2)
     if not on_screen(lambda: find(IN_EVENTS) and find(over) and find("Mostra altri"), 20):
         raise Unseen(f"«cena sabato» has not, with the keyboard, the events with «Mostra altri» and the row of those over, or the screen "
