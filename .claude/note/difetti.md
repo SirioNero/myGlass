@@ -50,6 +50,5 @@
 - Con le lettere grandi l'Agenda dice «Fino a venerdì 25» senza «Domani» di un impegno di più giorni interi che comincia domani.
 - In una lingua che si scrive da destra le ore di un impegno, dove stanno da sole, si leggono al contrario: «13:00 – 12:30».
 - Di una foto con due colori quasi pari «Dalla foto» prende l'uno con Android 15 e l'altro con 17 (`theme/PhotoColour.kt`).
-- Un'app di musica che rifiuta, senza una sua pagina di ricerca, esce dalla riga «Cerca … in:» e quello sotto sale (letto).
 - Un risultato che arriva o va dietro «Mostra altri» fa perdere per mezzo secondo i tocchi su quello che viene dopo (letto).
 - Con Android 15, la prima volta dopo l'accensione, chi dà il PIN dello spazio privato dopo più di un minuto trova la Home.

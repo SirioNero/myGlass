@@ -40,20 +40,17 @@ Prima i più in vista.
    livelli (se no un grigio toglie il colore a una foto che ce l'ha); o il colore cercato prima dello scurimento
    (`makeBackdrop`, senza `darkened`). Prima di scegliere: `turned` con 15 e 17, `night.png` e `pale.png` col loro colore, e una
    foto vera. Resta spento finché uno non lo sceglie. Visto in due corse della Preview.
-8. **Un'app di musica che non si lascia cercare esce dalla riga «Cerca … in:»** se non ha una sua pagina di ricerca (`sendTo` in
-   `search/Results.kt`): se era la sola, la riga se ne va e quello sotto sale. Rilettura, letto: nessun controllo ci passa,
-   perché l'amica ha sempre `.Searches`.
-9. **L'Agenda con le lettere grandi** dice «Fino a venerdì 25» senza «Domani» per un impegno di tutto il giorno, su più giorni,
+8. **L'Agenda con le lettere grandi** dice «Fino a venerdì 25» senza «Domani» per un impegno di tutto il giorno, su più giorni,
    che comincia domani (`inAgenda` dà `Said.Until`, e `pieces` per lui non guarda `withDay`): in `agendaHours`
    (`widget/Agenda.kt`), con `withDay`, il primo giorno davanti. Rilettura, letto; non in foto.
-10. **Da destra a sinistra le ore da sole si leggono al contrario**: «13:00 – 12:30» (`events-themes-right-to-left-domani`).
-    Isolarle da sinistra a destra (U+2066…U+2069) dove `Words` le scrive (`events/`, anche per il widget), o
-    `TextDirection.ContentOrLtr` dove si disegnano. Visto in foto.
-11. **La prima lettera nella ricerca appena aperta**: nel debug di 198dc034 Android ha scritto nove volte «InputDispatcher …
+9. **Da destra a sinistra le ore da sole si leggono al contrario**: «13:00 – 12:30» (`events-themes-right-to-left-domani`).
+   Isolarle da sinistra a destra (U+2066…U+2069) dove `Words` le scrive (`events/`, anche per il widget), o
+   `TextDirection.ContentOrLtr` dove si disegnano. Visto in foto.
+10. **La prima lettera nella ricerca appena aperta**: nel debug di 198dc034 Android ha scritto nove volte «InputDispatcher …
     spent 2–3 s processing KeyEvent» (passi `library` e `web`), mai con be98b521; nella release i controlli durano come nella
     0.7.0, e nessuno lo misura. Ci vuole un controllo: una lettera appena aperta, e il tempo fino al fotogramma con le righe.
     Occhio, sui log.
-12. **Il primo avvio aspetta fino a 2 s** (`holdFirst`, `FIRST_HELD` in `ui/Welcome.kt`): nell'emulatore «Displayed +2s443ms»
+11. **Il primo avvio aspetta fino a 2 s** (`holdFirst`, `FIRST_HELD` in `ui/Welcome.kt`): nell'emulatore «Displayed +2s443ms»
     (0.7.0: +832 ms), e le schede arrivano dopo comunque. Da misurare sul telefono: se è così, i 2 s non servono. Rilettura.
 
 ## Piccole
@@ -188,5 +185,8 @@ Prima i più in vista.
 - La torcia: 20 dp scritti nel suo file, non `roundIn`: oggi 20 in ogni griglia, più tonda con 5 o 6 colonne.
 - La pillola «Apri … e cerca» di un'app che non sa cercare (150 dp: la riga va su due, e «cerca» si legge due volte): «Apri …»,
   con TalkBack che dice tutto, guardando app vere; oggi la frase intera.
+- Un'app di musica che rifiuta e non ha una sua pagina di ricerca (`MEDIA_SEARCH`) esce dalla riga «Cerca … in:» (`sendTo` in
+  `search/Results.kt`): se era la sola la riga se ne va e quello sotto sale, e per mezzo secondo non prende tocchi (`arrivals`).
+  Oggi è così, come scrive `ricerca.md`. Nessun controllo ci passa: l'amica ha sempre `.Searches`.
 - L'Agenda 4×1 senza permesso: oggi il segno e «Agenda»; forse la frase che dice cosa fare (`estetica`).
 - Il pallino da destra a sinistra: oggi resta in alto a destra, come il segno del profilo in basso a destra (`estetica`).
