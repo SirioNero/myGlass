@@ -1572,7 +1572,7 @@ def host_twice():
     if not max(top, 800) < y < bottom:
         raise Unseen(f"the widget is not where the search has nothing: on the screen {(left, top, right, bottom)}")
     # From this page, and not from the one that the Home button opens.
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     if not until(writing, 15):
         raise Unseen("the search is open, and the keyboard did not come")
     gap = two_touches((x, y))
@@ -5751,6 +5751,8 @@ def on_web(typed):
 NOTHING = "qwz"
 ON_WEB = on_web(NOTHING)
 MOST_OPENED = "Più usate"
+# The group under it, with the words that reached something (search/RecentPane.kt), and its file, which no copy has.
+RECENT, RECENT_FILE = "Ultime ricerche", f"/data/user/0/{APP}/no_backup/recent.json"
 # The row at the end of what is found, that turns the files on, and what it says once somebody has chosen about the music.
 MORE_FILES, FILES_TOO = "Cerca anche tra file e musica", "Cerca anche nei file"
 # The signs at the end of the field: what takes away all that is written, there when something is, and the page that says
@@ -5790,10 +5792,25 @@ def begin_to_scroll(field):
             break
 
 
+def search_door(*texts, fault=Unseen, touch_it=None, field=FIELD, clear=CLEAR):
+    """The search from its button on the Home, with nothing in its field, and these texts. One closed without reaching anything
+    is kept for a while («Tieni la ricerca», five minutes if nobody chooses), and comes back from there with all its words
+    chosen: the X takes them away, as somebody does who looks for something else. [touch_it] is for where the button is not
+    found by its name: in English an app of the emulator is called Search too."""
+    def door():
+        if touch_it:
+            touch_it()
+        elif find("Cerca"):
+            tap("Cerca")
+        if on_screen(lambda: find(field) or find(clear), 10) and not find(field):
+            tap(clear)
+    go(door, field, *texts, fault=fault)
+
+
 def look_for(typed, *texts, within=20, read=True):
     """The search, from its button on the Home, with these words typed in its field; and what must be found."""
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     found_for(typed, *texts, within=within, read=read)
 
 
@@ -6522,7 +6539,7 @@ def search_files_rtl():
         language("he-IL")
         if not on_screen(english, 40):
             raise Unseen(f"in Hebrew the Home did not come back, in English. On the screen: {words()}")
-        go(lambda: english() and touch("swipe", *centre(button) * 2, 60), FIELD_EN)
+        search_door(touch_it=lambda: english() and touch("swipe", *centre(button) * 2, 60), field=FIELD_EN, clear=CLEAR_EN)
         field = find(FIELD_EN)
         for again in (False, True):
             if again:
@@ -6637,16 +6654,18 @@ def opened_more(count):
 
 def under(text):
     """What is under these words on the screen, by its names, from the left and row after row. Each name once: an app says
-    its own on all of its place, and has it written there too."""
-    title = find(text)
-    there = [(box[1], box[0], "/".join(sorted(names))) for names, box in screen() if title and names and len(box) == 4 and box[1] > centre(title)[1]]
+    its own on all of its place, and has it written there too. Not the recent searches, which are a group of their own under
+    the apps opened more, once something was reached with words."""
+    title, end = find(text), find(RECENT)
+    there = [(box[1], box[0], "/".join(sorted(names))) for names, box in screen()
+             if title and names and len(box) == 4 and box[1] > centre(title)[1] and not (end and box[1] >= end[1])]
     return list(dict.fromkeys(name for _, _, name in sorted(there)))
 
 
 def search_alone(*texts, fault=Wrong):
     """The search opened with a touch: its field with nothing written in it, and the keyboard."""
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD, *texts, fault=fault)
+    search_door(*texts, fault=fault)
     if not until(writing, 15):
         raise fault("the search is open, and the keyboard did not come")
 
@@ -8254,7 +8273,7 @@ def messages_gone():
     the Home does not draw itself there, and what is not drawn again is held as it was."""
     texts = {RACE[1], TEXTED["5550102"], TEXTED["5550112"], OLMO[1], BANK[1], on_web("molo")}
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     # Nobody reads the screen from here on: what Compose has ready for who does is not what this is about.
     type_in("molo")
     time.sleep(4)
@@ -9028,7 +9047,7 @@ def events_asked():
     and after a yes the events of tomorrow are under its name, which they do not say again, and in their place: over the web."""
     same_day()
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     where_to_look()
     bring(IN_EVENTS)
     no = lambda: next((box for id in ("permission_deny_button", "permission_deny_and_dont_ask_again_button") for box in views(resource_id=f"com.android.permissioncontroller:id/{id}")), None)
@@ -9204,7 +9223,7 @@ def events_off():
     """Turned off on the page that says where to look, with Android that still allows them, the events are not found, and the calendar
     is not read: not when myGlass starts, not while somebody types, not when it changes."""
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     where_to_look()
     turned(IN_EVENTS, "Events", False)
     since = clock()
@@ -9319,7 +9338,7 @@ EVENTS_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), (PAPER,
 # And what else is looked for in some of them: one that repeats, one of more days, one that is going on.
 EVENTS_TOO = {"light": ("tennis", "oggi"), "dark": ("ferie",), "monokai": ("tennis",), "light-on-a-dark-photo": ("ferie",), "letters-200": ("tennis",)}
 # What the Home, the field of the search and the arrow of a card say in English, which myGlass speaks in a language it has no words of.
-SEARCH_EN, FIELD_EN, WAY_EN = "Search", "Search apps and more", "Directions to"
+SEARCH_EN, FIELD_EN, WAY_EN, CLEAR_EN = "Search", "Search apps and more", "Directions to", "Clear"
 
 
 def events_from_the_right(saved):
@@ -9341,7 +9360,7 @@ def events_from_the_right(saved):
 
     def search(typed):
         go(lambda: touch("keyevent", "KEYCODE_HOME"), SEARCH_EN, within=20)
-        go(lambda: touch("swipe", *(at * 2), 60), FIELD_EN)
+        search_door(touch_it=lambda: touch("swipe", *(at * 2), 60), field=FIELD_EN, clear=CLEAR_EN)
         field = find(FIELD_EN)
         type_in(typed)
         return field
@@ -9603,7 +9622,7 @@ def plan_off():
     again it has. Where no app opens a new event there is neither the card nor that row on the page."""
     typed = "cena Ottorino domani"
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     where_to_look()
     bring(PLAN_ROW)
     if not find(PLAN_DETAIL):
@@ -10241,7 +10260,7 @@ def events_none_page():
     """The page that says where to look says under the events that there is no calendar to read, with Perché?, which tells why over
     the page; Non ora leaves the page as it was."""
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     where_to_look()
     try:
         bring(WHY)
@@ -10284,7 +10303,7 @@ def events_none_themes():
                 picture(f"events-none-{name}-{typed}")
             if letters > 1:
                 home()
-                go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+                search_door()
                 where_to_look()
                 bring(WHY)
                 picture(f"events-none-{name}-page")
@@ -10329,7 +10348,7 @@ def events_none_comes():
     picture("events-none-comes-tomorrow")
     calendar_seen(calendar, False)
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     where_to_look()
     try:
         bring(WHY)
@@ -10347,7 +10366,7 @@ def events_none_comes():
     if not wait("Chiudi", within=10):
         again = "opened again, as it had closed"
         home()
-        go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+        search_door()
         where_to_look()
     if not find(IN_EVENTS):
         bring(IN_EVENTS)
@@ -11258,7 +11277,7 @@ def house_themes(looks=HOUSE_ON):
                 time.sleep(3)
             start_with({**first, "theme": id, "photo": behind})
             home()
-            go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+            search_door()
             field = find(FIELD)
             type_in("luce")
             if not until(writing, 10):
@@ -11402,7 +11421,7 @@ def jot_page():
     not there, as after the friend or an app of notes was opened, from its button on the Home."""
     if not find(OPTIONS) and not find(CLEAR):
         home()
-        go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+        search_door()
     house_page()
     bring(WRITE_NOTES)
     touch("swipe", 540, 1900, 540, 1100, 1500)
@@ -11703,7 +11722,7 @@ def jot_app():
     if notes_asked() != before:
         raise Wrong(f"toward the app of notes the house was asked for {asked_house()[-3:]}")
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    search_door()
     if find(JOT_APP):
         raise Wrong("the search was to close when the app of notes opened, and its words are still there")
     jot_page()
@@ -12467,7 +12486,7 @@ def players_themes():
                 time.sleep(3)
             start_with({**first, "theme": id})
             home()
-            go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+            search_door()
             field = find(FIELD)
             type_in(WIND)
             if not until(writing, 10):

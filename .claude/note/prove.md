@@ -21,7 +21,9 @@
   qualcosa, le app vere (`apps…`) e un browser (`browser`), e `memory-collections`, che partono solo col loro nome:
   `BY_NAME` in `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
 - Le foto del debug sono in undici gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
-  release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
+  release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata, con «Tieni la ricerca» su «No»
+  (`search.json` scritto dopo l'installazione): una ricerca chiusa con qualcosa scritto tornerebbe nella foto dopo, quella
+  vuota, con quello che il web ha detto per lei. Le foto di quando torna sono nella release (`keep`, `keep-seen`):
   - `themes`: il benvenuto della prima volta, con myGlass già Home (`first-run.png`); poi con un'altra Home, nei suoi tre
     temi col telefono chiaro e con quello scuro, coi caratteri e lo schermo più grandi che ci siano, in cima e in fondo, su
     uno schermo di 360×640, e di nuovo con myGlass Home, anche coi caratteri e lo schermo più grandi, dove «Comincia» è più
@@ -278,7 +280,8 @@
   `A_HOUSE`: con la sua casa, già accesa; `A_JOT_HOUSE`: con una casa che scrive note, accesa, e dove vanno le note non scelto; `A_JOT`: lo
   stesso, con l'elenco Note scelto per la via corta; `A_PLAYER`: l'amica app di musica, spenta per la ricerca; `A_PLAYER_ON`: accesa per la via corta):
   costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
-  fine.
+  fine. Un controllo che apre la ricerca da «Cerca» lo fa con `search_door()`: una ricerca chiusa senza arrivare a niente
+  torna per cinque minuti con le sue parole («Tieni la ricerca», `ricerca.md`), e lei la pulisce con la X.
 - **Un'impostazione nuova** va anche in `CHOSEN` di `preview-release.py`, con un valore diverso da quello di
   partenza, insieme alla novità che la porta: la versione pubblicata non la conosce ancora e la lascia (lo dice la
   riga di `published-home`), dalla Release dopo l'aggiornamento non la può perdere senza che si veda. Se una versione

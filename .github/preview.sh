@@ -158,6 +158,10 @@ ui settle 120
 adb install -r -g "${APK:-app/build/outputs/apk/debug/app-debug.apk}" || { echo "::error title=$group::myGlass did not install"; exit 1; }
 ui settle 60
 adb shell cmd locale set-app-locales $app --user 0 --locales it-IT
+# Here the search keeps nothing («Tieni la ricerca» on No): one closed with something written would come back in the next picture
+# of an empty one, with what the web said for it (search/Keeping.kt). Those pictures are in the groups keep and keep-seen of the
+# release.
+adb shell "run-as $app sh -c 'mkdir -p files; cat > files/search.json'" <<< '{"keep":0}'
 adb shell cmd role add-role-holder android.app.role.HOME $app 0
 adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
 # The Home that the emulator comes with hangs now and then while Android starts: the key that unlocks the screen reaches
