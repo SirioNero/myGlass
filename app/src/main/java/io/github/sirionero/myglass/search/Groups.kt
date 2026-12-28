@@ -12,9 +12,10 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * What is found, by what it is: in this order on the screen. A new event is over the events found: who writes a day and an hour wants
  * to write it down, and what the calendar has already is right under its card. Under the events found, with the card of one, two rows,
- * «Mostra altri» and the row of those over, it ended down by the keyboard.
+ * «Mostra altri» and the row of those over, it ended down by the keyboard. A timer or an alarm ([Clock]) is first after a sum, and in
+ * the same frame as the letter: "Go" sees it before the apps, and opens nothing.
  */
-enum class Group { Sums, Apps, Actions, Chats, Pages, People, Plan, Events, House, Music, Sms, Notices, Files, Listen, Watch, Downloads, Web, Stores, Jot, FromWeb }
+enum class Group { Sums, Clock, Apps, Actions, Chats, Pages, People, Plan, Events, House, Music, Sms, Notices, Files, Listen, Watch, Downloads, Web, Stores, Jot, FromWeb }
 
 /** The rows that look for the words inside the music and video apps that are on: made of the words alone, as the web, and found by none. */
 internal val INSIDE = setOf(Group.Listen, Group.Watch)

@@ -220,8 +220,8 @@ internal fun List<Searched>.plain(): List<Searched> = map { one ->
 /**
  * What a row reaches, for the recent searches; null for what is never one of them. Not an app of the row of the apps, which is among
  * those opened more already; nothing of the private space, which is not told even there; nor what somebody wrote, a conversation, a
- * text message or a notification, whose words were typed to find what people say; nor a note, a new event, a sum or a number to call,
- * which are what was typed.
+ * text message or a notification, whose words were typed to find what people say; nor a note, a new event, a timer, an alarm, a sum or
+ * a number to call, which are what was typed.
  */
 internal val Found.reached: Reached?
     get() = when (this) {
@@ -239,7 +239,7 @@ internal val Found.reached: Reached?
         is Found.Download -> Reached(Reached.DOWNLOAD, app.id)
         is Found.Listen -> Reached(Reached.PACKAGE, app.app)
         is Found.App, is Found.Sum, is Found.Call, is Found.Chat, is Found.Text, is Found.Notice, is Found.Plan, is Found.Jot, Found.Space,
-        is Found.Free, is Found.NoCalendar, is Found.FromWeb, is Found.Again -> null
+        is Found.Free, is Found.NoCalendar, is Found.FromWeb, is Found.Again, is Found.Clock -> null
     }
 
 /**

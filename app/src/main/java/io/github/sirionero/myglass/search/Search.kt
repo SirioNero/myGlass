@@ -82,6 +82,9 @@ class Search private constructor(private val context: Context) {
     /** Who opens a new event, filled in with what is written in the search. */
     val newEvents = NewEvents(context)
 
+    /** Who sets a timer or an alarm that is asked in the search. */
+    val clocks = Clocks(context)
+
     /** The icons of the first apps to download, which are in the APK and go with their list. */
     val downloadIcons = DownloadIcons(context, PackedIcons(context))
     private val downloads = Shelf(scope, { Locale.getDefault().language }, emptyList(), downloadIcons::forget) { listed() }
@@ -227,7 +230,7 @@ class Search private constructor(private val context: Context) {
      * whether it is allowed now. Here a new one is written, and then where it finds something ([now] or [slow]).
      */
     internal fun source(group: Group): Source = when (group) {
-        Group.Sums, Group.Apps, Group.Pages, Group.Plan, Group.Web, Group.Stores, Group.Jot, Group.Listen, Group.Watch -> Source()
+        Group.Sums, Group.Clock, Group.Apps, Group.Pages, Group.Plan, Group.Web, Group.Stores, Group.Jot, Group.Listen, Group.Watch -> Source()
         Group.Actions -> Source(memory = quick.actions)
         Group.Chats -> Source(memory = quick.chats)
         Group.People -> Source(Asking.Window(Manifest.permission.READ_CONTACTS), people.all) { people.allowed }
@@ -260,6 +263,7 @@ class Search private constructor(private val context: Context) {
                     part { quick.read(list, choices.now.value) }
                     part { webs = context.webSearches() }
                     part { newEvents.look() }
+                    part { clocks.look(list) { app -> apps.opened.now.value[app.key]?.now(System.currentTimeMillis()) ?: 0.0 } }
                     launch { runCatching { players.look() }.onFailure { Log.w("myGlass", "The search does without the music apps: ${it.javaClass.simpleName}") } }
                     launch { runCatching { notes.look() }.onFailure { Log.w("myGlass", "The search does without the apps of notes: ${it.javaClass.simpleName}") } }
                     if (now != named) {
@@ -325,8 +329,17 @@ class Search private constructor(private val context: Context) {
         }
     }
 
-    /** What is found at once, in the same frame as the letter, in the sources that are [on]. */
-    fun now(typed: String, list: List<AppEntry>, on: Set<Group>): List<Section<Found>> {
+    /**
+     * What [typed] asks, as it was written [at] (on the wall clock): «dov'è Anna», «accendi la luce», «timer di 10 minuti», «sveglia
+     * alle 7». Null where it asks none of them. What is typed goes nowhere from here.
+     */
+    fun errand(typed: String, at: Long = System.currentTimeMillis()): Errand? = errandIn(typed, at, ZoneId.systemDefault(), Locale.getDefault())
+
+    /**
+     * What is found at once, in the same frame as the letter, in the sources that are [on]. What the words ask ([errand]) adds the card
+     * of a timer or an alarm, first after a sum.
+     */
+    fun now(typed: String, list: List<AppEntry>, on: Set<Group>, errand: Errand? = null): List<Section<Found>> {
         val wanted = Wanted(typed)
         // An app installed a moment ago has its own name, and the rest from the next time.
         val names = known.takeIf { it.of == list } ?: Known(list, list.map { Named(Found.App(it), it.label) }).also { known = it }
@@ -349,6 +362,7 @@ class Search private constructor(private val context: Context) {
         }
         return buildList {
             if (Group.Sums in on) add(Section(Group.Sums, listOfNotNull(amount(typed))))
+            if (Group.Clock in on) add(Section(Group.Clock, listOfNotNull(clockFor(errand))))
             val found = (if (home.isEmpty()) names.names else names.names + shortcuts.names) + secrets.names
             val all = if (asked) secrets.names.map { it.it } else emptyList()
             add(Section(Group.Apps, (found.find(wanted, guess = true) { much(it.app) } + all).distinct()))
@@ -360,8 +374,24 @@ class Search private constructor(private val context: Context) {
         }.filter { it.rows.isNotEmpty() }
     }
 
-    /** Whether what is [typed] may go to a music app, with a touch on its name: words that may be a song, and say nothing of anybody. */
-    internal fun canSend(typed: String): Boolean = sendable(typed, sum = amount(typed) != null)
+    /**
+     * The card of a timer or an alarm that the [errand] asks for, where a clock of the phone sets it; of an alarm only until it rings.
+     * Which clock, Android said in [warm].
+     */
+    private fun clockFor(errand: Errand?): Found.Clock? {
+        val clocks = clocks.apps.value
+        return when (errand) {
+            is Errand.Timer -> clocks.timer?.let { Found.Clock(errand, it) }
+            is Errand.Alarm -> clocks.alarm?.takeIf { errand.rings(ZoneId.systemDefault()) > System.currentTimeMillis() }?.let { Found.Clock(errand, it) }
+            is Errand.Where, is Errand.Turn, null -> null
+        }
+    }
+
+    /**
+     * Whether what is [typed] may go to a music app, with a touch on its name: words that may be a song, and say nothing of anybody. Not
+     * those of a timer or an alarm, which are as sure as a sum, and never among the recent searches.
+     */
+    internal fun canSend(typed: String): Boolean = sendable(typed, sum = amount(typed) != null || errand(typed)?.clock == true)
 
     /** What is [typed] has reached [what]: among the recent searches, if it may be one ([searchedOf]). */
     internal fun reached(typed: String, what: Reached?) {
@@ -409,7 +439,7 @@ class Search private constructor(private val context: Context) {
      * What has to go through a long list to find [typed]. Empty when nothing has: then the rest can be shown at once. They are waited
      * for so long ([patience]), from now.
      */
-    fun slow(typed: String, on: Set<Group>, patience: Long = 0): List<suspend () -> Section<Found>> {
+    fun slow(typed: String, on: Set<Group>, patience: Long = 0, errand: Errand? = null): List<suspend () -> Section<Found>> {
         val wanted = Wanted(typed)
         // Until when the events may wait for what is over further back, and still be made into rows and shown with the rest.
         val eventsUntil = monotonic() + patience - EVENTS_SPARE
@@ -452,8 +482,9 @@ class Search private constructor(private val context: Context) {
                     }
                 }
             }
-            // Who types a sum is not after an app, nor who types a day: «domani» found a «Domain Blocker», over the events.
-            if (Group.Downloads in on && wanted.tells && amount(typed) == null && dayAsked(typed, LocalDate.now()) == null) {
+            // Who types a sum is not after an app, nor who types a day: «domani» found a «Domain Blocker», over the events. Nor who
+            // asks for a timer or an alarm, which has its card.
+            if (Group.Downloads in on && wanted.tells && amount(typed) == null && dayAsked(typed, LocalDate.now()) == null && errand?.clock != true) {
                 add { withContext(Dispatchers.Default) { Section(Group.Downloads, downloads.now().downloads(wanted, MOST) { it in here }.map { Found.Download(it) }) } }
             }
         }
