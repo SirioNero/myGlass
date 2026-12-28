@@ -1,0 +1,8 @@
+house-seen-more
+     85 s  before this script: the emulator made and started
+     54 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed with a house, which is on
+    220 s  house-themes-photo
+      5 s  the logs, at the end
+    299 s  all of house-seen-more: 901 s before the 1200 s after which no other check starts

@@ -1,0 +1,10 @@
+shape
+     91 s  before this script: the emulator made and started
+     29 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     27 s  before its checks, a widget of another app is put on the Home
+    183 s  shape-grid
+    101 s  shape-dock
+     92 s  shape-lock
+      7 s  the logs, at the end
+    455 s  all of shape: 745 s before the 1200 s after which no other check starts

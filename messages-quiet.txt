@@ -1,0 +1,9 @@
+grep -rliwE of the words, only a witness, on a copy of the files of myGlass taken just before: it ended with 1 (0 found, 1 nothing, 2 a trouble, 128 and more a signal: 139 is SIGSEGV), and listed 0 files.
+Here, the same whole words, in UTF-8 and in UTF-16, are in 0 of the 5 files of the copy: this is the verdict.
+
+Every file of the copy, in the order in which grep reads them: its size, whether it is text, its bytes over 127:
+    569968  binary: it has NUL bytes      102922  /data/user/0/io.github.sirionero.myglass/cache/oat_primary/x86_64/base.art
+        24  binary: it has NUL bytes           3  /data/user/0/io.github.sirionero.myglass/files/profileInstalled
+      5689  text                               0  /data/user/0/io.github.sirionero.myglass/files/settings.json
+         8  binary: it has NUL bytes           3  /data/user/0/io.github.sirionero.myglass/files/profileinstaller_profileWrittenFor_lastUpdateTime.dat
+        78  text                               0  /data/user/0/io.github.sirionero.myglass/files/search.json
