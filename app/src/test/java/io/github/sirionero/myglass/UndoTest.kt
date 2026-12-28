@@ -25,6 +25,7 @@ import io.github.sirionero.myglass.home.UNDOES
 import io.github.sirionero.myglass.home.Undo
 import io.github.sirionero.myglass.home.lookedFor
 import io.github.sirionero.myglass.home.place
+import io.github.sirionero.myglass.home.shows
 import io.github.sirionero.myglass.widget.Base
 import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Part
@@ -480,6 +481,36 @@ class UndoTest {
         ended.ends(ended.now)
         ended.tidy()
         assertEquals(emptySet<Int>(), ended.bound)
+    }
+
+    @Test
+    fun `the last song and the events are kept while a widget on the Home shows them, or can be put back there`() {
+        val playing = Tile(id = "p", widget = WidgetSpec(w = 4, h = 2, parts = listOf(Part(PartKind.Playing))), w = 4, h = 2)
+        val agenda = Tile(id = "a", widget = WidgetSpec(w = 4, h = 2, parts = listOf(Part(PartKind.Text), Part(PartKind.Agenda))), w = 4, h = 2)
+        val kept = Kept(home.add(playing, from = 2).add(agenda, from = 3))
+        assertTrue(kept.undo.seen().shows(PartKind.Playing))
+        assertTrue(kept.undo.seen().shows(PartKind.Agenda))
+        // The other widget of myGlass shows neither.
+        assertFalse(Kept(home).undo.seen().shows(PartKind.Playing) || Kept(home).undo.seen().shows(PartKind.Agenda))
+        // Taken away while the Home is being changed, «Annulla» can put it back: kept, or it would come back empty, and then fill.
+        kept.undo.step("p") { it.remove("p") }
+        assertTrue(kept.undo.seen().shows(PartKind.Playing))
+        kept.undo.undo()
+        assertTrue(kept.undo.seen().shows(PartKind.Playing))
+        kept.undo.step("p") { it.remove("p") }
+        kept.undo.forget()
+        assertFalse(kept.undo.seen().shows(PartKind.Playing))
+        assertTrue(kept.undo.seen().shows(PartKind.Agenda))
+        // Changed in its editor, without the events: the same tile, which shows them no more.
+        kept.undo.step("a") { it.replace("a", agenda.widget!!.copy(parts = listOf(Part(PartKind.Text)))) }
+        assertTrue(kept.undo.seen().shows(PartKind.Agenda))
+        kept.undo.forget()
+        assertFalse(kept.undo.seen().shows(PartKind.Agenda))
+        // Whoever else changes the Home, as a copy that is put back, leaves nothing that a hand can put back.
+        val other = Kept(home.add(playing, from = 2))
+        other.undo.step("c") { it.remove("c") }
+        other.others { it.remove("p") }
+        assertFalse(other.undo.seen().shows(PartKind.Playing))
     }
 
     private var made = 0

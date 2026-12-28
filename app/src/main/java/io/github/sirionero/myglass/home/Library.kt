@@ -586,9 +586,9 @@ private fun Context.keyboard(): String? = runCatching { Secure.getString(content
 
 /**
  * An app in the list, which goes up behind the [field], or among those opened more or found, that stay under it. One
- * [inSpace] is on the glass of the private space, which says whose it is: there it has no badge. Its icon is the picture of
- * the list, [iconSize] large, and is seen as large as [shown]: under collections that are smaller, as their icons, which are
- * that picture too.
+ * [inSpace] is on the glass of the private space, which says whose it is: there it has no badge, nor has its copy when held.
+ * Its icon is the picture of the list, [iconSize] large, and is seen as large as [shown]: under collections that are smaller,
+ * as their icons, which are that picture too.
  */
 @Composable
 private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> Int = { 0 }, inSpace: Boolean = false, shown: Dp = iconSize) {
@@ -618,7 +618,7 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> In
                 contentDescription = dots.said(if (inSpace) app.label else app.said)
                 role = Role.Button
                 onClick { hands.launch(app, null); true }
-                onLongClick { quiet(); hands.ask(app, spot.bounds, field(), picture?.whole); true }
+                onLongClick { quiet(); hands.ask(app, spot.bounds, field(), picture?.whole, bare = inSpace); true }
             }
             .saysDots(dots)
             .pointerInput(app.key, hands) {
@@ -636,7 +636,7 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> In
                         push.up(true)
                         // Not for the menu that comes: closed, it is over the same search.
                         quiet()
-                        hands.ask(app, spot.bounds, field(), picture?.whole)
+                        hands.ask(app, spot.bounds, field(), picture?.whole, bare = inSpace)
                     },
                     onTap = {
                         quiet()

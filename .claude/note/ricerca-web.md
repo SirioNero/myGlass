@@ -74,8 +74,10 @@
   - Cosa si vede (`webFound`): una scheda, la prima pagina, col titolo (su due righe al più, o coi caratteri al 200% sarebbe
     tagliato), cosa è, le prime frasi e l'immagine, e sotto in piccolo «Wikipedia»; le altre due pagine con la loro immagine; e
     i titoli suggeriti che non sono già fra le pagine (al più 4; se le ripetono tutti, niente suggerimenti), col segno di un
-    foglio, perché un tocco apre una pagina e non cerca, con in grassetto quello che aggiungono (su due righe al più: su una,
-    coi caratteri al 200%, erano tutti «Monte Bi…») e una freccia che li scrive nel campo, sola e senza disco: 20 dp nel colore
+    foglio, perché un tocco apre una pagina e non cerca, con in grassetto quello che aggiungono (su due righe al più, quattro
+    dove lo schermo è stretto per i caratteri, come le righe della casa, `narrowHouse`: su una, coi caratteri al 200%, erano
+    tutti «Monte Bi…»; su due, sullo schermo più stretto, «Monte / Bianco di …» e «Monte / Bianco (do…») e una freccia che li
+    scrive nel campo, sola e senza disco: 20 dp nel colore
     di quello che dice meno (`soft`), 48 dp per il dito, e finisce dove finisce il resto (col disco, e la tessera all'inizio,
     quattro suggerimenti erano otto forme grigie che pesavano più della scheda). Un tocco apre la pagina nel browser.
     Il posto di un'immagine c'è dal primo fotogramma, col filo dell'inchiostro al 12%, e una che non arriva è un foglio sulla

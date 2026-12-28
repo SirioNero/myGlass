@@ -64,6 +64,12 @@ internal class MusicApps(
     private val times = AtomicLong()
     private val turning = Mutex()
 
+    /**
+     * Held by who changes what the apps said, and by who reads an answer of one: between a look at whether that has its place and
+     * what is read of it, nobody turns the app off, nor changes the words.
+     */
+    private val answering = Any()
+
     /** The apps that can be asked, as they were last seen, by their names; null before that. */
     val all: StateFlow<List<PlayerApp>?> get() = found
 
@@ -111,11 +117,18 @@ internal class MusicApps(
 
     /**
      * Turns the search in [app] on or off, as only a finger does on the page of the search. What it said that it would not let
-     * itself be searched is forgotten: it is asked again.
+     * itself be searched is forgotten: it is asked again. Off, it is let go at once: what it is asked stops, what it said goes with
+     * its covers, and of what it says after that nothing is read.
      */
     fun turn(app: PlayerApp, on: Boolean) {
-        refusing.update { it - app.app }
-        if (!on) said.update { now -> now.filter { it.app != app.app } }
+        synchronized(answering) {
+            refusing.update { it - app.app }
+            if (!on) {
+                said.update { it.turnedOff(app.app) }
+                links.forget(app.app)
+                covers.keep(shownCovers())
+            }
+        }
         scope.launch {
             turning.withLock {
                 // On: the grant first, off: the choice first. If myGlass stops in the middle, what is left is off.
@@ -145,13 +158,17 @@ internal class MusicApps(
         if (!isOn(app)) return
         val words = askedFor(typed)
         val asked = times.incrementAndGet()
-        said.update { it.with(words, app.app, Heard.Asking, asked) }
+        synchronized(answering) { said.update { it.with(words, app.app, Heard.Asking, asked) } }
         links.seek(app, words) { heard ->
             // Let go, by who doesn't wait for it any more: what it was for is gone already.
             if (heard == null) return@seek
-            said.update { it.answered(app.app, asked, heard) }
-            refusing.update { it.after(app.app, heard) }
-            if (heard is Heard.Songs) covers.read(app.app, heard.songs.mapNotNull { it.cover })
+            synchronized(answering) {
+                // Nor is anything read of an answer that has no place any more: the words are others, or the app was turned off.
+                if (!said.value.awaits(app.app, asked)) return@seek
+                said.update { it.answered(app.app, asked, heard) }
+                refusing.update { it.after(app.app, heard) }
+                if (heard is Heard.Songs) covers.read(app.app, heard.songs.mapNotNull { it.cover })
+            }
         }
     }
 
@@ -172,18 +189,26 @@ internal class MusicApps(
     /** The words are now those [typed]: what was said for others goes, and what is still asked for them is let go. */
     fun keep(typed: String) {
         val words = askedFor(typed)
-        if (said.value.all { it.words == words }) return
-        said.update { now -> now.filter { it.words == words } }
-        links.forget()
-        covers.keep(said.value.flatMap { reply -> (reply.heard as? Heard.Songs)?.songs.orEmpty().mapNotNull { it.cover } }.toSet())
+        synchronized(answering) {
+            if (said.value.all { it.words == words }) return
+            said.update { now -> now.filter { it.words == words } }
+            links.forget()
+            covers.keep(shownCovers())
+        }
     }
 
     /** Nobody looks any more: all that the apps said goes, and what is still asked is let go. A song on its way to play goes on. */
     fun drop() {
-        said.value = emptyList()
-        links.forget()
-        covers.keep(emptySet())
+        synchronized(answering) {
+            said.value = emptyList()
+            links.forget()
+            covers.keep(emptySet())
+        }
     }
+
+    /** The covers of the songs that the apps said, as it is now. */
+    private fun shownCovers(): Set<String> =
+        said.value.flatMap { reply -> (reply.heard as? Heard.Songs)?.songs.orEmpty().mapNotNull { it.cover } }.toSet()
 
     /** The apps of this phone that let others look in them, and can be opened ([offered]): Android says which, and what each is. */
     private fun musicApps(): List<PlayerApp> {

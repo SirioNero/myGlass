@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.home
 
+import io.github.sirionero.myglass.widget.PartKind
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -162,3 +163,9 @@ class Undo(private val home: () -> HomeLayout, private val clock: () -> Long = S
 
 /** See [Undo.seen]. */
 data class Seen(val home: HomeLayout, val steps: Steps)
+
+/**
+ * Whether a widget of myGlass with a part of that [kind] is on the Home, or on one that a hand can still put back: what is kept for
+ * that part while nobody looks at it, the last song with its cover or the events, is kept as long as this is so.
+ */
+fun Seen.shows(kind: PartKind): Boolean = (steps.all.map { it.home } + home).any { one -> one.tiles.any { tile -> tile.widget?.parts?.any { it.kind == kind } == true } }

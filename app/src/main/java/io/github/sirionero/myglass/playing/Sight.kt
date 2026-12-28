@@ -54,9 +54,9 @@ internal data class Face(val art: Art, val picture: ImageBitmap? = null, val key
     val filled: Filled? by lazy(LazyThreadSafetyMode.NONE) { picture?.let(::Filled) }
 }
 
-/** What is written, and what there is beside it: that says where it lies. */
+/** What is written, and what there is beside it: that says where it lies. What is under the title may have to be [whole] ([PlayingLayout.write]). */
 @Immutable
-internal data class Words(val label: String?, val title: String, val under: String?, val art: Art, val which: Keys) {
+internal data class Words(val label: String?, val title: String, val under: String?, val art: Art, val which: Keys, val whole: Boolean = false) {
     /** Whether [next] looks the same in this [layout]: only in a wide one a song has its words elsewhere without a cover. */
     fun same(next: Words, layout: PlayingLayout) = next.copy(which = which) == this && layout.across(next.which) == layout.across(which)
 }
@@ -185,7 +185,8 @@ internal fun Sight.Follow(side: (Density) -> Int) {
     }
     val art = if (app == null) Art.Note else Art.Icon
     val written = when (known) {
-        Playing.Refused -> Words(null, title, refused, art, known.which)
+        // What to do: cut, it would lose that.
+        Playing.Refused -> Words(null, title, refused, art, known.which, whole = true)
         is Playing.Silence -> Words(null, nothing, app?.label, art, known.which)
         // Where only who plays it is known, that is all there is to say.
         is Playing.Song -> Words(app?.label, known.title ?: known.artist.orEmpty(), known.artist.takeIf { known.title != null }, art, known.which)

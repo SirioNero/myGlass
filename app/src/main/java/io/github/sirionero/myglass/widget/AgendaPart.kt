@@ -58,13 +58,14 @@ private const val BARE_LETTERS = 215f / 183f
  * behind it.
  *
  * @param phone how large the letters of the phone are: it is written as much larger as the names of the apps are
+ * @param framed whether something around the widget has moved its parts in already, as the window of a page does ([Base.playing])
  */
-fun Base.agenda(part: Part, room: Size, stand: Stand, phone: Float): AgendaLaid {
+fun Base.agenda(part: Part, room: Size, stand: Stand, phone: Float, framed: Boolean = false): AgendaLaid {
     val paned = stand.paned(this)
     // As what plays: a pane that came moves the parts in already ([inset]), but not those of a widget with a glass of its own.
-    val edge = if (inset(stand.came) > 0f) 0f else if (paned) ON_PANE else BARE
+    val edge = if (framed || inset(stand.came) > 0f) 0f else if (paned) ON_PANE else BARE
     val box = Rect(Offset(part.x * room.width, part.y * room.height), Size(part.w * room.width, part.h * room.height))
-    return agendaLaid(box, room, edge, nameScale(phone) * if (paned) 1f else BARE_LETTERS)
+    return agendaLaid(box, room, edge, nameScale(phone) * if (paned || framed) 1f else BARE_LETTERS)
 }
 
 /** The parts that show the events, by where they are among all of them. */
@@ -243,11 +244,18 @@ internal fun DrawScope.drawAgenda(agenda: Agenda?, today: LocalDate, laid: Agend
 
 /**
  * Where it isn't allowed: the sign of a calendar in the place of today, the name of the widget, and what to do, as what plays
- * says it. The words rest at the bottom, under the sign; in a line they are beside it, and what to do only if all of it has room
- * there: cut, it says nothing. Where they are, [AgendaLayout.refusedFrom] says.
+ * says it. The words rest at the bottom, under the sign; in a line they are beside it. What to do is there only if all of it has
+ * room: cut, it would lose the very thing to do. Where it has none under the sign it has the place of the sign too, which isn't
+ * drawn then; and where it has none even so, the name is alone, and TalkBack says it. Where they are, [AgendaLayout.refusedFrom] says.
  */
 private fun DrawScope.drawRefused(layout: AgendaLayout, inks: AgendaInks, words: AgendaWords, pen: Pen) {
     val l = layout.letters
+    val from = layout.refusedFrom
+    val wide = layout.wide - from
+    // Below the first line there is room for so many of what to do, under the sign or in its place too.
+    fun told(most: Int) = if (most < 1) null else pen.uncut(words.refused, AgendaLayout.SMALL, 500, wide, most)
+    val under = if (layout.form == AgendaLayout.Form.Day) null else told(layout.refusedLines)
+    val instead = if (under != null || layout.form == AgendaLayout.Form.Day || layout.form == AgendaLayout.Form.Strip) null else told(layout.unsignedLines)
     val sign = when (layout.form) {
         AgendaLayout.Form.Day -> Rect(Offset(layout.wide / 2, layout.high / 2), SIGN / 2)
         AgendaLayout.Form.Strip -> Rect(-SIGN_IN, (layout.high - SIGN) / 2, SIGN - SIGN_IN, (layout.high + SIGN) / 2)
@@ -255,23 +263,15 @@ private fun DrawScope.drawRefused(layout: AgendaLayout, inks: AgendaInks, words:
     }
     val times = sign.width.dp.toPx() / 24f
     val corner = Offset(sign.left.dp.toPx(), sign.top.dp.toPx())
-    withTransform({
+    if (instead == null) withTransform({
         translate(corner.x, corner.y)
         scale(times, times, Offset.Zero)
     }) {
         drawPath(CALENDAR, inks.ink, 1f, Stroke(SIGN_LINE.toPx() / times, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
     if (layout.form == AgendaLayout.Form.Day) return
-    val from = layout.refusedFrom
-    val wide = layout.wide - from
-    // Below the first line there is room for so many of what to do.
-    val most = layout.refusedLines
     val title = pen.lay(words.name, AgendaLayout.TITLE, 600, wide, step = AgendaLayout.STEP)
-    val told = when {
-        most < 1 -> null
-        layout.form == AgendaLayout.Form.Strip -> pen.uncut(words.refused, AgendaLayout.SMALL, 500, wide, most)
-        else -> pen.lay(words.refused, AgendaLayout.SMALL, 500, wide, most)
-    }
+    val told = under ?: instead
     val first = layout.refusedFirst(told?.lineCount ?: 0)
     pen.put(title, from, first, inks.ink)
     told?.let { pen.put(it, from, first + AgendaLayout.STEP * l, inks.ink) }

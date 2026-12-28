@@ -19,13 +19,15 @@ private const val BARE_LETTERS = 215f / 183f
  * that says so, for who draws it, for who asks which key a finger is on, and for who looks at the wallpaper behind it.
  *
  * @param phone how large the letters of the phone are: it is written as much larger as the names of the apps are
+ * @param framed whether something around the widget has moved its parts in already, as a pane that comes does: the window of a page
+ * that shows it as it will be. It is laid out as on that pane, and not as far in again and larger
  */
-fun Base.playing(part: Part, room: Size, stand: Stand, phone: Float): Laid {
+fun Base.playing(part: Part, room: Size, stand: Stand, phone: Float, framed: Boolean = false): Laid {
     val paned = stand.paned(this)
     // A pane that came moves the parts of most widgets in already ([inset]); not of one with a glass of its own, that is made of the veil of the Home by then.
-    val edge = if (inset(stand.came) > 0f) 0f else if (paned) ON_PANE else BARE
+    val edge = if (framed || inset(stand.came) > 0f) 0f else if (paned) ON_PANE else BARE
     val box = Rect(Offset(part.x * room.width, part.y * room.height), Size(part.w * room.width, part.h * room.height))
-    return laid(box, room, edge, nameScale(phone) * if (paned) 1f else BARE_LETTERS)
+    return laid(box, room, edge, nameScale(phone) * if (paned || framed) 1f else BARE_LETTERS)
 }
 
 /** The parts that show what plays, by where they are among all of them. */
