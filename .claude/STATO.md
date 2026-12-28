@@ -32,7 +32,8 @@ di serie tiene gli impegni per sé («Calendario locale · Offline (mai sincroni
 l'unione in `release/v0.8.0` (se non è ancora pubblicata; se no nella 0.9.0), Release a mano, `main`, e il link all'utente. Accendere in Fossify
 la «Sincronizzazione CalDAV» su un telefono senza account non basta: «Non é stato trovato nessun calendario sincronizzabile» (corsa 52222479638).
 Con un calendario sul telefono spuntato lì myGlass trova gli impegni nuovi (52224570464), ma chi in Fossify aveva già salvato qualcosa ha ancora
-«Calendario locale» scelto, e lo deve cambiare in ogni impegno (52227551906): lo spostamento di uno vecchio si sta provando (52229726349, `try/fossify-sync-17`).
+«Calendario locale» scelto (52227551906): lo cambia in un impegno, e da lì i nuovi vanno da sé nell'altro, e quello spostato si trova subito (52229726349). Si sta
+provando che il calendario resti senza Etar e dopo un riavvio (52233210178, `try/fossify-sync-17`): poi all'utente vanno i passi, con le foto.
 Il disegno è finito alle 04:53, e il codice si sta scrivendo.
 
 Per il resto è pronta, dal ramo `release/v0.8.0` (a29a53ea), che è in `main` com'è, con un'unione sola (dee8b766):
