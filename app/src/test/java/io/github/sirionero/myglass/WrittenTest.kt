@@ -342,8 +342,25 @@ class WrittenTest {
         assertEquals("palestra | 2027-01-14 19:00-20:00", writtenLine("palestra dalle 7 alle 8 di sera"))
         assertEquals("meeting | 2027-01-14 15:00-16:00", writtenLine("meeting 3-4pm"))
         assertEquals("meeting | 2027-01-15 09:00-17:00", writtenLine("meeting from 9 to 5"))
+        // Before an hour of 24 hours, or noon, one from 1 to 6 is of the morning where the afternoon would not come before it.
+        assertEquals("turno | 2027-01-15 06:00-14:00", writtenLine("turno dalle 6 alle 14 domani"))
+        assertEquals("lavoro | 2027-01-15 05:00-13:00", writtenLine("lavoro dalle 5 alle 13"))
+        assertEquals("lavoro | 2027-01-15 06:00-18:00", writtenLine("lavoro dalle 6 alle 18"))
+        assertEquals("lavoro | 2027-01-15 06:00-12:00", writtenLine("lavoro dalle 6 alle 12"))
+        assertEquals("turno | 2027-01-15 06:00-14:00", writtenLine("turno domani 6:00-14:00"))
+        assertEquals("turno | 2027-01-15 06:30-14:30", writtenLine("turno domani dalle 6.30 alle 14.30"))
+        assertEquals("turno | 2027-01-15 06:00-14:00", writtenLine("turno ore 6-14"))
+        assertEquals("turno | 2027-01-15 06:00-08:00", writtenLine("turno dalle 6 alle 08:00"))
+        assertEquals("shift | 2027-01-15 06:00-14:00", writtenLine("shift tomorrow from 6 to 14"))
+        // Of the afternoon where it comes before the end; where the title says the evening, «alle 12» is midnight.
+        assertEquals("riunione | 2027-01-14 15:00-17:00", writtenLine("riunione dalle 3 alle 17"))
+        assertEquals("cena | 2027-01-14 18:00-21:00", writtenLine("cena dalle 6 alle 21"))
+        assertEquals("festa | 2027-01-14..2027-01-15 18:00-00:00", writtenLine("festa dalle 6 alle 12"))
+        assertEquals("festa | 2027-01-14..2027-01-15 21:00-00:00", writtenLine("festa dalle 9 alle 12"))
         // An end before the begin is on the next day.
         assertEquals("turno | 2027-01-14..2027-01-15 22:00-06:00", writtenLine("turno dalle 22 alle 6"))
+        assertEquals("festa | 2027-01-14..2027-01-15 18:00-02:00", writtenLine("festa dalle 6 alle 2"))
+        assertEquals("festa | 2027-01-14..2027-01-15 18:00-02:00", writtenLine("festa dalle 6 alle 02:00"))
         assertEquals("cena | 2027-01-14..2027-01-15 20:00-00:00", writtenLine("cena dalle 20 a mezzanotte"))
         // From an hour alone: the begin.
         assertEquals("riunione | 2027-01-15 09:00", writtenLine("riunione dalle 9"))

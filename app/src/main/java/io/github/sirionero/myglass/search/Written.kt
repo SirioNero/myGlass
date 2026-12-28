@@ -1656,10 +1656,19 @@ private fun Hour.readings(said: Part?, hints: Part?, today: Boolean, both: Boole
 
 /**
  * The begin of a range whose end says its half of the day: «dalle 7 alle 8 di sera» is from seven in the evening, «from 9 to 5pm» from
- * nine in the morning. The latest of its two readings that comes before the end.
+ * nine in the morning. The latest of its two readings that comes before the end. Where the end is an hour of a clock of 24 hours, or
+ * noon where the title doesn't say the evening ([hint]), one from 1 to 6, that by itself is of the afternoon, is of the morning where
+ * the afternoon would not come before it: «dalle 6 alle 14» is from six in the morning, and «dalle 3 alle 17» from three in the
+ * afternoon, «dalle 6 alle 02:00» from six in the evening.
  */
-private fun Hour.before(end: Hour): Hour {
-    if (sure || part != null || midnight || (end.part == null && end.pm == null && !end.midnight)) return this
+private fun Hour.before(end: Hour, hint: Part?): Hour {
+    if (sure || part != null || midnight) return this
+    if (end.part == null && end.pm == null && !end.midnight) {
+        if (h !in 1..6 || !(end.sure || (end.h == 12 && hint != Part.Evening))) return this
+        val until = end.readings(null, null, today = false)[0]
+        val am = h * 60 + m
+        return if (am + 720 >= until && am < until) Hour(h, m, sure = true) else this
+    }
     val until = end.readings(null, null, today = false)[0]
     val am = h % 12 * 60 + m
     val chosen = intArrayOf(am + 720, am).firstOrNull { it in 0 until until } ?: return this
@@ -1803,7 +1812,7 @@ private fun Collected.at(title: String, hint: Part?, early: Boolean, now: ZonedD
     if (last != null && (every != null || lastsDays != null)) return null
     var start = begin ?: part?.usual()
     val end = end
-    if (start != null && end != null && part == null) start = start.before(end)
+    if (start != null && end != null && part == null) start = start.before(end, hint)
     if (start != null && part != null && start.sure && !start.midnight && !part.allows(start.h * 60 + start.m)) return null
     // «stasera alle 9 di mattina» can't be; «stanotte alle 3 del mattino» can
     if (start?.part != null && part != null && start.part != part && !part.allows(start.readings(null, null, today = false)[0])) return null

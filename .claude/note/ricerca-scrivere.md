@@ -100,7 +100,10 @@
 - Due giorni, due ore, due parti del giorno o due ripetizioni diverse: niente («domani o dopodomani», «alle 9 e alle 15»,
   «stasera alle 9 di mattina», «tra due ore domani», un intervallo di giorni che si ripete). Lo stesso detto due volte va bene.
 - Da un'ora a un'altra: l'inizio prende la metà del giorno della fine («dalle 7 alle 8 di sera» è 19–20, «from 9 to 5pm» 9–17);
-  una fine prima dell'inizio è il giorno dopo («dalle 22 alle 6»). «fino alle 17» da solo non basta.
+  prima di un'ora sicura (dopo le 12, o con lo zero) o di mezzogiorno, un inizio da 1 a 6 è di mattina se di pomeriggio non verrebbe
+  prima della fine: «dalle 6 alle 14», «6:00-14:00» e «dalle 6 alle 12» sono di mattina, «dalle 3 alle 17» 15–17, «festa dalle 6 alle
+  12» 18–24 (il titolo dice la sera, e le 12 sono mezzanotte). Una fine prima dell'inizio è il giorno dopo («dalle 22 alle 6», «dalle
+  6 alle 2» è 18–02). «fino alle 17» da solo non basta.
 - Quanto dura, senza quando: niente («ferie per tre giorni»). Ore e giorni interi insieme: niente.
 - Un'ora scritta che non può essere («at 25:00»): non si è capito, niente.
 - Dove l'ora salta: un'ora che quella notte non c'è è quella dopo il salto (02:30 il 28 marzo a Roma è 03:30); quanto dura è di
