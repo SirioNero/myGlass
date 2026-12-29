@@ -592,6 +592,8 @@ class WrittenTest {
             "cena alle 20, grazie!" to "cena", "riunione alle 15 per favore!" to "riunione", "dinner at 8, thanks!" to "dinner",
             "Dentista domani alle 15. Grazie." to "Dentista", "dinner at 8. Thank you!" to "dinner", "cena alle 20, grazie mille!!" to "cena",
             "dentista alle 15 per favore?" to "dentista", "Cena alle 20! Grazie" to "Cena!", "cena alle 20, grazie…" to "cena",
+            // With a capital that a sentence gives them, or all of them in capitals, or not each word with its capital.
+            "Cena alle 20. Grazie" to "Cena", "CENA ALLE 20 GRAZIE" to "CENA", "cinema alle 21 Thank you" to "cinema",
         )) assertEquals(typed, wanted, title(typed))
         // In the middle they stay; at the end next to the rest, where they say something: a name, what is said, how a trip is; at the
         // start where they begin a name, with their capitals; alone.
@@ -606,6 +608,9 @@ class WrittenTest {
             // A sign of their own stays where they stay, and where there are none.
             "festa alle 20!" to "festa!", "festa per dire grazie alle 20!" to "festa per dire grazie!", "grazie! alle 20" to "grazie!",
             "visita dal dott. Grazie alle 10" to "visita dal dott. Grazie",
+            // At the end too where each of their words has its capital, as in a name, and no sentence ends before them.
+            "cinema alle 21 Thank You" to "cinema Thank You", "spettacolo alle 21 Grazie" to "spettacolo Grazie", "film alle 21: Thank You" to "film: Thank You",
+            "messa domenica alle 10 Grazie" to "messa Grazie",
         )) assertEquals(typed, wanted, title(typed))
     }
 

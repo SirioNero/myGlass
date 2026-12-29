@@ -2366,7 +2366,11 @@ private fun title(text: String, t: List<Token>, taken: BooleanArray): String? {
     val tail = politeAtEnd(plain(first, bare))
     if (tail in 1..bare - first) {
         val from = bare - tail + 1
-        if (cut[from] || separator(kept[from - 1]) || ends(kept[from - 1])) {
+        // Each word with its capital, and no sentence that ends before them, they are a name, as at the start: «cinema alle 21 Thank
+        // You», «spettacolo alle 21 Grazie». Not all in capitals, nor after a full stop, where the capital is the sentence's.
+        val named = !ends(kept[from - 1]) &&
+            (from..bare).all { m -> t[kept[m]].cased && Character.isUpperCase(text.codePointAt(t[kept[m]].from)) }
+        if (!named && (cut[from] || separator(kept[from - 1]) || ends(kept[from - 1]))) {
             var end = from - 1
             while (end >= first && (separator(kept[end]) || stop(kept[end]))) end--
             if (end >= first && worthy(first, end)) last = end

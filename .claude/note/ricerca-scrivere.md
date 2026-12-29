@@ -368,7 +368,10 @@
   stacca dal resto: attaccate alla parola prima dicono altro, e restano («viaggio per piacere», «Santa Maria delle Grazie», «party
   to say thank you», «festa per dire grazie», «cena per favore alle 20»); le stacca anche il segno che chiude la frase prima, e
   va via con loro quello che chiude la loro: «Dentista domani alle 15. Grazie.» è «Dentista», «cena alle 20, grazie!» «Cena»,
-  «dinner at 8, thanks!» «Dinner», ma «festa alle 20!» resta «Festa!». In testa no dove cominciano un nome, la loro parola e la
+  «dinner at 8, thanks!» «Dinner», ma «festa alle 20!» resta «Festa!». Restano anche in fondo dove sono un nome, ogni loro parola
+  con la maiuscola e le minuscole, e prima nessuna frase che finisce: «cinema alle 21 Thank You» è «Cinema Thank You»,
+  «spettacolo alle 21 Grazie» «Spettacolo Grazie»; «Cena alle 20. Grazie», «CENA ALLE 20 GRAZIE» e «cinema alle 21 Thank you» no
+  (la maiuscola è della frase, o di tutto). In testa no dove cominciano un nome, la loro parola e la
   dopo con la maiuscola o la stessa parola di nuovo («Please Like Me», «Please Please Me», «Per Favore Ristorante»); con loro
   vanno via i segni che chiudono la loro frase, come la scrive una voce: «Per favore. Riunione alle 15» è «Riunione», «Please!
   Dinner at 8» «Dinner», «per favore... cena alle 20» «Cena» (prima il titolo cominciava col segno). In mezzo
