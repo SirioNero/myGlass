@@ -375,7 +375,10 @@
   ai capi; i segni ai capi e quelli doppi dove si è tagliato vanno via, e le parentesi rimaste vuote («Cena (domani alle 20)» è
   «Cena»). In fondo va via anche il punto che chiude una frase, come lo scrive una voce («Dentista martedì alle 15.» è
   «Dentista»), ma non i puntini, né il punto di una parola accorciata («dott.», `SHORTENED`) o di un'iniziale («Marco B.»,
-  «S.p.A.»). Il possessivo inglese va col giorno («Tuesday's meeting» è «meeting»).
+  «S.p.A.»). In testa vanno via i segni che chiudono una frase, con uno spazio dopo, come una voce scrive quello che dice quando
+  prima del resto: «Domani alle 15. Dentista.» è «Dentista», «Stasera alle 20! Cena con Anna.» «Cena con Anna», «Domani alle
+  15... dentista» «dentista» (prima il titolo cominciava col segno); attaccati alla parola dopo restano, perché lì sono di un nome
+  («domani alle 18 .NET meetup» è «.NET meetup»). Il possessivo inglese va col giorno («Tuesday's meeting» è «meeting»).
 - Le parole gentili ai capi non sono del titolo, se resta qualcosa (quelle di `POLITE_START` in testa e di `POLITE_END` in fondo,
   `Errand.kt`): «sveglia Anna alle 7 grazie» è «Sveglia Anna», «dentista martedì alle 15 per favore» è «Dentista», «please dinner
   with Sam at 8» è «Dinner with Sam», «cena alle 20, grazie» è «Cena». In fondo solo se quello che dice quando, o un segno, le
@@ -409,6 +412,9 @@
   compare quando il testo è tutto il nome di una cosa trovata. «Ubuntu 20.10» è alle 20:10.
 - «spostare il dentista da lunedì a martedì» è un impegno da lunedì a martedì; «riunione domani 9.30-11» è domani tutto il
   giorno, con «9.30-11» nel titolo (un'ora coi minuti e una senza, col trattino, non si leggono).
+- In mezzo al titolo, dove quello che dice quando stava tra due segni, restano tutti e due: «Riunione, domani alle 9. Con Marco.»
+  è «Riunione,. Con Marco», «Riunione. Domani alle 9. Con Marco.» «Riunione.. Con Marco» (due separatori diventano uno, un segno
+  che chiude una frase accanto a un altro no).
 - Due impegni in una riga con la settimana dopo staccata: «consegna venerdì, revisione la settimana prossima» è il venerdì della
   settimana dopo. Più giorni del mese o dell'anno dopo, detto in fondo, non danno niente («ferie dal 3 al 10 del mese
   prossimo», «ferie dal 3 al 10 agosto dell'anno prossimo»), se l'ultimo non ci cade già («ferie dal 28 dicembre al 6 gennaio

@@ -2341,9 +2341,14 @@ private fun title(text: String, t: List<Token>, taken: BooleanArray): String? {
             Shape.Number -> true
         }
     }
-    // The separators at the two ends go, and at the end that full stop.
+    // The separators at the two ends go, and at the end that full stop. At the start so do the signs that end a sentence, with a space
+    // after them, as a voice writes what says when before the rest: «Domani alle 15. Dentista.», «Stasera alle 20! Cena con Anna.».
+    // Not those of a name: «.NET meetup».
     var first = 0
     while (first < kept.size && separator(kept[first])) first++
+    var past = first
+    while (past < kept.size && (separator(kept[past]) || t[kept[past]].plain in ENDS)) past++
+    if (past < kept.size && t[kept[past]].spaced) first = past
     var last = kept.lastIndex
     while (last >= first && (separator(kept[last]) || stop(kept[last]))) last--
     if (first > last) return null

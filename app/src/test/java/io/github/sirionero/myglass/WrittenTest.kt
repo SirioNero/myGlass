@@ -565,6 +565,13 @@ class WrittenTest {
         assertEquals("Dentista | 2027-01-15 15:00", writtenLine("Dentista, domani alle 15."))
         assertEquals("Dentista | 2027-01-15 15:00", writtenLine("Dentista domani alle 15;"))
         assertEquals("Dentista | 2027-01-15 15:00", writtenLine("Dentista domani alle 15,"))
+        // What says when first, as a voice writes it: the sign that ends its sentence goes with it, and the title does not begin with
+        // it; not where the sign begins a name.
+        assertEquals("Dentista | 2027-01-15 15:00", writtenLine("Domani alle 15. Dentista."))
+        assertEquals("Cena con Anna | 2027-01-14 20:00", writtenLine("Stasera alle 20! Cena con Anna."))
+        assertEquals("Dentist | 2027-01-15 15:00", writtenLine("Tomorrow at 3pm. Dentist."))
+        assertEquals("dentista | 2027-01-15 15:00", writtenLine("Domani alle 15... dentista"))
+        assertEquals(".NET meetup | 2027-01-15 18:00", writtenLine("domani alle 18 .NET meetup"))
         // A word shortened, an initial, the dots.
         assertEquals("visita dal dott. | 2027-01-15 15:00", writtenLine("domani alle 15 visita dal dott."))
         assertEquals("visita dal dott. | 2027-01-15 15:00", writtenLine("visita dal dott. domani alle 15"))
