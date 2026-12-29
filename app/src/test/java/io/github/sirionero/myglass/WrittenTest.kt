@@ -491,6 +491,40 @@ class WrittenTest {
     }
 
     @Test
+    fun `from now and how long, with the minutes after the hours, or quarters of an hour`() {
+        val at = "2026-12-28T22:00"
+        // The minutes after the hours, or quarters of one, as a voice says them: never «e un quarto» in the title, and an hour too early.
+        assertEquals("chiamare Luca | 2026-12-28 23:15", writtenLine("chiamare Luca tra un'ora e un quarto", at))
+        assertEquals("chiamare Luca | 2026-12-28 23:20", writtenLine("chiamare Luca tra 1 ora e 20 minuti", at))
+        assertEquals("chiamare Luca | 2026-12-28 23:20", writtenLine("chiamare Luca tra un'ora e 20", at))
+        assertEquals("chiamare Luca | 2026-12-28 23:20", writtenLine("chiamare Luca tra un'ora e venti", at))
+        assertEquals("chiamare Luca | 2026-12-29 00:15", writtenLine("chiamare Luca tra due ore e un quarto", at))
+        assertEquals("chiamare Luca | 2026-12-29 00:45", writtenLine("chiamare Luca tra 2 ore e tre quarti", at))
+        assertEquals("chiamare Luca | 2026-12-28 23:01", writtenLine("chiamare Luca tra un'ora e un minuto", at))
+        assertEquals("call Sam | 2026-12-28 23:20", writtenLine("call Sam in an hour and twenty minutes", at))
+        assertEquals("call Sam | 2026-12-28 23:15", writtenLine("call Sam in an hour and a quarter", at))
+        assertEquals("call Sam | 2026-12-28 23:05", writtenLine("call Sam in an hour and 5 minutes", at))
+        assertEquals("Ricordami di chiamare Luca | 2026-12-28 23:15", writtenLine("Ricordami di chiamare Luca tra un'ora e un quarto.", at))
+        assertEquals("riunione | 2026-12-29 10:00-11:15 (75m)", writtenLine("riunione domani alle 10 per un'ora e un quarto", at))
+        assertEquals("meeting | 2026-12-29 10:00-11:15 (75m)", writtenLine("meeting tomorrow at 10 for an hour and a quarter", at))
+        assertEquals("riunione | 2026-12-29 10:00-11:20 (80m)", writtenLine("riunione domani alle 10 per 1 ora e 20 minuti", at))
+        // Quarters of an hour alone.
+        assertEquals("chiamare Luca | 2026-12-28 22:15", writtenLine("chiamare Luca tra un quarto d'ora", at))
+        assertEquals("chiamare Luca | 2026-12-28 22:45", writtenLine("chiamare Luca tra tre quarti d'ora", at))
+        assertEquals("call Sam | 2026-12-28 22:15", writtenLine("call Sam in a quarter of an hour", at))
+        assertEquals("riunione | 2026-12-29 10:00-10:15 (15m)", writtenLine("riunione domani alle 10 per un quarto d'ora", at))
+        // What follows the hours with «e» and is not their minutes: nothing, rather than a wrong hour and «e 20 persone» in the title.
+        for (typed in listOf(
+            "cena tra un'ora e 20 persone", "chiamare Luca tra un'ora e 3 giorni", "chiamare Luca tra un'ora e 90 minuti", "chiamare Luca tra un'ora e un po'",
+            "chiamare Luca tra un'ora e una telefonata",
+        ))
+            assertEquals(typed, "-", writtenLine(typed, at))
+        // As before: the half, and the hours alone.
+        assertEquals("chiamare Luca | 2026-12-28 23:30", writtenLine("chiamare Luca tra un'ora e mezza", at))
+        assertEquals("riunione | 2026-12-29 10:00-12:00 (120m)", writtenLine("riunione domani alle 10 per 2 ore", at))
+    }
+
+    @Test
     fun `how often it repeats`() {
         assertEquals("yoga | 2027-01-18 FREQ=WEEKLY;BYDAY=MO", writtenLine("yoga ogni lunedì"))
         assertEquals("yoga | 2027-01-14 FREQ=WEEKLY;BYDAY=MO,TH", writtenLine("yoga ogni giovedì e lunedì"))

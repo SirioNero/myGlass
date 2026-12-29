@@ -204,6 +204,10 @@ class ErrandPhrasesTest {
             "Fissa la sveglia alle 7." to "alarm 2026-12-29 07:00", "Fammi la sveglia alle 7." to "alarm 2026-12-29 07:00", "Programmami la sveglia alle 7." to "alarm 2026-12-29 07:00",
             "Imposta una nuova sveglia alle 7." to "alarm 2026-12-29 07:00", "New alarm at 7." to "alarm 2026-12-29 07:00", "Create an alarm for 7 a.m." to "alarm 2026-12-29 07:00",
             "Add an alarm at 7." to "alarm 2026-12-29 07:00", "Make an alarm for 7am." to "alarm 2026-12-29 07:00", "svegliarci alle 6" to "alarm 2026-12-29 06:00",
+            // From now, with quarters of an hour, and the minutes after the hours.
+            "Svegliami tra un quarto d'ora." to "alarm 2026-12-28 22:15", "Wake me up in a quarter of an hour." to "alarm 2026-12-28 22:15",
+            "Svegliami tra un'ora e un quarto." to "alarm 2026-12-28 23:15", "Wake me up in an hour and a quarter." to "alarm 2026-12-28 23:15",
+            "Svegliami tra 1 ora e 20 minuti." to "alarm 2026-12-28 23:20", "Svegliami tra tre quarti d'ora." to "alarm 2026-12-28 22:45",
             // What the clock can't say, or is no alarm: nothing.
             "Mamma, svegliami alle 7." to "-", "Mom, wake me up at 7." to "-", "Svegliami alle 7 che ho il treno." to "-", "Mi svegli per la riunione alle 7?" to "-",
             "Mi fai la sveglia per la palestra alle 7?" to "-", "Ci svegli per la cena alle 7?" to "-", "Can you please wake Anna at 7?" to "-",

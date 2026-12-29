@@ -836,7 +836,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean, alarm: Boolea
             "in" -> true
             else -> return null
         }
-        val amount = quantity(i + 1, english) ?: return null
+        val amount = amount(i + 1, english) ?: return null
         val (unit, count) = amount.value
         val whole = count.toInt()
         if (unit >= Stretch.Day && count != whole.toDouble()) return null
@@ -854,7 +854,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean, alarm: Boolea
     // How long: «per due ore», «per un'ora e mezza», «per tre giorni», «for 30 minutes».
     private fun lasting(i: Int): Match? {
         if (!isWord(i, "per") && !isWord(i, "for")) return null
-        val amount = quantity(i + 1, english = null) ?: return null
+        val amount = amount(i + 1, english = null) ?: return null
         val (unit, count) = amount.value
         val whole = count.toInt()
         val bit = when (unit) {
@@ -866,6 +866,36 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean, alarm: Boolea
         }
         if (bit.minutes <= 0 && bit.days <= 0) return null
         return Match(amount.next, bit, strong = false)
+    }
+
+    /**
+     * How long, from now or for an event ([later], [lasting]): a [quantity], and after its hours their minutes, or quarters of one,
+     * «un'ora e un quarto», «2 ore e tre quarti», «1 ora e 20 minuti», «un'ora e venti», «an hour and twenty minutes», «an hour and a
+     * quarter»; or quarters of an hour alone, «un quarto d'ora», «tre quarti d'ora», «a quarter of an hour». Where «e» or «and» after
+     * the hours is followed by what could be their minutes and is not read, nothing: never a card with the wrong hour, and «e 20
+     * persone» in its title.
+     */
+    private fun amount(j: Int, english: Boolean?): Read<Pair<Stretch, Double>>? {
+        quarters(j)?.let { return Read(Stretch.Minute to it.value.first, it.next) }
+        val amount = quantity(j, english) ?: return null
+        val (unit, hours) = amount.value
+        val k = amount.next
+        if (unit != Stretch.Hour || hours != hours.toInt().toDouble() || !wordIn(k, AND)) return amount
+        minutesAfter(k + 1)?.let { return Read(Stretch.Minute to hours * 60 + it.value, it.next) }
+        return if (count(k + 1) != null || wordIn(k + 1, QUARTERS)) null else amount
+    }
+
+    /** The minutes after the hours, from [k], after «e» or «and»: «un quarto», «tre quarti», «20 minuti», «twenty minutes», «venti» alone. */
+    private fun minutesAfter(k: Int): Read<Double>? {
+        quartersAfter(k, 3600L)?.let { return Read(it.value.first, it.next) }
+        val n = count(k) ?: return null
+        val minutes = n.value
+        if (minutes != minutes.toInt().toDouble() || minutes < 1 || minutes > 59) return null
+        val unit = word(n.next)?.let { UNITS_IT[it] ?: UNITS_EN[it] }
+        if (unit == Stretch.Minute) return Read(minutes, n.next + 1)
+        // «un'ora e venti», «an hour and twenty»: alone, and not of something else, «e 20 persone», «e 3 giorni»; nor an article,
+        // «un'ora e un po'».
+        return if (unit == null && word(k) !in ONE && word(n.next) !in UNIT_WORDS && number(n.next) == null) Read(minutes, n.next) else null
     }
 
     /** So many minutes, hours, days, weeks, months or years: «due ore», «mezz'ora», «1h30», «1,5 ore», «an hour and a half». */
