@@ -673,10 +673,12 @@
     `events-past-far.txt` è quello che ha detto `sqlite3`. Non vuole che più indietro duri meno dell'anno: con Android 15, che
     serve una lettura alla volta, non succede mai; che la prima risposta non lo aspetti lo prova `EventsBeforeTest`, `impegni.md`),
     `events-beyond` (con quegli stessi impegni, «zibaldone»: sotto «Impegni» «Mostra altri», che dice quanti ne aggiunge fino ai 60
-    («Mostra altri, 57», quello degli impegni e non quello del web sopra di loro, «Mostra altri, 1»), e nessun «Altri N nel calendario»
-    prima del tocco; toccato, in fondo al gruppo, sotto l'ultimo dei 60 e sopra la riga dei passati, senza niente in mezzo, «Altri N
-    nel calendario», con N quanti Zibaldone non sono finiti nel database del calendario meno i 60, uno più o uno meno; foto
-    `events-beyond-more`, il gruppo con «Mostra altri», ed `events-beyond-end`, la sua fine, per il direttore artistico),
+    col «+» perché il calendario ne ha di più («Mostra altri, 57+», quello degli impegni e non quello del web sopra di loro, «Mostra
+    altri, 1»), e nessun «Altri N nel calendario» prima del tocco; toccato, in fondo al gruppo, sotto l'ultimo dei 60 e sopra la riga
+    dei passati, senza niente in mezzo, «Altri N nel calendario», con N quanti Zibaldone non sono finiti nel database del calendario
+    meno i 60, uno più o uno meno; toccato, apre il Calendario degli emulatori sul giorno dell'ultimo, e Indietro torna; foto
+    `events-beyond-more`, il gruppo con «Mostra altri», `events-beyond-end`, la sua fine, per il direttore artistico, ed
+    `events-beyond-calendar`, il calendario aperto),
     `events-past-more-quiet` (come `events-quiet`). È durato da 157 a 271 s con Android 15, da 189 a 290 s con la 17; con
     `events-beyond` (178 e 204 s, quasi tutti per scendere in fondo ai 60) 443 s con Android 15 e 465 con la 17 (corse 52315132779
     e 52315136450).
@@ -759,6 +761,31 @@
     stesso processo; poi la shell li toglie. Ogni giorno e non ogni ora: di dodici ogni due ore (`FREQ=HOURLY`) il calendario
     dell'emulatore non ha dato nessuna volta), `agenda-taken-back` (Android toglie il permesso e chiude myGlass: riparte con la
     Home com'era, il widget dice cosa manca e nessuno chiede), `agenda-more-quiet` (come `agenda-quiet`).
+  - Le giornate piene (`design-full-days.md`, `impegni.md`, `widget.md`), tre gruppi coi giorni dei disegni: un lunedì pieno
+    come quello della prova con Baïkal (`try/baikal-09`), il suo martedì e un po' di mercoledì, inventati e scritti dalla shell nel
+    calendario degli impegni (`full_days`, `FULL_DAYS`): il compleanno di tutto il giorno, un convegno di tre giorni, un seminario di
+    33 ore, venti con le ore domani, uno senza titolo, un titolo di 160 lettere, emoji, ogni calendario col suo colore. L'orologio
+    dell'emulatore è quello dei disegni, lunedì 28 dicembre 2026 alle 10:41 a Roma (`days_clock`, `cmd alarm set-time`, con l'ora
+    di rete spenta), rimesso lì prima di ogni aspetto: alle 10:45 l'analisi finisce e il primo cambia da sé.
+    - `days` (`days_ready`: gli impegni permessi e la ricerca che ci guarda, per la via corta): `days-tomorrow` («domani», chiusa:
+      sotto il suo nome «Tutto il giorno: Giornata ecologica, Compleanno di Matteo, Convegno a Milano, 3», poi la scheda della
+      passeggiata delle 7:15 con le sue ore e il suo posto, due voci con le loro ore e «Mostra altri, 16»; un tocco sulla riga apre i
+      tre sotto di lei, il convegno «Fino a mercoledì 30», con la riga e il giorno fermi dove erano; un altro tocco li chiude; foto
+      `days-tomorrow-closed` e `days-tomorrow-open`), `days-coming` («impegni», chiusa: OGGI con «Tutto il giorno: Compleanno di
+      Giulia, Convegno a Milano, 2», la scheda dell'analisi che finisce alle 10:45, due voci e «Mostra altri, 26», ancora niente di
+      domani; aperta, DOMANI con la sua riga e la passeggiata delle 7:15 sotto, e più giù MERCOLEDÌ 30 con «Convegno a Milano,
+      Seminario a Bologna Fiere» e la revisione del codice alle 10:00; foto `days-coming-closed`, `-open`, `-wednesday`),
+      `days-quiet` (nessuna parola di quegli impegni nel log o nei file di myGlass, fuori dalle parole scritte fra le ricerche
+      recenti).
+    - `days-seen`: `days-themes` (foto `days-<aspetto>-domani`, `-domani-open`, `-impegni`, `-impegni-open`, fino a DOMANI: Chiaro
+      sopra la foto scura, com'è il disegno, e Scuro, con le lettere al 100% e al 200%).
+    - `days-agenda` (`days_agendas`: il widget degli impegni in ogni misura, 4×4 sopra 4×2 sulla prima pagina, 2×2, 2×1 e 1×2 sulla
+      seconda, e niente altro sulle due pagine): `days-agenda-dark` e `days-agenda-photo` (in Scuro, e in Chiaro sopra la foto
+      scura, al 100% e al 200%: ogni misura dice a TalkBack «Lunedì 28», la riga di oggi anche dove non si vede, tanti dei sei di
+      oggi quanti il disegno ne fa stare (`AGENDA_SHOWS`: 4×4 sei e quattro, 4×2 tre e uno, 2×2 due e uno, 2×1 uno e uno, 1×2 uno e
+      due) e «Altri N oggi» per quelli che restano; dove ci stanno tutti, dopo solo «Domani» con la sua riga; foto
+      `days-agenda-<aspetto>-1` e `-2`, da guardare accanto ai disegni: un'ora mai tagliata, 1×2 mai mezzo vuoto),
+      `days-agenda-quiet` (come `days-quiet`).
   - `events-none`, un telefono senza calendari che si vedano, come uno con Fossify Calendar e nessun account (`impegni.md`):
     `no_calendar` nasconde quelli dell'emulatore, se ne ha (`visible` a 0, come fa un'app di calendario), permette il calendario
     dalla shell, accende gli impegni della ricerca e mette il widget in cima alla prima pagina. `events-none-widget` (il widget

@@ -9590,9 +9590,10 @@ def emulator_day():
     return int(now), int(now) - (int(now) + zone) % 86400, zone
 
 
-def an_event(title, begin, end, place=None, rule=None, days=0):
+def an_event(title, begin, end, place=None, rule=None, days=0, colour=None):
     """An event from [begin] to [end], in seconds; one that repeats has its [rule], and lasts as long each time. One of some whole
-    [days] begins at [begin], a midnight of UTC, as Android writes those. What the shell said of it, which is nothing if it went well."""
+    [days] begins at [begin], a midnight of UTC, as Android writes those. Its [colour], or that of EVENT_COLOURS. What the shell said of
+    it, which is nothing if it went well."""
     binds = [f"calendar_id:i:{MADE_ON[1] if MADE_ON else a_calendar()}", f"dtstart:l:{begin * 1000}", "eventTimezone:s:UTC"]
     if title is not None:
         binds.append(f"title:s:{shlex.quote(title)}")
@@ -9602,8 +9603,9 @@ def an_event(title, begin, end, place=None, rule=None, days=0):
         binds += [f"duration:s:P{end - begin}S", f"rrule:s:{rule}"] if rule else [f"dtend:l:{end * 1000}"]
     if place:
         binds.append(f"eventLocation:s:{shlex.quote(place)}")
-    if title in EVENT_COLOURS:
-        binds.append(f"eventColor:i:{(0xFF000000 | EVENT_COLOURS[title]) - (1 << 32)}")
+    colour = EVENT_COLOURS.get(title, colour)
+    if colour is not None:
+        binds.append(f"eventColor:i:{(0xFF000000 | colour) - (1 << 32)}")
     return adb("shell", f"content insert --uri {EVENTS} " + " ".join(f"--bind {one}" for one in binds) + " 2>&1").strip()
 
 
@@ -10416,9 +10418,11 @@ EVENTS_MOST, BEYOND = 60, r"Altri (\d+) nel calendario"
 
 def events_beyond():
     """Where the sixty events open that the search gives leave some of them out, the group says so: under «Impegni», «Mostra altri»
-    with the number of those it would show, up to the sixty; once they are all there, under the last of them and over the row of those over, «Altri N nel
-    calendario», which nothing touches. N is as many Zibaldone of events-past-far as are not over, but the sixty. Pictures, to be
-    looked at by the art director: the group with «Mostra altri» (events-beyond-more) and its end (events-beyond-end)."""
+    with the number of those it would show, up to the sixty, and a «+», as the calendar has more (design-full-days.md, 3); once they
+    are all there, under the last of them and over the row of those over, «Altri N nel calendario», which opens the calendar on the
+    day of the last there. N is as many Zibaldone of events-past-far as are not over, but the sixty. Pictures, to be looked at by the
+    art director: the group with «Mostra altri» (events-beyond-more), its end (events-beyond-end), and the calendar it opens
+    (events-beyond-calendar)."""
     data = "/data/data/com.android.providers.calendar/databases"
     look_for("zibaldone", IN_EVENTS, within=60)
     title = lambda: find(IN_EVENTS)
@@ -10428,9 +10432,9 @@ def events_beyond():
         raise Wrong(f"with hundreds of {ZIBALDONE} to come there is no Mostra altri under {IN_EVENTS}. On the screen: {words()}")
     # As who has the screen read hears it: the one of the events, not that of the group of the web over them («Mostra altri, 1»).
     shown = len(rows())
-    told = next((name for names, box in screen() for name in names if len(box) == 4 and re.fullmatch(r"Mostra altri, \d+", name) and title() and box[1] > title()[3]), None)
-    if told and told != f"Mostra altri, {EVENTS_MOST - shown}":
-        raise Wrong(f"with {shown} of the {EVENTS_MOST} that the search gives on the screen, Mostra altri says {told!r}")
+    told = next((name for names, box in screen() for name in names if len(box) == 4 and re.fullmatch(r"Mostra altri, \d+\+?", name) and title() and box[1] > title()[3]), None)
+    if told and told != f"Mostra altri, {EVENTS_MOST - shown}+":
+        raise Wrong(f"with {shown} of the {EVENTS_MOST} that the search gives on the screen, and more in the calendar, Mostra altri says {told!r}")
     if said_as(BEYOND):
         raise Wrong(f"before Mostra altri there is already {said_as(BEYOND)!r}, which its number says")
     picture("events-beyond-more")
@@ -10469,7 +10473,15 @@ def events_beyond():
     over, between = [one for one in rows() if one[3] <= box[1]], [one for one in rows() if one[1] >= box[3] and (not under or one[3] <= under[1])]
     if not over or between or under and under[1] < box[3]:
         raise Wrong(f"{beyond!r} is not under the last {ZIBALDONE} and over the row of those over: {len(over)} over it, {len(between)} under it, and {row} at {under}")
-    return f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}»: {coming} are open in the calendar, and the search gives {EVENTS_MOST}"
+    # A touch opens the calendar of the emulators, on the day of the last there.
+    touch("swipe", *centre(box) * 2, 60)
+    if not until(lambda: front() == CALENDAR[1], 20):
+        raise Wrong(f"a touch on {beyond!r} opened {front()}, and not {CALENDAR[0]}")
+    picture("events-beyond-calendar")
+    touch("keyevent", "KEYCODE_BACK")
+    until(lambda: front() == APP, 15)
+    leave(CALENDAR[1])
+    return f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}», which opens {CALENDAR[0]}: {coming} are open in the calendar, and the search gives {EVENTS_MOST}"
 
 
 # The pictures of what is over: with the light theme over a dark photo, dark, on white panels, and there with letters twice as large.
@@ -11257,6 +11269,375 @@ def agenda_taken_back():
     if after != before:
         raise Wrong(f"with the calendar taken back the Home is not as it was: {[tile.get('id') for tile in before['tiles']]} and now {[tile.get('id') for tile in after['tiles']]}")
     return f"the widget says: {AGENDA_REFUSED}"
+
+
+# The full days (design-full-days.md, impegni.md, widget.md): a Monday as full as that of the trial with Baïkal (try/baikal-09),
+# with its Tuesday and some of its Wednesday, made up and written in the calendar of the events (a_calendar) by the short way:
+# what is all day, a convention of three days, a seminar of 33 hours, twenty with their hours tomorrow, one with no title, a title
+# of 160 letters, emoji. The clock of the emulator is that of the drawings, Monday 28 December 2026 at 10:41 in Rome, and it is put
+# there again before each look: the analysis ends at 10:45, and then what comes first changes by itself.
+DAYS_NOW = 1798450860
+# The midnight of UTC that begins that Monday: in Rome it is 01:00, as it is in all of those days.
+DAYS_MONDAY = 1798416000
+# The colours of the calendars of the trial: home, work, birthdays.
+HOME_COLOUR, WORK_COLOUR, BIRTHDAY_COLOUR = 0x2E7D32, 0x1565C0, 0xC2185B
+WALK, BREAKFAST, ANALYSIS, MARKET, CONVENTION = "Passeggiata col cane", "Colazione con Marta", "Analisi dei requisiti", "Spesa al mercato", "Convegno a Milano"
+ECOLOGY, MATTEO, GIULIA, SEMINAR, REVIEW = "Giornata ecologica", "Compleanno di Matteo", "Compleanno di Giulia", "Seminario a Bologna Fiere", "Revisione del codice"
+# Each: its title, the day it begins (28 is that Monday), at what hour in Rome, or None for all day, the day it ends and at what hour,
+# its place and its colour. Of one all day, its first and its last day.
+FULL_DAYS = (
+    (GIULIA, 28, None, 28, None, None, BIRTHDAY_COLOUR),
+    (WALK, 28, "07:15", 28, "07:45", "Parco della Montagnola", HOME_COLOUR),
+    (CONVENTION, 28, "09:00", 30, "18:00", "Fiera Milano City", WORK_COLOUR),
+    (ANALYSIS, 28, "09:15", 28, "10:45", "Stazione Centrale", WORK_COLOUR),
+    (MARKET, 28, "11:00", 28, "11:45", "Mercato delle Erbe", HOME_COLOUR),
+    ("Riunione di reparto", 28, "15:00", 28, "16:00", "Sala Rossa", WORK_COLOUR),
+    ("Piscina", 28, "16:15", 28, "17:00", None, HOME_COLOUR),
+    ("Telefonata alla nonna", 28, "18:00", 28, "18:30", None, HOME_COLOUR),
+    ("Cena con Paolo", 28, "20:30", 28, "22:30", "Osteria dell'Orsa", HOME_COLOUR),
+    (ECOLOGY, 29, None, 29, None, None, HOME_COLOUR),
+    (MATTEO, 29, None, 29, None, None, BIRTHDAY_COLOUR),
+    (WALK, 29, "07:15", 29, "07:45", "Parco della Montagnola", HOME_COLOUR),
+    (BREAKFAST, 29, "08:00", 29, "08:45", "Bar Pasticceria Gallo", HOME_COLOUR),
+    ("Riunione con il cliente di Tokyo", 29, "09:00", 29, "10:00", None, WORK_COLOUR),
+    (SEMINAR, 29, "09:00", 30, "18:00", "BolognaFiere, padiglione 30", WORK_COLOUR),
+    ("Dentista", 29, "09:30", 29, "10:15", "Studio dentistico Ferri", HOME_COLOUR),
+    ("Consegna progetto 📦", 29, "11:00", 29, "11:30", None, WORK_COLOUR),
+    ("Perché no? Serata giochi", 29, "12:00", 29, "13:00", None, HOME_COLOUR),
+    ("Pranzo con i colleghi", 29, "12:30", 29, "13:30", "Trattoria Da Bruno", WORK_COLOUR),
+    (None, 29, "13:45", 29, "14:00", None, HOME_COLOUR),
+    ("Chiamata con l'assicurazione", 29, "14:00", 29, "14:20", None, HOME_COLOUR),
+    ("Festa di quartiere 🎉", 29, "15:15", 29, "15:45", None, HOME_COLOUR),
+    ("Ritiro pacco in posta", 29, "15:30", 29, "15:45", "Ufficio postale di via Mazzini", HOME_COLOUR),
+    ("Call con New York", 29, "16:00", 29, "17:00", None, WORK_COLOUR),
+    ("Prova dell'abito 👔", 29, "16:00", 29, "17:00", "Sartoria Bassi", HOME_COLOUR),
+    ("Ricordarsi di portare in banca i documenti firmati dal notaio, la copia del contratto, le ultime tre buste paga e il modulo per la "
+     "richiesta del mutuo, che va consegnato entro le diciassette 📄", 29, "17:30", 29, "17:45", None, HOME_COLOUR),
+    ("Allenamento", 29, "18:30", 29, "20:00", "Palestra Virtus, via Emilia 12", HOME_COLOUR),
+    ("Aperitivo di fine anno 🥂", 29, "19:00", 29, "20:30", "Enoteca Italiana", HOME_COLOUR),
+    ("Concerto al Teatro Comunale", 29, "21:00", 29, "23:30", "Teatro Comunale", HOME_COLOUR),
+    ("Festa da Giulia 🎉", 29, "22:30", 30, "02:00", "Via del Pratello 40", HOME_COLOUR),
+    (REVIEW, 30, "10:00", 30, "11:00", None, WORK_COLOUR),
+    ("Pranzo dai suoceri", 30, "13:00", 30, "14:30", None, HOME_COLOUR),
+)
+# What is in the line «Tutto il giorno» of each day, in its order: those of one day by time, then who ends first.
+TODAY_LINE, TOMORROW_LINE, WEDNESDAY_LINE = (GIULIA, CONVENTION), (ECOLOGY, MATTEO, CONVENTION), (CONVENTION, SEMINAR)
+# Tomorrow has 22: the three of its line and 19 with their hours; the card and two rows are seen.
+TOMORROW_MORE = 22 - 3 - 3
+# Of the 31 to come at 10:41, the two of today's line, the card and two rows are seen.
+COMING_MORE = 31 - 2 - 3
+# Today's six with their hours, as the widget says each of them to who has the screen read.
+TODAY_TIMED = ("Analisi dei requisiti, fino alle 10:45", "Spesa al mercato, dalle 11:00 alle 11:45", "Riunione di reparto, dalle 15:00 alle 16:00",
+               "Piscina, dalle 16:15 alle 17:00", "Telefonata alla nonna, dalle 18:00 alle 18:30", "Cena con Paolo, dalle 20:30 alle 22:30")
+# The words of those events, none of which is to be anywhere but in the calendar.
+DAYS_WORDS = {"Montagnola", "Pasticceria", "Tokyo", "BolognaFiere", "Ferri", "Matteo", "ecologica", "Convegno", "requisiti", "Orsa", "Pratello",
+              "assicurazione", "Sartoria", "Virtus", "Enoteca", "notaio", "suoceri", "Erbe", "Giulia"}
+DAYS_MADE = []
+# The looks of the pictures of the full days: light over a dark photo, as the drawings, and dark; with letters at 100% and at 200%.
+DAYS_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), ("letters-200", "light", "night.png", 2.0),
+              ("dark-letters-200", "dark", None, 2.0))
+# The widget of the events at each of its sizes, as the drawings have it: on the first page 4×4 over 4×2, on the second 2×2, with
+# 2×1 beside it and 1×2 under that. By size: (page, column, row, columns, rows).
+AGENDA_SIZES = {"4x4": (0, 0, 0, 4, 4), "4x2": (0, 0, 4, 4, 2), "2x2": (1, 0, 0, 2, 2), "2x1": (1, 2, 0, 2, 1), "1x2": (1, 2, 1, 1, 2)}
+# How many of today's six it has room for, as the design has it (4), at 100% and at 200%: how many others it says is the rest.
+AGENDA_SHOWS = {"4x4": (6, 4), "4x2": (3, 1), "2x2": (2, 1), "2x1": (1, 1), "1x2": (1, 2)}
+
+
+def days_moment(day, hour):
+    """The moment, in seconds, of that [day] of December 2026 at that [hour] of Rome, «09:15»."""
+    hours, minutes = map(int, hour.split(":"))
+    return DAYS_MONDAY + (day - 28) * 86400 + hours * 3600 + minutes * 60 - 3600
+
+
+def days_clock():
+    """The clock of the emulator at DAYS_NOW, with the time zone of Rome, and not taken back by Android's own clock."""
+    adb("shell", "settings put global auto_time 0")
+    adb("shell", "settings put global auto_time_zone 0")
+    adb("shell", "cmd", "alarm", "set-timezone", ROME)
+    adb("shell", "cmd", "alarm", "set-time", str(DAYS_NOW * 1000))
+    said = lambda: int((re.findall(r"\d+", adb("shell", "date", "+%s")) or ["0"])[-1])
+    if abs(said() - DAYS_NOW) > 30:
+        adb("shell", "date", "-u", time.strftime("%m%d%H%M%Y.%S", time.gmtime(DAYS_NOW)))
+    if abs(said() - DAYS_NOW) > 30:
+        raise Unseen(f"the clock of the emulator is not at {DAYS_NOW}, but at {said()}")
+
+
+def full_days():
+    """The events of FULL_DAYS in the calendar of the events, made once."""
+    if DAYS_MADE:
+        return
+    said = []
+    for title, first, begins, last, ends, place, colour in FULL_DAYS:
+        if begins is None:
+            said.append(an_event(title, DAYS_MONDAY + (first - 28) * 86400, 0, place, days=last - first + 1, colour=colour))
+        else:
+            said.append(an_event(title, days_moment(first, begins), days_moment(last, ends), place, colour=colour))
+    have = adb("shell", f"content query --uri {EVENTS} --projection title")
+    missing = sorted({title for title, *_ in FULL_DAYS if title and f"title={title}" not in have})
+    if missing:
+        raise Unseen(f"the calendar of the emulator did not take {missing}: {' '.join(one for one in said if one)[:300]}")
+    DAYS_MADE.append(len(FULL_DAYS))
+
+
+def days_ready():
+    """The full days in the calendar, the clock at their Monday, and the search looks there: allowed by the short way."""
+    days_clock()
+    full_days()
+    adb("shell", f"pm grant {APP} android.permission.READ_CALENDAR")
+    looks_in(groups={"Events": True})
+    home()
+
+
+def days_agendas():
+    """The full days in the calendar, the clock at their Monday, myGlass may read it, and the widget of the events is on the first
+    two pages of the Home at each of its sizes (AGENDA_SIZES), with nothing else there: the apps that were there are only in the
+    list, and the dock is as it was."""
+    days_clock()
+    full_days()
+    adb("shell", f"pm grant {APP} android.permission.READ_CALENDAR")
+    saved, widget = settings(), json.loads((WIDGETS / "11-agenda.json").read_text())
+    docked = [tile for tile in saved["home"]["tiles"] if tile.get("page", 0) < 0]
+    saved["home"]["tiles"] = [{"id": f"agenda-{size}", "widget": widget, "page": page, "col": col, "row": row, "w": w, "h": h}
+                              for size, (page, col, row, w, h) in AGENDA_SIZES.items()] + docked
+    start_with(saved)
+    home(fault=Wrong)
+
+
+def days_line(names):
+    """The line «Tutto il giorno» of a day with these [names], as who has the screen read hears it: with how many, where there are two
+    or more."""
+    return f"Tutto il giorno: {', '.join(names)}" + (f", {len(names)}" if len(names) > 1 else "")
+
+
+def events_more_under(box):
+    """The «Mostra altri» of the events under this [box], as who has the screen read hears it, and where it is."""
+    return next(((name, one) for names, one in screen() for name in names if len(one) == 4 and re.fullmatch(r"Mostra altri, \d+\+?", name) and one[1] >= box[3]), (None, None))
+
+
+def days_tomorrow():
+    """«domani» of a full day, closed: under its name the line «Tutto il giorno» with the three of the whole day and how many, then the
+    card of the first with its hours, the walk at 7:15, then two rows with their hours, and «Mostra altri» with how many are not seen.
+    A touch on the line opens those three under it, «Convegno a Milano» with «Fino a mercoledì 30»: the line stays where it was and as
+    high, and what is over it does not move. Another touch closes them."""
+    days_clock()
+    look_for("domani", within=30)
+    title, line = lambda: said_as(r"Domani\s· \w+\s\d+\s\w+"), days_line(TOMORROW_LINE)
+    if not on_screen(lambda: title() and find(line) and event_said(WALK) and event_said(BREAKFAST), 30):
+        raise Wrong(f"«domani» has not «{line}» and the card of {WALK} under its name. On the screen: {words()}")
+    picture("days-tomorrow-closed")
+    day, top = find(title()), find(line)
+    (card, card_box), (row, row_box) = event_said(WALK), event_said(BREAKFAST)
+    more, more_box = events_more_under(row_box)
+    wrong = []
+    if not day[3] <= top[1] < top[3] <= card_box[1] < row_box[1]:
+        wrong.append(f"from the top the day is at {day}, the line at {top}, the card at {card_box} and {BREAKFAST} at {row_box}")
+    if card != f"{WALK}. Dalle 07:15 alle 07:45. Parco della Montagnola" or row != f"{BREAKFAST}. Dalle 08:00 alle 08:45":
+        wrong.append(f"the card says {card!r} and the row under it {row!r}")
+    if more != f"Mostra altri, {TOMORROW_MORE}":
+        wrong.append(f"under the rows there is {more!r}, and not «Mostra altri, {TOMORROW_MORE}»")
+    if any(event_said(one) for one in TOMORROW_LINE):
+        wrong.append(f"closed, the line has already {[one for one in TOMORROW_LINE if event_said(one)]} under it")
+    if wrong:
+        raise Wrong("; ".join(wrong) + ". See days-tomorrow-closed.png")
+    touch("swipe", *centre(top) * 2, 60)
+    if not on_screen(lambda: all(event_said(one) for one in TOMORROW_LINE), 15):
+        raise Wrong(f"a touch on «{line}» does not open {TOMORROW_LINE} under it. On the screen: {words()}")
+    picture("days-tomorrow-open")
+    opened = [event_said(one) for one in TOMORROW_LINE]
+    tops = [box[1] for _, box in opened]
+    walk_box = event_said(WALK)[1]
+    if find(line) != top or find(title()) != day:
+        wrong.append(f"opened, the line went from {top} to {find(line)}, and the day from {day} to {find(title())}")
+    if tops != sorted(tops) or not top[3] <= tops[0] or not tops[-1] < walk_box[1]:
+        wrong.append(f"the three are to be under the line at {top} in their order and over the card at {walk_box}: they are at {tops}")
+    if [said for said, _ in opened] != [f"{ECOLOGY}. Tutto il giorno", f"{MATTEO}. Tutto il giorno", f"{CONVENTION}. Fino a mercoledì 30"]:
+        wrong.append(f"opened, they say {[said for said, _ in opened]}")
+    touch("swipe", *centre(find(line) or top) * 2, 60)
+    if not on_screen(lambda: not any(event_said(one) for one in TOMORROW_LINE), 15):
+        wrong.append(f"a second touch on the line does not close them. On the screen: {words()}")
+    if wrong:
+        raise Wrong("; ".join(wrong) + ". See days-tomorrow-open.png")
+    return f"«{title()}», «{line}», then «{card}», «{row}» and «{more}»; opened, {', '.join(said for said, _ in opened)}"
+
+
+def days_coming():
+    """«impegni» of a full day, closed: OGGI with its line, «Tutto il giorno: Compleanno di Giulia, Convegno a Milano, 2», the card of
+    the analysis that goes on until 10:45, two rows with their hours, and «Mostra altri» with how many are not seen; nothing of
+    tomorrow yet. Opened, DOMANI with its line of three and the walk at 7:15 under it, and further down MERCOLEDÌ 30, with the
+    convention and the seminar in its line and the review of the code at 10:00."""
+    days_clock()
+    look_for("impegni", IN_EVENTS, within=30)
+    line = days_line(TODAY_LINE)
+    if not on_screen(lambda: find("OGGI") and find(line) and event_said(ANALYSIS) and event_said(MARKET), 30):
+        raise Wrong(f"«impegni» has not OGGI with «{line}» and the card of {ANALYSIS}. On the screen: {words()}")
+    picture("days-coming-closed")
+    today, top = find("OGGI"), find(line)
+    (card, card_box), (row, row_box) = event_said(ANALYSIS), event_said(MARKET)
+    meeting = event_said("Riunione di reparto")
+    more, more_box = events_more_under((meeting or (None, row_box))[1])
+    wrong = []
+    if not today[3] <= top[1] < top[3] <= card_box[1] < row_box[1]:
+        wrong.append(f"from the top OGGI is at {today}, the line at {top}, the card at {card_box} and {MARKET} at {row_box}")
+    if not re.fullmatch(rf"{ANALYSIS}\. .*10:45\. Stazione Centrale", card) or row != f"{MARKET}. Dalle 11:00 alle 11:45":
+        wrong.append(f"the card says {card!r} and the row under it {row!r}")
+    if not meeting or meeting[0] != "Riunione di reparto. Dalle 15:00 alle 16:00":
+        wrong.append(f"the second row is {meeting}")
+    if more != f"Mostra altri, {COMING_MORE}":
+        wrong.append(f"under the rows there is {more!r}, and not «Mostra altri, {COMING_MORE}»")
+    if find("DOMANI"):
+        wrong.append("closed, DOMANI is there already")
+    if wrong or not more_box:
+        raise Wrong("; ".join(wrong) + ". See days-coming-closed.png")
+    touch("swipe", *centre(more_box) * 2, 60)
+    if not on_screen(lambda: not events_more_under(row_box)[0] or event_said("Piscina"), 15):
+        raise Wrong(f"«{more}» does not show the others. On the screen: {words()}")
+    bring("DOMANI")
+    tomorrow_line = days_line(TOMORROW_LINE)
+    bring(tomorrow_line)
+    picture("days-coming-open")
+    walk = event_said(WALK)
+    if not find("DOMANI") or not find(tomorrow_line) or not walk or walk[0] != f"{WALK}. Dalle 07:15 alle 07:45":
+        wrong.append(f"opened, DOMANI has not «{tomorrow_line}» with {WALK} at 07:15 under it: {walk}. On the screen: {words()}")
+    elif not find("DOMANI")[3] <= find(tomorrow_line)[1] < walk[1][1]:
+        wrong.append(f"DOMANI is at {find('DOMANI')}, its line at {find(tomorrow_line)} and {WALK} at {walk[1]}")
+    wednesday_line = days_line(WEDNESDAY_LINE)
+    bring("MERCOLEDÌ 30")
+    bring(wednesday_line)
+    picture("days-coming-wednesday")
+    review = event_said(REVIEW)
+    if not find("MERCOLEDÌ 30") or not find(wednesday_line) or not review or review[0] != f"{REVIEW}. Dalle 10:00 alle 11:00":
+        wrong.append(f"further down MERCOLEDÌ 30 has not «{wednesday_line}» with {REVIEW} at 10:00: {review}. On the screen: {words()}")
+    if wrong:
+        raise Wrong("; ".join(wrong) + ". See days-coming-open.png and days-coming-wednesday.png")
+    return f"OGGI, «{line}», «{card}», «{row}», «{meeting[0]}», «{more}»; opened DOMANI with «{tomorrow_line}», MERCOLEDÌ 30 with «{wednesday_line}»"
+
+
+def days_quiet():
+    """Nothing of the full days is in what myGlass wrote in the log, nor in any of its files, but the words typed among the recent
+    searches (kept_nowhere)."""
+    said, files = nothing_told(DAYS_WORDS), kept_by(APP)
+    if f"data/user/0/{APP}/files/search.json" not in files:
+        raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
+    return f"{said}; {kept_nowhere(DAYS_WORDS, files, 'the full days')}"
+
+
+def days_themes():
+    """Pictures, to be looked at beside the drawings: «domani» closed and with its line open, «impegni» closed, and open down to
+    tomorrow; in each of DAYS_LOOKS, at 10:41 of that Monday each time."""
+    put_photos()
+    first, larger = settings(), "settings put system font_scale {}"
+    tomorrow, today = days_line(TOMORROW_LINE), days_line(TODAY_LINE)
+    try:
+        for name, id, behind, letters in DAYS_LOOKS:
+            adb("shell", larger.format(letters))
+            time.sleep(3)
+            days_clock()
+            start_with({**first, "theme": id, "photo": behind})
+            look_for("domani", within=30)
+            on_screen(lambda: find(tomorrow) and event_said(WALK), 20)
+            picture(f"days-{name}-domani")
+            if find(tomorrow):
+                touch("swipe", *centre(find(tomorrow)) * 2, 60)
+                on_screen(lambda: event_said(ECOLOGY), 15)
+            picture(f"days-{name}-domani-open")
+            look_for("impegni", IN_EVENTS, within=30)
+            on_screen(lambda: find(today) and event_said(ANALYSIS), 20)
+            picture(f"days-{name}-impegni")
+            more, box = events_more_under(find(today) or [0, 0, 0, 0])
+            if box:
+                touch("swipe", *centre(box) * 2, 60)
+                on_screen(lambda: event_said("Piscina"), 15)
+                bring("DOMANI")
+            picture(f"days-{name}-impegni-open")
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    return f"{len(DAYS_LOOKS) * 5} pictures: days-<look>-domani, -domani-open, -impegni, -impegni-open"
+
+
+def agenda_sizes_shown(page):
+    """The widgets of the events on that [page] of the Home, by their size: what each says to who has the screen read, and its box.
+    On the first the higher is 4×4; on the second 1×2 is the narrowest, 2×1 the lowest. None while they are not all there."""
+    said = [(text, box) for text, box in agenda_said() if text.startswith("Lunedì 28. ")]
+    if page == 0 and len(said) == 2:
+        high, low = sorted(said, key=lambda one: one[1][1] - one[1][3])
+        return {"4x4": high, "4x2": low}
+    if page == 1 and len(said) == 3:
+        narrow = min(said, key=lambda one: one[1][2] - one[1][0])
+        low, square = sorted((one for one in said if one is not narrow), key=lambda one: one[1][3] - one[1][1])
+        return {"1x2": narrow, "2x1": low, "2x2": square}
+    return None
+
+
+def agenda_page(page):
+    """That page of the Home with its widgets of the events (AGENDA_SIZES): the first from the Home button, the second a swipe after
+    it, over the search, where nothing is held."""
+    for _ in range(2):
+        home()
+        if page:
+            y = centre(find("Cerca"))[1]
+            touch("swipe", 960, y, 120, y, 1500)
+            time.sleep(2)
+        if on_screen(lambda: agenda_sizes_shown(page), 20):
+            return agenda_sizes_shown(page)
+    raise Unseen(f"the page {page + 1} of the Home, with {sum(one[0] == page for one in AGENDA_SIZES.values())} widgets of the events, did not come: they say {[said for said, _ in agenda_said()]}")
+
+
+def agenda_told_wrong(size, said, letters):
+    """What is not as the design has it in what the widget of the events of that [size] says, at those [letters]: today, its line
+    shown or not, as many of today's six as it has room for (AGENDA_SHOWS), and how many others, «Altri N oggi»; where it has room
+    for all of them, nothing else but tomorrow. None if it is all so."""
+    shows = AGENDA_SHOWS[size][0 if letters == 1 else 1]
+    others = len(TODAY_TIMED) - shows
+    wanted = ["Lunedì 28", f"Tutto il giorno: {', '.join(TODAY_LINE)}", *TODAY_TIMED[:shows]]
+    if others:
+        wanted.append("Un altro oggi" if others == 1 else f"Altri {others} oggi")
+    sentences = said.removesuffix(".").split(". ")
+    rest = sentences[len(wanted):]
+    if sentences[:len(wanted)] == wanted and (not rest or not others and rest[:2] == ["Domani", f"Tutto il giorno: {', '.join(TOMORROW_LINE)}"][:len(rest)]):
+        return None
+    return f"{size} at {letters:.0%} says «{said}», and the design has «{'. '.join(wanted)}.»"
+
+
+def days_agenda(looks):
+    """In each of these [looks], at 10:41 of that Monday: what the widget of the events says at each of its sizes, as the design has
+    it (agenda_told_wrong), and pictures of both pages, days-agenda-<look>-1 and -2, to be looked at beside the drawings: an hour is
+    never cut, and 1×2 is not half empty."""
+    put_photos()
+    first, larger = settings(), "settings put system font_scale {}"
+    wrong, said = [], []
+    try:
+        for name, id, behind, letters in looks:
+            adb("shell", larger.format(letters))
+            time.sleep(3)
+            days_clock()
+            start_with({**first, "theme": id, "photo": behind})
+            for page in (0, 1):
+                shown = agenda_page(page)
+                picture(f"days-agenda-{name}-{page + 1}")
+                for size, (told, _) in sorted(shown.items()):
+                    fault = agenda_told_wrong(size, told, letters)
+                    if fault:
+                        wrong.append(f"{name}: {fault}")
+                said.append(f"{name} {'/'.join(sorted(shown))}")
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    if wrong:
+        raise Wrong(" ".join(wrong) + " See days-agenda-*.png")
+    return f"as the design has it: {'; '.join(said)}"
+
+
+def days_agenda_quiet():
+    """Nothing of the full days is in what myGlass wrote in the log, nor in any of its files."""
+    said, files = nothing_told(DAYS_WORDS), kept_by(APP)
+    if f"data/user/0/{APP}/files/settings.json" not in files:
+        raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
+    return f"{said}; {kept_nowhere(DAYS_WORDS, files, 'the full days')}"
 
 
 # A phone with no calendar that anybody sees, as one with Fossify Calendar and no account: that app keeps its events to itself
@@ -20856,6 +21237,9 @@ AN_AGENDA = "the calendar has some events, and the search is allowed to look the
 PAST_EVENTS = "the calendar has events to come and over, some of years ago, and the search is allowed to look there, and does", past_ready
 MY_EVENTS = "the calendar has a breakfast going on, a lunch tomorrow and a birthday after it", agenda_ready
 AGENDA_ON = "myGlass may read the calendar, and the widget of the events is at the top of the first page", agenda_on
+FULL_DAY = "the calendar has the full days of the drawings, the clock is at 10:41 of their Monday in Rome, and the search is allowed to look there, and does", days_ready
+FULL_AGENDAS = ("the calendar has the full days of the drawings, the clock is at 10:41 of their Monday in Rome, myGlass may read it, and the "
+                "widget of the events is on the first two pages at each of its sizes", days_agendas)
 A_CALENDAR = "the friend is installed, to be the calendar of the phone while that of the emulators is turned off", lambda: put_app(FRIEND, "the friend")
 NEW_EVENTS_FRIEND = "the friend is installed, as the only app that opens a new event, and the clock is that of Rome", friend_new_events
 NEW_EVENTS_MANY = ("the friend is installed, and opens a new event beside the calendar of the emulators: nobody chose which; the calendar has suppers on "
@@ -21293,6 +21677,19 @@ STEPS = [
     ("agenda-spoiled", "an event with no title, one of 10,000 letters and two hundred times in the week take nothing down", agenda_spoiled),
     ("agenda-taken-back", "Android takes the calendar back: myGlass starts again with the Home as it was, the widget says what is missing, and nothing asks", agenda_taken_back),
     ("agenda-more-quiet", "nor is anything of the events there after one that began and ended, a long one, two hundred times and the calendar taken back", agenda_quiet),
+    # The full days of the drawings (design-full-days.md), at 10:41 of their Monday in Rome: a day and «impegni» in the search, and the
+    # widget of the events at each of its sizes.
+    group("days", OPENED, FULL_DAY),
+    ("days-tomorrow", "«domani» of a full day has under its name the line «Tutto il giorno» with the three of the whole day and how many, the card of the first with its hours, two rows with theirs and Mostra altri; the line opens those three under it and closes them, moving nothing over it", days_tomorrow),
+    ("days-coming", "«impegni» has OGGI with its line, the card of what goes on, two rows and Mostra altri; opened, DOMANI and MERCOLEDÌ 30, each with its line and its own by their hours", days_coming),
+    # The last one: it is about all that was typed and found before it.
+    ("days-quiet", "nothing of the full days is in what myGlass wrote in the log, nor in its files, but the words typed among the recent searches", days_quiet),
+    group("days-seen", OPENED, FULL_DAY),
+    ("days-themes", "pictures of «domani» and «impegni» of a full day, closed and open: light over a dark photo and dark, with letters at 100% and at 200%", days_themes),
+    group("days-agenda", OPENED, FULL_AGENDAS),
+    ("days-agenda-dark", "dark, at 100% and at 200%, the widget of the events in 4×4, 4×2, 2×2, 2×1 and 1×2 says today, its line, as many of today's six as the design has room for and how many others; pictures of both pages", lambda: days_agenda(DAYS_LOOKS[1::2])),
+    ("days-agenda-photo", "the same in light over a dark photo, as the drawings are", lambda: days_agenda(DAYS_LOOKS[0::2])),
+    ("days-agenda-quiet", "nothing of the full days is in what myGlass wrote in the log, nor in its files", days_agenda_quiet),
     # A phone with no calendar, as one with Fossify Calendar and no account: nothing is read, which is not that nothing is planned.
     group("events-none", OPENED, NO_CALENDAR),
     ("events-none-widget", "with no calendar the widget says so, where it would say that nothing is planned, and a touch tells why; only how many calendars is in the log", events_none_widget),
