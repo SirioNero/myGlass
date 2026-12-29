@@ -10420,7 +10420,8 @@ def events_beyond():
     """Where the sixty events open that the search gives leave some of them out, the group says so: under «Impegni», «Mostra altri»
     with the number of those it would show, up to the sixty, and a «+», as the calendar has more (design-full-days.md, 3); once they
     are all there, under the last of them and over the row of those over, «Altri N nel calendario», which opens the calendar on the
-    day of the last there. N is as many Zibaldone of events-past-far as are not over, but the sixty. Pictures, to be looked at by the
+    day of the last there, where an app opens it on a day, and else is not touched at all. N is as many Zibaldone of
+    events-past-far as are not over, but the sixty. Pictures, to be looked at by the
     art director: the group with «Mostra altri» (events-beyond-more), its end (events-beyond-end), and the calendar it opens
     (events-beyond-calendar)."""
     data = "/data/data/com.android.providers.calendar/databases"
@@ -10476,7 +10477,17 @@ def events_beyond():
     # A touch opens the calendar of the emulators, on the day of the last there, which may ask first for its own permission. Whether
     # the row may be touched is said: it is only where myGlass found an app that opens a day of the calendar.
     touchable = [node.get("clickable") == "true" for node in ui.dump() if beyond in (node.get("text"), node.get("content-desc"))]
-    opens(f"touched, {beyond!r} (that may be touched: {touchable})", "events-beyond-calendar", lambda: touch("swipe", *centre(find(beyond) or box) * 2, 60), CALENDAR[1])
+    if not any(touchable):
+        # Right only where no app opens the calendar on a day, as Android answers to the shell, which sees all of them; what the
+        # calendar of the emulators says it opens is said, to know why from here.
+        day = "content://com.android.calendar/time/1798459200000"
+        asked = {kind or "-": adb("shell", f"cmd package query-activities --brief -a android.intent.action.VIEW -d {day} {kind}").strip()[-200:] for kind in ("-t time/epoch", "")}
+        filters = re.findall(r"[^\n]*(?:time/epoch|Scheme|Authority|Type)[^\n]*", adb("shell", "dumpsys package com.android.calendar | head -80"))
+        if any("No activities found" not in said and "/" in said for said in asked.values()):
+            raise Wrong(f"{beyond!r} may not be touched, and an app opens the calendar on a day: Android answers {asked}; the calendar has {filters[:12]}")
+        return (f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}», which nothing touches, as no app of "
+                f"the emulator opens the calendar on a day ({asked}; the calendar has {filters[:8]}): {coming} are open in the calendar, and the search gives {EVENTS_MOST}")
+    opens(f"touched, {beyond!r}", "events-beyond-calendar", lambda: touch("swipe", *centre(find(beyond) or box) * 2, 60), CALENDAR[1])
     leave(CALENDAR[1])
     return f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}», which opens {CALENDAR[0]}: {coming} are open in the calendar, and the search gives {EVENTS_MOST}"
 

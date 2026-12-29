@@ -676,7 +676,9 @@
     col «+» perché il calendario ne ha di più («Mostra altri, 57+», quello degli impegni e non quello del web sopra di loro, «Mostra
     altri, 1»), e nessun «Altri N nel calendario» prima del tocco; toccato, in fondo al gruppo, sotto l'ultimo dei 60 e sopra la riga
     dei passati, senza niente in mezzo, «Altri N nel calendario», con N quanti Zibaldone non sono finiti nel database del calendario
-    meno i 60, uno più o uno meno; toccato, apre il Calendario degli emulatori sul giorno dell'ultimo, e Indietro torna; foto
+    meno i 60, uno più o uno meno; toccato, apre il Calendario degli emulatori sul giorno dell'ultimo, dove un'app lo apre su un
+    giorno, e se no non si tocca: è giusto solo dove Android, chiesto dalla shell, che le vede tutte, non ne ha nessuna, e accanto
+    all'esito c'è quello che risponde e quello che il Calendario dice di aprire; foto
     `events-beyond-more`, il gruppo con «Mostra altri», `events-beyond-end`, la sua fine, per il direttore artistico, ed
     `events-beyond-calendar`, il calendario aperto),
     `events-past-more-quiet` (come `events-quiet`). È durato da 157 a 271 s con Android 15, da 189 a 290 s con la 17; con
