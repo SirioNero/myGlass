@@ -50,7 +50,7 @@ val Errand.clock: Boolean get() = this is Errand.Timer || this is Errand.Alarm
 fun errandIn(typed: String, at: Long, zone: ZoneId, locale: Locale): Errand? {
     if (typed.length > LONGEST_WRITTEN) return null
     val words = polite(piecesOf(typed)) { it.plain }
-    val opening = opening(words) { it.plain }
+    val opening = openingOf(words)
     if (opening > 0) errandOf(typed, polite(words.drop(opening)) { it.plain }, at, zone, locale)?.let { return it }
     return errandOf(typed, words, at, zone, locale)
 }
@@ -142,7 +142,7 @@ private val OPENINGS = listOf(listOf("va", "bene"), listOf("all", "right")) + (
 private val CLOSINGS = listOf(listOf("va", "bene"), listOf("all", "right")) + "allora dai ok okay eh then alright".split(' ').map { listOf(it) }
 
 /** How many of the first of [words], each as it is compared ([plain]), are what a voice says before what it asks ([OPENINGS]); never all. */
-internal fun <T> opening(words: List<T>, plain: (T) -> String): Int {
+private fun <T> opening(words: List<T>, plain: (T) -> String): Int {
     var from = 0
     while (true) {
         val one = OPENINGS.firstOrNull { form -> from + form.size < words.size && form.indices.all { plain(words[from + it]) == form[it] } } ?: return from
@@ -150,18 +150,36 @@ internal fun <T> opening(words: List<T>, plain: (T) -> String): Int {
     }
 }
 
+/** The words of an alarm or of a timer that ask for one with no verb: «sveglia alle 7», «alarm at 7», «timer di 10 minuti». */
+private val UNSAID = setOf("sveglia", "sveglie", "alarm", "alarms", "timer", "timers", "countdown")
+
 /**
- * The words of a title that may ask for an alarm without what a voice says before it ([OPENINGS]) and after it ([CLOSINGS]): «Allora,
- * svegliami», «Svegliami, va bene?» are «svegliami». What is only that stays.
+ * How many of the first of [words] are what a voice says before what it asks ([opening]) and go. Before an alarm or a timer asked
+ * with no verb ([UNSAID], after an article, «nuova» or «mia»), only with a sign after them, as Whisper writes them: «Sì, sveglia alle
+ * 7», «Allora, timer di 10 minuti». Without one they are words of what is said: «Si sveglia alle 7», «No sveglia alle 7», «Senti la
+ * sveglia alle 7?», «Ecco la sveglia alle 7».
  */
-internal fun unopened(words: List<String>): List<String> {
+private fun openingOf(words: List<Word>): Int {
+    val k = opening(words) { it.plain }
+    if (k == 0 || words[k].apart) return k
+    var at = k
+    while (at < words.size && (words[at].plain in ARTICLES || words[at].plain in FRESH || words[at].plain in MINE)) at++
+    return if (at < words.size && words[at].plain in UNSAID) 0 else k
+}
+
+/**
+ * The words of a [title] that may ask for an alarm, each as it is compared, without what a voice says before it ([openingOf]) and
+ * after it ([CLOSINGS]): «Allora, svegliami», «Svegliami, va bene?» are «svegliami». What is only that stays.
+ */
+internal fun unopened(title: String): List<String> {
+    val words = piecesOf(title)
     var to = words.size
     while (true) {
-        val one = CLOSINGS.firstOrNull { form -> form.size < to && form.indices.all { words[to - form.size + it] == form[it] } } ?: break
+        val one = CLOSINGS.firstOrNull { form -> form.size < to && form.indices.all { words[to - form.size + it].plain == form[it] } } ?: break
         to -= one.size
     }
     val kept = words.subList(0, to)
-    return kept.drop(opening(kept) { it })
+    return kept.drop(openingOf(kept)).map { it.plain }
 }
 
 /** What is said for kindness anywhere in what asks for an alarm or a timer, and «ok»; the longest first. */
@@ -254,15 +272,36 @@ private val CAN = setOf("can", "could", "would", "will")
  * both, «mi svegli alle 7?», «ci sveglieresti alle 6?», and «fai» and «faresti» after them ask ([DOES]), «mi fai la sveglia alle 7?».
  * «metti subito la sveglia alle 7», «sveglia alle 7, me la metti?», «puoi mettere la sveglia alle 7?» write no event (Plan.kt), even
  * where the clock can't be told what they ask. «ricordami di puntare la sveglia alle 22» is something to do, and one; «ti svegli alle
- * 7?» asks nothing.
+ * 7?» asks nothing. The verbs that make other things too ([MAKES]) only as [makesAlarm] says: «aggiungi le pile alla sveglia» is
+ * something to do.
  */
 internal fun asksForAlarm(said: List<String>): Boolean {
     val words = kindless(said)
     fun you(i: Int) = words.getOrNull(i) == "you" && words.getOrNull(i - 1) in CAN
     fun wakesUs(i: Int) = woken(words, i)
     fun asks(i: Int) = words[i] in DOES && words.getOrNull(i - 1) in FOR_US
+    fun sets(i: Int) = if (words[i] in MAKES) makesAlarm(words, i) else words[i] in SETS
     return words.indices.any { i -> words[i] in WAKING && (words[i] != "wake" || words.getOrNull(i + 1) in WOKEN || you(i - 1)) || wakesUs(i) } &&
-        words.indices.any { i -> words[i] in SETS || words[i] == "puoi" || words[i] == "potresti" || you(i) || wakesUs(i) || asks(i) }
+        words.indices.any { i -> sets(i) || words[i] == "puoi" || words[i] == "potresti" || you(i) || wakesUs(i) || asks(i) }
+}
+
+/** The words of an alarm that a verb makes: «crea una sveglia», «add an alarm». */
+private val MADE = setOf("sveglia", "sveglie", "alarm", "alarms")
+
+/**
+ * Whether the verb at [i] of [words], one that makes other things too ([MAKES]), makes an alarm: the word of one right after it, with at
+ * most who it is for, an article and that it is new between, «crea una sveglia», «fammi la sveglia», «make me an alarm», «crea una
+ * nuova sveglia», and after it nothing, or what may be in the title of an alarm, «aggiungi una sveglia nuova», «crea una sveglia per la
+ * palestra», «add an alarm for 7am». «fissa la sveglia rotta», «create alarm schedule» are things to do.
+ */
+private fun makesAlarm(words: List<String>, i: Int): Boolean {
+    var k = i + 1
+    if (words.getOrNull(k) in FOR_US || words.getOrNull(k) == "me" || words.getOrNull(k) == "us") k++
+    if (words.getOrNull(k) in ARTICLES) k++
+    if (words.getOrNull(k) in FRESH) k++
+    if (words.getOrNull(k) !in MADE) return false
+    val after = words.getOrNull(k + 1) ?: return true
+    return after in LITTLE_WORDS || after in FRESH || after in EARLY_ALARM || after in BECAUSE
 }
 
 /** The [words] without what is said for kindness anywhere in them ([KIND]). */
@@ -484,7 +523,7 @@ private fun alarm(text: String, words: List<Word>, at: Long, zone: ZoneId, local
     if (written.by != Clue.Hour || written.every != null || written.end != null || written.lasts != null || written.last != written.first) return null
     if (written.secondTime) return null
     // As a voice says it: «Svegliami, va bene?», «mi svegli alle 7?» ([unopened], [woken]).
-    val title = asked(woken(unopened(wordsOf(written.title).split(' ').filter { it.isNotEmpty() }))) { it }
+    val title = asked(woken(unopened(written.title))) { it }
     // The first word that wakes somebody: «wake» alone wakes nobody, «can you wake at 7», and with it «at 6» is of the afternoon
     // (Written.kt).
     val wakes = title.indices.firstOrNull { title[it] in WAKING && (title[it] != "wake" || title.getOrNull(it + 1) in WOKEN) } ?: return null

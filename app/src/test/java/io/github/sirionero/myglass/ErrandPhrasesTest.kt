@@ -169,18 +169,23 @@ class ErrandPhrasesTest {
             "Puoi dirmi dove sta Marco?" to "where Marco", "Ehi, dov'è Sara?" to "where Sara", "Ok, dov'è il gatto?" to "where gatto",
             "Could you tell me where Anna is?" to "where Anna", "Do you know where Anna is?" to "where Anna", "Can you tell me where the kid is?" to "where kid",
             "Tell me where Luca is." to "where Luca", "Do you know where is Anna?" to "where Anna", "Hey, where is Anna?" to "where Anna", "So, where's Luca?" to "where Luca",
+            "Ehi, per favore, dov'è Anna?" to "where Anna", "Senti, per favore, mi dici dov'è Anna?" to "where Anna",
             // A timer.
             "Fammi un timer di 10 minuti" to "timer 600", "Fammi un timer di 10 minuti." to "timer 600", "Mi fai un timer di 5 minuti?" to "timer 300",
             "Mi faresti un timer di 3 minuti?" to "timer 180", "Mi metteresti un timer di 10 minuti?" to "timer 600", "Crea un timer di 10 minuti." to "timer 600",
             "Nuovo timer di 10 minuti." to "timer 600", "Vorrei un timer di 10 minuti." to "timer 600", "Allora, timer di 10 minuti." to "timer 600",
             "Ehi, metti un timer di 5 minuti." to "timer 300", "Ok, set a timer for 10 minutes" to "timer 600", "Hey, set a timer for 10 minutes." to "timer 600",
             "I need a timer for 10 minutes" to "timer 600", "I'd like a timer for 5 minutes." to "timer 300", "Can I get a timer for 10 minutes?" to "timer 600",
-            "Make a timer for 10 minutes." to "timer 600", "New timer for 10 minutes." to "timer 600",
+            "Make a timer for 10 minutes." to "timer 600", "New timer for 10 minutes." to "timer 600", "No, timer di 10 minuti." to "timer 600",
             // An alarm.
             "Mi metti la sveglia alle 7?" to "alarm 2026-12-29 07:00", "Mettimi la sveglia alle 7" to "alarm 2026-12-29 07:00", "Vorrei una sveglia alle 7" to "alarm 2026-12-29 07:00",
             "Svegliami alle 7, per favore." to "alarm 2026-12-29 07:00", "Mi serve una sveglia alle 7." to "alarm 2026-12-29 07:00", "Voglio la sveglia alle 7." to "alarm 2026-12-29 07:00",
             "Wake me up at 7, please." to "alarm 2026-12-29 07:00", "I need an alarm at 7" to "alarm 2026-12-29 07:00", "I'd like an alarm at 7" to "alarm 2026-12-29 07:00",
-            "Can I get an alarm at 7?" to "alarm 2026-12-29 07:00",
+            "Can I get an alarm at 7?" to "alarm 2026-12-29 07:00", "Ci fai una sveglia nuova alle 6?" to "alarm 2026-12-29 06:00",
+            "Mi faresti una sveglia nuova alle 6?" to "alarm 2026-12-29 06:00", "Ci faresti una sveglia nuova alle 6?" to "alarm 2026-12-29 06:00",
+            // With no verb, after a sign.
+            "Sì, sveglia alle 7." to "alarm 2026-12-29 07:00", "No, sveglia alle 7." to "alarm 2026-12-29 07:00", "Allora, la sveglia alle 7." to "alarm 2026-12-29 07:00",
+            "Hey, alarm at 7." to "alarm 2026-12-29 07:00",
         ),
     )
 
@@ -231,6 +236,9 @@ class ErrandPhrasesTest {
             // Two orders, as they are asked too.
             "Puoi accendere la luce e spegnere la tv?" to "-", "Mi accendi la luce e mi spegni la tv?" to "-", "Ehi, accendi la luce e spegni la tv" to "-",
             "Sai dov'è Anna e accendi la luce" to "-",
+            // Before an alarm or a timer with no verb, without a sign: words of what is said.
+            "Si sveglia alle 7" to "-", "No sveglia alle 7" to "-", "Senti la sveglia alle 7?" to "-", "Ecco la sveglia alle 7" to "-",
+            "No timer di 10 minuti" to "-",
         ),
         least = 25,
     )

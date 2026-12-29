@@ -51,14 +51,21 @@ private val ALARMS = "sveglia sveglie svegliami svegliarmi svegliaci svegliarci 
 
 /**
  * What may be before those, with the articles: what sets an alarm or a timer, also as it is asked of somebody, «imposti la sveglia alle
- * 7?», «mi punti la sveglia?», «mi metteresti la sveglia alle 7?», and the other verbs that make one, «crea una sveglia alle 7»,
- * «aggiungi una sveglia», «fammi la sveglia alle 7», «add an alarm at 7». «comprare una sveglia» is something to do.
+ * 7?», «mi punti la sveglia?», «mi metteresti la sveglia alle 7?», and the other verbs that make one ([MAKES]), «crea una sveglia alle
+ * 7», «aggiungi una sveglia», «fammi la sveglia alle 7», «add an alarm at 7». «comprare una sveglia» is something to do.
  */
 internal val SETS = (
     "metti mettimi imposta impostami punta puntami attiva attivami avvia avviami programma set start imposti punti programmi attivi avvii " +
         "metteresti imposteresti punteresti programmeresti attiveresti avvieresti crea creami aggiungi aggiungimi fissa fissami fammi " +
         "programmami create add make"
     ).split(' ').toHashSet()
+
+/**
+ * Those of [SETS] that make many other things: they ask for an alarm only where its word comes right after them, and nothing of
+ * something else after it ([asksForAlarm]). «aggiungi le pile alla sveglia», «crea la playlist della sveglia», «fissa la sveglia rotta»,
+ * «make sure the alarm is on», «create alarm schedule» are things to do.
+ */
+internal val MAKES = setOf("crea", "creami", "aggiungi", "aggiungimi", "fissa", "fissami", "fammi", "create", "add", "make")
 
 /** That it is a new one, before the word of an alarm or of a timer: «nuova sveglia alle 7», «new alarm at 7», «nuovo timer». */
 internal val FRESH = setOf("nuova", "nuove", "nuovo", "nuovi", "new")
@@ -67,7 +74,7 @@ internal val FRESH = setOf("nuova", "nuove", "nuovo", "nuovi", "new")
  * What says why, after the word of an alarm: «svegliami alle 7 che ho il treno», «wake me up at 6 because I have a flight». The alarm is
  * asked, and no event; but the clock can't say why, and the hour may be that of what is said after it: no card of the clock either.
  */
-private val BECAUSE = setOf("che", "perche", "because", "cause")
+internal val BECAUSE = setOf("che", "perche", "because", "cause")
 
 /**
  * What may come after the word of an alarm and is nobody's name: «sveglia presto domani alle 6», «sveglia molto presto», «svegliami
@@ -101,22 +108,20 @@ val Written.shown: Boolean
  */
 internal val Written.alarm: Boolean
     get() {
-        val all = wordsOf(title).split(' ').filter { it.isNotEmpty() }
-        if (alarmIn(all)) return true
+        if (alarmIn(title)) return true
         // Who it is said to, before a comma, also after what a voice says first: «Mamma, svegliami alle 7», «Mom, wake me up at 7»,
         // «Ehi Luca, svegliami alle 7», «Ok Google, svegliami alle 7». No event; nor the card of the clock (Errand.kt), as it was
         // asked of somebody else.
-        val before = wordsOf(title.substringBefore(',', "")).split(' ').filter { it.isNotEmpty() }
-        val to = unopened(before)
-        return to.size == 1 && to[0] !in ALWAYS && alarmIn(all.drop(before.size))
+        val to = unopened(title.substringBefore(',', ""))
+        return to.size == 1 && to[0] !in ALWAYS && alarmIn(title.substringAfter(','))
     }
 
 /**
- * Whether the words of a title, [said] as a voice says them, with what it says before and after ([unopened]: «Allora, svegliami»,
- * «Svegliami, va bene?»), ask for an alarm or a timer ([Written.alarm]).
+ * Whether the words of a [title] as a voice says them, with what it says before and after ([unopened]: «Allora, svegliami», «Svegliami,
+ * va bene?»), ask for an alarm or a timer ([Written.alarm]).
  */
-private fun alarmIn(said: List<String>): Boolean {
-    val all = unopened(said)
+private fun alarmIn(title: String): Boolean {
+    val all = unopened(title)
     if (asksForAlarm(all) && all.none { it in ALWAYS }) return true
     val words = asked(woken(all)) { it }.dropWhile { it in ARTICLES || it in SETS || it in WOKEN || it in MINE || it in FRESH || it in DOES }
     val first = words.firstOrNull() ?: return false

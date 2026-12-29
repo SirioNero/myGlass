@@ -211,12 +211,22 @@ class PlanTest {
             "Nuova sveglia alle 7.", "Crea una sveglia alle 7.", "Aggiungi una sveglia alle 7.", "Fissa la sveglia alle 7.", "Fammi la sveglia alle 7.",
             "Programmami la sveglia alle 7.", "New alarm at 7.", "Create an alarm for 7 a.m.", "Add an alarm at 7.", "Make an alarm for 7am.",
             "Vorrei una sveglia alle 7", "Mi serve una sveglia alle 7", "I need an alarm at 7", "I'd like an alarm at 7", "Can I get an alarm at 7?",
-            "svegliarci alle 6",
+            "svegliarci alle 6", "Crea una nuova sveglia alle 7.", "Aggiungi una sveglia nuova alle 7.", "Make me an alarm for 7am.", "Add a new alarm at 7.",
+            "Creami una sveglia alle 7.", "Crea una sveglia per la palestra alle 7.",
+            // As it is asked, with «fai» and «faresti», of a new one.
+            "Ci fai una sveglia nuova alle 6?", "Mi faresti una sveglia nuova alle 6?", "Ci faresti una sveglia nuova alle 6?",
+            // Without a verb, after what a voice says before it, with a sign between.
+            "Sì, sveglia alle 7", "No, sveglia alle 7", "Ok, sveglia alle 7", "Allora, la sveglia alle 7", "Hey, alarm at 7",
         )) assertFalse(typed, written(typed)?.shown == true)
         for (typed in listOf(
             "ti svegli alle 7?", "mi fai una torta alle 7?", "svegliami Luca alle 6", "sveglia Anna alle 7", "Comprare una sveglia nuova alle 15",
             "Riparare la sveglia domani alle 15", "Ricordami di puntare la sveglia alle 22", "Buy an alarm clock tomorrow at 3pm", "Luca, sveglia Anna alle 7",
             "Dentista, svegliami presto alle 7", "Ricordami di svegliarmi alle 7.", "Devo svegliarmi alle 7.", "I need to wake up at 7.",
+            // The verbs that make other things too, of something else than an alarm.
+            "Aggiungi le pile alla sveglia domani alle 15", "Crea la playlist della sveglia domani alle 10", "Fissa la sveglia rotta domani alle 15",
+            "Add batteries to the alarm clock tomorrow at 3pm", "Make sure the alarm is on tomorrow at 7", "Create alarm schedule for the office tomorrow at 10",
+            // What a voice says before an alarm, as a word of the sentence, with no sign after it.
+            "Si sveglia alle 7", "Ecco la sveglia alle 7", "Senti la sveglia alle 7?",
         )) assertTrue(typed, written(typed)?.shown == true)
         // Nor does it begin where nothing asked for one, and nothing was written.
         for (typed in listOf("Mi metti in contatto con Anna", "Sai che ore sono?", "Ok Google", "Ehi", "Senti, dimmi tutto"))
