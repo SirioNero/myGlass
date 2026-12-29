@@ -51,7 +51,11 @@
     righe di una lista sola stanno in `Rows`, con un `Hairline` tra due: lì si toccano, e ognuna tiene 8 dp sopra e
     sotto quello che dice. Quello che una riga dice sotto il titolo va a capo a righe pari (`Detail` in `ui/Kit.kt`,
     `LineBreak.Heading`, come `Told` della griglia): andando a capo dove finiva la riga, nella pagina Ricerca «subito» restava
-    solo sotto Friend, e al 200% «servizi» sotto myCar. Il tasto di una riga (`Line`) sta alla sua fine; chi la chiama lo può
+    solo sotto Friend, e al 200% «servizi» sotto myCar. Così anche il titolo di una riga (`Line`, e quindi di un
+    interruttore) e quello di una domanda (`Question`): al 200% «Impostazioni / di Android», non «Impostazioni di / Android».
+    Dove le due righe verrebbero lunghe uguali in tutti e due i modi (al 200% «Conti, azioni e / impostazioni» o «Conti, azioni /
+    e impostazioni») decide la larghezza delle lettere: lì l'ultima parola è legata a quella prima con `\u00A0` nella stringa,
+    come in `dots_allow`. Il tasto di una riga (`Line`) sta alla sua fine; chi la chiama lo può
     mettere sotto le parole, a 8 dp, a sinistra come loro (`under`), dove accanto a lui avrebbero troppo poco posto, con la regola
     e la funzione delle righe della casa nella ricerca (`narrowHouse`: uno schermo più stretto di 300 dp per la grandezza dei
     caratteri). Lo fanno solo le righe della scheda "Su tutto il telefono" (`Step`), e «Apri» di Licenze e «Rimetti» di «Sfondo»
@@ -98,6 +102,8 @@
   (`opensItself`); e si apre da solo quando lo diventa (`follows`), senza scorrere la pagina, che niente si sposta sotto il dito.
   Poi «Cosa ricorda» (`search_remembers`): «Tieni la ricerca», «Ultime ricerche», "Più usate", e la frase sulla riservatezza
   16 dp più giù dello spazio fra due blocchi, 32 in tutto, come fra due gruppi: non sembra più una riga delle "Più usate".
+  Ogni frase della pagina va a capo a righe pari (`Detail`), come nel disegno; di «Conti, azioni e impostazioni» e «Persone e
+  messaggi» (“People and messages”) l'ultima parola è legata a quella prima (`\u00A0`), e i controlli le cercano così.
   «Come cerchi», la voce, è di `feature/voice-ears`, in un file suo, e va sopra «Cosa trova».
 - In cima alla pagina Ricerca (`FamilyRow` in `search/FamilyCard.kt`), finché un'app della famiglia (myCar, Plancia,
   Xonos) è trovata e non aggiunta: le loro icone da 32 dp, una sopra l'altra di 10, con un anello di 2 dp del colore della

@@ -294,11 +294,11 @@ def to_the_top():
 # what it finds and what not under the title; a touch on the title opens it, and what is in it comes under it. Who touches or
 # reads a switch opens its group first, by its title, and only where it is closed: one with a source that the phone can't have
 # yet opens by itself, and so does the one that the page is opened for. Casa is a row of its own, and the notes are a group whose
-# title is what it chooses, «Scrivi le note in».
+# title is what it chooses, «Scrivi le note in». Of two titles the last word is kept with the one before, with letters at 200%.
 PAGE_TITLE, FINDS, REMEMBERS = "Ricerca", "Cosa trova", "Cosa ricorda"
 PAGE_ROW_SAYS = "App, chat, persone, musica, file, web"
 BASICS, PEOPLE_AND_TALK, CALENDAR_AND_CLOCK, MUSIC_AND_FILES, WEB_AND_STORES, NOTES_GROUP = (
-    "Conti, azioni e impostazioni", "Persone e messaggi", "Calendario e orologio", "Musica, video e file", "Web e store", "Scrivi le note in")
+    "Conti, azioni e\u00a0impostazioni", "Persone e\u00a0messaggi", "Calendario e orologio", "Musica, video e file", "Web e store", "Scrivi le note in")
 FINDS_GROUPS = BASICS, PEOPLE_AND_TALK, CALENDAR_AND_CLOCK, MUSIC_AND_FILES, WEB_AND_STORES, NOTES_GROUP
 # Of each switch, and of what else is always so in a group, the title of its group; the music apps and myCar add theirs where
 # their words are (MUSIC_AND_FILES).

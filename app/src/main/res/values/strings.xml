@@ -458,7 +458,7 @@
     <string name="search_finds">What it finds</string>
     <string name="search_finds_detail">Your apps are always there. The rest, if you want.</string>
     <string name="search_finds_basics">Sums, actions and settings</string>
-    <string name="search_finds_people">People and messages</string>
+    <string name="search_finds_people">People and\u00A0messages</string>
     <string name="search_finds_time">Calendar and clock</string>
     <string name="search_finds_media">Music, video and files</string>
     <string name="search_finds_web">Web and stores</string>

@@ -193,7 +193,7 @@ private fun HouseSwitch(sources: Sources, name: String) {
 internal fun Stuck(says: String = stringResource(R.string.search_stuck), button: String = stringResource(R.string.open), open: () -> Unit) = Row(
     Modifier.fillMaxWidth().padding(bottom = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 ) {
-    Say(says, Type.Small, LocalTheme.current.soft, Modifier.weight(1f))
+    Say(says, Detail, LocalTheme.current.soft, Modifier.weight(1f))
     Chip(button, false, onClick = open)
 }
 
@@ -285,7 +285,7 @@ private fun EngineBlock(search: Search, sight: Boolean) = Question(stringResourc
     var focused by remember { mutableStateOf(false) }
     val there = remember { BringIntoViewRequester() }
     val away = LocalFocusManager.current
-    Say(stringResource(R.string.search_engine_detail), Type.Small, theme.soft)
+    Say(stringResource(R.string.search_engine_detail), Detail, theme.soft)
     val web = search.web
     val said = when {
         trouble != null -> stringResource(
@@ -317,7 +317,7 @@ private fun EngineBlock(search: Search, sight: Boolean) = Question(stringResourc
             }
         }
         // What is wrong in full ink, as what is to be done now; the rest as the other lines of the page.
-        if (said != null) Say(said, Type.Small, if (trouble != null) theme.ink else theme.soft)
+        if (said != null) Say(said, Detail, if (trouble != null) theme.ink else theme.soft)
     }
     // With the keyboard up Compose keeps in sight the field alone, right over the keyboard: the line under it would be behind
     // the keyboard, or past the edge of the screen. Once the keyboard stops moving, and each time the line says something else,
@@ -382,7 +382,7 @@ private fun PlayersBlock(search: Search, apps: List<PlayerApp>, car: KinApp?, si
         there.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + bars.getBottom(density) + with(density) { 12.dp.toPx() }))
     }
     if (apps.isNotEmpty() || car != null) Question(stringResource(R.string.search_players), Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there)) {
-        Say(stringResource(R.string.search_players_detail), Type.Small, LocalTheme.current.soft)
+        Say(stringResource(R.string.search_players_detail), Detail, LocalTheme.current.soft)
         Rows {
             if (car != null) key(car.kin.app) {
                 val short = stringResource(R.string.found_car_short)
@@ -526,7 +526,7 @@ private fun NotesBlock(search: Search, sources: Sources, now: NotesNow, sight: B
                 NotesSays.Shut -> stringResource(R.string.search_notes_shut, name)
                 NotesSays.Update -> stringResource(R.string.search_notes_update, name)
             }
-            Say(said, Type.Small, theme.soft)
+            Say(said, Detail, theme.soft)
         }
     }
 }
@@ -576,7 +576,7 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
         FamilyRow()
         Section(stringResource(R.string.search_finds))
         Block {
-            Say(stringResource(R.string.search_finds_detail), Type.Small, theme.soft)
+            Say(stringResource(R.string.search_finds_detail), Detail, theme.soft)
             val clock = clocks.timer ?: clocks.alarm
             // Of each row, the sources that are there. Without an app that opens a new event there is nothing to turn on, as for a
             // house without its app; nor without a clock that sets a timer or an alarm. A row with none is not there.
@@ -645,16 +645,16 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
         val some by opened.now.collectAsStateWithLifecycle()
         // As in "Recent searches": the line all across, and "Forget" under it, on the start, only while there are some.
         Block(stringResource(R.string.find_most)) {
-            Say(stringResource(R.string.search_most_detail), Type.Small, theme.soft)
+            Say(stringResource(R.string.search_most_detail), Detail, theme.soft)
             val forget = stringResource(R.string.search_most_forget_said)
             if (some.isNotEmpty()) Chip(stringResource(R.string.search_forget), false, Modifier.semantics { contentDescription = forget }) { opened.forget() }
         }
         // As far from the most used as a group is from the one before: one of their lines it is not. On a plane it says less than the
         // rest, on the line of the page; written on the wallpaper it needs all its colour.
         if (LocalUnder.current == Under.Plane) {
-            Say(stringResource(R.string.search_private), Type.Small, theme.soft, Modifier.padding(top = 16.dp))
+            Say(stringResource(R.string.search_private), Detail, theme.soft, Modifier.padding(top = 16.dp))
         } else {
-            Say(stringResource(R.string.search_private), Type.Small, theme.onWallpaper, Modifier.padding(start = 18.dp, top = 16.dp, end = 18.dp))
+            Say(stringResource(R.string.search_private), Detail, theme.onWallpaper, Modifier.padding(start = 18.dp, top = 16.dp, end = 18.dp))
         }
     }
     if (why) {
@@ -672,7 +672,7 @@ private fun KeepBlock(search: Search) {
         Chips {
             for (minutes in KEEPS) Chip(keepWord(minutes), chosen.keep == minutes, choice = true) { search.choices.change { it.copy(keep = minutes) } }
         }
-        Say(stringResource(R.string.search_keep_detail), Type.Small, LocalTheme.current.soft)
+        Say(stringResource(R.string.search_keep_detail), Detail, LocalTheme.current.soft)
     }
 }
 
@@ -689,7 +689,7 @@ private fun RecentBlock(search: Search) {
         Chips {
             for (days in RECENT_DAYS) Chip(daysWord(days), chosen.recent == days, choice = true) { search.choices.change { it.copy(recent = days) } }
         }
-        Say(stringResource(R.string.search_recent_detail), Type.Small, LocalTheme.current.soft)
+        Say(stringResource(R.string.search_recent_detail), Detail, LocalTheme.current.soft)
         val removed = stringResource(R.string.search_recent_remove_all_said)
         if (some) Chip(stringResource(R.string.find_recent_remove_all), false, Modifier.semantics { contentDescription = removed }) { search.recents.forget() }
     }
