@@ -2276,10 +2276,10 @@ private fun hint(t: List<Token>, taken: BooleanArray): Part? {
  * Whether the words of the title leave early: «volo», «treno», «sveglia», «flight»; «wake» where it wakes somebody ([WOKEN]), and
  * «sveglie», «alarms» where all the title is of an alarm ([ALARMS_EARLY]), with the words that say how early ([EARLY_ALARM]), for whom
  * and whose, and as it is asked ([asked]): «metti le sveglie molto presto alle 6», «set up alarms at 6», «set my alarms at 5», «can you
- * set alarms at 6».
+ * set alarms at 6». So does who asks to be woken, «mi svegli alle 6?», «ci sveglieresti alle 6?» ([woken]).
  */
 private fun early(t: List<Token>, taken: BooleanArray): Boolean {
-    val title = t.indices.filter { !taken[it] && t[it].kind == Shape.Word }.map { t[it].plain }
+    val title = woken(t.indices.filter { !taken[it] && t[it].kind == Shape.Word }.map { t[it].plain })
     val alarmed = asked(title) { it }.all { it in ALARMS_EARLY || it in SETS || it in LITTLE || it in EARLY_ALARM || it in WOKEN || it in MINE }
     return title.indices.any { i ->
         val word = title[i]

@@ -195,6 +195,34 @@ class PlanTest {
     }
 
     @Test
+    fun `an alarm asked as a voice asks it is no event, and what is to be done with one, or who is to be woken, is`() {
+        for (typed in listOf(
+            // With what a voice says before it and after it, and who it is said to.
+            "Allora, svegliami alle 7.", "Ehi, svegliami alle 7.", "Senti, svegliami alle 7.", "Dai, svegliami alle 7.", "Va bene, svegliami alle 7.",
+            "Mamma, svegliami alle 7.", "Svegliami alle 7, va bene?", "Svegliami alle 7 allora.", "Svegliami alle 7 che ho il treno.",
+            "Svegliami alle 7 domani che ho il treno.", "Hey, wake me up at 7.", "So, wake me up at 7.", "Well, wake me up at 7.", "Mom, wake me up at 7.",
+            "Ok allora svegliami alle 7.", "Perfetto, svegliami alle 7.",
+            // Asked of who wakes, as it would be, with kind words in the middle, and with what it is for.
+            "can you please wake Anna at 7?", "could you please wake the kids at 7?", "Mi metteresti la sveglia alle 7?", "Mi imposteresti una sveglia alle 7?",
+            "Mi faresti la sveglia alle 7?", "Mi sveglieresti alle 7?", "Ci sveglieresti alle 6?", "Mi svegli per la riunione alle 7?",
+            "Mi fai la sveglia per la palestra alle 7?", "Ci svegli per la cena alle 7?", "Mi svegli alle 7?", "Ci svegli alle 7?", "ci puoi svegliare alle 7?",
+            // With another verb, new, or wanted.
+            "Nuova sveglia alle 7.", "Crea una sveglia alle 7.", "Aggiungi una sveglia alle 7.", "Fissa la sveglia alle 7.", "Fammi la sveglia alle 7.",
+            "Programmami la sveglia alle 7.", "New alarm at 7.", "Create an alarm for 7 a.m.", "Add an alarm at 7.", "Make an alarm for 7am.",
+            "Vorrei una sveglia alle 7", "Mi serve una sveglia alle 7", "I need an alarm at 7", "I'd like an alarm at 7", "Can I get an alarm at 7?",
+            "svegliarci alle 6",
+        )) assertFalse(typed, written(typed)?.shown == true)
+        for (typed in listOf(
+            "ti svegli alle 7?", "mi fai una torta alle 7?", "svegliami Luca alle 6", "sveglia Anna alle 7", "Comprare una sveglia nuova alle 15",
+            "Riparare la sveglia domani alle 15", "Ricordami di puntare la sveglia alle 22", "Buy an alarm clock tomorrow at 3pm", "Luca, sveglia Anna alle 7",
+            "Dentista, svegliami presto alle 7", "Ricordami di svegliarmi alle 7.", "Devo svegliarmi alle 7.", "I need to wake up at 7.",
+        )) assertTrue(typed, written(typed)?.shown == true)
+        // Nor does it begin where nothing asked for one, and nothing was written.
+        for (typed in listOf("Mi metti in contatto con Anna", "Sai che ore sono?", "Ok Google", "Ehi", "Senti, dimmi tutto"))
+            assertFalse(typed, written(typed)?.shown == true)
+    }
+
+    @Test
     fun `the clue decides, and of a day alone the first word of the title`() {
         val day = LocalDate.of(2027, 1, 12)
         assertTrue(Written("meteo", day, by = Clue.Hour, begin = LocalTime.of(9, 0)).shown)
