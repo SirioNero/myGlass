@@ -420,7 +420,7 @@
     `car-page-seen` (foto `car-page-<look>-on` e `-off` sotto Chiaro sopra la foto scura e coi caratteri al 200%), `car-quiet`
     (`nothing_told` e `kept_nowhere`; di myCar solo i servizi in `no_backup/car.json`).
   - `car-songs-bad`: `car-fails` (accesso, senza rete, nessuna risposta, in auto: ognuno la sua frase sopra «Tutti i
-    risultati»; foto `car-fails-*`), `car-stop` (una lettera in più e la ricerca chiusa fermano la domanda, che Friend tiene 13 s
+    risultati», e per `no_answer` «myCar non ha trovato risposta in SoundCloud»; foto `car-fails-*`), `car-stop` (una lettera in più e la ricerca chiusa fermano la domanda, che Friend tiene 13 s
     e poi risponde da sé: se risponde prima della lettera è `not seen`; senza risposta in 15 s «non ha risposto in tempo» e
     `stop`; myCar che muore, myGlass resta), `car-odd` (canzone e pagina di un altro host come niente, titoli di 200 lettere
     tagliati, dieci canzoni, nessuna), `car-off` (`off` e `unknown` rifanno `hello`; senza il suo Spotify Friend non ha più la
@@ -430,6 +430,14 @@
     `car-page-english` (in inglese, nel gruppo della musica aperto, sotto Friend «Answers through myCar; on, you can also play at
     once»; foto `car-page-english-row`). Sta qui perché in `car-songs` il gruppo passava i 12 minuti (757 s con Android 17, il 29
     dicembre 2026).
+  - `car-songs-wait`: `car-wait` (la riga di Friend, l'app dello Spotify di myCar, che ha una ricerca sua: dal tocco «Chiedo a
+    Friend con myCar…» e subito sotto «Tutti i risultati in Friend», che prima non c'era; un secondo tocco non chiede di nuovo e
+    non ferma: una sola domanda, nessuno `stop`, e se l'amica ha già risposto è `not seen`; le canzoni arrivano sopra «Tutti i
+    risultati», foto `car-wait-songs`, e un tocco sulla riga allora non chiede niente e restano; con «nessuna» «myCar non ha
+    trovato risposta in Friend» sopra «Tutti i risultati», e un tocco chiede di nuovo, una volta), `car-wait-seen` (foto
+    `car-wait-<look>-asking` e `-no-answer`, e le stesse con `-english`, sotto Chiaro sopra la foto scura, Scuro e sopra la foto
+    coi caratteri al 200%: per «garbino» l'amica aspetta 12 s e poi dice `no_answer`, come la porta di myCar 0.8.5 dopo 2,4 s; se
+    risponde prima della foto dell'attesa è `not seen`), `car-wait-quiet`.
   - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
     «Conferma», con «Tocca ancora» sotto il nome, la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta). E in
     `house-seen-more`, perché

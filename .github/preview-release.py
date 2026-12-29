@@ -15270,9 +15270,12 @@ IN_GROUP.update(dict.fromkeys(("myCar", CAR_SHORT, CAR_ANSWERS_PAGE, CAR_RULES),
 CAR_FAILS = (
     ("accesso", "SoundCloud chiede l’accesso: si fa in\u00a0myCar, in\u00a0Musica"),
     ("senza rete", "Il telefono è senza rete"),
-    ("nessuna", "SoundCloud non ha risposto in tempo"),
+    ("nessuna", "myCar non ha trovato risposta in\u00a0SoundCloud"),
     ("in auto", "myCar è in auto, e adesso non cerca"),
 )
+# The words for which the door of the friend waits 12 s, and then says that it found no answer (Door.kt): first the wait, then what
+# the row says after it.
+GIVES_UP = "garbino"
 
 
 # Who the browser of the phone is, for Android.
@@ -15287,6 +15290,17 @@ def car_row(name, typed=WIND):
 def car_all(name):
     """The row at the end of what a service found, or in its place, that opens all its results."""
     return f"Tutti i risultati in\u00a0{name}"
+
+
+def car_asking(name):
+    """What the row of a service says while myCar is asked for it: who is asked is myCar, which looks in the page of the service."""
+    return f"Chiedo a\u00a0{name} con\u00a0myCar…"
+
+
+def car_no_answer(name):
+    """What the row of a service says where the door of myCar found no answer in it: not that the service did not answer in time,
+    which is for where nothing came from the door in time."""
+    return f"myCar non ha trovato risposta in\u00a0{name}"
 
 
 def sha(text):
@@ -15627,6 +15641,10 @@ def car_page_seen():
 # In English, what the page says under the friend, and the title of its group; those of the page are with the head of the voice
 # (OPTIONS_EN, FINDS_EN).
 CAR_ANSWERS_EN, MUSIC_AND_FILES_EN = "Answers through myCar; on, you can also play at once", "Music, video and files"
+# In English what the row of the friend says while myCar is asked for its Spotify, and where the door found no answer; and the row
+# under it.
+CAR_ASKING_EN, CAR_NO_ANSWER_EN = f"Asking {PLAYER_NAME} through\u00a0myCar…", f"myCar found no answer in\u00a0{PLAYER_NAME}"
+CAR_ALL_EN, LISTEN_EN = f"All the results in\u00a0{PLAYER_NAME}", "To listen to"
 
 
 def car_page_english():
@@ -15661,7 +15679,7 @@ def car_page_english():
 def car_quiet():
     """Nothing that was typed for myCar, nor what it found, is in what myGlass wrote in the log, nor in its files, but the words
     among the recent searches; and what it keeps of myCar is only its services, in no_backup."""
-    secret = {WIND, "brezza", "tramontana", "scirocco", "libeccio", "grecale", "ponente", "levante", "sconosciuta", "spenta", "zefiro",
+    secret = {WIND, "brezza", "tramontana", "scirocco", "libeccio", "grecale", "ponente", "levante", "sconosciuta", "spenta", "zefiro", GIVES_UP,
               *(title.lower() for title in CAR_TITLES + CAR_MORE)}
     said, files = nothing_told(secret), kept_by(APP)
     if CAR_FILE.lstrip("/") not in files:
@@ -15674,8 +15692,8 @@ def car_quiet():
 
 
 def car_fails():
-    """Each error of myCar has the row say what is true, for those words: to sign in in myCar, that the phone is offline, that the
-    service did not answer in time, that myCar is in the car; under it, always, «Tutti i risultati in SoundCloud»."""
+    """Each error of myCar has the row say what is true, for those words: to sign in in myCar, that the phone is offline, that myCar
+    found no answer in the service, that myCar is in the car; under it, always, «Tutti i risultati in SoundCloud»."""
     missing = []
     for typed, said in CAR_FAILS:
         row = car_row("SoundCloud", typed)
@@ -15700,7 +15718,7 @@ def car_stop():
     before = door_heard()
     # Where the field is, before the touch: the friend answers by itself after 13 s, and each look at the screen takes some of them.
     field = min(boxes_of("tramontana"), key=lambda box: box[1], default=None)
-    car_touch(row, "Chiedo a SoundCloud…")
+    car_touch(row, car_asking("SoundCloud"))
     touch("swipe", *centre(field) * 2, 60)
     time.sleep(2)
     touch("keyevent", "KEYCODE_MOVE_END")
@@ -15715,14 +15733,14 @@ def car_stop():
         raise Wrong(f"what myCar found for the words of before came: {words()}")
     look_for("tramontana", row)
     before = door_heard()
-    car_touch(row, "Chiedo a SoundCloud…")
+    car_touch(row, car_asking("SoundCloud"))
     touch("keyevent", "KEYCODE_HOME")
     if not until(lambda: door_since(before)["stop"], 10):
         raise Wrong(f"the search was closed while myCar was asked, and it was not stopped: {door_since(before)}")
     row = car_row("SoundCloud", "scirocco")
     look_for("scirocco", row)
     before = door_heard()
-    car_touch(row, "Chiedo a SoundCloud…")
+    car_touch(row, car_asking("SoundCloud"))
     if not wait("SoundCloud non ha risposto in tempo", within=25):
         raise Wrong(f"myCar never answered, and the row does not say that it did not in time. On the screen: {words()}")
     if not until(lambda: door_since(before)["stop"], 10):
@@ -15864,6 +15882,151 @@ def car_seen():
     if missing:
         raise Wrong(f"not all was there: {missing}")
     return f"{len(CAR_ON)} looks"
+
+
+def car_wait():
+    """The row of the friend, the app of the Spotify of myCar, which has a search of its own: from the touch it says that myCar is
+    asked, and «Tutti i risultati in Friend» is right under it, where it was not before; a second touch then neither asks again nor
+    stops the question. The songs come under the row, with «Tutti i risultati» last, and a touch on the row then asks nothing, and
+    they stay. Where the door found no answer the row says so, over «Tutti i risultati», and a touch asks again, once."""
+    row, asking, results = send_to("tramontana")[0], car_asking(PLAYER_NAME), car_all(PLAYER_NAME)
+    look_for("tramontana", row)
+    higher(row)
+    if find(results):
+        raise Wrong(f"before a touch «{results}» is under the row. On the screen: {words()}")
+    # How many times the door gave its songs: the friend gives them 13 s after the question, and the second touch is before that.
+    gave = lambda: len(re.findall(r"The door gives \d+ answers", adb("shell", "logcat", "-d", "-s", "Friend")))
+    before, given = door_heard(), gave()
+    car_touch(row, asking, results)
+    boxes = [find(text) for text in (row, asking, results)]
+    if not all(boxes) or any(a[3] > b[1] for a, b in zip(boxes, boxes[1:])):
+        raise Wrong(f"while myCar is asked, «{results}» is not under the row that says «{asking}»: {boxes}")
+    between = [name for names, box in screen() if len(box) == 4 and boxes[1][3] < centre(box)[1] < boxes[2][1] for name in names]
+    if between:
+        raise Wrong(f"while myCar is asked, between the row and «{results}» there is {between}")
+    if gave() > given:
+        raise Unseen(f"the emulator was so slow that myCar answered before the second touch: {door_since(before)}")
+    on(row)()
+    time.sleep(2)
+    asked = door_since(before)
+    if asked["search"] != [("spotify", sha("tramontana"))] or asked["stop"]:
+        raise Wrong(f"a second touch while myCar was asked, and the question was {len(asked['stop'])} times stopped and asked {asked['search']}")
+    if not wait(*CAR_TITLES[:3], SHOW_MORE, within=25):
+        raise Wrong(f"the songs did not come under the row. On the screen: {words()}")
+    if not find(results):
+        bring(results)
+    boxes = [find(text) for text in (row, *CAR_TITLES[:3], SHOW_MORE, results) if text != row or find(row)]
+    if not all(boxes) or any(a[3] > b[1] for a, b in zip(boxes, boxes[1:])):
+        raise Wrong(f"under the row there are not three songs, «{SHOW_MORE}» and «{results}», in their order: {boxes}")
+    picture("car-wait-songs")
+    if not find(row):
+        bring(row)
+    time.sleep(1)
+    on(row)()
+    time.sleep(4)
+    if door_since(before)["search"] != [("spotify", sha("tramontana"))] or not wait(CAR_TITLES[0], within=3):
+        raise Wrong(f"a touch on the row with its songs under it, and myCar was asked {door_since(before)['search']}. On the screen: {words()}")
+    row, gone = send_to("nessuna")[0], car_no_answer(PLAYER_NAME)
+    look_for("nessuna", row)
+    higher(row)
+    car_touch(row, gone, results)
+    boxes = [find(text) for text in (row, gone, results)]
+    if not all(boxes) or any(a[3] > b[1] for a, b in zip(boxes, boxes[1:])):
+        raise Wrong(f"where the door found no answer the row does not say «{gone}» over «{results}»: {boxes}")
+    before = door_heard()
+    time.sleep(1)
+    on(row)()
+    until(lambda: door_since(before)["search"], 10)
+    time.sleep(2)
+    if door_since(before)["search"] != [("spotify", sha("nessuna"))] or not wait(gone, results, within=10):
+        raise Wrong(f"a touch after no answer, and myCar was asked {door_since(before)['search']}. On the screen: {words()}")
+    home()
+    return "asked once for two touches, «Tutti i risultati» under the row from the first; the songs stay at a touch; asked again after no answer"
+
+
+def higher(text, most=1300):
+    """Scrolls the page until [text] is no lower on the screen than [most]: what comes under it then has room there, also with the
+    letters at 200%."""
+    for _ in range(3):
+        box = find(text)
+        if not box or centre(box)[1] <= most:
+            return
+        touch("swipe", 540, 1900, 540, 1300, 1500)
+        time.sleep(1)
+
+
+def search_in_english(pill, typed, *texts):
+    """In English, the search from its pill, touched where it is in Italian ([pill]), with these words typed; and what must be found."""
+    go(lambda: touch("keyevent", "KEYCODE_HOME"), SEARCH_EN, within=20)
+    search_door(touch_it=lambda: touch("swipe", *centre(pill) * 2, 60), field=FIELD_EN, clear=CLEAR_EN)
+    field = find(FIELD_EN)
+    type_in(typed)
+    begin_to_scroll(field)
+    if not wait(typed, *texts, within=30):
+        raise Wrong(f"in English {typed} did not find {' and '.join(text for text in texts if not find(text))}. On the screen: {words()}")
+
+
+# What car_wait_seen looks at, of CAR_ON: the light theme over the dark photo, the dark one, and over the photo the letters at 200%.
+CAR_WAIT_ON = tuple(look for look in CAR_ON if look[0] != PAPER)
+
+
+def car_wait_seen():
+    """Pictures, to be looked at, in Italian and in English: the row of the friend while myCar is asked for its Spotify, with «Tutti i
+    risultati» right under it, and then where the door found no answer, over it; with the light theme over a dark photo, on a dark
+    ground, and over the photo with letters twice as large. In English the pill of the search is touched where it is in Italian, with
+    the same letters: «Search» is also the name of Android's own search app, on the Home."""
+    first, larger, missing, late, pills, scale = settings(), "settings put system font_scale {}", [], [], {}, 1.0
+    language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+    italian = "", send_to(GIVES_UP)[0], car_asking(PLAYER_NAME), car_no_answer(PLAYER_NAME), car_all(PLAYER_NAME)
+    english = "-english", f"Search “{GIVES_UP}” in\u00a0{PLAYER_NAME}", CAR_ASKING_EN, CAR_NO_ANSWER_EN, CAR_ALL_EN
+    put_photos()
+    try:
+        for tongue, row, asking, gone, results in (italian, english):
+            if tongue:
+                language("en-US")
+                if not wait(SEARCH_EN, within=40):
+                    raise Unseen(f"in English the Home did not come back, in English. On the screen: {words()}")
+            for name, id, behind, letters in CAR_WAIT_ON:
+                if letters != scale:
+                    adb("shell", larger.format(letters))
+                    scale = letters
+                    time.sleep(3)
+                start_with({**first, "theme": id, "photo": behind})
+                if tongue:
+                    search_in_english(pills[letters], GIVES_UP, LISTEN_EN)
+                else:
+                    home()
+                    pills[letters] = find("Cerca")
+                    look_for(GIVES_UP, LISTEN)
+                bring(row)
+                higher(row)
+                try:
+                    car_touch(row, asking, results)
+                except Wrong as e:
+                    missing.append(f"{name}{tongue}: {e}")
+                    continue
+                picture(f"car-wait-{name}{tongue}-asking")
+                if not find(asking):
+                    late.append(f"{name}{tongue}")
+                if not wait(gone, results, within=20):
+                    missing.append(f"{name}{tongue}: after the wait no «{gone}» over «{results}», but {words()}")
+                    continue
+                picture(f"car-wait-{name}{tongue}-no-answer")
+                boxes = [find(text) for text in (row, gone, results)]
+                if not all(boxes) or any(a[3] > b[1] for a, b in zip(boxes, boxes[1:])):
+                    missing.append(f"{name}{tongue}: not the row, «{gone}» and «{results}» in their order: {boxes}")
+    finally:
+        language("it-IT")
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        wait("Cerca", within=40)
+        start_with(first)
+        home()
+    if missing:
+        raise Wrong(f"not all was there: {missing}")
+    if late:
+        raise Unseen(f"the emulator was so slow that the door answered before the picture of the wait: {late}")
+    return f"{len(CAR_WAIT_ON)} looks, in Italian and in English"
 
 
 # What the apps ask to have on the Home, which Android calls pinned shortcuts. In the emulator the address book asks: the
@@ -22499,7 +22662,7 @@ STEPS = [
     ("car-quiet", "nothing that was typed for myCar, nor what it found, is in what myGlass wrote in the log, nor in its files, but the words among the recent searches; of myCar only its services are kept, in no_backup", car_quiet),
     # Apart, as with the others it would take longer than a group is meant to.
     group("car-songs-bad", OPENED, A_CAR, A_PLAYER, CAR_YES),
-    ("car-fails", "each error of myCar has the row say what is true for those words: to sign in in myCar, that the phone is offline, that the service did not answer in time, that myCar is in the car; and under it, always, «Tutti i risultati»", car_fails),
+    ("car-fails", "each error of myCar has the row say what is true for those words: to sign in in myCar, that the phone is offline, that myCar found no answer in the service, that myCar is in the car; and under it, always, «Tutti i risultati»", car_fails),
     ("car-stop", "a question that waits is stopped at the door by a letter more and by the search that goes; one that never comes back is said late after 15 s, and stopped; myCar dying while it is asked is said late, and myGlass is there all the time", car_stop),
     ("car-odd", "a song or a page at another host is as nothing; titles of 200 letters are cut; of ten songs three are under the row and «Mostra altri» shows the ten; with none the row says so, over «Tutti i risultati»", car_odd),
     ("car-off", "myCar off, or not knowing the service, is asked again what it has, and the rows are what it says then: the friend, whose Spotify is gone, has none", car_off),
@@ -22510,6 +22673,11 @@ STEPS = [
     ("car-seen", "pictures of the rows of the services of myCar and of what SoundCloud found, with covers and «Tutti i risultati», light over a dark photo, dark, on white panels and over the photo with letters twice as large; over the photo also an error and the page with the switch of myCar", car_seen),
     # Here and not in car-songs, which with it took more than a group is meant to: 757 s with Android 17, on the 29 December 2026.
     ("car-page-english", "in English the page says under the friend «Answers through myCar; on, you can also play at once», in the group of the music; a picture of it", car_page_english),
+    # The wait for myCar, and what comes after it, for the row of an app with a search of its own: as Spotify is on a phone.
+    group("car-songs-wait", OPENED, A_CAR, A_PLAYER, CAR_YES),
+    ("car-wait", "the row of the friend, the app of a service of myCar, says from the touch that myCar is asked, with «Tutti i risultati» right under it, which was not there before; a second touch then neither asks again nor stops the question; the songs come over «Tutti i risultati», and a touch on the row then asks nothing and they stay; where the door found no answer the row says so, over «Tutti i risultati», and a touch asks again, once", car_wait),
+    ("car-wait-seen", "pictures, in Italian and in English, of the row of the friend while myCar is asked, with «Tutti i risultati» under it, and then where the door found no answer: light over a dark photo, dark, and over the photo with letters twice as large", car_wait_seen),
+    ("car-wait-quiet", "nor is anything of that in the log, nor in the files", car_quiet),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
