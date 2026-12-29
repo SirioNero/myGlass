@@ -11299,13 +11299,14 @@ def listens():
 
 
 def voice_page():
-    """The page of the search, from the sign at the end of the empty field, with Come cerchi in sight at its top."""
+    """The page of the search, from the sign at the end of the empty field, with Come cerchi in sight at its top: with the voice on and
+    letters twice as large Cosa trova may be under the screen, and where_to_look would not find it."""
     if not find(OPTIONS) and not find(CLEAR):
         home()
         search_door()
-    where_to_look()
-    if not wait(HOW, VOICE, within=15):
-        raise Wrong(f"the page of the search has no {HOW} with {VOICE}. On the screen: {words()}")
+    if find(CLEAR):
+        go(on(CLEAR), FIELD, OPTIONS, fault=Wrong)
+    go(on(OPTIONS), HOW, VOICE, fault=Wrong)
 
 
 def voice_none():
