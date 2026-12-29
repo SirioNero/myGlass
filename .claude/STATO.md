@@ -12,6 +12,19 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
 2. **Quello che l'utente dice della 0.9.0** appena la usa: viene prima di tutto. Un guasto esce con una 0.9.1, da `release/v0.9.0`.
 3. **I lavori che aspettano**: `compiti/next-1.0.md`, cinque, in ordine (la voce per prima). Quello che è rimasto di piccolo è in `compiti/after-0.9.md`.
 
+### Le squadre di adesso (28 dicembre, 23:37 UTC)
+
+Quattro, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti). Nessuna unisce in `main`: lo fa il coordinatore.
+- **La testa della voce** (`feature/voice-words`, next-1.0 n. 1): scritta, provata con Android 15 e 17, riletta e guardata, corretta (6a477385, `SET_ALARM`
+  nel manifest e in `apk_guard.txt`). Ultimi tre ritocchi chiesti dal revisore (frasi che in `main` non davano niente e ora un impegno sbagliato; un a capo),
+  poi una rilettura e il direttore artistico su tutte le foto: poi in `main`.
+- **Le orecchie** (`feature/voice-ears`, nato da `feature/voice-words`, n. 2): prima il punto 52 di `after-0.9.md`, poi il microfono nel campo, `RECORD_AUDIO`
+  chiesto solo accendendo «Voce», «Come cerchi» in cima alla pagina «Ricerca» (un file suo, una riga sopra «Cosa trova»), un riconoscitore finto nella Preview.
+- **Le giornate piene** (`feature/full-days`, n. 3): dal disegno di `design-full-days.md` (1784272a). Le sue due scelte aspettano il sì dell'utente: intanto
+  si fa come risponde il disegno, e non si unisce prima della risposta.
+- **La pagina «Ricerca» e la scheda «Ho trovato myCar»** (`feature/search-page`, n. 5, prima parte): dal disegno confermato.
+Poi le foto della pagina su GitHub (n. 4), dal codice della 1.0 finito, e la 1.0.0.
+
 ### Cosa è uscito
 
 - **myGlass 0.9.0**, pubblicata dall'utente il 28 dicembre alle 18:06 UTC (`release/v0.9.0` = tag `v0.9.0` = bf1ee64c, Release 52354411850), l'APK sulla pagina alle
@@ -89,8 +102,8 @@ minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
   un tocco (26 dicembre: «Sì, procedi»; poi «Togli duck duck go … o semplicemente fai mettere a mano all'utente quale motore di
   ricerca»); `READ_CALENDAR`, solo in lettura, per la ricerca e il widget Agenda (27 dicembre: «Sì fai chiedere permise di del calendario,
   così se cerco un impegno mi propone la scheda»). **`RECORD_AUDIO` e `SET_ALARM`, per la voce della 1.0** (28 dicembre,
-  18:10 UTC: «si aggiungi i permessi», alla domanda se aggiungere il microfono e «imposta sveglie» per timer e sveglie): non ancora nel manifest, ci entrano
-  col codice che li usa (`compiti/next-1.0.md`, punti 1 e 2). Nessun altro senza chiedere; mai chiavi nel repository o in chat.
+  18:10 UTC: «si aggiungi i permessi», alla domanda se aggiungere il microfono e «imposta sveglie» per timer e sveglie): entrano col codice che li usa
+  (`compiti/next-1.0.md`, punti 1 e 2). `SET_ALARM` è in `feature/voice-words`, `RECORD_AUDIO` andrà in `feature/voice-ears`; in `main` non ancora. Nessun altro senza chiedere; mai chiavi nel repository o in chat.
 - Sì alla libreria `androidx.media`, per cercare nelle app di musica; sì a lavorare nel repository di Plancia; in Xonos quello che serve alla
   ricerca di myGlass: per altro, chiedere. Di musica usa Spotify, che gli interessa di più, e Xonos (28 dicembre).
 - Le icone delle app da scaricare dentro l'APK, ognuna con la sua licenza (26 dicembre).
@@ -114,6 +127,9 @@ minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
   La porta per la ricerca di myGlass è in `release/v0.8.5-alpha2`, preparata dal coordinatore di myCar.
 
 ## Da chiedere all'utente, quando capita (niente ferma i lavori)
+
+- **Chiesto il 28 dicembre, 23:45 UTC**: una sveglia scritta di notte con 1, 2 o 3 («svegliami alle 3» alle 23) oggi va alle 15 del giorno dopo, come dice
+  `design-1.0-head.md`; meglio le 3 di notte (la prima a venire), o nessuna scheda? E le due scelte delle giornate piene, col foglio `per-utente.png`.
 
 - Tre foto del telefono: la Home, la Home di sera col tema scuro, la pagina Misure dopo un po' d'uso. **I 582 MB di immagini visti con
   la 0.3.0 non sono né spiegati né riprodotti**: ora quella pagina dice dove vanno.
