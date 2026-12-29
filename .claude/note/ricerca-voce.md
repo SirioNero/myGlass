@@ -2,7 +2,8 @@
 
 Si tocca il microfono nel campo della ricerca, si dice una frase, e le parole si scrivono nel campo: la ricerca risponde come se
 fossero state scritte. Le orecchie non sono di myGlass: ascolta il telefono (`SpeechRecognizer`), col riconoscimento scelto nelle
-sue Impostazioni (Whisper, su GrapheneOS). myGlass non ha un riconoscitore suo e per la voce non usa la rete. Il disegno è in
+sue Impostazioni (Whisper, su GrapheneOS). myGlass non ha un riconoscitore suo e per la voce non usa la rete. myCar non è un
+orecchio per myGlass: non ha un servizio di riconoscimento (`RecognitionService`). Il disegno è in
 `.claude/compiti/design-1.0-voice.md`; la testa, cioè cosa capisce la ricerca delle frasi, in `ricerca-scrivere.md`.
 
 ## I file
@@ -27,7 +28,9 @@ sue Impostazioni (Whisper, su GrapheneOS). myGlass non ha un riconoscitore suo e
   la voce si accende; all'apertura la ricerca guarda solo il microfono (`lookAtMicrophone`), e il segno tiene l'ultima risposta.
 - `ui/HowYouSearch.kt`: «Come cerchi», in cima alla pagina "Ricerca", sopra «Cosa trova» (una riga in `SearchScreen.kt`).
 - Il permesso sta in `Sources`, come gli SMS (`turnVoice`, `voiceAllowed`, `voiceRefused`); la scelta in `Choices` (`voice`,
-  `listenAtOnce`, spente all'inizio e quindi assenti in `search.json`).
+  `listenAtOnce`, spente all'inizio e quindi assenti in `search.json`). In `Sources` anche quello che l'ultima frase ha detto e
+  che riprovare non cambia (`voiceTrouble`, solo in memoria) e «Apri» per quello (`mendVoice`, con `opensVoiceInput` e
+  `opensApp` di `Outside.kt`).
 
 ## Il permesso
 
@@ -77,8 +80,19 @@ nuovo finché lo fa. Tolto più tardi dalle Impostazioni: il segno se ne va, e l
   tre, dopo «…». Mentre ascolta il campo non ha il cursore, e il suggerimento non è spostato di `FIELD_HINT` (`listening` di `Field`):
   le parole sono già dove verranno scritte, e a frase finita cambia solo il colore, col cursore che arriva in fondo. Prima la riga
   faceva un passo di 3 dp a sinistra proprio mentre diventava scritta. Di una frase senza parole: «Non ho capito» (errore 7), «Occupato: riprova tra poco» (8 e 10), «Non ha ascoltato:
-  riprova» (gli altri, e il 9 col microfono permesso: è il riconoscimento che non vede myGlass); nel silenzio e col 9 senza
-  microfono niente, e la pagina dice perché. La prima lettera lo toglie.
+  riprova» (gli altri); nel silenzio e col 9 senza microfono niente, e la pagina dice perché. La prima lettera lo toglie.
+- Quello che riprovare non cambia (`Unheard.lasting`) ha nel campo poche parole, e la frase intera con «Apri» sotto «Voce» nella
+  pagina (`Stuck`, come dopo un no di Android): il 9 col microfono permesso è un riconoscimento che non vede myGlass (per sapere
+  se può ascoltare per un'app la deve vedere; così Parakeetype, a quanto si sa: non provato qui), «Non risponde a myGlass» (dove
+  non c'è posto «Non risponde»), e nella pagina «L’app che ascolta non risponde a myGlass: scegline un’altra nelle impostazioni del
+  telefono.», con «Apri» che porta alla pagina di Android della voce (`ACTION_VOICE_INPUT_SETTINGS`, «Voice input»; se non c'è,
+  le Impostazioni); il 12 e il 13 sono una lingua che gli manca, sua o da scaricare, «Manca questa lingua» («Manca la lingua»),
+  e nella pagina «All’app che ascolta manca questa lingua: aprila e scaricala.», con «Apri» che apre quell'app (come dall'elenco;
+  se non si apre, la sua pagina di Android). Le misure: col carattere al 100% «Non risponde a myGlass» sta in un campo di 393 dp
+  (216 dp di posto) e non in uno di 360 (183), come «Non ha ascoltato: riprova»; «Manca questa lingua» sta anche a 360; al 200%
+  (16 sp sono 28 dp) le brevi stanno a 393 e 411 dp, e «Non risponde» anche a 360. La pagina lo dice finché non finisce la frase
+  dopo (qualunque cosa dica), non ne ascolta un altro (`Looks`), non si spegne la voce, o non si torna da quello che «Apri» ha
+  aperto: lì si è fatto quello che si poteva, e la frase dopo dirà com'è.
 - «Voce» dice «Tocca il microfono nella ricerca, e parla. Ascolta con Friend», col nome dell'app del riconoscimento scelto; dove
   Android non dice quale, o uno che non c'è più, è l'unico che c'è, e con più d'uno niente nome. Sotto, «Il suono va solo a …, una
   frase alla volta, e myGlass non lo tiene.», in righe pari come ogni frase della pagina (`Detail` di `Kit.kt`). Senza riconoscimenti nel
@@ -87,10 +101,18 @@ nuovo finché lo fa. Tolto più tardi dalle Impostazioni: il segno se ne va, e l
 ## Quello che si dice
 
 Il suono non passa da myGlass. Le parole sono come scritte, e vanno solo dove va quello che si scrive (le ultime ricerche, se
-arrivano a qualcosa): mai nel log (`voice-quiet` nella Preview), né in un file, né a un'altra app per conto loro. Whisper scrive
+arrivano a qualcosa): mai nel log (`voice-quiet` nella Preview), né in un file, né a un'altra app per conto loro. Whisper invece
+scrive la frase che ha sentito nel suo log di Android: è fuori da myGlass, che non può impedirlo, e la legge chi legge il log del
+telefono (con ADB, per esempio). Whisper scrive
 con la maiuscola e il punto in fondo («Comprare il latte.»): il punto che chiude la frase va via (`spoken`, come in fondo al titolo
 di un impegno, `ricerca-scrivere.md`: non i puntini, né quello di «dott.» o di un'iniziale, con le stesse parole di `Written.kt`,
 che `HearingTest` guarda), e il campo, la riga della nota e le ultime ricerche hanno le parole di una ricerca. La maiuscola resta.
+Di un silenzio, o di un rumore, Whisper scrive a volte la riga in fondo ai sottotitoli dei video da cui ha imparato, da sola o in
+fondo a una frase vera: «Sottotitoli creati dalla comunità Amara.org», «Sottotitoli e revisione a cura di QTSS», «Sottotitoli a
+cura di QTSS», «Grazie per la visione», «Subtitles by the Amara.org community», «Thanks for watching», «Thank you (so much) for
+watching», con qualunque maiuscola e coi segni in fondo (`UNSAID` e `unsaid` in `Hearing.kt`). Nel campo non entrano: in fondo
+alla frase vanno via, e da sole sono una frase senza parole, «Non ho capito»; così anche «...», e quello che non ha né lettere
+né cifre. Restano quelle che si possono dire, «Grazie.», «Thank you.», «you», e una parola che solo finisce così.
 
 ## Whisper, dal suo sorgente
 
@@ -98,7 +120,8 @@ Letto in `WhisperRecognitionService.java` (whisperIME, 29 dicembre 2026), non vi
 dice `beginningOfSpeech` e `rmsChanged(10)`, poi niente fino al silenzio, quando dice `rmsChanged(-20)` e scrive, con un suo avviso
 «Processing» in basso; a parole scritte dice `endOfSpeech` e subito dopo `results`, senza parole a metà. Così il segno resta grande
 (il volume al massimo) finché registra, e torna com'è mentre scrive; uno stato «Scrivo…» su `onEndOfSpeech` con Whisper non si
-vedrebbe mai, e non c'è. Senza il microfono dice l'errore 9, nel silenzio il 6, e la lingua è quella delle sue impostazioni.
+vedrebbe mai, e non c'è. Senza il microfono dice l'errore 9, nel silenzio il 6, e la lingua è quella delle sue impostazioni:
+myGlass non gliela dice (niente `EXTRA_LANGUAGE`). Il modello è `small` (307 MB) o `base` (108 MB), scelto lì.
 Di una frase che il suo VAD ha preso per voce e che scrive vuota (un rumore) non dice più niente, né `results` né un errore:
 `onResultReceived` risponde solo a un testo che non è vuoto, e il 6 viene solo se il VAD non ha mai sentito voce. Il suo
 «Processing» intanto si rimostra da solo finché il `cancel` non scarica il modello. Per questo c'è il tetto di un minuto (sopra).
@@ -106,7 +129,8 @@ Di una frase che il suo VAD ha preso per voce e che scrive vuota (un rumore) non
 ## Le prove
 
 `HearingTest` (le regole, anche quella della pagina di Android e del punto in fondo, i numeri degli errori uguali a quelli di Android,
-il solo `Ears.kt`, il manifest), `SearchPlayersTest`
+quello che riprovare non cambia, le righe dei sottotitoli, il solo `Ears.kt`, il manifest), `HeardPhrasesTest` (le frasi della testa
+come le scrivono i riconoscimenti, col punto, il punto di domanda e gli apostrofi, dal campo alla scheda), `SearchPlayersTest`
 (la riga della nota dal primo fotogramma). Nella Preview l'amica è il riconoscimento del telefono (`tools/friend`, `Hears.kt`):
 non sente niente e dice di ogni frase quello che il controllo le ha detto col `Writer` (`hears`: le parole, quanto dura ognuna,
 l'errore con cui finire), una parola in più a ogni passo e poi tutte; si accende con `pm enable` e si sceglie con

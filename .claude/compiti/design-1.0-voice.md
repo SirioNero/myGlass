@@ -9,8 +9,10 @@ La strada di Android, in tre pezzi separati:
 
 - **le orecchie non sono di myGlass**: la ricerca chiede al telefono di ascoltare (`SpeechRecognizer`), il telefono usa il
   riconoscimento scelto nelle sue Impostazioni. Su GrapheneOS oggi è Whisper (F-Droid), che capisce ma è lento: nell'emulatore
-  30 s a frase. Il vero orecchio italiano è myCar (sul computer delle prove un terzo di secondo a frase, cinque su cinque), se
-  lo offre nello stesso modo;
+  30 s a frase; col modello `small` (307 MB) o `base` (108 MB), e la lingua scelta nelle sue impostazioni (myGlass non gliela
+  dice). myCar non è un orecchio per myGlass: non ha un servizio di riconoscimento (sul computer delle prove un terzo di secondo
+  a frase, cinque su cinque, ma solo per sé). Parakeetype ne ha uno, ma non vede myGlass e risponde con l'errore 9 anche col
+  microfono permesso: la ricerca lo dice («Non risponde a myGlass»), e la pagina porta a sceglierne un altro;
 - **la testa è la ricerca di sempre**, con quattro regole nuove, senza rete;
 - **la mano è un tocco**: dopo una frase detta non parte niente da solo.
 
