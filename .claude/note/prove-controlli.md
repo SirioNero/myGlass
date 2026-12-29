@@ -836,7 +836,8 @@
     scrive), `voice-typing` (mentre ascolta si scrive «qwz»: all'amica arriva la cancellazione, nel campo c'è quello che si è
     scritto con il web, e passata tutta la frase le sue parole non arrivano, foto `voice-typing-stopped`), `voice-head` (qui e non in
     `voice-more`, che con la 17 passerebbe i 720 s di `ROOM`: sei frasi della testa come le scrive Whisper, col punto, `HEARD_CARDS`:
-    nel campo senza il punto, e ognuna con la sua scheda, la luce della veranda con «Accendi», la sveglia alle 7:30 in cifre, in
+    nel campo senza il punto, e ognuna con la sua scheda, la luce della veranda con «Accendi» e sotto nessuna riga della nota
+    (`note_row`: né «Scrivi “…”» né «Troppo lungo per Note», in inglese «Write “…”», «Too long for»), la sveglia alle 7:30 in cifre, in
     lettere e in inglese («Set an alarm for seven thirty.»), il timer di cinque minuti con l'orologio dell'emulatore, e per ultima,
     con l'orologio del telefono alle 23 come in `head-night`, «Svegliami alle 3.», «Stanotte, alle 03:00», poi la Home e l'orologio
     di Roma; foto `voice-head-<lamp|alarm|alarm-words|timer|alarm-english|alarm-night>`; niente parte da solo), `voice-brief` (qui per
@@ -887,7 +888,8 @@
   - `voice-said`, con la voce accesa per la via corta come `voice-more`: le frasi della testa come le chiede una voce, e la lingua
     in cui il riconoscimento è chiesto di ascoltare. `heard_card` fa dire all'amica una frase come la scrive Whisper, dalla
     ricerca vuota aperta dal suo tasto (in inglese toccata dov'è la pillola in italiano, `ways_in`): nel campo com'è, senza il punto
-    finale, la sua scheda subito, e niente parte da solo. `voice-language` (l'amica scrive nel log solo l'etichetta della lingua,
+    finale, la sua scheda subito, sotto quella della luce nessuna riga della nota (`note_row`), e niente parte da solo.
+    `voice-language` (l'amica scrive nel log solo l'etichetta della lingua,
     `EXTRA_LANGUAGE`, `asked_in`: con myGlass in italiano «it-IT», con myGlass in inglese «en-US», e in spagnolo, che myGlass non
     parla, inglese, con o senza paese, «en» o «en-US»: ogni volta con una frase chiesta, «Ehi, mi accendi la luce della veranda?» e
     «Hey, can you turn on luce veranda?», che ha la sua scheda; se Android non dà a myGlass lo spagnolo, `not seen`), `voice-ways`

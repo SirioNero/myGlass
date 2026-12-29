@@ -12277,6 +12277,8 @@ def voice_head():
             got = []
             if not on_screen(lambda: got.append(card()) or got[-1], 20):
                 raise Wrong(f"«{typed}», as the ears said it{f' at {clock}' if clock else ''}, has no card of {kind}. On the screen: {words()}")
+            if kind == "lamp" and note_row():
+                raise Wrong(f"«{typed}», as the ears said it, has the row of a note under its card: {note_row()!r}")
             picture(f"voice-head-{kind}")
             if front() != APP or ears_said("are asked to listen") > asked + 1:
                 raise Wrong(f"after «{typed}» something started by itself: in front {front()}, and the ears were asked {ears_said('are asked to listen') - asked} times")
@@ -12531,6 +12533,12 @@ ALARM_EN = "New alarm"
 VOICE_WAYS_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("letters-200", "light", "night.png", 2.0))
 
 
+def note_row():
+    """What the row of a note says first on the screen, in Italian or in English, as who has the screen read hears it: «Scrivi “…” in
+    Note», or what it knows before a touch, «Troppo lungo per Note»; None where there is none."""
+    return next((n for names, _ in screen() for n in names if n.startswith(("Scrivi “", "Write “", "Troppo lungo per ", "Too long for "))), None)
+
+
 def heard_card(sentence, kind, pill=None, name=None):
     """[sentence] said by the ears of the friend in the empty search, opened from its button, as Whisper writes it: it comes in the
     field as typed, without the full stop, and has the card of [kind] at once, as typed: the lamp of the veranda with its verb, a timer
@@ -12572,6 +12580,9 @@ def heard_card(sentence, kind, pill=None, name=None):
     shown = lambda: got.append(card()) or got[-1]
     if not on_screen(shown, 20) and still_missing(shown, f"after «{sentence}»"):
         raise Wrong(f"«{typed}», as the ears said it, has no card of {kind}. On the screen: {words()}")
+    # A sentence of the house is no note, as a timer and an alarm are none: the web right under its card (Writes.kt, mayJot).
+    if kind == "lamp" and note_row():
+        raise Wrong(f"«{typed}», as the ears said it, has the row of a note under its card: {note_row()!r}")
     if name:
         as_it_comes(name, 3)
     if front() != APP or ears_said("are asked to listen") > asked + 1:
@@ -24046,7 +24057,7 @@ STEPS = [
     ("voice-listens", "a touch on the sign of the microphone, right before that of the page, and the phone listens: the sign in the accent says Smetti di ascoltare, the field Ti ascolto and then the words so far; those of the sentence are in the field as typed, with the row of a note, and nothing happens by itself until a touch on that row writes it", voice_listens),
     ("voice-typing", "letters typed while it listens stop it at the first one, and count: what the ears were still to say never comes", voice_typing),
     # Here and not in voice-more, which would take longer than a group is meant to with the 17.
-    ("voice-head", "six sentences of the head as Whisper writes them, with the full stop, come in the field without it and have their card: the lamp of the veranda with Accendi, an alarm at 7:30 in numbers, in words and in English, a timer of five minutes, and with the clock of the phone at 23 an alarm at 3, Stanotte; nothing starts by itself", voice_head),
+    ("voice-head", "six sentences of the head as Whisper writes them, with the full stop, come in the field without it and have their card: the lamp of the veranda with Accendi, and no row of a note under it, an alarm at 7:30 in numbers, in words and in English, a timer of five minutes, and with the clock of the phone at 23 an alarm at 3, Stanotte; nothing starts by itself", voice_head),
     # Here too, for the same reason.
     ("voice-brief", "with letters twice as large, what the empty field says of a sentence that brought nothing is whole, in a few words, with no «…», 411 dp wide and 360 dp wide: Non va, Senza lingua, Riprova, Non sente where the friend has no microphone, and in English Try again; and the page says all of it under Voce beside Apri, of Non sente and Non va, and in English 360 dp wide of No answer", voice_brief),
     # The last one: it is about all that was heard before it.
@@ -24064,7 +24075,7 @@ STEPS = [
     # group of their own, as with them this one would take longer than a group is meant to.
     group("voice-said", OPENED, A_JOT, VOICE_ON),
     ("voice-language", "the ears are asked to listen in the language in which myGlass speaks, with the country of the phone: it-IT in Italian, en-US in English, and in Spanish, which myGlass does not speak, in English; each time a sentence as a voice asks it has its card", voice_language),
-    ("voice-ways", "sentences of the head as a voice asks them, as Whisper writes them, with what is said before them, a comma and «?», have the card of the same one as an order, word for word, and nothing starts by itself: the lamp of the veranda, a timer of five minutes and an alarm at 7:30 twice, and in English the lamp, the timer and the alarm; with pictures of them in Scuro", voice_ways),
+    ("voice-ways", "sentences of the head as a voice asks them, as Whisper writes them, with what is said before them, a comma and «?», have the card of the same one as an order, word for word, and nothing starts by itself: the lamp of the veranda, with no row of a note under it, a timer of five minutes and an alarm at 7:30 twice, and in English the lamp, the timer and the alarm; with pictures of them in Scuro", voice_ways),
     # The last one: it is about all that was heard before it.
     ("voice-said-quiet", "nothing of what the ears said is in what myGlass wrote in the log, nor in its files but in that of the recent searches, and of the sound nothing anywhere", voice_quiet),
     group("voice-said-seen", OPENED, A_JOT, VOICE_ON),

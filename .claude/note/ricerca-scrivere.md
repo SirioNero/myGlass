@@ -150,7 +150,14 @@
   «listen», «um», «uh», anche più d'una) non contano dove il resto è una delle quattro: «Ehi, accendi la luce in cucina», «Ok, spegni
   la tv», «Senti, dov'è Anna?», «Hey, turn on the kitchen light», «Ok, set a timer for 10 minutes». Dove il resto non lo è, la frase
   resta com'è e si cerca come sempre: «Ehi», «Senti», «Ok», «Hey Jude», «Ok Google», «Senti chi parla» non chiedono niente, e chi si
-  chiama Ok o Senti si trova («dov'è Ok?», «accendi Senti»). Come si chiedono: la casa con «puoi», «potresti», «mi/ci puoi», «mi/ci
+  chiama Ok o Senti si trova («dov'è Ok?», «accendi Senti»). Davanti a una sveglia o a un timer senza verbo (`UNSAID`: «sveglia»,
+  «alarm», «timer», anche dopo un articolo, «nuova» o «mia») vanno solo con un segno dopo, come Whisper le scrive (`openingOf`, anche
+  in `unopened`): «Sì, sveglia alle 7», «No, sveglia alle 7», «Allora, la sveglia alle 7», «Allora, timer di 10 minuti» sono la
+  sveglia e il timer; senza, sono parole della frase, e un impegno: «Si sveglia alle 7» (qualcuno si sveglia), «No sveglia alle 7»,
+  «Senti la sveglia alle 7?», «Ecco la sveglia alle 7» (revisione del 29 dicembre 2026; prima davano la sveglia). Così anche
+  «Allora sveglia alle 7» e «Allora timer di 10 minuti» senza virgola non sono più niente dell'orologio; col verbo resta tutto com'era
+  («Allora svegliami alle 7», «No, svegliami alle 8»), e «ok» e «okay» non contano dovunque in una sveglia e in un timer (`KIND`: «Ok
+  sveglia alle 7» è la sveglia). Come si chiedono: la casa con «puoi», «potresti», «mi/ci puoi», «mi/ci
   potresti», «can/could/would/will you» davanti al verbo all'infinito o com'è («Puoi accendere la luce in cucina?», «Potresti
   spegnere la luce?», «Can you turn off the TV?»), e con «mi» o «ci» davanti al verbo detto a chi lo fa («Mi accendi la luce in
   cucina?», «Mi spegni la tv?», «Ci chiudi le persiane?»); dov'è con «sai», «mi dici», «dimmi», «mi sai dire», «sapresti/puoi/
@@ -267,7 +274,14 @@
   come «svegliami», «svegliaci»), e così il condizionale di chi la mette («Mi metteresti la sveglia alle 7?», «Mi imposteresti una
   sveglia alle 7?», «Mi faresti la sveglia alle 7?»), «ci puoi svegliare alle 7?», altri verbi (`SETS`: «crea», «aggiungi»,
   «fissa», «fammi», «programmami», «create», «add», «make»: «Crea una sveglia alle 7», «Add an alarm at 7»), «nuova» o «new» davanti
-  alla sua parola (`FRESH`: «Nuova sveglia alle 7», «New alarm at 7»), e voluta (`WANTS`). Con le parole gentili in mezzo e chi la
+  alla sua parola (`FRESH`: «Nuova sveglia alle 7», «New alarm at 7»), e voluta (`WANTS`). I verbi che fanno anche altro (`MAKES`:
+  «crea», «creami», «aggiungi», «aggiungimi», «fissa», «fissami», «fammi», «create», «add», «make») la chiedono solo con la sua
+  parola subito dopo, con in mezzo al più «mi», «ci», «me» o «us», un articolo e «nuova» o «new», e dopo niente o quello che può stare
+  nel titolo di una sveglia (`makesAlarm`: «Crea una nuova sveglia alle 7», «Aggiungi una sveglia nuova alle 7», «Make me an alarm
+  for 7am», «Crea una sveglia per la palestra alle 7»); non dovunque nella frase. Così restano impegni «Aggiungi le pile alla sveglia
+  domani alle 15», «Crea la playlist della sveglia domani alle 10», «Fissa la sveglia rotta domani alle 15», «Add batteries to the
+  alarm clock tomorrow at 3pm», «Make sure the alarm is on tomorrow at 7», «Create alarm schedule for the office tomorrow at 10»
+  (revisione del 29 dicembre 2026: prima non davano né impegno né sveglia). Con le parole gentili in mezzo e chi la
   chiede a un altro («can you please wake Anna at 7?», «could you please wake the kids at 7?») nessuna scheda e nessun impegno, come
   con una parola che è un impegno da sola, dopo che sveglia («Mi svegli per la riunione alle 7?», «Mi fai la sveglia per la palestra
   alle 7?», «Ci svegli per la cena alle 7?»). Le parole che una voce dice prima e dopo non fanno un impegno (`unopened` in `Errand.kt`,
@@ -316,7 +330,16 @@
   «for an hour and a quarter», «tra un quarto d'ora», «tra tre quarti d'ora», «in a quarter of an hour», e «Svegliami tra un quarto
   d'ora» è la sveglia. Prima «chiamare Luca tra un'ora e un quarto» era «Chiamare Luca e un quarto» un'ora dopo, e «per un'ora e un
   quarto» durava un'ora. Dove dopo le ore «e» porta quello che potrebbero essere i loro minuti e non lo è («cena tra un'ora e 20
-  persone», «tra un'ora e un po'», «tra un'ora e 90 minuti»), niente: meglio che una scheda con l'ora sbagliata.
+  persone», «tra un'ora e un po'», «tra un'ora e 90 minuti»), niente: meglio che una scheda con l'ora sbagliata. Un numero da solo
+  dopo «e» è dei minuti solo dove chiude quello che si dice, alla fine o prima di un segno che non è di soldi né di un conto, con in
+  mezzo al più le parole gentili (`closes`: «tra un'ora e venti», «…e venti, grazie», «…e venti per favore», «in an hour and twenty
+  please»); se no niente, che dopo può venire di tutto: «cena tra un'ora e tre amici» era «Cena amici» alle 23:03, «chiamare Luca
+  tra 1 ora e 1 secondo» «Chiamare Luca secondo», «tra un'ora e 20 30» «Chiamare Luca 30» (revisione del 29 dicembre 2026). Così
+  anche «tra un'ora e venti chiamare Luca» e «riunione domani alle 10 per un'ora e venti con Marco» non leggono più i venti minuti
+  (la seconda resta un impegno alle 10 col suo titolo intero); con la virgola sì, «per un'ora e venti, con Marco». I quarti d'ora come
+  `quantity` legge il resto: in italiano dopo «tra» e «fra», in inglese dopo «in», tutti e due dopo «per» e «for». «in un quarto
+  d'ora», come «in mezz'ora» e «in 10 minuti», è quanto ci vuole e non quando: «Faccio i compiti in un quarto d'ora» nessuna scheda
+  (prima le 22:15), e «Svegliami in un quarto d'ora» niente, come «Svegliami in 10 minuti».
 - Ripetizioni: «ogni lunedì», «ogni lunedì e giovedì», «tutti i martedì», «tutte le domeniche», «il lunedì» e «il martedì e il
   giovedì» (in italiano è un'abitudine, anche con un'ora: «il giovedì 16:30»; non «il lunedì 18», «il lunedì di Pasqua», «il
   lunedì dopo»), «ogni giorno», «ogni due
