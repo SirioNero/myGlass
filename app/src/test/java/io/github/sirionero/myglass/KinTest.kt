@@ -16,6 +16,7 @@ import io.github.sirionero.myglass.search.after
 import io.github.sirionero.myglass.search.carCan
 import io.github.sirionero.myglass.search.carService
 import io.github.sirionero.myglass.search.carState
+import io.github.sirionero.myglass.search.cardRound
 import io.github.sirionero.myglass.search.houseCan
 import io.github.sirionero.myglass.search.kinTrusted
 import io.github.sirionero.myglass.search.mayCome
@@ -29,13 +30,13 @@ import io.github.sirionero.myglass.search.turns
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.along
 import io.github.sirionero.myglass.ui.reaches
+import java.io.File
+import kotlin.math.ceil
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import kotlin.math.ceil
 
 /** "Found myCar": the apps of the same author that can answer in the search, and when the card over the Home offers to add them. */
 class KinTest {
@@ -114,9 +115,16 @@ class KinTest {
     fun `the names are said as a sentence says them`() {
         assertEquals("", named(emptyList(), "e"))
         assertEquals("myCar", named(listOf("myCar"), "e"))
-        assertEquals("myCar e Xonos", named(listOf("myCar", "Xonos"), "e"))
-        assertEquals("myCar, Plancia e Xonos", named(listOf("myCar", "Plancia", "Xonos"), "e"))
-        assertEquals("myCar, Plancia and Xonos", named(listOf("myCar", "Plancia", "Xonos"), "and"))
+        // The word before the last name goes with it: at the end of a line it would seem to say that more is to come.
+        assertEquals("myCar e\u00A0Xonos", named(listOf("myCar", "Xonos"), "e"))
+        assertEquals("myCar, Plancia e\u00A0Xonos", named(listOf("myCar", "Plancia", "Xonos"), "e"))
+        assertEquals("myCar, Plancia and\u00A0Xonos", named(listOf("myCar", "Plancia", "Xonos"), "and"))
+        // A last name with that word in it already, with spaces or with those that hold it to its words, does not have it twice.
+        assertEquals("nuovi impegni, timer e sveglie", named(listOf("nuovi impegni", "timer e sveglie"), "e"))
+        assertEquals("new events, timers\u00A0and\u00A0alarms", named(listOf("new events", "timers\u00A0and\u00A0alarms"), "and"))
+        assertEquals("nuovi impegni né\u00A0timer\u00A0e\u00A0sveglie", named(listOf("nuovi impegni", "timer\u00A0e\u00A0sveglie"), "né"))
+        // A word, and not its letters in another.
+        assertEquals("Spesa e\u00A0Lavatrice", named(listOf("Spesa", "Lavatrice"), "e"))
     }
 
     @Test
@@ -217,5 +225,13 @@ class KinTest {
         assertEquals(ServiceMark.App, serviceMark(own = true, door = false))
         assertEquals(ServiceMark.Door, serviceMark(own = false, door = true))
         assertEquals(ServiceMark.Letter, serviceMark(own = false, door = false))
+    }
+
+    @Test
+    fun `the corners of the card follow those of the screen, as far in as the card is, and are never less round than the pane of the results`() {
+        assertEquals(32.4f, cardRound(45f, 12.6f, 24f), 0.001f)
+        assertEquals(24f, cardRound(30f, 12.6f, 24f), 0.001f)
+        assertEquals(24f, cardRound(0f, 12.6f, 24f), 0.001f)
+        assertEquals(24f, cardRound(null, 12.6f, 24f), 0.001f)
     }
 }

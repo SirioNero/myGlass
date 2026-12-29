@@ -58,6 +58,9 @@ private const val NOTES = "house-notes"
 /** has them turned off, */
 private const val NOTES_OFF = "house-notes-off"
 
+/** has them on and no list yet, */
+private const val NOTES_NONE = "house-notes-none"
+
 /** no longer has the list that a note is for, nor any list but one, */
 private const val NOTES_GONE = "house-notes-gone"
 
@@ -157,7 +160,11 @@ class House : ContentProvider() {
     /** Its lists: two of them called the same, as Home Assistant lets them be. */
     private fun lists() = Bundle().apply {
         if (context!!.houseIs == NOTES_OFF) return@apply putString("result", "not_allowed")
-        val lists = if (context!!.houseIs == NOTES_GONE) LISTS.drop(1) else LISTS
+        val lists = when (context!!.houseIs) {
+            NOTES_GONE -> LISTS.drop(1)
+            NOTES_NONE -> emptyList()
+            else -> LISTS
+        }
         putString("result", "ok")
         putStringArray("ids", lists.map { it.first }.toTypedArray())
         putStringArray("titles", lists.map { it.second }.toTypedArray())

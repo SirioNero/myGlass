@@ -177,7 +177,9 @@
   (`Found.saysWhatItDoes`, con test). Sono le azioni delle app e quelle di myGlass: cercare quello che si è scritto sul
   web, in un negozio o con Wikipedia, chiamare un numero, copiare un conto, aprire lo spazio privato. Al 200% «Cerca “monte
   bianco” sul …» e «Scegli un mot…» non dicevano niente. I nomi, di persone, file e pagine, si tagliano su una riga, quelli
-  di una casa su due.
+  di una casa su due. Quelle parole, e quello che hanno sotto, vanno a capo a righe pari (`even` in `Results.kt`,
+  `LineBreak.Heading`, come `Detail` delle pagine), e così il titolo e la riga sotto di `ListenRow` e delle proposte: dal 130% in su
+  «Android» restava solo sotto «Lo permetti nella pagina di», e già al 100% «in Musica» sotto una riga di myCar.
 - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Sono
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
   vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, i tasti di
@@ -330,11 +332,12 @@
   l'unica azione di `<queries>` (`.github/apk_guard.txt`),
   e la libreria è `androidx.media`, quella con `MediaBrowserCompat.search`: niente media3. Finché nessuno tocca, a quelle app
   non arriva niente e non ci si collega: `look()`, in `warm` e nella pagina, chiede solo ad Android.
-  - La pagina "Ricerca" ha "Dentro le app di musica e video" solo se ce n'è una, dopo quello che si sceglie delle fonti accese
-    sopra (lo store, il motore di ricerca: chi ha appena acceso il web lo trova subito sotto); poi «Scrivi le note in», dove c'è
-    da scegliere, «Tieni la ricerca» e «Ultime ricerche» (le chips, una riga di `Small`, e sotto, quando ce n'è qualcuna,
-    «Dimentica»), "Più usate" (allo stesso modo: la frase a tutta larghezza, e sotto, a sinistra, «Dimentica» se ce n'è
-    qualcuna) e la frase sulla riservatezza. Prima la musica, poi i video, ognuna per nome. Sotto il titolo una
+  - La pagina "Ricerca" (`pagine.md`) ha "Dentro le app di musica e video" solo se ce n'è una, nel gruppo «Musica, video e
+    file», sotto i suoi interruttori; il motore di ricerca e lo store stanno in «Web e store», sotto i loro (chi ha appena acceso
+    il web lo trova subito sotto); poi «Casa», «Scrivi le note in», dove c'è da scegliere, e in «Cosa ricorda» «Tieni la
+    ricerca» e «Ultime ricerche» (le chips, una riga di `Small`, e sotto, quando ce n'è qualcuna, «Rimuovi tutte»), "Più usate"
+    (allo stesso modo: la frase a tutta larghezza, e sotto, a sinistra, «Dimentica» se ce n'è qualcuna) e la frase sulla
+    riservatezza. Prima la musica, poi i video, ognuna per nome. Sotto il titolo una
     frase sola dice cosa riceve un'app toccata
     nella ricerca, e a chi può mandarlo; poi ogni app è una riga, il nome e l'interruttore, spenta finché un dito non la accende,
     e sotto il nome come va la sua riga (`Manner` in `Listen.kt`): «Risponde qui», «Si apre sui suoi risultati», e «Non si
@@ -455,8 +458,9 @@
     quando nessun riquadro mostra più i risultati: `MusicApps.pause` se la ricerca si tiene, se no `drop` (`Keeping.shows`); con
     un'altra Home che li mostra la domanda resta sua. Si aspetta 15 s (`CAR_ANSWERS`), da un thread per domanda.
     Quello che arriva è come quello di un'app di musica (tre, «Mostra altri», `Arrivals`), e per ultimo, sotto le canzoni o al
-    loro posto, «Tutti i risultati in Spotify», solo parole, che apre `page` (`allShown`: c'è se c'è la pagina, o l'app che la
-    apre da sé). Gli errori: «Spotify chiede l’accesso: si fa in myCar, in Musica», «Il telefono è senza rete», «Spotify non ha
+    loro posto, «Tutti i risultati in Spotify», solo parole col segno che si esce (`Glyph.Out`, 16 dp, dopo l'ultima parola e a metà
+    della sua riga, anche quando va a capo: `WordsOut` in `PlayerBlock.kt`), che apre `page` (`allShown`: c'è se c'è la pagina, o
+    l'app che la apre da sé). Gli errori: «Spotify chiede l’accesso: si fa in myCar, in Musica», «Il telefono è senza rete», «Spotify non ha
     risposto in tempo» (anche nessuna risposta, o myCar che muore), «myCar è in auto, e adesso non cerca». La riga sotto il nome
     ne ha tre al più, per la prima: al 200% è «Spotify chiede | l’accesso: si fa | in myCar, in Musica», e in due si tagliava proprio
     dove dice dove si fa (`car-seen-letters-200-error`); le altre ci stanno in due. `off` e `unknown`

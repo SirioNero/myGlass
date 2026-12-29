@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -35,6 +36,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -46,8 +48,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -56,6 +63,7 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.glass.held
 import io.github.sirionero.myglass.ui.ButtonHeight
+import io.github.sirionero.myglass.ui.Detail
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.Keeps
@@ -63,7 +71,10 @@ import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.RowHeight
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.WordGlyph
+import io.github.sirionero.myglass.ui.besideWords
 import io.github.sirionero.myglass.ui.finger
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -150,11 +161,12 @@ internal fun ListenRow(
         InsideMark(app, apps)
         Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
             // What it does, and to whom it gives the words, all of it, with the words cut as on the row of the web: the row grows
-            // (Found.saysWhatItDoes).
-            Say(title, Type.Body, if (manner == Manner.Refuses) theme.soft else theme.ink)
+            // (Found.saysWhatItDoes). Both in lines about as long as each other: at 200% «Le canzoni arrivano / qui» left a word
+            // alone, and already at 100% «SoundCloud chiede l’accesso: si fa in myCar, / in Musica».
+            Say(title, ListenTitle, if (manner == Manner.Refuses) theme.soft else theme.ink)
             // Read aloud also when it changes by itself: while it asks, and when it has its answer.
             // Three lines: at 200% «Spotify chiede | l’accesso: si fa | in myCar, in Musica», where with two where to do it was cut.
-            Say(state, Type.Small, theme.soft, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, lines = 3)
+            Say(state, Detail, theme.soft, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, lines = 3)
         }
         if (manner != Manner.Refuses && app.playsFrom != null) {
             PlayNow(rememberKnock(calm, "play ${app.app} $words"), stringResource(R.string.find_player_now, app.label)) { app.play(words)?.let { searching.start(it, one.reached) } }
@@ -203,17 +215,61 @@ private fun said(heard: Heard?, label: String, via: String, here: String): Strin
     Heard.Refused, null -> here
 }
 
+/** The title of the row of an app: in lines about as long as each other, as what is said under it ([Detail]). */
+private val ListenTitle = Type.Body.copy(lineBreak = LineBreak.Heading)
+
 /**
  * The row of words alone under the songs of a service of myCar, or in their place, that opens all of its results: as «Show more»,
  * with the rule of the rows that send the words out ([knock]), as these go with it to the service. On two lines, with large
- * letters, it keeps some room over and under them.
+ * letters, it keeps some room over and under them. After the last word, the sign that it opens another app.
  */
 @Composable
 private fun AllResults(knock: Knock, said: String, run: () -> Unit) =
     WebRow(knock, does = null, run = run, high = RowHeight, vertical = 6.dp) {
         Spacer(Modifier.width(MARK))
-        Say(said, Type.Small.copy(fontWeight = FontWeight.Medium), LocalTheme.current.ink, Modifier.weight(1f), lines = 2)
+        WordsOut(said, Modifier.weight(1f))
     }
+
+/** How large the sign that one goes out of here is beside the words, and how far after the last of them, as they are at 100%. */
+private val OUT_SIGN = 16.dp
+private val OUT_GAP = 6.dp
+
+/**
+ * [said], and after its last word, on the same line, the sign that what it opens is out of here ([Glyph.Out]): of the colour of the
+ * words, and growing with them ([besideWords]). The words leave it room on each of their lines, so that it is never alone on one;
+ * a screen reader reads the words alone.
+ */
+@Composable
+private fun WordsOut(said: String, modifier: Modifier) {
+    val ink = LocalTheme.current.ink
+    val times = besideWords()
+    // As the words were laid out last: what is measured once, and read as soon as they have been.
+    val laid = remember { arrayOfNulls<TextLayoutResult>(1) }
+    Layout(
+        {
+            BasicText(said, style = Type.Small.copy(fontWeight = FontWeight.Medium, color = ink), onTextLayout = { laid[0] = it }, overflow = TextOverflow.Ellipsis, maxLines = 2)
+            WordGlyph(Glyph.Out, ink, OUT_SIGN)
+        },
+        modifier,
+    ) { (words, out), constraints ->
+        val sign = out.measure(Constraints())
+        val gap = (OUT_GAP * times).roundToPx()
+        val text = words.measure(Constraints(maxWidth = (constraints.maxWidth - gap - sign.width).coerceAtLeast(0)))
+        val lines = laid[0]
+        val last = (lines?.lineCount ?: 1) - 1
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        // Where the last line ends, in the words, and its middle.
+        val end = lines?.let { if (rtl) it.getLineLeft(last) else it.getLineRight(last) } ?: if (rtl) 0f else text.width.toFloat()
+        val middle = lines?.let { (it.getLineTop(last) + it.getLineBottom(last)) / 2f } ?: (text.height / 2f)
+        val wide = constraints.maxWidth
+        val at = if (rtl) wide - text.width else 0
+        val y = (middle - sign.height / 2f).roundToInt().coerceAtLeast(0)
+        layout(wide, maxOf(text.height, y + sign.height)) {
+            text.place(at, 0)
+            sign.place(if (rtl) at + end.roundToInt() - gap - sign.width else at + end.roundToInt() + gap, y)
+        }
+    }
+}
 
 /**
  * The icon of an app of music or video, flat as those of the other apps on the rows; its mark for one that is not among the apps. A
@@ -235,7 +291,7 @@ private fun InsideMark(app: PlayerApp, apps: List<AppEntry>) {
  * fetches it the first time it is asked for it, and has it a few seconds later: so in the first search after the yes the rows had
  * their letters only. While the row is there it is asked again, after [ICON_AGAIN]. Either way on the grey tile of the theme, as the
  * marks of the other rows: an icon with transparent edges, as the heart of Deezer, floated bare on the veil, the only sticker in a
- * column of tiles; a full one covers it all.
+ * column of tiles; a full one covers it all. Where the icons are of glass, in grey ([doorTint]).
  */
 @Composable
 private fun CarMark(service: CarService) {
@@ -245,10 +301,11 @@ private fun CarMark(service: CarService) {
         value = askedAgain(ICON_AGAIN) { withContext(Dispatchers.IO) { Family.there?.icon(service, side)?.held(Keeps.Icons)?.asImageBitmap() } }
     }
     val shape = RoundedCornerShape(12.dp)
+    val tint = doorTint()
     Box(Modifier.size(MARK).clip(shape).background(theme.hint), Alignment.Center) {
         val drawn = icon
         if (drawn != null) {
-            Canvas(Modifier.fillMaxSize()) { drawImage(drawn, dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium) }
+            Canvas(Modifier.fillMaxSize()) { drawImage(drawn, dstSize = IntSize(size.width.toInt(), size.height.toInt()), colorFilter = tint, filterQuality = FilterQuality.Medium) }
         } else {
             Say(service.name.take(1).uppercase(), Type.Body, theme.ink, lines = 1)
         }
