@@ -1,0 +1,10 @@
+days-agenda
+     86 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     20 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     96 s  before its checks, the calendar has the full days of the drawings, the clock is at 10:41 of their Monday in Rome, myGlass may read it, and the widget of the events is on the first two pages at each of its sizes
+     61 s  days-agenda-photo
+     60 s  days-agenda-dark
+      4 s  days-agenda-quiet
+      5 s  the logs, at the end
+    270 s  all of days-agenda: 930 s before the 1200 s after which no other check starts
