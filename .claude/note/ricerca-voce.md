@@ -40,12 +40,16 @@ nuovo finché lo fa. Tolto più tardi dalle Impostazioni: il segno se ne va, e l
 ## Quando ascolta, quando smette
 
 - Ascolta solo con la ricerca aperta, una frase alla volta: dopo un tocco sul segno, o da sola con «Ascolta appena apro Cerca»
-  (spenta all'inizio, c'è solo con la voce accesa e permessa), quando la ricerca si apre dal suo tasto col campo vuoto. Non
+  (spenta all'inizio, c'è solo con la voce accesa e permessa), quando la ricerca col campo vuoto è voluta (`Sheet.wanted`): aperta
+  dal suo tasto, o lasciata andare dal dito che l'ha tirata giù verso l'apertura. Non sotto quel dito, che ha la ricerca fuori dal
+  primo pixel (`out` e `focus`) e può ancora riportarla su o lasciarla prima della soglia: lì il riconoscimento si accendeva e si
+  spegneva per niente (con Whisper due vibrazioni, il modello caricato, il segno verde in alto). Lo dice il flusso di `Library.kt`
+  che apre e chiude la ricerca, con `wanted` accanto a `out` e `focus`. Non
   quando si tira su l'elenco delle app, non tornando dalla pagina "Ricerca", non con una ricerca tenuta che torna con le sue parole,
   e non tornando da una pagina di Android (`back` in `Hearing.opened`): quella che un posto o «Apri» della pagina "Ricerca" ha
   aperto, e Indietro riporta alla pagina, con la ricerca riaperta sotto, com'era, da nessuno.
 - È una regola di stato, non di passaggi (`Listens(free)`): ascolta solo finché la ricerca c'è (aperta, o mentre si apre, o in mano a
-  un dito: `there` in `Library.kt`), niente la copre (la pagina "Ricerca", il menu di una riga o di un'app, il calendario che manca) e
+  un dito una frase già cominciata: `there` in `Library.kt`), niente la copre (la pagina "Ricerca", il menu di una riga o di un'app, il calendario che manca) e
   la finestra ha i tasti. Quello che non è così dall'inizio non chiede niente al telefono; appena non è più così la frase smette.
   Così anche quando un'altra densità rifà lo `Sheet`, chiuso: il flusso di `Library` riparte da `null`, e senza la regola il
   microfono restava aperto con la Home, e la frase andava nel campo chiuso.

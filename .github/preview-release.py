@@ -11662,7 +11662,8 @@ def voice_recent():
 def voice_at_once():
     """Ascolta appena apro Cerca, turned on in the page, has the search listen as soon as it opens from its button, with no touch on the
     sign, and the words come in the field as ever; not back from a page of Android that a place of the page opened, under the page, nor
-    back from the page, nor where the list of the apps is pulled up."""
+    back from the page, nor where the list of the apps is pulled up; nor under a finger that pulls the Home down and does not let it
+    open, a little or down and back up: only once that lets it go to open."""
     voice_page()
     for _ in range(2):
         tap(AT_ONCE)
@@ -11703,8 +11704,25 @@ def voice_at_once():
     time.sleep(5)
     if ears_said("are asked to listen") != asked + 1 or find(LISTENING):
         raise Wrong(f"with the list of the apps pulled up the search listens by itself. On the screen: {words()}")
+    # A finger that pulls the Home down has the search from its first pixel, but nobody has asked for it until it is let go to open: a
+    # little and let go, or down and back up again, the phone is not asked to listen. Each step is seen, slow as the emulator is.
+    with no_hold():
+        home()
+        beside = (150, centre(find("Cerca"))[1])
+        back_up = (20, "sleep 0.4", 50, "sleep 0.4", 80, "sleep 0.8", 50, "sleep 0.4", 20, "sleep 0.4", 0, "sleep 0.8")
+        for how, pull in ((f"pulled down by {TOO_LITTLE} dp and let go", lambda: stroke(beside, TOO_LITTLE)),
+                          ("pulled down by 80 dp and back up", lambda: by_steps(beside, *back_up))):
+            pull()
+            if not on_screen(lambda: find("Cerca") and not find(FIELD), 12):
+                raise Wrong(f"{how}, the Home is not as it was. On the screen: {words()}")
+            time.sleep(3)
+            if ears_said("are asked to listen") != asked + 1:
+                raise Wrong(f"{how}, the search did not open, and the phone was asked to listen as it came")
+        stroke(beside, TO_OPEN)
+        if not on_screen(lambda: find(LISTENING) and find(STOP_LISTENING), 20) or ears_said("are asked to listen") != asked + 2:
+            raise Wrong(f"pulled down by {TO_OPEN} dp and let go to open, the search does not listen by itself. On the screen: {words()}")
     home()
-    return f"«{AT_ONCE_HEARD}» heard with no touch"
+    return f"«{AT_ONCE_HEARD}» heard with no touch; not under a finger that did not let it open, and once it did"
 
 
 def voice_quiet():
@@ -22306,7 +22324,7 @@ STEPS = [
     ("voice-leaving", "the page of the search opened over it, and the Home button, stop it while it listens, and nothing comes; from its button again it does not listen by itself", voice_leaving),
     ("voice-unheard", "of a sentence with no words the empty field says Non ho capito, or Occupato where the ears are busy; in the silence it stops and says nothing", voice_unheard),
     ("voice-recent", "a recent search touched while it listens stops it, and its words count: what the ears were still to say never comes", voice_recent),
-    ("voice-at-once", "Ascolta appena apro Cerca has the search listen as soon as it opens from its button, with no touch, and the words come in the field; not back from a page of Android under the page, nor from the page, nor with the list of the apps", voice_at_once),
+    ("voice-at-once", "Ascolta appena apro Cerca has the search listen as soon as it opens from its button, with no touch, and the words come in the field; not back from a page of Android under the page, nor from the page, nor with the list of the apps, nor under a finger that pulls the Home down and does not let it open; once it does, it listens", voice_at_once),
     ("voice-more-quiet", "nor is anything of them there after those sentences", voice_quiet),
     group("voice-seen", OPENED, A_JOT, VOICE_ON),
     ("voice-themes", "pictures of the top of the page of the search with the voice on, of the empty field with the sign of the microphone over the apps opened more and the recent searches, of the search while it listens, of the words so far and of those of the sentence, as Whisper writes them, with the row of a note: light over a dark photo, dark, Carta, and with letters twice as large; the page in English from its top", voice_themes),

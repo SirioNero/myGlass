@@ -784,7 +784,9 @@
     arrivano, foto `voice-recent-stopped`), `voice-at-once` («Ascolta appena apro Cerca» accesa, foto `voice-at-once-page`; dalla
     pagina si accende File, che apre la pagina di Android, e tornando con Indietro la pagina "Ricerca" è lì e l'amica non è chiesta
     di ascoltare; tornando dalla pagina non ascolta; aperta dal suo tasto ascolta senza tocchi, foto `voice-at-once-listening`, e
-    «ritirare le scarpe» arriva nel campo; con l'elenco delle app tirato su non ascolta), `voice-more-quiet` (come `voice-quiet`).
+    «ritirare le scarpe» arriva nel campo; con l'elenco delle app tirato su non ascolta; tirata giù la Home di 60 dp e lasciata, e
+    tirata giù di 80 e riportata su, la ricerca non si apre e l'amica non è chiesta; tirata giù di 130 e lasciata, si apre e
+    ascolta), `voice-more-quiet` (come `voice-quiet`).
   - `voice-seen`: `voice-themes`, con le ultime ricerche di `together` e le quattro app della Home più usate (foto
     `voice-themes-<tema>-<cosa>`: `page` la cima della pagina con la voce accesa, `sign` il campo vuoto col segno, sopra «Più usate»
     e «Ultime ricerche», `listening` «Ti ascolto» col segno nell'accento, `words` le parole a metà, `heard` quelle della frase con

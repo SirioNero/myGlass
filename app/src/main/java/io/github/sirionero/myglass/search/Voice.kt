@@ -73,8 +73,9 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
     }
 
     /**
-     * The search has opened, [alone] or with all the apps, or is [back] from a page of Android as it was left, with what is [written] in
-     * it: only the search alone that somebody opens listens at once, and only if asked to. Who listens is the last that Android said:
+     * The search has opened, [alone] and asked for (by its button, or by a finger that let it go to open), or with all the apps, or under
+     * a finger that brings it and may take it back; or it is [back] from a page of Android as it was left, with what is [written] in it:
+     * only the search alone that somebody asks for listens at once, and only if asked to. Who listens is the last that Android said:
      * asking again here would be on the main thread as the search comes, and one that has gone away says so as it is asked to listen.
      */
     fun opened(written: String, alone: Boolean, back: Boolean) {
