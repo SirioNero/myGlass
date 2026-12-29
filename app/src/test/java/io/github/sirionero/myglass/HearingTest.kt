@@ -169,6 +169,9 @@ class HearingTest {
         // Not said, or one that is gone, of which Android is choosing another: there is one, without a name.
         assertEquals(Recognition(null), recognition(null, offered))
         assertEquals(Recognition(null), recognition("org.gone/org.gone.Ears", offered))
+        // Unless it is the only one: Android has nothing else to choose.
+        assertEquals(Recognition("Whisper"), recognition(null, mapOf(whisper to "Whisper")))
+        assertEquals(Recognition("Whisper"), recognition("org.gone/org.gone.Ears", mapOf(whisper to "Whisper")))
     }
 
     @Test

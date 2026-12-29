@@ -111,10 +111,11 @@ internal data class Recognition(val name: String?)
 /**
  * Of the recognitions of the phone, by the component of each with the name of its app, the one [chosen] in Android's settings
  * (voice_recognition_service), both written as Android flattens a component: who listens, and by what name. Null where the phone has
- * none: then the voice has nothing to listen with. Without a name where Android has not said which one, or not one of them: then it
- * is choosing another, as when the one that was chosen goes away.
+ * none: then the voice has nothing to listen with. Where Android has not said which one, or not one of them, it is choosing another,
+ * as when the one that was chosen goes away: that is the only one there is, if there is one, and else it has no name.
  */
-internal fun recognition(chosen: String?, offered: Map<String, String>): Recognition? = if (offered.isEmpty()) null else Recognition(offered[chosen])
+internal fun recognition(chosen: String?, offered: Map<String, String>): Recognition? =
+    if (offered.isEmpty()) null else Recognition(offered[chosen] ?: offered.values.singleOrNull())
 
 /** Whether the field has the sign of the microphone: the voice turned on, the microphone allowed by Android, and something that listens. */
 internal fun hears(on: Boolean, allowed: Boolean, recognition: Recognition?): Boolean = on && allowed && recognition != null
