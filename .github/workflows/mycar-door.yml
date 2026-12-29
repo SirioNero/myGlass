@@ -1,16 +1,18 @@
 name: La porta di myCar
 
-# The door that myCar opens to the search of myGlass (here inside its branch release/v0.8.5-alpha, the 0.8.5-alpha about to come out), tried where it can be: only on
-# this branch, with nothing of anybody's - no secret, no account, no published APK. What it finds is in the log.
+# The door that myCar opens to the search of myGlass, here inside myCar's branch fix/door-spotify-languages (after 0.8.5-alpha: with
+# myCar in Italian the door gave no song of Spotify's), tried where it can be: only on this branch, with nothing of anybody's - no
+# secret, no account, no published APK. After the door as it always was tried (door.sh, pages.py), the same door with myCar in
+# other languages (languages.sh) and its reader on the real pages in those languages (languages.py). What it finds is in the log.
 on:
   push:
-    branches: [ci/try-mycar-085]
+    branches: [ci/try-mycar-door-languages]
 
 permissions:
   contents: read
 
 concurrency:
-  group: mycar-door-085
+  group: mycar-door-languages
   cancel-in-progress: true
 
 jobs:
@@ -26,15 +28,23 @@ jobs:
       # Public, and read only.
       - name: myCar, il ramo della porta
         run: |
-          git clone -q --depth 1 --branch release/v0.8.5-alpha https://github.com/SirioNero/MyCar "$RUNNER_TEMP/mycar"
+          git clone -q --depth 1 --branch fix/door-spotify-languages https://github.com/SirioNero/MyCar "$RUNNER_TEMP/mycar"
           git -C "$RUNNER_TEMP/mycar" log -1 --format='myCar: %H %s'
 
       - name: Il lettore della porta sulle pagine vere, senza account
         run: python3 -I .github/mycar-door/pages.py "$RUNNER_TEMP/mycar/app/src/main/assets/door/read.js"
 
+      # Beside the reader of the branch, the reader as it went out in myCar 0.8.5-alpha: what each reads of the same page.
+      - name: Il lettore sulle pagine vere in altre lingue, e quello di prima
+        if: always()
+        run: |
+          git -C "$RUNNER_TEMP/mycar" fetch -q --depth 1 origin tag v0.8.5-alpha
+          git -C "$RUNNER_TEMP/mycar" show v0.8.5-alpha:app/src/main/assets/door/read.js > "$RUNNER_TEMP/read-before.js"
+          python3 -I .github/mycar-door/languages.py "$RUNNER_TEMP/mycar/app/src/main/assets/door/read.js" "$RUNNER_TEMP/read-before.js"
+
   door:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
@@ -53,7 +63,7 @@ jobs:
       # Public, and read only. With mGBA, which myCar compiles into itself.
       - name: myCar, il ramo della porta
         run: |
-          git clone -q --depth 1 --branch release/v0.8.5-alpha --recurse-submodules --shallow-submodules https://github.com/SirioNero/MyCar "$RUNNER_TEMP/mycar"
+          git clone -q --depth 1 --branch fix/door-spotify-languages --recurse-submodules --shallow-submodules https://github.com/SirioNero/MyCar "$RUNNER_TEMP/mycar"
           git -C "$RUNNER_TEMP/mycar" log -1 --format='myCar: %H %s'
 
       # Two keys made here and gone with this machine. The first signs myCar and the app that plays myGlass, as one key
@@ -79,6 +89,16 @@ jobs:
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$tools/apksigner" sign --ks "$RUNNER_TEMP/keys/test.jks" --ks-pass "file:$RUNNER_TEMP/keys/test.pass" --out "$RUNNER_TEMP/apks/mycar.apk" build/myCar-debug.apk
           ls -l "$RUNNER_TEMP/apks/mycar.apk" | awk '{print "mycar.apk:", $5, "bytes"}'
+          # The same build with one file changed: the page's reader as it went out in myCar 0.8.5-alpha, to ask it the same way.
+          git fetch -q --depth 1 origin tag v0.8.5-alpha
+          mkdir -p "$RUNNER_TEMP/before/assets/door"
+          git show v0.8.5-alpha:app/src/main/assets/door/read.js > "$RUNNER_TEMP/before/assets/door/read.js"
+          cmp -s "$RUNNER_TEMP/before/assets/door/read.js" app/src/main/assets/door/read.js && echo "::warning::the reader of this branch is the one of v0.8.5-alpha"
+          cp build/myCar-debug.apk "$RUNNER_TEMP/before/x.apk"
+          (cd "$RUNNER_TEMP/before" && zip -q x.apk assets/door/read.js && unzip -p x.apk assets/door/read.js | cmp -s - assets/door/read.js)
+          "$tools/zipalign" -p -f 4 "$RUNNER_TEMP/before/x.apk" "$RUNNER_TEMP/before/aligned.apk"
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/keys/test.jks" --ks-pass "file:$RUNNER_TEMP/keys/test.pass" --out "$RUNNER_TEMP/apks/mycar-before.apk" "$RUNNER_TEMP/before/aligned.apk"
+          ls -l "$RUNNER_TEMP/apks/mycar-before.apk" | awk '{print "mycar-before.apk:", $5, "bytes"}'
 
       - name: Chi fa la parte di myGlass, un'estranea e un'impostora
         run: |
@@ -95,7 +115,7 @@ jobs:
 
       - name: La porta, nell'emulatore
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        timeout-minutes: 25
+        timeout-minutes: 45
         env:
           EMULATOR_NAMES: qemu-system|crashpad_handl|netsimd
         with:
@@ -108,7 +128,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             bash .github/mycar-door/door.sh "$RUNNER_TEMP/apks"; echo $? > "$RUNNER_TEMP/script.status"
+            bash .github/mycar-door/languages.sh "$RUNNER_TEMP/apks"; echo $? > "$RUNNER_TEMP/languages.status"
             timeout 10 adb emu kill || true
             n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done
             pkill -e -KILL "$EMULATOR_NAMES" || true
-            exit "$(cat "$RUNNER_TEMP/script.status")"
+            exit $(( $(cat "$RUNNER_TEMP/script.status") + $(cat "$RUNNER_TEMP/languages.status") ))
