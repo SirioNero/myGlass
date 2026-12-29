@@ -12,9 +12,10 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * What is found, by what it is: in this order on the screen. A new event is over the events found: who writes a day and an hour wants
  * to write it down, and what the calendar has already is right under its card. Under the events found, with the card of one, two rows,
- * «Mostra altri» and the row of those over, it ended down by the keyboard.
+ * «Mostra altri» and the row of those over, it ended down by the keyboard. A timer or an alarm ([Clock]) is first after a sum, and in
+ * the same frame as the letter: "Go" sees it before the apps, and opens nothing.
  */
-enum class Group { Sums, Apps, Actions, Chats, Pages, People, Plan, Events, House, Music, Sms, Notices, Files, Listen, Watch, Downloads, Web, Stores, Jot, FromWeb }
+enum class Group { Sums, Clock, Apps, Actions, Chats, Pages, People, Plan, Events, House, Music, Sms, Notices, Files, Listen, Watch, Downloads, Web, Stores, Jot, FromWeb }
 
 /** The rows that look for the words inside the music and video apps that are on: made of the words alone, as the web, and found by none. */
 internal val INSIDE = setOf(Group.Listen, Group.Watch)
@@ -256,8 +257,11 @@ private const val READING = 500L
  */
 private const val ALLOWED = 3_000L
 
-/** How long the slow sources are waited for: whether all of them have [read] their long lists, and if not whether one was just [allowed]. */
-fun patience(read: Boolean, allowed: Boolean): Long = if (read) PATIENCE else if (allowed) ALLOWED else READING
+/**
+ * How long the slow sources are waited for: whether all of them have [read] their long lists, and if not whether one was just [allowed];
+ * and as long as for that where the words are for the [house] and its source has still to be woken («accendi la luce», «dov'è Anna»).
+ */
+fun patience(read: Boolean, allowed: Boolean, house: Boolean = false): Long = if (house) ALLOWED else if (read) PATIENCE else if (allowed) ALLOWED else READING
 
 /**
  * Asks the slow sources all at once, and shows what they found together with the [last] rows, which are always

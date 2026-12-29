@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.search
 
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -212,6 +213,9 @@ class Searching internal constructor(
             is Found.FromWeb -> if (touched) search.fromWeb.ask(found.typed)
             // To the calendar app that its card names, and to no other: there the person saves it, or not.
             is Found.Plan -> if (touched) start(found.to.intent(found.written, ZoneId.systemDefault()))
+            // To the clock that its card names, and to no other, with only numbers; or that clock opened as from the list of the apps,
+            // with nothing, where myGlass may not ask it. Only a finger: "Go" never comes here.
+            is Found.Clock -> if (touched) clock(found)
             // Its row does what a touch on it does, by where it is at: "Go" never comes here either.
             is Found.Jot, is Found.Listen -> {}
             is Found.InStore -> {
@@ -238,6 +242,21 @@ class Searching internal constructor(
             touched -> search.notices.open(message.found.written.note) { open(message.app) }
             else -> chat?.exceptionOrNull()?.let(context::sayNotOpened)
         }
+    }
+
+    /** The clock of a [card], asked for its timer or its alarm, or only opened: the words that asked are spent, and among the recent searches never. */
+    private fun clock(card: Found.Clock) {
+        if (card.clock.may) {
+            clockIntent(card.clock, card.errand)?.let(::start)
+            return
+        }
+        val entry = search.clocks.entryOf(card.clock, context.myGlass.apps.all.value.orEmpty())
+        if (entry == null) {
+            context.sayNotOpened(ActivityNotFoundException())
+            return
+        }
+        open(entry)
+        reached(null)
     }
 
     /** Android itself shows what was copied. */

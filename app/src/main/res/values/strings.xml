@@ -115,6 +115,28 @@
     <string name="find_plan_opens_repeats">Opens in %1$s: check that it repeats</string>
     <string name="find_plan_opens_any_repeats">Opens in the calendar: check that it repeats</string>
     <string name="find_plan_spoken">New event: %1$s, %2$s. %3$s</string>
+    <string name="find_clock_timer">New timer</string>
+    <string name="find_clock_alarm">New alarm</string>
+    <plurals name="find_clock_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="find_clock_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="find_clock_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <string name="find_clock_then">and %1$s</string>
+    <string name="find_clock_starts">Start it with %1$s</string>
+    <string name="find_clock_sets">Set it with %1$s</string>
+    <string name="find_clock_opens_timer">Opens %1$s: start it there</string>
+    <string name="find_clock_opens_alarm">Opens %1$s: set it there</string>
+    <string name="find_clock_start_in">Start in %1$s</string>
+    <string name="find_clock_set_in">Set in %1$s</string>
+    <string name="find_clock_spoken">%1$s: %2$s. %3$s</string>
     <string name="find_web">On the web</string>
     <string name="find_stores">In the stores</string>
     <string name="find_most">Most used</string>
@@ -227,6 +249,7 @@
     <string name="find_also_house">Search the house too</string>
     <string name="find_allow_app">Allow it in %1$s</string>
     <string name="house_confirm">Confirm</string>
+    <string name="house_again">Tap again</string>
     <string name="house_button">%1$s, %2$s</string>
     <string name="house_at">As it was at %1$s</string>
     <string name="house_on_day">As it was on %1$s</string>
@@ -469,8 +492,11 @@
     <string name="search_downloads">Apps to download</string>
     <string name="search_downloads_detail">The F-Droid apps you don’t have</string>
     <string name="search_new_events">New events</string>
-    <string name="search_new_events_detail">Like “dentist on Tuesday at 3pm”: opens in %1$s, filled in, only if you tap the row</string>
-    <string name="search_new_events_detail_any">Like “dentist on Tuesday at 3pm”: opens in the calendar, filled in, only if you tap the row</string>
+    <string name="search_new_events_detail">Like “dentist on\u00A0Tuesday at\u00A03pm”: opens in\u00A0%1$s, filled\u00A0in, only\u00A0if\u00A0you\u00A0tap the row</string>
+    <string name="search_new_events_detail_any">Like “dentist on\u00A0Tuesday at\u00A03pm”: opens in\u00A0the\u00A0calendar, filled\u00A0in, only\u00A0if\u00A0you\u00A0tap the row</string>
+    <string name="search_clocks">Timers and alarms</string>
+    <string name="search_clocks_detail">Like “10\u00A0minute\u00A0timer”: %1$s\u00A0starts\u00A0it, only\u00A0if\u00A0you\u00A0tap the row</string>
+    <string name="search_clocks_detail_opens">Like “10\u00A0minute\u00A0timer”: opens\u00A0%1$s, and you start it there</string>
     <string name="search_web_detail">Your browser opens only if you pick that result</string>
     <string name="search_stores_detail">A row for each store that can search</string>
     <string name="search_from_web">Results from the web</string>
@@ -536,7 +562,7 @@
         <item quantity="one">%1$d month</item>
         <item quantity="other">%1$d months</item>
     </plurals>
-    <string name="search_private">What you type stays on this phone, and messages, notes and new events never end up in a kept search or in Recent searches. Words leave only when you open a result in another app, or tap a row that says where it sends them: “New event” to the calendar, “Search … in” to a music or video app, “Write … in” to a list or a notes app, “Show results from the web” to Wikipedia. Messages and events are only read: they aren’t saved, and aren’t sent to anyone unless you ask.</string>
+    <string name="search_private">What you type stays on this phone, and messages, notes, new events, timers and alarms never end up in a kept search or in Recent searches. Words leave only when you open a result in another app, or tap a row that says where it sends them: “New event” to the calendar, “New timer” and “New alarm” to the clock, only how long and what time, “Search … in” to a music or video app, “Write … in” to a list or a notes app, “Show results from the web” to Wikipedia. Messages and events are only read: they aren’t saved, and aren’t sent to anyone unless you ask.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Network and internet</string>

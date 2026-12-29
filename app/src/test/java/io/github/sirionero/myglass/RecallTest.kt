@@ -4,6 +4,8 @@ import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.search.Asks
 import io.github.sirionero.myglass.search.Choices
+import io.github.sirionero.myglass.search.ClockApp
+import io.github.sirionero.myglass.search.Errand
 import io.github.sirionero.myglass.search.Filed
 import io.github.sirionero.myglass.search.Fold
 import io.github.sirionero.myglass.search.Folder
@@ -328,6 +330,9 @@ class RecallTest {
             Found.Jot("comprare il latte"),
             Found.Space,
             Found.Again(Searched("monte bianco", Moment(0), wiki)),
+            // A timer and an alarm are what was typed, and the clock has them.
+            Found.Clock(Errand.Timer(600), ClockApp("org.clock", "org.clock.Set", "Clock", may = true)),
+            Found.Clock(Errand.Alarm(java.time.LocalDate.of(2026, 12, 29), java.time.LocalTime.of(7, 0)), ClockApp("org.clock", "org.clock.Set", "Clock", may = false)),
         )) assertNull("$never", never.reached)
     }
 

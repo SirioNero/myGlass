@@ -1,9 +1,12 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.search.ClockApp
+import io.github.sirionero.myglass.search.Errand
 import io.github.sirionero.myglass.search.Filed
 import io.github.sirionero.myglass.search.Folder
 import io.github.sirionero.myglass.search.Found
 import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.HouseRoom
 import io.github.sirionero.myglass.search.Message
 import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Tags
@@ -75,6 +78,17 @@ class SearchGoTest {
     }
 
     @Test
+    fun `with a timer or an alarm at the top Go opens nothing, not even what is under it, as only a finger sets a clock`() {
+        val clock = ClockApp("org.clock", "org.clock.Set", "Clock", may = true)
+        val people = Section(Group.People, listOf(Found.Call("123456")))
+        for (errand in listOf(Errand.Timer(600), Errand.Alarm(java.time.LocalDate.of(2026, 12, 29), java.time.LocalTime.of(7, 0)))) {
+            val card = Section(Group.Clock, listOf(Found.Clock(errand, clock)))
+            assertEquals("$errand", null, firstOf(listOf(card), listOf(people, web), all = true) { it.byGo }?.id)
+            assertEquals("$errand", false, Found.Clock(errand, clock).byGo)
+        }
+    }
+
+    @Test
     fun `of a house Go opens only what its app shows, whatever its button would do, and never what is under the rest`() {
         fun house(vararg things: Thing) = Section(Group.House, things.map { Found.OfHouse(it) })
         for (kind in ThingKind.entries) for (verb in listOf(null) + Verb.entries) {
@@ -85,5 +99,26 @@ class SearchGoTest {
         }
         val people = Section(Group.People, listOf(Found.Call("123456")))
         assertEquals("call", goes(web, house(Thing("closed", "Onde", ThingKind.Light, verb = Verb.On)), people))
+    }
+
+    @Test
+    fun `under a sentence that asks the house for a verb Go opens nothing of the house, nor what is under it`() {
+        val lamp = Thing("lamp", "Luce veranda", ThingKind.Light, verb = Verb.On, opens = true, roomId = "v", roomOpens = true)
+        val house = Section(Group.House, listOf(Found.OfHouse(lamp)))
+        val room = Section(Group.House, listOf(Found.Board(listOf(HouseRoom("v", "Veranda", listOf(lamp))))))
+        val people = Section(Group.People, listOf(Found.Call("123456")))
+        fun goes(errand: Errand?, vararg found: Section<Found>) = firstOf(emptyList(), found.toList(), all = true) { it.byGo(errand) }?.id
+        // Without a verb, what its app shows, as always.
+        assertEquals("lamp", goes(null, web, house))
+        assertEquals("room v", goes(null, web, room))
+        assertEquals("lamp", goes(Errand.Where("luce veranda"), web, house))
+        // «accendi la luce veranda»: only a finger turns it on, and Go has no mark there, beside the button of the verb in the accent.
+        for (verb in Verb.entries) {
+            assertEquals("$verb", null, goes(Errand.Turn(verb, "luce veranda"), web, house))
+            assertEquals("$verb", null, goes(Errand.Turn(verb, "veranda"), web, room))
+        }
+        // What is not of the house is as always: «apri Spotify» opens the app, a contact is opened.
+        assertEquals("call", goes(Errand.Turn(Verb.Open, "123456"), web, house, people))
+        assertEquals("web", goes(Errand.Turn(Verb.On, "onde"), web))
     }
 }

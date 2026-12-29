@@ -26,16 +26,19 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
      «Ehi…»), messaggi chiari quando non ascolta, via le frasi che Whisper inventa nel silenzio. Due scelte chieste all'utente.
 3. **I lavori che aspettano**: `compiti/next-1.0.md`, cinque, in ordine (la voce per prima). Quello che è rimasto di piccolo è in `compiti/after-0.9.md`.
 
-### Le squadre di adesso (29 dicembre, 06:10 UTC)
+### Le squadre di adesso (29 dicembre, 08:50 UTC)
 
-Quattro, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti). Nessuna unisce in `main`: lo fa il coordinatore.
-- **La testa della voce** (`feature/voice-words`, next-1.0 n. 1): scritta, provata con Android 15 e 17, riletta e guardata, corretta (6a477385, `SET_ALARM`
-  nel manifest e in `apk_guard.txt`). I tre ritocchi sono fatti, riletti e guardati (2ebc6260, verde con 15 e 17); il secondo giro corregge un tasto che
-  torna dopo essere sparito («Tocca ancora» rimasto, e un tocco solo che bastava) e gli a capo al 200%. Poi in `main`.
+Tre che scrivono e una prova, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti). Nessuna unisce in `main`: lo fa il coordinatore.
+- **La testa della voce** (`feature/voice-words`, next-1.0 n. 1): **in `main`** (8aef702d, 29 dicembre 08:37 UTC; Build 52483302969 verde), con
+  `SET_ALARM`. Prima: Build 52474795424 verde e Preview 52475644049 (15) e 52475646726 (17) con 17 ok a 5dd27888, riletta e guardata tre volte.
+- **Timer e sveglie come si dicono** (`feature/voice-clock`, da `main` 8aef702d; wf_b981d65d-dee): la sveglia di notte che prende la prima che viene
+  (sì dell'utente, qui sotto); il timer detto come la sveglia («mettimi un timer…», «set me a timer…»); «set an alarm for 7» e «sveglia per le 7»;
+  le durate dette («un quarto d'ora», «an hour and a quarter»); via le parole gentili dai titoli degli impegni; «and» legato nella riga inglese
+  dell'orologio. Le ultime tre le ha trovate l'ultima rilettura della testa: non fermavano l'unione.
 - **Le orecchie** (`feature/voice-ears`, nato da `feature/voice-words`, n. 2): **pronte** (c9cfa7cc, 29 dicembre 07:40 UTC): il punto 52, il microfono
   nel campo, `RECORD_AUDIO` chiesto solo accendendo «Voce», «Come cerchi» in cima alla pagina «Ricerca», l'amica che finge di sentire. Build 52465110781
-  verde, Preview 52465182316 (15) e 52468268431 (17) con 23 ok ciascuna; riletta e guardata due volte: «si può unire». **Si unisce dopo la testa e insieme
-  alla pagina «Ricerca»**: un solo scontro, in `ui/SearchScreen.kt`, da risolvere con `FamilyRow()`, poi `HowYouSearch(sources)`, poi la `Section` di «Cosa
+  verde, Preview 52465182316 (15) e 52468268431 (17) con 23 ok ciascuna; riletta e guardata due volte: «si può unire». **Si unisce insieme alla
+  pagina «Ricerca»**: un solo scontro, in `ui/SearchScreen.kt`, da risolvere con `FamilyRow()`, poi `HowYouSearch(sources)`, poi la `Section` di «Cosa
   trova» col suo `Block` (provato nel ramo `feature/voice-ears-try`, 49b0217c); poi `Sound` in `HowYouSearch.kt` può diventare `Detail`.
 - **Le giornate piene** (`feature/full-days`, n. 3): dal disegno di `design-full-days.md` (1784272a), con le due scelte come le consiglia: l'utente
   ha detto sì (qui sotto). Scritte e provate; si rileggono e si guardano.
@@ -44,8 +47,8 @@ Poi le foto della pagina su GitHub (n. 4), dal codice della 1.0 finito, e la 1.0
 
 **Risposte dell'utente, 29 dicembre 06:00 UTC** («Ok» a «Giornate piene e sveglia di notte: va bene come ti consiglio?»):
 - **La sveglia di notte**: con 1, 2 o 3 e niente che dica mattina o pomeriggio, la sveglia prende **la prima che viene**, le 3 o le 15: «svegliami
-  alle 3» alle 23 dà le 03:00, alle 10 le 15:00. Solo per la sveglia: un impegno alle 3 resta alle 15. Si scrive dopo che la testa è in `main`, su un ramo
-  suo, con le prove e `design-1.0-head.md` (riga «da 1 a 3 pomeriggio»).
+  alle 3» alle 23 dà le 03:00, alle 10 le 15:00. Solo per la sveglia: un impegno alle 3 resta alle 15. Si scrive su `feature/voice-clock`, con le prove e
+  `design-1.0-head.md` (riga «da 1 a 3 pomeriggio»).
 - **Le giornate piene**: nella ricerca la riga «Tutto il giorno» sta sopra la scheda; nel widget solo i nomi e «+N».
 
 ### Cosa è uscito

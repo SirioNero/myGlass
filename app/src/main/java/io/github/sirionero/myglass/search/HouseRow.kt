@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -129,10 +130,11 @@ internal fun Around(searching: Searching, sight: InSight) {
 /**
  * A thing of the house: what it is, where it is and how, and the button for what can be done with it from here. All of that is
  * as its app has it now, wherever the row is. The thing may be gone from there meanwhile: then it stays as it was found, until
- * another letter, but there is nothing to do with it.
+ * another letter, but there is nothing to do with it. Where the words asked a verb, «accendi la luce», the button that says it is in
+ * the accent on one row alone ([accent]): the first that says it, for as long as it says it.
  */
 @Composable
-internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, typed: String, sight: InSight) {
+internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, typed: String, sight: InSight, accent: Accent? = null) {
     val house = searching.search.house
     val now by house.now.collectAsStateWithLifecycle()
     val source = searching.search.keeper.label
@@ -146,22 +148,36 @@ internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, t
     // Only what comes of a touch is read aloud by itself, and not every state that changes somewhere in the house.
     var touched by remember(one.id) { mutableStateOf(false) }
     DisposableEffect(sight, one.id) { onDispose { sight.gone(one.id) } }
+    // A level that is on its way is a bar's: meanwhile the button is the one that the thing has, and waits.
+    fun says(id: String): Verb? = now.doing[id]?.takeIf { it != Verb.Level } ?: now.thing(id)?.verb
+    val marked = accent != null && accent.of(accent.rows, ::says) == one.id
+    if (marked) SideEffect { accent?.drawn(one.id) }
+    // The touches of the button are counted here, as what is under the name says with it that one more is wanted (ASKS): beside
+    // Spegni in the accent, Conferma in the same accent would be only another word. There it is in the place of how the thing is,
+    // and the line keeps the room of both. Where it does not say where the thing is, just after a touch it may be of two lines, or it
+    // may say nothing: then none comes for it. A button that goes, as the thing is not available for a while, and comes back is
+    // another one: what it asked goes with it, and the row says how the thing is; back, it has come, and the touch that comes at
+    // once is for what was there before (Press).
+    val verb = doing?.takeIf { it != Verb.Level } ?: known?.verb
+    val press = remember(typed, sight.calm, verb != null) { Press(sight.calm) }
+    val asking = remember(press) { mutableStateOf(false) }
+    val again = stringResource(R.string.house_again).takeIf { thing.kind.twice && (line.where != null || after == null && line.rest.isNotEmpty()) }
+    val (how, other) = if (again != null && asking.value) again to line.rest else line.rest to again
     val act: @Composable (Modifier) -> Unit = { modifier ->
-        // A level that is on its way is a bar's: meanwhile the button is the one that the thing has, and waits.
-        val verb = doing?.takeIf { it != Verb.Level } ?: known?.verb
-        if (verb != null) Act(verb, thing.kind, thing.title, line.toString().takeIf { !touched }, waits = doing != null, typed = typed, sight.calm, modifier) {
+        if (verb != null) Act(verb, thing.kind, thing.title, line.toString().takeIf { !touched }, waits = doing != null, press, asking, modifier, marked) {
             touched = true
             searching.touch(one.id, thing.kind, it)
         }
     }
     Touched(
-        searching, one, best, thing.title, line.rest,
+        searching, one, best, thing.title, how,
         stringResource(if (after == Outcome.Refused) R.string.find_opens else R.string.find_open_in, source),
         modifier = Modifier.onGloballyPositioned { sight.lies(one.id, it.boundsInWindow()) },
         opens = thing.opens || after == Outcome.Refused,
         spoken = touched,
         lines = if (after == null) 1 else 2,
         where = line.where,
+        also = other,
         under = { if (narrow) act(Modifier.padding(top = 8.dp)) },
         trailing = { if (!narrow) act(Modifier) },
     ) { MarkTile(thing.kind.mark, best) }
@@ -171,22 +187,26 @@ internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, t
  * On one line [where] a thing is, and [how]. If there is no room for both the place is cut short: how the thing is has to be
  * seen beside the button that changes it. But a third of the line is always for the place, as some say a lot of themselves: a
  * player, what it plays. Where the button is under them ([narrowHouse]) there is room for another line: there, rather than cut
- * either, the place is on one and how the thing is on the next.
+ * either, the place is on one and how the thing is on the next. Where something else is said for a while in the place of how it
+ * is, [also] is the other of the two: the lines are as many with either, and nothing under them moves when one comes or goes.
  */
 @Composable
-internal fun WhereAndHow(where: String, how: String, colour: Color) {
+internal fun WhereAndHow(where: String, how: String, colour: Color, also: String? = null) {
     val under = narrowHouse()
     Layout(
         {
             Say(where, Type.Small, colour, lines = 1)
             Say(BETWEEN + how, Type.Small, colour, lines = 1)
             if (under) Say(how, Type.Small, colour, lines = 1)
+            // Only measured.
+            if (under && also != null) Say(BETWEEN + also, Type.Small, colour, lines = 1)
         },
         Modifier.clearAndSetSemantics { text = AnnotatedString(where + BETWEEN + how) },
     ) { parts, all ->
         val (one, other) = parts
         val room = all.copy(minWidth = 0, minHeight = 0)
-        if (under && !oneLine(listOf(one.maxIntrinsicWidth(room.maxHeight), other.maxIntrinsicWidth(room.maxHeight)), room.maxWidth)) {
+        val widest = maxOf(other.maxIntrinsicWidth(room.maxHeight), parts.getOrNull(3)?.maxIntrinsicWidth(room.maxHeight) ?: 0)
+        if (under && !oneLine(listOf(one.maxIntrinsicWidth(room.maxHeight), widest), room.maxWidth)) {
             val start = one.measure(room)
             val end = parts[2].measure(room)
             return@Layout layout(maxOf(start.width, end.width), start.height + end.height) {
@@ -233,9 +253,10 @@ internal fun Parts(parts: List<String>, colour: Color, modifier: Modifier = Modi
 }
 
 /**
- * The button of a thing, with the word of the [verb]. A touch counts, or not, by the rules of [Press], which are told all that
- * changes: the word, the place, and what is [typed], as the rows for other letters are other rows; and [calm] says what
- * changes around it. While the thing [waits] for something to be done nothing else can be asked of it.
+ * The button of a thing, with the word of the [verb]. A touch counts, or not, by the rules of the [press] of its row, which is told
+ * all that changes: the word and the place; it is another for other letters, as the rows for them are other rows. Whether it
+ * [asks][asking] for one more touch is the row's too, which says it under the name. While the thing [waits] for something to be
+ * done nothing else can be asked of it.
  *
  * The fingers are read here one by one, as it matters when each of them came down; who has the screen read, or uses a
  * keyboard, has no finger, and comes the other way. Who only hears the word has to be told when it is another by the time of
@@ -243,10 +264,9 @@ internal fun Parts(parts: List<String>, colour: Color, modifier: Modifier = Modi
  * when it changes there. Null if the row itself says what changes.
  */
 @Composable
-private fun Act(verb: Verb, kind: ThingKind, title: String, under: String?, waits: Boolean, typed: String, calm: Calm, modifier: Modifier, run: (Verb) -> Unit) {
+private fun Act(verb: Verb, kind: ThingKind, title: String, under: String?, waits: Boolean, press: Press, asking: MutableState<Boolean>, modifier: Modifier, marked: Boolean, run: (Verb) -> Unit) {
     val theme = LocalTheme.current
-    val press = remember(typed, calm) { Press(calm) }
-    var asks by remember(press) { mutableStateOf(false) }
+    var asks by asking
     var held by remember(press) { mutableStateOf(false) }
     SideEffect {
         press.says(verb.takeIf { !waits }, kind.twice, SystemClock.uptimeMillis())
@@ -308,11 +328,12 @@ private fun Act(verb: Verb, kind: ThingKind, title: String, under: String?, wait
             )
             .size(wide + WORD_SIDE * 2, ButtonHeight)
             .clip(CircleShape)
-            .background(if (asks) theme.own.accent else theme.hint),
+            .background(if (asks || marked) theme.own.accent else theme.hint),
         Alignment.Center,
     ) {
         // The name of the button has this word too: who has the screen read would hear it twice.
-        Say(word, WORD, if (asks) theme.own.onAccent else if (waits) theme.ink.copy(alpha = WAITS) else theme.ink, Modifier.clearAndSetSemantics { }, lines = 1)
+        val ink = if (asks || marked) theme.own.onAccent else theme.ink
+        Say(word, WORD, if (waits) ink.copy(alpha = WAITS) else ink, Modifier.clearAndSetSemantics { }, lines = 1)
     }
 }
 

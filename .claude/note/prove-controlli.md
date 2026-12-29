@@ -415,7 +415,8 @@
   - `car-songs-seen`: `car-seen` (foto `car-seen-<look>-rows` e `-found` sotto Chiaro sopra la foto scura, Scuro, Carta e coi
     caratteri al 200%; sopra la foto anche `-error` e `-page`, e `-error` anche al 200%, dove la frase dell'accesso vuole tre righe).
   - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
-    «Conferma», la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta). E in `house-seen-more`, perché
+    «Conferma», con «Tocca ancora» sotto il nome, la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta). E in
+    `house-seen-more`, perché
     tutto in un gruppo passava i 12 minuti (771 s con Android 15, il 27 dicembre 2026), `house-themes-photo`: lo stesso sotto
     Chiaro sopra una foto scura, lì anche coi caratteri al 200% (`HOUSE_OVER`). Le foto si chiamano come prima.
   - `house-board`, con la casa già accesa: `house-rooms` (la cucina scritta per nome è la sua plancia: la riga che dice le
@@ -716,6 +717,47 @@
     Android scrive di aver aperto la pagina di un impegno nuovo una volta sola, `START u0 {act=android.intent.action.INSERT …}`;
     accanto all'esito quanti ms dopo il primo è venuto il secondo, e se due pagine sono venute da due tocchi lontani più di
     quelli di una persona è `not seen`).
+  - `head`, la testa della voce (`ricerca-scrivere.md`): l'amica è un orologio che non chiede permessi (`.Clock`, spenta finché
+    `CLOCK_FRIEND` non la accende con `pm enable`), accanto a quello dell'emulatore, che vuole `SET_ALARM`: myGlass ce l'ha e può
+    chiedere a tutti e due, e la scheda nomina l'amica, prima per il nome finché nessuno dei due è stato aperto da myGlass; l'orologio
+    è quello di Roma. Dice sullo schermo e nel log quello che le arriva: quanto, o l'ora e i minuti, e i nomi di tutto. Niente accenti né
+    apostrofi in quello che si scrive (`input text`). `head-timer` («timer di 10 minuti»: la scheda «Nuovo timer» sotto il suo
+    titolo e sopra il web, letta in una frase, «Nuovo timer: 10 minuti. Avvialo con Friend»; Vai non apre niente e abbassa la
+    tastiera; un tocco dà all'amica 600 secondi, `SKIP_UI` falso, e nient'altro), `head-alarm` («sveglia alle 7» e «svegliami
+    alle 6:45»: «Nuova sveglia: oggi | domani, alle 07:00. Mettila con Friend», nessun «Nuovo impegno»; all'amica l'ora e i minuti e
+    nient'altro), `head-nothing` («timer alle 15» e una sveglia di tre giorni dopo non hanno la scheda; «sveglia Ottavio alle 7» è
+    un impegno nuovo, «Sveglia Ottavio»), `head-asks` (`.ClockAsks`, che vuole un permesso suo, `<pacchetto>.CLOCK`, che myGlass
+    non chiede mai, da sola: la scheda dice «Si apre Friend: lì lo avvii tu», e il tocco la apre come l'elenco delle app, `MAIN` e
+    `LAUNCHER`, senza niente; poi l'orologio dell'emulatore da solo, foto della scheda `head-asks-clock-card`: «Avvialo con Orologio», e
+    il tocco gli chiede il timer, `SET_TIMER` nel log di Android, e lui lo avvia e si apre lì, foto `head-asks-clock`; Android tiene
+    il suo `TIMER_EXPIRED` fra 8 e 10 minuti, `dumpsys alarm`. Alla fine l'orologio è fermato con `force-stop`, che gli toglie il
+    timer: non suona nei controlli dopo), `head-quiet` (niente di quello che si è scritto nel log di myGlass,
+    e delle parole di timer e sveglie niente nei suoi file; che i file siano stati letti lo dice `settings.json`, del benvenuto:
+    quello delle ultime ricerche qui non c'è, perché le parole di un orologio non ci vanno mai).
+  - `head-house`, con la casa dell'amica accesa (`A_HOUSE`) e l'amica orologio: `head-lamp` («accendi la luce veranda»: la luce,
+    spenta, sopra il web, col tasto «Accendi» nell'accento, foto `head-house-accent`; un tocco la accende e l'accento se ne va,
+    un altro la rispegne; con la tastiera, Vai non apre niente, nemmeno la pagina della luce che l'amica mostra, e abbassa la
+    tastiera, foto `head-house-go` senza il segno di Vai; «spegni la lampada isola» ha «Spegni», e Vai non comanda niente: l'amica
+    non riceve azioni),
+    `head-where` («dove si trova ginevra» trova Ginevra, «Palestra · da 2 ore», sopra il web; «where is ottavio» Ottavio, in
+    casa), `head-waits` (myGlass ripartita, la casa fuori memoria: «accendi la luce veranda» toccata tra le ultime ricerche, che
+    scrive le parole tutte insieme, aspetta la casa, e la luce arriva sopra il web), `head-off` («Timer e sveglie» nella pagina
+    della ricerca dice «Come “timer di 10 minuti”: lo avvia Friend, solo se tocchi la riga», con «di 10 minuti», «lo avvia» e «solo
+    se tocchi» uniti da spazi che non vanno a capo, foto `head-off-page`; spento non c'è la scheda, riacceso
+    sì; senza orologi, né la scheda né la riga), `head-house-quiet` (come `head-quiet`).
+  - `head-seen` e `head-seen-more`: `head-themes` e `head-themes-more` (foto `head-themes-<tema>-<cosa>`: `timer` «timer 1 ora e
+    30», con la tastiera sotto Chiaro, `alarm` «sveglia alle 6:45», `asks` la scheda di un orologio che si apre e basta, `house`
+    la luce con «Accendi» nell'accento, `plug` «spegni presa acquario», con «Spegni» nell'accento e, dopo un tocco solo,
+    `plug-confirm` con «Conferma» e «Tocca ancora» sotto il nome (che restano senza il secondo tocco, poi tornano «Spegni» e «Con
+    corrente»: l'amica non riceve azioni), `where` Ginevra, `page` la pagina della
+    ricerca alle righe «Nuovi impegni» e «Timer e sveglie», `page-1`, `page-2`… finché quello che dicono è stato tutto intero in
+    una, `english` in inglese la scheda di «10 minute timer» e la stessa pagina, `english-timer` e `english-page-1`…; in
+    `head-seen` sotto Chiaro tutte con l'inglese, sopra una foto scura timer e casa, e lì coi caratteri al 200% l'inglese
+    (`letters-200-english-timer`, `letters-200-english-page-1`…: nessuna parolina da sola in fondo a una riga, «Clock starts it»
+    e «on Tuesday» insieme); in `head-seen-more` sotto Scuro sveglia, casa e presa, coi caratteri al 200% timer, sveglia, casa,
+    presa (col tasto sotto il nome) e pagina, sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve
+    leggersi come la «Conferma» della 0.9.0). L'inglese al 200% è in `head-seen` perché lì c'era posto: con lui `head-seen-more`
+    ha messo 790 s e 976 s con Android 15 (29 dicembre 2026). Le schede dicono «Avvialo con Friend», «Mettila con Friend».
   - `together`, tutto insieme nella ricerca: l'amica è una casa che scrive nell'elenco Note e un'app di musica, lo straniero
     (`stranger`, che la build fa anche per questi gruppi) un'altra app di musica che trova cinque canzoni, tutte e due accese per
     la via corta; il calendario ha il dentista di domani e quattro passati (`PAST_EVENTS`); le quattro app della Home sono le più
