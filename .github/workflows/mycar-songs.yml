@@ -8,7 +8,8 @@ name: Le canzoni da myCar
 # certificate goes in place of myGlass's in the copy of myCar, and nowhere else. myGlass is not changed at all: it believes an
 # app signed as itself (search/Trust.kt). A browser of the test (.github/mycar-songs/browser) is the browser of the phone: it
 # says which address it was given, never the words. The results go to ci/preview-ci-try-mycar-songs, a folder for each Android:
-# songs.txt says what was seen and when, the pictures are beside it.
+# songs.txt says what was seen and when, the pictures are beside it, and links-chrome.txt what Spotify's page is in the runner's
+# Chrome in Italian and in English, by the shape of its links only.
 #
 # A run asks the real pages of Spotify and YouTube about ten times: it starts only when a push changes run.txt, not for each
 # change of the bench. To run the same again, a comment line of run.txt with the date is enough.
@@ -50,6 +51,19 @@ jobs:
             echo "car=$car"
             echo "apis=$(printf '%s\n' $APIS | jq -R . | jq -cs .)"
           } | tee -a "$GITHUB_OUTPUT"
+
+      # Spotify's page as an Italian and an English browser get it, as myCar's door asks it: only the shape of its links, and
+      # how many records the reader of this myCar takes there (read only, from its public branch). Never the words. Beside
+      # songs.txt of every Android, as links-chrome.txt; it can't stop the run.
+      - name: Spotify's page in Italian and in English, in the runner's Chrome
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          CAR_SHA: ${{ steps.run.outputs.car }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/apks"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/read.js" "https://raw.githubusercontent.com/SirioNero/MyCar/$CAR_SHA/app/src/main/assets/door/read.js"
+          python3 -I .github/mycar-songs/links.py "$RUNNER_TEMP/read.js" "read.js of myCar $CAR_SHA" | tee "$RUNNER_TEMP/apks/links-chrome.txt"
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
