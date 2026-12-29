@@ -120,9 +120,12 @@
   tocchi la riga», e «Nuovi impegni» «Come “dentista / martedì alle 15”: / si apre in Calendario, / già riempito, / solo se
   tocchi la riga». In inglese, senza «Clock starts it» legato, «Clock» restava in fondo alla prima riga; ora «Like “10 minute
   timer”: Clock starts it, / only if you tap the row», e al 200% «Like “10 minute timer”: / Clock starts it, / only if you tap
-  the row». «Like» resta staccato: «Like “10 minute timer”:» tutto legato, al 200%, è più largo della colonna di un telefono di
-  360 dp. In «New events», al 200%, senza «on Tuesday» legato «on» restava in fondo alla prima riga («Like “dentist on / Tuesday
-  at 3pm”: opens / …»); ora «Like “dentist on Tuesday / at 3pm”: opens / in Calendar, filled in, / only if you tap the row», e
+  the row». «Like» resta da solo sulla prima riga sotto circa 375 dp di larghezza: al 200% «Like “10 minute timer”:» tutto
+  legato è largo circa 261 dp, e la colonna è lo schermo meno 112 dp. Si lascia così (revisione estetica del 29 dicembre 2026):
+  l'esempio resta intero sulla riga dopo ed è come lo dice una voce; uno più corto («10 min timer», circa 224 dp) starebbe intero
+  solo fino a circa 336 dp, e con le dimensioni di visualizzazione più grandi di un Pixel (circa 320 dp) nemmeno quello. In
+  italiano l'esempio si spezza già («Come “timer / di 10 minuti”:»). In «New events», al 200%, senza «on Tuesday» legato «on»
+  restava in fondo alla prima riga («Like “dentist on / Tuesday at 3pm”: opens / …»); ora «Like “dentist on Tuesday / at 3pm”: opens / in Calendar, filled in, / only if you tap the row», e
   come Android ha le lettere la riga è la stessa di prima. Le foto: con le lettere grandi il doppio `head-seen-more`, in inglese
   `head-seen` (anche con le lettere grandi il doppio, `prove-controlli.md`). Spenta, la scheda non c'è.
 - Sull'APK la provano `plan` (l'amica come calendario, che dice tutto quello che le arriva), `plan-seen` (le foto), `plan-more`
