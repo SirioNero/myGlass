@@ -742,6 +742,39 @@
     la luce con «Accendi» nell'accento, `where` Ginevra; sotto Chiaro tutte, sopra una foto scura timer e casa; sotto Scuro
     sveglia e casa, coi caratteri al 200% timer, sveglia e casa; sotto Carta, il cui accento è rosso, casa e timer: lì «Accendi»
     non deve leggersi come la «Conferma» della 0.9.0). Le schede dicono «Avvialo con Friend», «Mettila con Friend».
+  - `voice`, le orecchie della voce (`ricerca-voce.md`): l'amica è il riconoscimento del telefono (`.Hears`, spenta finché
+    `ears_on` non la accende con `pm enable` e la sceglie con `settings put secure voice_recognition_service`), che non sente
+    niente e dice di ogni frase quello che il controllo le ha detto col `Writer` (`ears_say`: le parole, una in più ogni `WORD`,
+    8 s, perché uno sguardo allo schermo ne costa tre e una foto altrettanti; o l'errore con cui finire; senza niente, il
+    silenzio). Nel suo log solo quante parole e come è finita (`ears_said`). Pronta con `A_JOT`, perché le parole sono quelle di
+    una nota. `voice-none` (l'emulatore `default` non ha riconoscimenti, e se ne ha è `not seen`: la pagina ha «Come cerchi»
+    sopra «Cosa trova», «Voce» dice «Serve un’app che scrive quello che dici: nel telefono non c’è.» senza interruttore, niente
+    «Il suono va solo…», nessun segno nel campo, Android non ha chiesto niente; foto `voice-none-page`), `voice-off` (con
+    l'amica scelta «Voce» è spenta e dice «… Ascolta con Friend. Prima te lo chiede Android.», con dove va il suono, foto
+    `voice-off-page`; con le orecchie dello straniero scelte, la pagina riaperta dice Stranger, e poi di nuovo Friend),
+    `voice-asked` («Voce» toccata: la domanda di Android, foto `voice-asked-question`; dopo il no la pagina lo dice come di un
+    posto, `refused()`, con la riga di `Stuck` e «Apri», foto `voice-asked-refused`, la voce salvata accesa, il permesso
+    `USER_SET` non dato; «Apri» porta alla pagina di Android dell'app, e Indietro di nuovo alla pagina; il campo senza segno;
+    toccata di nuovo Android richiede, e dopo il sì «Voce» è accesa con «Ascolta appena apro Cerca» spenta sotto, foto
+    `voice-asked-on`), `voice-listens` (il segno subito prima di quello della pagina, alla stessa altezza, foto
+    `voice-listens-sign`; un tocco: l'amica è chiesta, il segno dice «Smetti di ascoltare» ed è nell'accento, almeno 40 punti
+    contro al più 10 prima, `accented`, il campo «Ti ascolto», foto `voice-listens-listening`; poi «comprare», foto
+    `voice-listens-words`; finita la frase «comprare il latte» è nel campo con la X, e sotto la riga della nota, foto
+    `voice-listens-heard`; niente è partito da solo: nessuna nota chiesta alla casa, myGlass davanti; un tocco sulla riga la
+    scrive), `voice-typing` (mentre ascolta si scrive «qwz»: all'amica arriva la cancellazione, nel campo c'è quello che si è
+    scritto con il web, e passata tutta la frase le sue parole non arrivano, foto `voice-typing-stopped`), `voice-quiet` (di
+    `VOICE_SECRET` niente nel log di myGlass, né nei suoi file fuori da `recent.json`; nessun file di suono).
+  - `voice-more`, con la voce già accesa e permessa per la via corta (`VOICE_ON`: `pm grant` e `search.json`): `voice-leaving`
+    (la pagina "Ricerca" aperta dal segno mentre ascolta, e il tasto Home: l'amica è cancellata tutte e due le volte, niente
+    arriva nel campo, e tornando la ricerca non ascolta da sola; foto `voice-leaving-again`), `voice-unheard` (errore 7, «Non ho
+    capito», foto `voice-unheard-not-understood`; errore 8, «Occupato: riprova tra poco», foto `voice-unheard-busy`; nel silenzio
+    il campo torna a dire «Cerca app e altro», senza altro), `voice-at-once` («Ascolta appena apro Cerca» accesa, foto
+    `voice-at-once-page`; tornando dalla pagina non ascolta; aperta dal suo tasto ascolta senza tocchi, foto
+    `voice-at-once-listening`, e «ritirare le scarpe» arriva nel campo; con l'elenco delle app tirato su non ascolta),
+    `voice-more-quiet` (come `voice-quiet`).
+  - `voice-seen`: `voice-themes` (foto `voice-themes-<tema>-<cosa>`: `page` la cima della pagina con la voce accesa, `sign` il campo
+    vuoto col segno, `listening` «Ti ascolto» col segno nell'accento, `words` le parole a metà, `heard` quelle della frase con la
+    riga della nota; sopra una foto scura sotto Chiaro, sotto Scuro, sotto Carta, e coi caratteri al 200%).
   - `together`, tutto insieme nella ricerca: l'amica è una casa che scrive nell'elenco Note e un'app di musica, lo straniero
     (`stranger`, che la build fa anche per questi gruppi) un'altra app di musica che trova cinque canzoni, tutte e due accese per
     la via corta; il calendario ha il dentista di domani e quattro passati (`PAST_EVENTS`); le quattro app della Home sono le più

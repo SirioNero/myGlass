@@ -4,7 +4,8 @@
   solo trova app, azioni dentro le app, conversazioni, pagine delle Impostazioni, conti e misure, contatti, impegni del
   calendario (`impegni.md`), le cose di casa, musica, file, app da scaricare, e per il resto apre web e negozi; con un
   tocco anche i primi risultati del web, quello che hanno le app di musica, e un impegno nuovo scritto a parole, che si apre
-  già riempito nel calendario (`ricerca-scrivere.md`). Quello che si scrive non va nel log, alla
+  già riempito nel calendario (`ricerca-scrivere.md`); a voce, col riconoscimento del telefono, in `ricerca-voce.md`, e le parole
+  sono come scritte. Quello che si scrive non va nel log, alla
   tastiera si chiede di non impararlo, su questo telefono ne resta solo quello che dice «La ricerca che ricorda», qui sotto, ed
   esce da myGlass solo aprendo un risultato in un'altra app, con un tocco
   o col tasto Vai, toccando un'app di musica sotto «Cerca … in», che lo riceve, la scheda di un impegno nuovo, che lo dà al
@@ -198,7 +199,8 @@
   schermo (`search-files-rtl`).
 - In fondo al campo (`signs` di `Field`) c'è un segno alla volta: a campo vuoto quello che apre la pagina "Ricerca", e
   appena c'è scritto qualcosa, nello stesso posto, una X che lo cancella: cursore e tastiera restano, o tornano. La X non
-  chiude. Chi cambia dove cercare da quel segno riscrive quello che cercava. Dove coi caratteri grandi "Cerca app e altro"
+  chiude. Con la voce accesa e permessa, a campo vuoto, subito prima del segno della pagina c'è quello del microfono, che con una
+  lettera se ne va con lui (`VoiceSigns`, `ricerca-voce.md`): quello della pagina resta dov'era. Chi cambia dove cercare da quel segno riscrive quello che cercava. Dove coi caratteri grandi "Cerca app e altro"
   non ci sta il campo dice "Cerca" (`brief`), ma per chi non vede, e per i controlli, si chiama ancora con tutto il nome:
   "Cerca" e basta è il tasto della Home.
 - In focus si chiude in quattro modi: tasto Home, Indietro, un tocco dove non c'è niente, tirando giù. Con qualcosa di
