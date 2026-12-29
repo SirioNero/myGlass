@@ -65,7 +65,9 @@ internal class KinDoor(private val context: Context, private val app: Signed, va
 
     /**
      * What myCar finds for [words] in [service], as question [number]: its songs, or why it did not look; null where it said nothing
-     * in [CAR_ANSWERS], or went meanwhile. The words travel in a Bundle, never in an address, which Android may write in its log.
+     * in [CAR_ANSWERS], and at once where it can say nothing: it died while it was asked, its door gave nothing, or is no longer the
+     * door that was found, or a newer question or a stop came before this one could go. The words travel in a Bundle, never in an
+     * address, which Android may write in its log.
      */
     suspend fun search(service: CarService, words: String, number: Long): CarAnswer? {
         wanted = number

@@ -161,7 +161,10 @@ internal enum class CarTrouble {
     /** The phone is offline. */
     Offline,
 
-    /** The service did not answer in time, changed its page, or asks whether it is a human. */
+    /**
+     * The door found no answer in the page of the service: it did not answer in its time, changed its page, or asks whether it is a
+     * human. The door of myCar 0.8.5 says it also where it can't read the page, after two and a half seconds without rows.
+     */
     NoAnswer,
 
     /** myCar is in a car: its door does not look, not to touch the page that plays. */
@@ -197,22 +200,26 @@ internal enum class CarSays {
     /** «The phone is offline». */
     Offline,
 
-    /** As for any app that is late: «Spotify didn't answer in time». */
-    Late,
+    /**
+     * «myCar found no answer in Spotify»: its door gave up, in its time or long before it, and not myGlass waiting. Not «myCar didn't
+     * answer in time», which is what the row says where nothing came from the door in time, or nothing at all (Heard.Late, carHeard).
+     */
+    NoAnswer,
 
     /** «myCar is in the car, and doesn't search now». */
     Driving,
 }
 
 /**
- * What the row says for [this] error, and so whether it stays: null for those after which myCar is asked hello again (Off,
- * Unknown), and the row is what that says, the row of the app or none; and for Stopped, after which nothing is said.
+ * What the row says for [this] error: null for those after which it says again what it said before its touch, with what came under it
+ * from the touch ([allShown]): Off and Unknown, after which myCar is asked hello again and the rows are what that says, the row of the
+ * app or none; and Stopped, by a newer question or by myGlass, after which nothing is said.
  */
 internal val CarTrouble.says: CarSays?
     get() = when (this) {
         CarTrouble.SignIn -> CarSays.SignIn
         CarTrouble.Offline -> CarSays.Offline
-        CarTrouble.NoAnswer -> CarSays.Late
+        CarTrouble.NoAnswer -> CarSays.NoAnswer
         CarTrouble.Driving -> CarSays.Driving
         CarTrouble.Off, CarTrouble.Unknown, CarTrouble.Stopped -> null
     }
@@ -255,7 +262,12 @@ internal fun carAnswer(error: String?, results: List<CarSaid>?, page: String?, s
     return CarAnswer(null, results.asSequence().take(CAR_SONGS * 2).mapNotNull { carTrack(it, service, door) }.distinctBy { it.id }.take(CAR_SONGS).toList(), all)
 }
 
-/** What a row of a service of myCar has [heard] from its door: its songs, its error, or that it said nothing in time. */
+/**
+ * What a row of a service of myCar has [heard] from its door: its songs, its error, or that it said nothing in time ([Heard.Late]).
+ * Nothing is also where the door gave nothing at once: myCar died while it was asked, its door said nothing, or is no longer the
+ * door that was found (KinDoor.search). Each time who did not answer is myCar, whom myGlass asked, and not the service: the row says
+ * «myCar didn't answer in time», and a touch asks again.
+ */
 internal fun carHeard(answer: CarAnswer?): Heard = when {
     answer == null -> Heard.Late
     answer.trouble == null -> Heard.Songs(answer.songs, page = answer.page)
@@ -273,15 +285,55 @@ internal val Heard.doorPage: String?
 /**
  * Whether «All the results in …» is under the row of a service of myCar that has [heard] something, after its songs or in their
  * place: where its door gave the page of its results ([doorPage]) or, where it gave none, as when it said nothing in time, where the
- * app of the service has a page or a search of its own ([own]). Not before a touch, nor while it is asked, nor after an error that
- * asks hello again, nor after a stop.
+ * app of the service has a page or a search of its own ([own]). So also from the touch, while myCar is asked, where the app has its
+ * own: who does not want to wait goes there with the words, and when the answer comes it stays. And it stays where the question
+ * ends in nothing that the row says, a stop (another row of myCar asked, as [stopped]), or myCar off or not knowing the service: the
+ * row says again what it said before its touch, and what came under it from the touch is still there, so that nothing under it comes
+ * up under a finger, as the row that was touched to stop it. Not before a touch.
  */
 internal fun allShown(heard: Heard?, own: Boolean): Boolean = when (heard) {
     is Heard.Songs -> heard.page != null || own
-    is Heard.Trouble -> heard.trouble.says != null && (heard.page != null || own)
-    Heard.Late -> own
-    Heard.Asking, Heard.Refused, null -> false
+    is Heard.Trouble -> if (heard.trouble.says != null) heard.page != null || own else own
+    Heard.Late, Heard.Asking -> own
+    Heard.Refused, null -> false
 }
+
+/**
+ * Whether a touch on the row of a service of myCar asks its door, after what the row has [heard] for the words that are typed:
+ * before a touch it does, and after an error, a stop or nothing in time it asks again, once for each touch. Not while it is asked:
+ * asked again, the door would let go of the question and begin it anew, and the wait with it, for who touches again because nothing
+ * comes. Nor once the songs of a service that [answers] are under the row, or that it found none: that is its answer for these
+ * words, and asked again it would give it again, after a wait in which all under the row is gone. One that only gives the page of
+ * its results, which opens at once, asks for it at each touch.
+ */
+internal fun asksDoor(heard: Heard?, answers: Boolean): Boolean = when (heard) {
+    Heard.Asking -> false
+    is Heard.Songs -> !answers
+    is Heard.Trouble, Heard.Late, Heard.Refused, null -> true
+}
+
+/**
+ * Whether a touch on the row known by [key] asks the door of myCar for [words], by these answers: what the row has heard for other
+ * words is not for these, which are asked as before any touch ([asksDoor]).
+ */
+internal fun List<Reply>.asksDoor(key: String, words: String, answers: Boolean): Boolean =
+    asksDoor(firstOrNull { it.app == key && it.words == words }?.heard, answers)
+
+/**
+ * The answers once the question to myCar of the row known by [key], when it was [asked], is let go before it answered, as another
+ * row of myCar touched stops it at the door: as after a stop ([CarTrouble.Stopped]), the row says again what it said before its
+ * touch, and a touch asks again ([asksDoor]); and what came under it from the touch stays for these words ([allShown]), as gone it
+ * would have all under it come up, the row that was just touched too, under the finger. One that has answered already keeps it.
+ */
+internal fun List<Reply>.stopped(key: String, asked: Long): List<Reply> = map {
+    if (it.app == key && it.asked == asked && it.heard == Heard.Asking) Reply(it.words, key, Heard.Trouble(CarTrouble.Stopped, null), asked) else it
+}
+
+/**
+ * Whether the question to myCar of the row known by [key], when it was [asked], is still waited for: its row says that it is asked.
+ * Of one that was let go meanwhile ([stopped]), or whose words are gone, nothing that comes is read.
+ */
+internal fun List<Reply>.stillAsked(key: String, asked: Long): Boolean = any { it.app == key && it.asked == asked && it.heard == Heard.Asking }
 
 /**
  * What [ask] gives, asked again after each of [waits] while it gives nothing, or nothing: myCar fetches the icon of a service the first

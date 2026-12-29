@@ -86,5 +86,11 @@ class RowWordsTest {
         assertEquals("Tutti i risultati in\\u00A0%1\$s", italian.getValue("find_car_all"))
         assertEquals("%1\$s asks you to sign in: do it in\\u00A0%2\$s, under\\u00A0Music", english.getValue("find_car_sign_in"))
         assertEquals("%1\$s chiede l’accesso: si fa in\\u00A0%2\$s, in\\u00A0Musica", italian.getValue("find_car_sign_in"))
+        // While it is asked the row says who is, myCar, and its name is not alone on the last line.
+        for (said in listOf(english.getValue("find_car_asking"), italian.getValue("find_car_asking"))) assertTrue(said, "\\u00A0%2\$s" in said)
+        // Where its door found no answer, myCar says so, and «in» stays with the name of the service.
+        for (said in listOf(english.getValue("find_car_no_answer"), italian.getValue("find_car_no_answer"))) {
+            assertTrue(said, said.startsWith("%1\$s ") && said.endsWith(" in\\u00A0%2\$s"))
+        }
     }
 }

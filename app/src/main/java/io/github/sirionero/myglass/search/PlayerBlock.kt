@@ -132,9 +132,9 @@ internal fun ListenRow(
         else -> stringResource(R.string.find_video_answers)
     }
     val state = when (manner) {
-        Manner.Opens -> if (car != null && heard != null) said(heard, app.label, via, stringResource(R.string.find_player_opens)) else stringResource(R.string.find_player_opens)
+        Manner.Opens -> if (car != null && heard != null) said(heard, app.label, via, stringResource(R.string.find_player_opens), car = true) else stringResource(R.string.find_player_opens)
         Manner.Refuses -> stringResource(R.string.player_refused)
-        Manner.Answers -> said(heard, app.label, via, here)
+        Manner.Answers -> said(heard, app.label, via, here, car = car != null)
     }
     val does = when (manner) {
         Manner.Opens -> stringResource(R.string.find_opens, app.label)
@@ -145,7 +145,10 @@ internal fun ListenRow(
         rememberKnock(calm, "${app.app} $manner $words"),
         does = does,
         label = if (manner == Manner.Refuses) stringResource(R.string.find_player_refused_said, app.label) else null,
-        enabled = manner != Manner.Refuses,
+        // The row of a service of myCar with its answer under it takes no touch: one would ask nothing (asksDoor), and who has the
+        // screen read hears that it does nothing now, not an action that does nothing. While it is asked it takes one, as it always
+        // did, and that touch asks nothing again: the row still says that it is asked.
+        enabled = manner != Manner.Refuses && (car == null || heard == Heard.Asking || asksDoor(heard, car.answers)),
         run = {
             when (manner) {
                 // A service of myCar opens on the page of results that its door says at once.
@@ -182,7 +185,10 @@ internal fun ListenRow(
         Hair()
         More(songs.size - FEW_SONGS) { unfold(app.key) }
     }
-    // Last, after the songs of a service of myCar or in their place: all its results, where its door said them, or else in its app.
+    // Last, after the songs of a service of myCar or in their place: all its results, where its door said them, or else in its app;
+    // in its app also from the touch, while myCar is asked. When the songs come it goes down under them, and as any row that moved
+    // it takes a touch again only a moment later ([Knock]). Let go for another row of myCar, it stays: what is under it, that row
+    // too, does not come up under the finger (allShown).
     if (car != null && manner == Manner.Answers && allShown(heard, app.search(words) != null)) {
         Hair()
         val page = heard?.doorPage
@@ -193,13 +199,15 @@ internal fun ListenRow(
 }
 
 /**
- * What the row of a service of myCar says under its name, once it has [heard] something: as the row of any app while it is asked,
- * when it found nothing or did not answer in time, and the error that myCar said in a sentence of its own; else [here].
+ * What the row of an app says under its name, once it has [heard] something: that it is asked, that it found nothing or did not
+ * answer in time, and for a service of myCar ([car]) the error that myCar said in a sentence of its own; else [here], as after a
+ * stop. While a service of myCar is asked, who is asked is myCar ([via]), which looks in the page of the service: the row says so.
+ * And so who did not answer in time is myCar, whom myGlass asked, and not the service: «myCar didn't answer in time» (carHeard).
  */
 @Composable
-private fun said(heard: Heard?, label: String, via: String, here: String): String = when (heard) {
-    Heard.Asking -> stringResource(R.string.find_player_asking, label)
-    Heard.Late -> stringResource(R.string.find_player_late, label)
+private fun said(heard: Heard?, label: String, via: String, here: String, car: Boolean): String = when (heard) {
+    Heard.Asking -> if (car) stringResource(R.string.find_car_asking, label, via) else stringResource(R.string.find_player_asking, label)
+    Heard.Late -> stringResource(R.string.find_player_late, if (car) via else label)
     is Heard.Songs -> when {
         heard.more -> stringResource(R.string.find_player_more)
         heard.songs.isEmpty() -> stringResource(R.string.find_none)
@@ -208,7 +216,7 @@ private fun said(heard: Heard?, label: String, via: String, here: String): Strin
     is Heard.Trouble -> when (heard.trouble.says) {
         CarSays.SignIn -> stringResource(R.string.find_car_sign_in, label, via)
         CarSays.Offline -> stringResource(R.string.find_car_offline)
-        CarSays.Late -> stringResource(R.string.find_player_late, label)
+        CarSays.NoAnswer -> stringResource(R.string.find_car_no_answer, via, label)
         CarSays.Driving -> stringResource(R.string.find_car_driving, via)
         null -> here
     }
