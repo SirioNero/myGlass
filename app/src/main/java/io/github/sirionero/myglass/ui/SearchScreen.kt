@@ -575,6 +575,7 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
     Page(stringResource(R.string.search_options), close) {
         // The apps of the family that can answer here and are not added yet: a touch opens the card about them again.
         FamilyRow()
+        HowYouSearch(sources)
         Section(stringResource(R.string.search_finds))
         Block {
             Say(stringResource(R.string.search_finds_detail), Detail, theme.soft)

@@ -32,8 +32,39 @@ internal fun Context.opensAccess(listener: ComponentName): Boolean =
     opens(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener.flattenToString())) ||
         opens(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
 
-/** Opens the page of the settings that this [action] has for myGlass: its own, where what Android guards can be allowed, or that of a permission. */
-internal fun Context.opensPage(action: String = Settings.ACTION_APPLICATION_DETAILS_SETTINGS): Boolean = opens(Intent(action, Uri.fromParts("package", packageName, null)))
+/**
+ * Opens the page of the settings that this [action] has for myGlass: its own, where what Android guards can be allowed, or that of a
+ * permission. Or that of another [app]: its own, where the microphone is given to the one that listens.
+ */
+internal fun Context.opensPage(action: String = Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app: String = packageName): Boolean =
+    opens(Intent(action, Uri.fromParts("package", app, null)))
+
+/** Android's own settings: who has its pages. */
+private const val SETTINGS = "com.android.settings"
+
+/** What opens Android's page of the languages, where it has one only: not among the actions of the SDK, and answered from Android 14. */
+private const val LANGUAGE_SETTINGS = "android.settings.LANGUAGE_SETTINGS"
+
+/**
+ * Android's pages of the languages, where the recognition that listens is chosen, "Voice input" under "Speech": "Languages" from
+ * Android 14, "Languages & input" in Android 13. Opened by their names where two answer to [LANGUAGE_SETTINGS], as in Android 14
+ * and 15, and Android would first ask which one.
+ */
+private val LANGUAGES = listOf("$SETTINGS.Settings\$LanguageSettingsActivity", "$SETTINGS.Settings\$LanguageAndInputSettingsActivity")
+
+/**
+ * Opens Android's page where the recognition that listens is chosen ("Voice input"), or else its settings. The page that Android
+ * opens for the voice input (ACTION_VOICE_INPUT_SETTINGS) is that of the digital assistant, which has not had that row since Android
+ * 13: it comes only where no page of the languages is.
+ */
+internal fun Context.opensVoiceInput(): Boolean =
+    (packageManager.oneFor(Intent(LANGUAGE_SETTINGS)) != null && opens(Intent(LANGUAGE_SETTINGS))) ||
+        LANGUAGES.any { opens(Intent().setClassName(SETTINGS, it)) } || opens(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) || opens(Intent(Settings.ACTION_SETTINGS))
+
+/** Opens the [app] of this package, as from the list of the apps, or else Android's page of it. */
+internal fun Context.opensApp(app: String): Boolean =
+    packageManager.getLaunchIntentForPackage(app)?.let { runCatching { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess } == true ||
+        opens(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app, null)))
 
 private fun Context.opens(page: Intent): Boolean = runCatching { startActivity(page.alone()) }.isSuccess
 
