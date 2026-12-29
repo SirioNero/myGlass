@@ -11428,10 +11428,13 @@ def head_opens():
 # as Android has them and twice as large, where a word of what goes together may be the one left at the end of a line. The first
 # three looks are of head-seen, the others of head-seen-more: the English with letters twice as large is in the first, where there
 # was room for it (with it head-seen-more took 790 s and 976 s with Android 15, 29 December 2026). The alarm at 3 is typed with the
-# clock of the phone at 23, or at 22 near the end of an hour (at_night): its card is of tomorrow at 03:00, the first 3 to come.
+# clock of the phone at 23, or at 22 near the end of an hour (at_night): its card is of tomorrow at 03:00, the first 3 to come. With
+# letters twice as large it comes after the English: first under them, with Android 17 the field was read after the 12 s that
+# found_for waits (29 December 2026), and the English waits longer. Over a dark photo it is not, as head-night has it under Scuro,
+# which looks the same, and head-seen had no room for it.
 HEAD_LOOKS = (("light", "light", None, 1.0, ("timer", "alarm", "night", "asks", "house", "where", "english")),
-              ("light-on-a-dark-photo", "light", "night.png", 1.0, ("timer", "night", "house")),
-              ("letters-200", "light", "night.png", 2.0, ("night", "english")),
+              ("light-on-a-dark-photo", "light", "night.png", 1.0, ("timer", "house")),
+              ("letters-200", "light", "night.png", 2.0, ("english", "night")),
               ("dark", "dark", None, 1.0, ("alarm", "house", "plug")),
               ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house", "plug", "page")),
               (PAPER, PAPER, None, 1.0, ("house", "plug", "timer")))

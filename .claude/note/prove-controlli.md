@@ -777,8 +777,10 @@
     corrente»: l'amica non riceve azioni), `where` Ginevra, `page` la pagina della
     ricerca alle righe «Nuovi impegni» e «Timer e sveglie», `page-1`, `page-2`… finché quello che dicono è stato tutto intero in
     una, `english` in inglese la scheda di «10 minute timer» e la stessa pagina, `english-timer` e `english-page-1`…; in
-    `head-seen` sotto Chiaro tutte con l'inglese, sopra una foto scura timer, sveglia della notte e casa, e lì coi caratteri al 200%
-    la sveglia della notte e l'inglese
+    `head-seen` sotto Chiaro tutte con l'inglese, sopra una foto scura timer e casa, e lì coi caratteri al 200% l'inglese e poi la
+    sveglia della notte (dopo l'inglese: prima, la prima volta coi caratteri grandi, con Android 17 il campo si è letto dopo i 12 s
+    che aspetta `found_for`, e il controllo era `not seen`, 29 dicembre 2026; sopra la foto scura no, che `head-night` l'ha sotto
+    Scuro, uguale, e lì non c'era tempo)
     (`letters-200-english-timer`, `letters-200-english-page-1`…: nessuna parolina da sola in fondo a una riga, «Clock starts it»
     e «on Tuesday» insieme); in `head-seen-more` sotto Scuro sveglia, casa e presa, coi caratteri al 200% timer, sveglia, casa,
     presa (col tasto sotto il nome) e pagina, sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve
