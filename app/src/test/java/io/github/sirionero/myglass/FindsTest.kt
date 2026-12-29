@@ -7,7 +7,6 @@ import io.github.sirionero.myglass.search.Switched
 import io.github.sirionero.myglass.search.opensItself
 import io.github.sirionero.myglass.search.rowOf
 import io.github.sirionero.myglass.search.stateOf
-import io.github.sirionero.myglass.search.strung
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -65,14 +64,6 @@ class FindsTest {
         assertEquals("Musica, non myCar né file", stateOf(on("musica") + Switched("myCar", false, app = true) + off("file"), italian))
         assertEquals("SMS, non notifiche", stateOf(on("SMS") + off("notifiche"), italian))
         assertEquals("Wikipedia, not apps to download", stateOf(off("apps to download") + on("Wikipedia"), english))
-    }
-
-    @Test
-    fun `a list is one name, two with the word between them, or more with commas and the word before the last`() {
-        assertEquals("", strung(emptyList(), "e"))
-        assertEquals("musica", strung(listOf("musica"), "e"))
-        assertEquals("musica e file", strung(listOf("musica", "file"), "e"))
-        assertEquals("web, store né Wikipedia", strung(listOf("web", "store", "Wikipedia"), "né"))
     }
 
     @Test

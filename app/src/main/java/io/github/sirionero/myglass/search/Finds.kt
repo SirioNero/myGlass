@@ -48,7 +48,7 @@ internal class Switched(val name: String, val on: Boolean, val app: Boolean = fa
 
 /**
  * The words of the row, in the language of the page: for all on, for none, and the sentence ([some], "%1$s, not %2$s") of the names
- * that are on and of those that are not, each list with its own word before its last name: [and] for those on, [nor] for those off.
+ * that are on and of those that are not, each list with its own word before its last name ([named]): [and] for those on, [nor] for those off.
  */
 internal class StateWords(val allOn: String, val allOff: String, val some: String, val and: String, val nor: String)
 
@@ -64,12 +64,8 @@ internal fun stateOf(names: List<Switched>, words: StateWords): String? {
     return when {
         off.isEmpty() -> words.allOn
         on.isEmpty() -> words.allOff
-        else -> words.some.format(strung(on.map { it.name }, words.and), strung(off.map { it.name }, words.nor)).let { said ->
+        else -> words.some.format(named(on.map { it.name }, words.and), named(off.map { it.name }, words.nor)).let { said ->
             if (on.first().app) said else said.replaceFirstChar { it.titlecase() }
         }
     }
 }
-
-/** [names] in one line: one alone, or all but the last with commas between them, and [last] before the last one. */
-internal fun strung(names: List<String>, last: String): String =
-    if (names.size < 2) names.joinToString() else names.dropLast(1).joinToString(", ") + " $last " + names.last()
