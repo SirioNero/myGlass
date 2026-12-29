@@ -12586,8 +12586,10 @@ def ways_in(language, do):
         raise Unseen(f"the Home has no pill of the search. On the screen: {words()}")
     told(language)
     try:
-        if language.partition("-")[0] not in adb("shell", f"cmd locale get-app-locales {APP} --user 0"):
-            raise Unseen(f"Android did not give myGlass {language}: {adb('shell', f'cmd locale get-app-locales {APP} --user 0').strip()}")
+        # «Locales for … for user 0 are [es-ES]»: what is between the brackets.
+        given = adb("shell", f"cmd locale get-app-locales {APP} --user 0").rpartition("[")[2]
+        if language not in given:
+            raise Unseen(f"Android did not give myGlass {language}: [{given.strip()}")
         if not wait(SEARCH_EN, within=40):
             raise Unseen(f"in {language} the Home did not come back in English. On the screen: {words()}")
         done = do(pill)
