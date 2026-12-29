@@ -48,4 +48,5 @@ casa, forse le ultime ricerche), la corsa con Android 17, il taglio con `readme-
   angoli come quelli dello schermo, icone sovrapposte, capsule a righe pari, tre app al 200%. Punti 14, 35-37, 39, 46-48, 60, 62, 66-72.
 - **La solidità**: punti 43, 12, 13, 16, 27, 28, 9, 10, 55, 31, e dei punti 30, 50, 56, 61 i controlli che non possono fallire.
 
-Prima di tutto questo viene **quello che l'utente trova usando la 0.9.0** sul telefono: se è un guasto, una 0.9.1 da `release/v0.9.0`.
+Prima di tutto questo viene **quello che l'utente trova usando la 0.9.0** sul telefono: se è un guasto, una 0.9.1 da `release/v0.9.0`. Il 29 dicembre ha
+trovato i brani con myCar e la voce italiana di myCar: il guasto è in myCar, e l'utente ha detto sì a metterli nella 1.0, senza 0.9.1 (`STATO.md`).
