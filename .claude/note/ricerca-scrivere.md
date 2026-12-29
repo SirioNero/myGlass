@@ -108,8 +108,10 @@
 - «Nuovi impegni» nella pagina "Ricerca", prima di "Sul web": accesa dall'inizio (`FROM_THE_START`), in `search.json` col nome
   `Plan`, e quindi nella copia; sotto dice chi la apre, con le parole della scheda («Come “dentista martedì alle 15”: si apre in
   Calendario, già riempito, solo se tocchi la riga»; senza un nome «nel calendario»: `PlanTest`). In italiano «alle 15» e «in
-  Calendario» non vanno a capo (U+00A0): con «in Calendario» legato e «alle 15» no, la riga andava su tre e «15”:» apriva la
-  seconda, staccato da «alle» (`head-off-page`). Spenta, la scheda non c'è.
+  Calendario» non vanno a capo (U+00A0): con «in Calendario» legato e «alle 15» no, «15”:» apriva la seconda riga, staccato da
+  «alle». Le righe restano tre, perché `LineBreak.Heading` le vuole pari: «Come “dentista martedì alle 15”:», «si apre in
+  Calendario, già», «riempito, solo se tocchi la riga» (`head-off-page`, con Android 15 e 17); con «Friend» sono due
+  (`plan-off-page`). Spenta, la scheda non c'è.
 - Sull'APK la provano `plan` (l'amica come calendario, che dice tutto quello che le arriva), `plan-seen` (le foto), `plan-more`
   (due tocchi svelti, una pagina) e, solo col nome, `apps-calendars` (i calendari veri): `prove-controlli.md`.
 
