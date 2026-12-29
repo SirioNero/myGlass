@@ -134,6 +134,17 @@ internal val EventsPiece.MorePast.arrival: Any get() = Group.Events to "more pas
  */
 internal fun folds(rows: List<Found>): Boolean = rows.any { it is Found.Event && !it.coming }
 
+/** How many of the events found ([rows]) are seen under their title before «Mostra altri», as of every group ([few]). */
+internal fun eventsFew(rows: List<Found>): Int =
+    listOf(Group.Events).few(Group.Events, coming = rows.count { it is Found.Event && it.coming }, over = folds(rows))
+
+/**
+ * Those of these [rows] that are seen, from the top, before «Mostra altri» is touched, or all of them once it is ([all]): of the events
+ * those that [eventsPieces] lays out, with what is in a line and what is over not opened; of any other group all of them.
+ */
+internal fun eventsSeen(rows: List<Found>, all: Boolean): List<Found> =
+    if (rows.none { it is Found.Event }) rows else eventsPieces(rows, eventsFew(rows), all, open = false, past = 0).mapNotNull { (it as? EventsPiece.Row)?.found }
+
 /**
  * What is under the title of the events found ([rows], those open first, then those over, as [Diary.find] gives them), from the top:
  * the card and the open ones, as many as [few] says unless somebody asked for [all], with the word that shows the others and how

@@ -168,16 +168,22 @@
   stanno su una linea tagliata in fondo coi puntini, e quanti sono lo dice il numero del `Tally`; aperta, la riga dice solo «Tutto
   il giorno». (Nel widget invece i nomi sono interi, con «+N» per quelli che non ci stanno: `wholeNames`, `widget.md`.)
   Di «impegni» ogni giorno ha il suo nome sopra i suoi, come lo scrive il widget, «OGGI», «DOMANI», «MERCOLEDÌ 30» (`DayName`,
-  intestazione per TalkBack, col giorno di quando si disegna: la ricerca rilegge a mezzanotte, `nextChange`), e la scheda è il
-  primo con le ore che non è finito. Vai apre la scheda, dovunque sia (`lead` in `Found.kt`): anche dove oggi ha solo cose di tutto
-  il giorno e la scheda è il primo di domani; dove non c'è scheda, il primo che non sta in una riga. Sotto il nome di un giorno le
+  intestazione per TalkBack, col giorno di quando si disegna: la ricerca ritrova a mezzanotte, `nextChange` nel `Planner`), e la
+  scheda è il primo con le ore che non è finito. Vai apre la scheda dove si vede (`lead` in `Found.kt`, con `eventsSeen` in
+  `Past.kt`, che conta come le righe): anche dove oggi ha solo cose di tutto il giorno e la scheda è il primo di domani. Dove la
+  scheda è dietro «Mostra altri», o non c'è, apre il primo che si vede e non sta in una riga: alle 20:00, con tre cose di tutto il
+  giorno oggi e niente con le ore, a lista chiusa si vedono OGGI e quelle tre, e Vai apriva la passeggiata di domani, che non si
+  vedeva, senza segnare niente sullo schermo (revisione del 29 dicembre 2026, `SearchDaysTest`). Sotto il nome di un giorno le
   righe hanno l'ora in una colonna, cifre tabulari larghe quanto la più larga fra «22:59», o «10:59 AM» e «10:59 PM» con le 12
   ore (`widestHours`: nei caratteri di myGlass «AM» è più largo di «PM», e la colonna misurata su «10:59 PM» tagliava «10:00 AM»),
   e il titolo accanto, su una linea coi puntini (`HourRow` in `EventCard.kt`; oltre il 130%, `HOUR_LARGE`, su due); TalkBack
   «Riunione di reparto. Dalle 15:00 alle 16:00». Quello che si dice di uno di un giorno sotto il suo nome non ripete il giorno
   (`saidInDay`), e di quello in corso dice solo fino a quando, «Fino alle 10:45», anche la scheda, come il disegno e il widget:
   «fino» dice già che è in corso, e al 200% «Adesso,» restava solo su una linea. Il luogo della scheda coi caratteri grandi è a
-  pezzi come le righe (`placePieces` e `Pieces`): «Ogni settimana · Circolo Tennis Lame» va su due linee senza il puntino in fondo. Di uno che si ripete con un `INTERVAL` oltre 1 la scheda dice ogni quanto, «Ogni 2
+  pezzi come le righe (`placePieces` e `Pieces`), ma mai oltre due linee, come nella 0.9.0: di due pezzi uno per linea, tagliato
+  coi puntini, «Ogni settimana» / «Circolo Tennis La…», senza il puntino in fondo; uno solo su due, «Parco della» / «Montagnola».
+  Il luogo di una serie andava su tre, con «Lame» da solo, e la scheda era 30 dp più alta (revisione del 29 dicembre 2026). La
+  freccia e TalkBack hanno il luogo intero. Di uno che si ripete con un `INTERVAL` oltre 1 la scheda dice ogni quanto, «Ogni 2
   settimane» (`everyTimes` e `Event.times`, da `timesOf`, nella stessa lettura); «Fino 10:45» è la forma corta di «Fino alle
   10:45», per dove non c'è posto (`untilShort`, `events_until_short`; `agendaShorter` nel widget).
   **Mai più lenta**: con 6.600 impegni in un anno (`SearchEventsTest`, che stampa i tempi) un giorno guarda prima l'ora di

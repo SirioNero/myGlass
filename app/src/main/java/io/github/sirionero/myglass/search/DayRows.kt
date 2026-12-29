@@ -321,11 +321,12 @@ private fun Beyond(searching: Searching, piece: EventsPiece.Beyond) {
 
 /**
  * The [pieces] of when something is, and of where, on as many lines as they need, each whole: «·» only between two that are on the
- * same line, never at the end of one (after-0.9, 17 and 57). Where the letters are large «Mercoledì 23» is over «18:00 – 19:00».
+ * same line, never at the end of one (after-0.9, 17 and 57). Where the letters are large «Mercoledì 23» is over «18:00 – 19:00». Each
+ * on [lines] at most, cut at the end of the last: the place of a card in two pieces is on two lines at most, as it was in one.
  */
 @Composable
-internal fun Pieces(pieces: List<String>, style: TextStyle, colour: Color, modifier: Modifier = Modifier) = Layout({
-    for (piece in pieces) Say(piece, style, colour, lines = 2)
+internal fun Pieces(pieces: List<String>, style: TextStyle, colour: Color, modifier: Modifier = Modifier, lines: Int = 2) = Layout({
+    for (piece in pieces) Say(piece, style, colour, lines = lines)
     repeat((pieces.size - 1).coerceAtLeast(0)) { Say(" · ", style, colour, lines = 1) }
 }, modifier) { measurables, constraints ->
     val free = constraints.copy(minWidth = 0, minHeight = 0)

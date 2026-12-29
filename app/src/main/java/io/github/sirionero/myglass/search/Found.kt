@@ -180,12 +180,17 @@ internal val Found.saysWhatItDoes: Boolean
         this is Found.FromWeb || this == Found.Space || this is Found.NoCalendar || this is Found.Listen
 
 /**
- * The row of a group that "Go" opens ([firstOf]): of the events their card, which is the first of them wherever it is
- * (design-full-days.md, 3), and where there is none the first that is not in the line «Tutto il giorno» of a day, over its card,
- * hidden or open. With the line first "Go" opened what the line hides, the birthday of somebody, and marked it once it was open;
- * and in «impegni», where today had only what is all day and tomorrow the card, the convention of today.
+ * The row of a group that "Go" opens ([firstOf]), among those that are seen before «Mostra altri» is touched, or since it was ([all]):
+ * of the events their card, which is the first of them wherever it is (design-full-days.md, 3), where it is seen; where it is not, or
+ * there is none, the first seen that is not in the line «Tutto il giorno» of a day, over its card, hidden or open. With the line first
+ * "Go" opened what the line hides, the birthday of somebody, and marked it once it was open; and in «impegni», where today had only
+ * what is all day and tomorrow the card, the convention of today. Where today has three of those in the evening the card of tomorrow is
+ * behind «Mostra altri»: "Go" opened what was not on the screen, and marked none of what was.
  */
-internal fun List<Found>.lead(): Found? = firstOrNull { it is Found.Event && it.card } ?: firstOrNull { it !is Found.Event || !it.lined }
+internal fun List<Found>.lead(all: Boolean = false): Found? {
+    val seen = eventsSeen(this, all)
+    return seen.firstOrNull { it is Found.Event && it.card } ?: seen.firstOrNull { it !is Found.Event || !it.lined }
+}
 
 /**
  * Whether "Go" on the keyboard may open it, and so mark it before. Not what plays, a song or a recording: who types a word and

@@ -82,7 +82,7 @@ cambi dell'ora); la ricerca è in `impegni.md`, il widget in `widget.md`. Dove �
 
 - **La scheda** sotto il nome di un giorno dice «Fino alle 10:45», come il disegno (dal 29 dicembre, dopo la revisione: al 200%
   «Adesso,» restava solo su una linea); altrove «Adesso, fino alle 10:45». Coi caratteri grandi il luogo di una serie va a capo
-  senza il puntino in fondo («Ogni settimana» / «Circolo Tennis Lame»).
+  senza il puntino in fondo, mai oltre due linee come nella 0.9.0: «Ogni settimana» / «Circolo Tennis La…»; un luogo solo su due.
 - **Il seminario** è nella riga di mercoledì, «Fino alle 18:00», anche guardato da lunedì; martedì, cominciato, «Fino a domani».
 - **Nel widget la riga di oggi cede** al suo primo e a «Altri N oggi» dove non ci stanno insieme (TalkBack la dice lo stesso), e
   toccata apre il calendario anche con un solo impegno: alta 23×letters, è meno di un dito.

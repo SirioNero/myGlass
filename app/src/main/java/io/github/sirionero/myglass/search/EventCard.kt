@@ -274,10 +274,11 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
             if (place != null) {
                 Row(Modifier.heightIn(min = PLACE_ROW), Arrangement.spacedBy(ROW_GAP), Alignment.CenterVertically) {
                     // Where letters are large how often and where take two lines, and the dot between them stays only where they
-                    // are on one: «Ogni settimana ·» was left at the end of a line.
+                    // are on one: «Ogni settimana ·» was left at the end of a line. Never more than two, as before the pieces: each
+                    // of two on a line, «Ogni settimana» / «Circolo Tennis La…», one alone on two. The arrow and TalkBack have it whole.
                     val soft = if (lit) theme.softMarked else theme.soft
                     val placing = Modifier.weight(1f).onPlaced { reach.last = it }.clearAndSetSemantics { }
-                    if (large) Pieces(placed, Type.Small, soft, placing) else Say(place, Type.Small, soft, placing, lines = 1)
+                    if (large) Pieces(placed, Type.Small, soft, placing, lines = if (placed.size > 1) 1 else 2) else Say(place, Type.Small, soft, placing, lines = 1)
                     if (arrow) {
                         Box(Modifier.size(ButtonHeight), Alignment.Center) {
                             way?.let { (to, app) ->

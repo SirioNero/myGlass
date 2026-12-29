@@ -17,6 +17,7 @@ import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.arrivals
 import io.github.sirionero.myglass.search.byGo
 import io.github.sirionero.myglass.search.dayOf
+import io.github.sirionero.myglass.search.eventsFew
 import io.github.sirionero.myglass.search.eventsPieces
 import io.github.sirionero.myglass.search.finding
 import io.github.sirionero.myglass.search.firstOf
@@ -76,10 +77,10 @@ class SearchDaysTest {
         listOf(convention, giulia, coffee, analysis, market, meeting, swim, ecology, matteo, walk, dentist, seminar, boiler, newYear, lunch).shuffled(java.util.Random(4)),
     )
 
-    private fun finding(typed: String, at: Long = now) = diary.finding(Wanted(typed), at, rome, MOST_EVENTS)
+    private fun finding(typed: String, at: Long = now, of: Diary = diary) = of.finding(Wanted(typed), at, rome, MOST_EVENTS)
 
     /** As the search makes its rows of them (Search.planned): under the day typed, or under their own. */
-    private fun rows(typed: String, asked: LocalDate?, at: Long = now) = finding(typed, at).let { found ->
+    private fun rows(typed: String, asked: LocalDate?, at: Long = now, of: Diary = diary) = finding(typed, at, of).let { found ->
         found.found.mapIndexed { number, one ->
             Found.Event(one.event, one.event.said(at, rome), one.event.ahead(at, rome), asked ?: one.under, false, card = number == found.card, under = one.under, lined = one.lined, hour = one.hour)
         }
@@ -153,6 +154,25 @@ class SearchDaysTest {
         // Where nothing has a card, as under that of a new event, the first that is not in a line.
         val uncarded = rows("domani", tomorrow).map { it.copy(card = false) }
         assertEquals(uncarded.first { !it.lined }, go(uncarded))
+    }
+
+    @Test
+    fun `Go opens the card where it is seen, and where it is behind Mostra altri the first that is seen`() {
+        // At 20:00 today has nothing with its hours left and three things all day, rows as before the line: closed, those three fill
+        // what is seen, and the card, the walk of tomorrow, is behind «Mostra altri». Go opens the first that is seen, which it marks,
+        // and not what is not on the screen.
+        val ecologyToday = allDay("Giornata ecologica", "2026-12-28")
+        val evening = rows("impegni", null, at("2026-12-28T20:00"), Diary(listOf(convention, giulia, ecologyToday, market, walk, dentist)))
+        val seen = eventsPieces(evening, eventsFew(evening), all = false, open = false, past = PAST_FEW).filterIsInstance<EventsPiece.Row>().map { it.found as Found.Event }
+        assertEquals(listOf(convention, giulia, ecologyToday), seen.map { it.event })
+        assertEquals(walk, evening.first { it.card }.event)
+        fun go(all: Boolean) = firstOf(listOf(Section<Found>(Group.Events, evening)), emptyList(), all = true, lead = { it.lead(all) }) { it.byGo }
+        assertEquals(seen.first(), go(all = false))
+        // Once «Mostra altri» has shown the others the card is seen, and Go opens it.
+        assertEquals(evening.first { it.card }, go(all = true))
+        // With two of them all day the card is seen, under its day, and Go opens it at once (above).
+        val two = rows("impegni", null, at("2026-12-28T20:00"), Diary(listOf(convention, giulia, market, walk, dentist)))
+        assertEquals(two.first { it.card }, firstOf(listOf(Section<Found>(Group.Events, two)), emptyList(), all = true, lead = { it.lead() }) { it.byGo })
     }
 
     @Test

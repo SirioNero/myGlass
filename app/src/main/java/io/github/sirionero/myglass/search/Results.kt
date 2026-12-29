@@ -218,7 +218,7 @@ fun SearchResults(
     // words are more a note than a title.
     val within = remember(under, inside, typed) { under.withInside(inside).underPlan().withJot(typed) }
     val answered = tail.of == typed && tail.whole
-    val best = firstOf(now, within.forGo, all = answered, lead = { it.lead() }) { it.byGo }
+    val best = firstOf(now, within.forGo, all = answered, lead = { it.lead(Group.Events in all) }) { it.byGo }
     val sight = remember { InSight() }
     // Who lives in the house is kept up to date as its things are, also among the people.
     val house = within.all.any { it.group == Group.House || it.rows.any { one -> one is Found.Somebody } }
@@ -257,8 +257,9 @@ fun SearchResults(
         mayOfferPlayers(musicApps.orEmpty().filter { it.medium == Medium.Music }.map { it.app }, chosen.players, granted.players, refused)
     val pane = pieces(now.filter { it.group != Group.Apps }, within, offered, late, playersOffered(tail.of, offered, toPlayers))
     val shown = (now + within.all).map { it.group }
+    // The events by the count of what "Go" opens of them (lead): that one is among those seen.
     fun few(section: Section<Found>) =
-        shown.few(section.group, together = now.size + within.first.size, coming = section.rows.count { it is Found.Event && it.coming }, over = section.group == Group.Events && folds(section.rows))
+        if (section.group == Group.Events) eventsFew(section.rows) else shown.few(section.group, together = now.size + within.first.size)
 
     // What is under the title of the events, each a row of the list of its own after their title (Past.kt); null for the other groups.
     fun events(section: Section<Found>) =
