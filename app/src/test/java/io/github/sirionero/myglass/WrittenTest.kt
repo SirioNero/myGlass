@@ -498,6 +498,10 @@ class WrittenTest {
         assertEquals("chiamare Luca | 2026-12-28 23:20", writtenLine("chiamare Luca tra 1 ora e 20 minuti", at))
         assertEquals("chiamare Luca | 2026-12-28 23:20", writtenLine("chiamare Luca tra un'ora e 20", at))
         assertEquals("chiamare Luca | 2026-12-28 23:20", writtenLine("chiamare Luca tra un'ora e venti", at))
+        // A number alone is minutes where it ends what is said, or only what is said for kindness comes after it.
+        assertEquals("chiamare Luca | 2026-12-28 23:20", writtenLine("chiamare Luca tra un'ora e venti per favore", at))
+        assertEquals("Chiamare Luca | 2026-12-28 23:20", writtenLine("Chiamare Luca tra un'ora e venti, grazie.", at))
+        assertEquals("call Sam | 2026-12-28 23:20", writtenLine("call Sam in an hour and twenty please", at))
         assertEquals("chiamare Luca | 2026-12-29 00:15", writtenLine("chiamare Luca tra due ore e un quarto", at))
         assertEquals("chiamare Luca | 2026-12-29 00:45", writtenLine("chiamare Luca tra 2 ore e tre quarti", at))
         assertEquals("chiamare Luca | 2026-12-28 23:01", writtenLine("chiamare Luca tra un'ora e un minuto", at))
@@ -512,11 +516,17 @@ class WrittenTest {
         assertEquals("chiamare Luca | 2026-12-28 22:15", writtenLine("chiamare Luca tra un quarto d'ora", at))
         assertEquals("chiamare Luca | 2026-12-28 22:45", writtenLine("chiamare Luca tra tre quarti d'ora", at))
         assertEquals("call Sam | 2026-12-28 22:15", writtenLine("call Sam in a quarter of an hour", at))
+        assertEquals("call Sam | 2026-12-28 22:15", writtenLine("call Sam in a quarter hour", at))
         assertEquals("riunione | 2026-12-29 10:00-10:15 (15m)", writtenLine("riunione domani alle 10 per un quarto d'ora", at))
+        assertEquals("meeting | 2026-12-29 10:00-10:15 (15m)", writtenLine("meeting tomorrow at 10 for a quarter of an hour", at))
+        // «In», which is English, before Italian quarters says how long something takes, and when it is nothing.
+        for (typed in listOf("Faccio i compiti in un quarto d'ora", "chiamare Luca in tre quarti d'ora", "Lezione di yoga in un quarto d'ora"))
+            assertEquals(typed, "-", writtenLine(typed, at))
         // What follows the hours with «e» and is not their minutes: nothing, rather than a wrong hour and «e 20 persone» in the title.
         for (typed in listOf(
             "cena tra un'ora e 20 persone", "chiamare Luca tra un'ora e 3 giorni", "chiamare Luca tra un'ora e 90 minuti", "chiamare Luca tra un'ora e un po'",
-            "chiamare Luca tra un'ora e una telefonata",
+            "chiamare Luca tra un'ora e una telefonata", "cena tra un'ora e tre amici", "dinner in an hour and two friends",
+            "chiamare Luca tra 1 ora e 1 secondo", "chiamare Luca tra un'ora e 20 30", "cena tra un'ora e 20 €",
         ))
             assertEquals(typed, "-", writtenLine(typed, at))
         // As before: the half, and the hours alone.
