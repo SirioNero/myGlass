@@ -1,0 +1,51 @@
+family
+     75 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     41 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the friend is installed as myCar, with its door
+     27 s  family-welcome
+     61 s  family-once
+     38 s  family-search
+     58 s  family-seen
+     51 s  family-yes
+      5 s  the logs, at the end
+    309 s  all of family: 891 s before the 1200 s after which no other check starts
+
+head-seen
+     80 s  before this script: the emulator made and started
+     55 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      3 s  before its checks, the friend is installed with a house, which is on
+      1 s  before its checks, the friend is a clock that asks for nothing, beside the clock of the emulators, and the clock is that of Rome
+    528 s  head-themes
+      4 s  the logs, at the end
+    606 s  all of head-seen: 594 s before the 1200 s after which no other check starts
+
+together-page
+     77 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      6 s  before its checks, the friend is a house that writes notes in its list Note and a music app, the stranger a music app that finds many songs, both on for the search, with the apps opened more and recent searches
+    525 s  together-pages
+      6 s  the logs, at the end
+    580 s  all of together-page: 620 s before the 1200 s after which no other check starts
+
+together-page-more
+     73 s  before this script: the emulator made and started
+     51 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      6 s  before its checks, the friend is a house that writes notes in its list Note and a music app, the stranger a music app that finds many songs, both on for the search, with the apps opened more and recent searches
+    422 s  together-pages-more
+      5 s  the logs, at the end
+    501 s  all of together-page-more: 699 s before the 1200 s after which no other check starts
+
+together-page-large
+     76 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      5 s  before its checks, the friend is a house that writes notes in its list Note and a music app, the stranger a music app that finds many songs, both on for the search, with the apps opened more and recent searches
+    429 s  together-pages-large
+      3 s  the logs, at the end
+    477 s  all of together-page-large: 723 s before the 1200 s after which no other check starts
+
+   1063 s  the whole run, from the start of the build to the publishing of this
