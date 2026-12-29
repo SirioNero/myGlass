@@ -23180,7 +23180,8 @@ def caret_events():
         box = find(typed) or find(CLEAR)
         if touched:
             keyboard_up(typed)
-        touch("keyevent", "KEYCODE_ENTER")
+        # Back sends the keyboard away and leaves the field as it is: Go would open the first row, here that of the web.
+        touch("keyevent", "KEYCODE_BACK")
         time.sleep(5)
         until(lambda: not writing(), 10)
         kinds, sources = listen(what)
