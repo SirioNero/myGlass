@@ -11276,9 +11276,12 @@ def microphone():
 
 
 def accented(box):
-    """How many points of this box are of the accent of the theme now, or near it."""
-    accent = bytes.fromhex(themed("accent")[1:])
-    return sum(all(abs(row[x + i] - accent[i]) <= 40 for i in range(3)) for row in pixels(box) for x in range(0, len(row), 4))
+    """How many points of the middle half of this box, where the drawing of a sign is, are of the accent of the theme now, or near it:
+    not the edge of the field around it."""
+    left, top, right, bottom = box
+    wide, high, accent = (right - left) // 4, (bottom - top) // 4, bytes.fromhex(themed("accent")[1:])
+    inside = pixels((left + wide, top + high, right - wide, bottom - high))
+    return sum(all(abs(row[x + i] - accent[i]) <= 40 for i in range(3)) for row in inside for x in range(0, len(row), 4))
 
 
 def listens():
