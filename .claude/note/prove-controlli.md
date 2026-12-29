@@ -218,7 +218,16 @@
     schermo: qui e negli altri gruppi un controllo porta in vista quello che ci guarda (`bring`), e se dice che Android non
     permette un posto lo si vede sulla riga di quel posto (`says_no`), non contando quante volte c'è scritto. Chi la apre col
     segno in fondo al campo prima cancella quello che c'è scritto, e chiusa la pagina lo riscrive (`where_to_look`,
-    `page_shut`); aperta da una riga dei risultati, sotto le parole ci sono ancora.
+    `page_shut`); aperta da una riga dei risultati, sotto le parole ci sono ancora. Quello che trova sta in gruppi da aprire
+    (`pagine.md`): chi tocca o legge un interruttore, o quello che sta con lui nel suo gruppo, apre prima il gruppo toccandone il
+    titolo, e solo dove è chiuso (`IN_GROUP`, `group_opened`; chiuso è un gruppo che sotto il titolo dice com'è, `group_closed`),
+    e `bring`, `tap`, `on`, `read_aloud` e `turned_on` lo fanno da soli sulla pagina (`on_search_page`: «Ricerca» e «Chiudi» in
+    cima, o in inglese “Search settings” e “Close”, e non la riga di Aspetto; in inglese `IN_GROUP` ha le righe che la testa della
+    voce guarda, “New events” e “Timers and alarms”, in “Calendar and clock”). Quello che sta più su di dove è arrivata la pagina `bring` lo cerca di nuovo dalla cima
+    (`to_the_top`). «Cosa trova», «Tieni la ricerca» e «Ultime ricerche» restano punti fermi; Casa è una riga sua, sopra «Cosa
+    ricorda», e le note un gruppo col titolo «Scrivi le note in» (`jot_page`). Un gruppo che deve aprirsi da solo non lo apre
+    nessuno: la musica dalla proposta (`player-offer`), il web dalla sua riga (`web-engine`), le note da una loro riga
+    (`jot-fails`), il calendario senza calendari (`events-none-page`).
   - `web`, i risultati del web, con la rete dell'emulatore: `web-quiet` (scritto «Monte Bianco», con la riga che chiede i
     risultati sullo schermo e 8 secondi dopo, il kernel non ha contato un byte per l'uid di myGlass, né mandato né ricevuto:
     la mappa delle app di `dumpsys netstats`, `mAppUidStatsMap`, che nessuno svuota; quello che il dump ne dice va in
@@ -252,7 +261,8 @@
     quello che fa col tasto che le cambia, fino a dove verrebbe l'altra: `focus-keyboards-none.png`), `focus-list`
     (l'altra porta: nell'elenco le stesse parole trovano le stesse cose, Indietro e la X lasciano l'elenco, e così la
     domanda di Android per i contatti), `focus-forgets` (a ricerca aperta un'app tolta dal telefono lascia subito "Più
-    usate", e con "Dimentica", nella pagina aperta dal segno in fondo al campo, se ne vanno tutte; chiusa la pagina la
+    usate", e con "Dimentica", nella pagina aperta dal segno in fondo al campo, che a chi si fa leggere lo schermo dice
+    «Dimentica le più usate», se ne vanno tutte; chiusa la pagina la
     ricerca è ancora lì, con la sua tastiera), `focus-still` (la pagina Misure registra mentre la ricerca è aperta e
     ferma, col cursore che lampeggia: la Home non si ricompone, non nasce nessuno shader, e i vetri disegnati sono
     quelli dell'apertura, al più 6), `focus-scrolls` (lo stesso mentre un dito fa scorrere su e giù quello che si è
@@ -320,7 +330,7 @@
     tutte, e il titolo se ne va, `recent-none.png`), `recent-cleaned` (nel file una di un minuto fa, una di due giorni e una di
     otto: all'avvio di myGlass, con «1 settimana» e senza aprire la ricerca, quella di otto giorni non c'è più; scelto «1 giorno»,
     con la pagina ancora aperta, nemmeno quella di due, `recent-cleaned-page.png`; poi di nuovo «1 settimana»). `recent-more`: `recent-chosen` («Ultime ricerche» nella pagina con
-    «Dimentica», `recent-page.png`; «No» svuota il file e una pagina aperta non entra; con «1 settimana» di nuovo sì),
+    «Rimuovi tutte», come nel loro menu, che dice «Rimuovi tutte le ultime ricerche», `recent-page.png`; «No» svuota il file e una pagina aperta non entra; con «1 settimana» di nuovo sì),
     `recent-copy` («Tutto in un file» non ha le ultime ricerche né il loro file; rimessa, quelle del telefono restano),
     `recent-quiet` (niente di loro nel log). `recent-seen`: `recent-themes` (`recent-seen-<tema>-three`, `-all`, `-menu`,
     `-one`, `-none`, negli stessi quattro temi, con quattro app tra le Più usate).
@@ -385,7 +395,10 @@
     `family-once` (in una vita nuova viene da sola entro 30 s, `family-card`; «Non ora» la manda via, myCar è scritta e non le
     è detto di sì; nella vita dopo non torna in 20 s; in cima alla pagina Ricerca c'è la riga di myCar, `family-page`, che
     la riapre sopra la pagina, e Indietro la manda via), `family-search` (myCar installata con la ricerca aperta: in 20 s
-    niente sopra la ricerca; chiusa la ricerca viene, e Indietro la manda via), `family-yes` (il sì: myCar tiene `ready`
+    niente sopra la ricerca; chiusa la ricerca viene, e Indietro la manda via), `family-seen` (la scheda in Chiaro sopra la foto
+    scura, il tema di chi la usa, `family-card-light-on-a-dark-photo`, e coi caratteri al 200%, `…-200`: appena viene, senza
+    scorrere, il sì e il no ci sono, il sì sopra il no e tutti e due sotto il titolo; «Non ora» la manda via. Con tre app al 200%
+    solo nel debug, dove `found` le inventa: `family-three-200`, e in `family.txt` se il sì e il no si vedono), `family-yes` (il sì: myCar tiene `ready`
     nelle sue preferenze, che si leggono da root, la scheda se ne va, `family-yes-gone`; nella vita dopo né la scheda né la
     riga della pagina).
   - `car-songs`, i servizi di myCar nella ricerca (`search/CarSongs.kt`), con l'amica come myCar e come app di musica spenta, che
@@ -413,7 +426,10 @@
     tagliati, dieci canzoni, nessuna), `car-off` (`off` e `unknown` rifanno `hello`; senza il suo Spotify Friend non ha più la
     riga), `car-bad-quiet`, `car-away` (senza myCar niente righe e niente tenuto).
   - `car-songs-seen`: `car-seen` (foto `car-seen-<look>-rows` e `-found` sotto Chiaro sopra la foto scura, Scuro, Carta e coi
-    caratteri al 200%; sopra la foto anche `-error` e `-page`, e `-error` anche al 200%, dove la frase dell'accesso vuole tre righe).
+    caratteri al 200%; sopra la foto anche `-error` e `-page`, e `-error` anche al 200%, dove la frase dell'accesso vuole tre righe),
+    `car-page-english` (in inglese, nel gruppo della musica aperto, sotto Friend «Answers through myCar; on, you can also play at
+    once»; foto `car-page-english-row`). Sta qui perché in `car-songs` il gruppo passava i 12 minuti (757 s con Android 17, il 29
+    dicembre 2026).
   - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
     «Conferma», con «Tocca ancora» sotto il nome, la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta). E in
     `house-seen-more`, perché
@@ -447,7 +463,9 @@
     `house-notes-off`, ed è anche un'app di note: «Nessun posto» acceso, «Un elenco di casa», che apre l'amica, «Friend», e
     una frase sola, quella di dove permetterli; nessun elenco, niente scelto e nessuna riga chiesta; foto `jot-first-page`; poi
     l'amica torna `house-notes` e myGlass riparte da capo, con `restart()`: dopo il `kill -9` di `allow_house` Android ridarebbe
-    la pagina giù alle note), `jot-choose` (nella pagina "Ricerca" «Scrivi le note in» ha «Nessun posto», scelto, «Note»,
+    la pagina giù alle note), `jot-none` (l'amica permette gli elenchi e non ne ha, `house-notes-none`: «Nessun posto» acceso,
+    «Friend», nessun elenco e una frase sola, «Home Assistant non ha ancora un elenco: fanne uno lì.»; niente scelto e nessuna
+    riga chiesta; foto `jot-none-page`; poi l'amica torna `house-notes` e myGlass riparte), `jot-choose` (nella pagina "Ricerca" «Scrivi le note in» ha «Nessun posto», scelto, «Note»,
     «Spesa», «Spesa (2)» e «Friend»; l'amica riceve un `lists` in più e nessuna riga; scelto «Note» col dito, `granted.json` ha
     l'elenco col suo nome e le sue 30 lettere, `search.json` solo `"notes": "house"`; foto `jot-choose-first` e
     `jot-choose-list`), `jot-write` (Vai sulla tastiera non scrive niente; un tocco sulla riga ne scrive una, e la riga dice
@@ -542,7 +560,9 @@
     degli SMS dell'emulatore non ne mette), `messages-quiet` (niente di quei testi, di chi li ha scritti e di quello che è
     stato cercato è nel log o nei file di myGlass: decidono i byte di una copia dei file letta qui, in UTF-8 e UTF-16;
     `messages-quiet.txt` dice ogni file, cosa c'è attorno a una parola trovata e cosa ha detto `grep`, solo testimone, con
-    una copia accanto dei file dove c'è).
+    una copia accanto dei file dove c'è). Le parole cercate hanno almeno quattro lettere: tre si trovano per caso nei byte di
+    `base.art`, che scrive ART. Il 29 dicembre 2026, con Android 15, «ugo» era lì in mezzo a due suoi numeri (`22 75 67 6f
+    90`, corsa 52435748136); chi scrive il messaggio che nessun altro legge, nell'amica, da allora è Ugolino Prova.
   - `messages-more`, il resto di `messages`, che tutto insieme passava i 12 minuti (905 s con Android 15, il 27 dicembre
     2026). Comincia dove `sms` e `notes` lasciano la ricerca, per la via corta (`messages_on`: gli SMS arrivati, l'amica che
     scrive, il permesso degli SMS e l'accesso alle notifiche dati dalla shell, la ricerca che guarda nei due e non tra le
@@ -677,7 +697,8 @@
     («Mostra altri, 57», quello degli impegni e non quello del web sopra di loro, «Mostra altri, 1»), e nessun «Altri N nel calendario»
     prima del tocco; toccato, in fondo al gruppo, sotto l'ultimo dei 60 e sopra la riga dei passati, senza niente in mezzo, «Altri N
     nel calendario», con N quanti Zibaldone non sono finiti nel database del calendario meno i 60, uno più o uno meno; foto
-    `events-beyond-more`, il gruppo con «Mostra altri», ed `events-beyond-end`, la sua fine, per il direttore artistico),
+    `events-beyond-more`, il gruppo con «Mostra altri», ed `events-beyond-end`, la sua fine, per il direttore artistico, in Chiaro
+    sopra la foto scura, il tema di chi la usa),
     `events-past-more-quiet` (come `events-quiet`). È durato da 157 a 271 s con Android 15, da 189 a 290 s con la 17; con
     `events-beyond` (178 e 204 s, quasi tutti per scendere in fondo ai 60) 443 s con Android 15 e 465 con la 17 (corse 52315132779
     e 52315136450).
@@ -777,8 +798,12 @@
   - `together-seen`, preparato come `together`: `together-kept` («dentista» con la riga dei passati aperta e le cinque canzoni
     dello straniero mostrate tutte, chiusa con Indietro, torna dal tasto con le due cose com'erano e lo straniero non è chiesto di
     nuovo: `together-kept-before`, `-again`), `together-themes-more` (le foto di `together-themes` sotto Chiaro e al 200%).
-  - `together-page`: `together-pages` (la pagina della ricerca da cima a fondo, `together-page-<tema>-1…`, coi blocchi in uso
-    come in `together`, nei quattro temi).
+  - `together-page`: `together-pages` (la pagina della ricerca coi blocchi in uso come in `together`: come si apre, tutti i
+    gruppi chiusi, ognuno con com'è sotto il titolo, `together-page-<tema>-closed-1…`; col primo aperto, `-one-open`; poi tutti
+    aperti, da cima a fondo, `together-page-<tema>-1…`: Chiaro sopra una foto scura e Scuro). Le stesse foto, preparate allo
+    stesso modo, in altri due gruppi, che in uno solo erano 22 minuti: `together-page-more`, `together-pages-more` (Chiaro, e
+    Scuro al 200% solo chiusa e con un gruppo aperto, `dark-200`), e `together-page-large`, `together-pages-large` (Chiaro sopra
+    una foto scura al 200%, `letters-200`, che da sola ne vuole quanto due).
   - `together-new`, con l'amica che apre un impegno nuovo accanto al calendario degli emulatori e nessuna scelta, le cene di
     quattro sabati che vengono e di due passati nel calendario e tra le ultime ricerche le parole delle schede (`NEW_EVENTS_MANY`):
     `together-new-high` («cena sabato» trova la scheda della prima cena, due righe, «Mostra altri» e la riga dei passati; con la
