@@ -748,7 +748,7 @@
     ricerca alle righe «Nuovi impegni» e «Timer e sveglie», `page-1`, `page-2`… finché quello che dicono è stato tutto intero in
     una, `english` in inglese la scheda di «10 minute timer» e la stessa pagina, `english-timer` e `english-page-1`…; sotto Chiaro
     tutte con l'inglese, sopra una foto scura timer e casa; sotto Scuro sveglia, casa e presa, coi caratteri al 200% timer,
-    sveglia, casa e pagina; sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve leggersi come la
+    sveglia, casa, presa (col tasto sotto il nome) e pagina; sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve leggersi come la
     «Conferma» della 0.9.0). Le schede dicono «Avvialo con Friend», «Mettila con Friend».
   - `together`, tutto insieme nella ricerca: l'amica è una casa che scrive nell'elenco Note e un'app di musica, lo straniero
     (`stranger`, che la build fa anche per questi gruppi) un'altra app di musica che trova cinque canzoni, tutte e due accese per

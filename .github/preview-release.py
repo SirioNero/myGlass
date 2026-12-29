@@ -11180,7 +11180,7 @@ def head_off():
 HEAD_LOOKS = (("light", "light", None, 1.0, ("timer", "alarm", "asks", "house", "where", "english")),
               ("light-on-a-dark-photo", "light", "night.png", 1.0, ("timer", "house")),
               ("dark", "dark", None, 1.0, ("alarm", "house", "plug")),
-              ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house", "page")),
+              ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house", "plug", "page")),
               (PAPER, PAPER, None, 1.0, ("house", "plug", "timer")))
 HEAD_KINDS = {
     "timer": ("timer 1 ora e 30", lambda: clock_said(TIMER)),
@@ -21796,7 +21796,7 @@ STEPS = [
     group("head-seen", OPENED, A_HOUSE, CLOCK_FRIEND),
     ("head-themes", "pictures of the card of a timer with the keyboard and without, of an alarm, of one that only opens, of the lamp with Accendi in the accent and of who lives in the house: light, and light over a dark photo; in English the card of a timer and the page of the search", lambda: head_themes(HEAD_LOOKS[:2])),
     group("head-seen-more", OPENED, A_HOUSE, CLOCK_FRIEND),
-    ("head-themes-more", "the same pictures: dark, with letters twice as large, and on Carta; the plug with Spegni and Conferma, dark and on Carta, and the page of the search with letters twice as large", lambda: head_themes(HEAD_LOOKS[2:])),
+    ("head-themes-more", "the same pictures: dark, with letters twice as large, and on Carta; the plug with Spegni and Conferma, dark, with letters twice as large and on Carta, and the page of the search with letters twice as large", lambda: head_themes(HEAD_LOOKS[2:])),
     # Everything together: the same words reach the music apps, the notes, a new event and the web, and the calendar has what they
     # find. The pictures are in more groups: in one they would take longer than a group is meant to.
     group("together", OPENED, PAST_EVENTS, TOGETHER_READY),
