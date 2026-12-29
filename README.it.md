@@ -24,7 +24,7 @@
 ## Una ricerca sola
 
 <p align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/search-it-still.webp"><img src="docs/screenshots/search-it.webp" width="400" alt="Sei ricerche una dopo l'altra: cal trova due app, un contatto e due file; cucina porta quella stanza di casa; domani porta gli impegni di domani; pontile trova due messaggi; 3,5 km in miglia dà 2,1748 mi; cuffie trova la pagina Bluetooth"></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/search-it-still.webp"><img src="docs/screenshots/search-it.webp" width="400" alt="Sei ricerche una dopo l'altra: cal trova due app, un contatto e due file; cucina porta quella stanza di casa; domani porta un compleanno che dura tutto il giorno, poi gli impegni di domani con le loro ore; pontile trova due messaggi; 3,5 km in miglia dà 2,1748 mi; cuffie trova la pagina Bluetooth"></picture>
 </p>
 
 <p align="center"><i>Sei ricerche, come arrivano sul telefono. Nomi e dati sono inventati.</i></p>
@@ -39,7 +39,7 @@ un elenco di casa.
 |---|---|
 | `cal` | Calendario tra le app, un contatto il cui nome comincia così coi tasti per scrivere e chiamare, i file che si chiamano così |
 | `cucina` | Quella stanza del tuo Home Assistant, con Plancia: le luci, la musica, tutto quello che c'è |
-| `domani` | Gli impegni di domani: il primo con l'ora, il posto e una freccia per la strada |
+| `domani` | Gli impegni di domani: quello che dura tutto il giorno in una riga, poi il primo con l'ora, il posto e una freccia per la strada |
 | `dentista` | Il prossimo impegno con quel nome; una riga apre quelli passati, e se non ce n'è da fare c'è l'ultimo, segnato *Passato* |
 | `dentista martedì alle 15` | Un impegno nuovo, già riempito: un tocco lo apre nel tuo calendario, e lo salvi lì |
 | `comprare il latte` | Una nota, per un elenco del tuo Home Assistant o per la tua app di note |
@@ -47,7 +47,7 @@ un elenco di casa.
 | `3,5 km in miglia` | 3,5 km = 2,1748 mi |
 | `15% di 80` | 12 |
 | `cuffie` | La pagina Bluetooth delle impostazioni di Android |
-| il titolo di una canzone | La canzone tra i tuoi file, e una riga per ogni app di musica che accendi: Spotify si apre sui suoi risultati, altre rispondono qui, nella ricerca |
+| il titolo di una canzone | La canzone tra i tuoi file, e una riga per ogni app di musica che accendi: Spotify si apre sui suoi risultati, altre rispondono qui, nella ricerca; con myCar, anche i servizi che elenca, che myCar cerca nelle loro pagine web |
 | un'app che non hai | App da scaricare, dall'elenco di F-Droid che myGlass ha dentro di sé |
 | qualunque cosa, poi un tocco | I primi risultati di Wikipedia: *Mostra risultati dal web* |
 
@@ -62,6 +62,30 @@ in* un'app di musica o di video; quando tocchi la riga di un impegno nuovo o di 
 all'app di note o alla casa; o quando tocchi *Mostra risultati dal web*, che lo manda a Wikipedia. Cercare app da
 scaricare non chiede niente a F-Droid.
 
+## Dillo, o scrivilo
+
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/voice-it-still.webp"><img src="docs/screenshots/voice-it.webp" width="400" alt="La ricerca con un microfono nel campo. Un tocco, e il campo dice Ti ascolto; poi nel campo ci sono le parole Attiva un timer di 10 minuti, e una scheda dice Nuovo timer, 10 minuti, Avvialo con Orologio"></picture>
+</p>
+
+<p align="center"><i>Parli, e le parole compaiono nel campo. Niente parte finché non tocchi la scheda.</i></p>
+
+La ricerca capisce anche quattro frasi, scritte o dette come parli. Luci, timer e sveglie partono solo con un tocco
+sulla loro riga, mai con Vai.
+
+| Dici o scrivi | Hai |
+|---|---|
+| `dov'è Ginevra` | Dove si trova, se vive nella tua casa: la zona, da quando, una freccia per la strada |
+| `accendi la luce in cucina` | Quella luce, con *Accendi* nel colore in evidenza |
+| `attiva un timer di 10 minuti` | Una scheda: un tocco lo avvia con la tua app dell'orologio |
+| `svegliami alle 7` | Una scheda: un tocco la mette con la tua app dell'orologio, per le prossime 7:00 |
+
+La voce all'inizio è spenta: la accendi in cima alla pagina Ricerca, e solo allora Android chiede il microfono. Poi
+tocchi il microfono nel campo e dici una frase: le sue parole si scrivono come se le scrivessi tu. Serve un'app che
+scrive quello che dici, scelta nelle impostazioni di Android, perché myGlass non ne ha una sua: il suono va solo a
+quell'app, una frase alla volta, e a myGlass arrivano solo le parole. Se l'app che ascolta non risponde a myGlass, o
+le manca la lingua, la ricerca lo dice, e nella pagina Ricerca *Apri* porta dove sistemarlo.
+
 ## La casa, dalla ricerca
 
 Con [Plancia](https://github.com/SirioNero/Plancia) sul telefono, accesa la casa nelle due app, la ricerca conosce il tuo
@@ -69,18 +93,18 @@ Home Assistant.
 
 <p align="center">
   <img src="docs/screenshots/house-it.webp" width="400" alt="La parola cucina porta la stanza: una barra per le luci, una per la musica che suona, una tessera per ogni cosa, e la lampada dell'isola, tenuta premuta, con una barra sua al 20%"><br>
-  <img src="docs/screenshots/people-it.webp" width="400" alt="Ginevra tra le persone: in palestra da 2 ore, con una freccia per la strada">
+  <img src="docs/screenshots/people-it.webp" width="400" alt="dove si trova Ginevra la porta dalla casa: in palestra da 2 ore, con una freccia per la strada">
 </p>
 
-<p align="center"><i>La cucina, con una luce che si abbassa; e chi è fuori. La casa è inventata.</i></p>
+<p align="center"><i>La cucina, con una luce che si abbassa; e dove si trova Ginevra. La casa è inventata.</i></p>
 
 - **Scrivi il nome di una cosa**, una luce, una tapparella o un sensore: arriva e dice com'è adesso, con un tasto per
   quello che si comanda da lì.
 - **Scrivi il nome di una stanza** e la stanza arriva: una barra per le luci, che un tocco accende o spegne e un dito di
   lato fa più forti o più deboli; una barra per la musica, col volume e la pausa; una tessera per tutto il resto.
 - **Tieni premuta una luce che si può abbassare**, e ha una barra tutta sua.
-- **Scrivi il nome di chi ci vive**: in casa o fuori, da quando, in che zona, e una freccia che apre la tua mappa, se lo
-  permetti in Plancia.
+- **Scrivi il nome di chi ci vive**, o chiedi “dov'è Ginevra”: in casa o fuori, da quando, in che zona, e una freccia
+  che apre la tua mappa, se lo permetti in Plancia.
 - **Certe cose un tasto non ce l'hanno mai**: porte, cancelli, garage, serrature e allarmi. Prese, clima, scene, script e
   pulsanti vogliono un secondo tocco, e solo se li permetti in Plancia.
 - **Scrivi una nota e tocca un elenco**: la spesa, le cose da fare, un elenco qualunque del tuo Home Assistant che
@@ -159,10 +183,14 @@ su *Cerca “…” in* un'app di musica, di video o un negozio di app passa le 
 suoi servizi; a un negozio che non le prende le lascia copiate, da incollare lì. Con myCar, un tocco su *Cerca “…” in*
 un suo servizio passa le parole a myCar, che le cerca nella pagina web di quel servizio. Con Plancia, i comandi per la
 casa e le note che scrivi nei suoi elenchi vanno a Plancia, che li manda al tuo Home Assistant; il resto di quello che
-scrivi resta qui. Un impegno nuovo passa all'app calendario, e una nota all'app di note, quando tocchi la loro riga. La
-freccia di una persona o di un impegno passa quel luogo all'app delle mappe. Nient'altro esce dal telefono.
+scrivi resta qui. Un impegno nuovo passa all'app calendario, e una nota all'app di note, quando tocchi la loro riga.
+Un timer o una sveglia passa all'app dell'orologio, solo quanto o a che ora, quando tocchi la sua scheda. La freccia
+di una persona o di un impegno passa quel luogo all'app delle mappe. Con la voce accesa, il suono va solo all'app che
+ascolta, scelta nelle impostazioni di Android, che scrive le parole nella ricerca: myGlass non tiene niente del suono,
+e quello che ne fa quell'app lo decide lei. Whisper, una di queste app, scrive nel log di Android la frase che ha
+sentito: lo fa da sé, fuori da myGlass. Nient'altro esce dal telefono.
 
-Cinque permessi restano spenti finché non accendi tu quello che li vuole:
+Sei permessi restano spenti finché non accendi tu quello che li vuole:
 
 - *Accesso a tutti i file*: per trovare i file dal nome, e le canzoni anche dall'artista.
 - *Contatti*.
@@ -171,12 +199,14 @@ Cinque permessi restano spenti finché non accendi tu quello che li vuole:
 - *SMS*, che Android chiama "inviare e visualizzare": myGlass li legge e basta, e solo mentre cerchi.
 - *Accesso alle notifiche*: per i messaggi che ci sono dentro, che myGlass legge e basta, e solo mentre cerchi; per i
   pallini sulle icone, e lì le conta soltanto; per il widget *In riproduzione*, che non ne legge nessuna.
+- *Microfono*: solo con *Voce* accesa, perché l'app che ascolta ti senta per la ricerca.
 
 Senza, tutto il resto funziona uguale. Le cose di casa ad Android non chiedono niente: le permetti in Plancia. Uno in
 più, *accedi ai profili nascosti*, Android lo dà senza chiedere, e solo alla Home del telefono: serve a mostrare lo
-spazio privato. Altri due arrivano con l'app e non chiedono niente: quello per chiedere di disinstallare un'app, per
-*Disinstalla* nel menu di un'app, dove Android chiede ogni volta; e, su GrapheneOS, *Sensori*, per *Luce che ti segue* in
-Aspetto: senza, la luce sul vetro resta ferma.
+spazio privato. Altri tre arrivano con l'app e non chiedono niente: quello per chiedere di disinstallare un'app, per
+*Disinstalla* nel menu di un'app, dove Android chiede ogni volta; quello per impostare una sveglia, per la scheda di
+un timer o di una sveglia, che all'app dell'orologio dà solo i numeri; e, su GrapheneOS, *Sensori*, per *Luce che ti
+segue* in Aspetto: senza, la luce sul vetro resta ferma.
 
 ## Cosa Android non permette
 
