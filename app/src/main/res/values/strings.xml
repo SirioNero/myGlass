@@ -6,6 +6,21 @@
     <string name="search">Search</string>
     <string name="search_apps">Search apps</string>
     <string name="search_all">Search apps and more</string>
+    <!-- The voice in the field of the search (search/Voice.kt): the name of its sign, which TalkBack says, and what the empty field says. -->
+    <string name="voice_speak">Speak</string>
+    <string name="voice_stop">Stop listening</string>
+    <string name="voice_listening">I’m listening</string>
+    <string name="voice_unheard">I didn’t understand</string>
+    <string name="voice_busy">Busy: try again in a moment</string>
+    <string name="voice_busy_brief">Busy</string>
+    <string name="voice_failed">It didn’t listen: try again</string>
+    <string name="voice_failed_brief">Try again</string>
+    <string name="voice_unseen">It doesn’t answer myGlass</string>
+    <string name="voice_unseen_brief">No answer</string>
+    <string name="voice_deaf">It has no microphone</string>
+    <string name="voice_deaf_brief">Can’t hear</string>
+    <string name="voice_no_language">It lacks this language</string>
+    <string name="voice_no_language_brief">No language</string>
     <string name="close">Close</string>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>
@@ -470,6 +485,21 @@
     <string name="search_options_open">Search settings</string>
     <string name="search_options">Search settings</string>
     <string name="search_options_detail">Apps, chats, people, music, files, the web</string>
+    <!-- How you search, at the top of the page (ui/HowYouSearch.kt): %1$s is the name of the app that listens. -->
+    <string name="search_how">How you search</string>
+    <string name="search_voice">Voice</string>
+    <string name="search_voice_detail">Tap the microphone in search, and speak. Listens with %1$s</string>
+    <string name="search_voice_detail_any">Tap the microphone in search, and speak</string>
+    <string name="search_voice_none">It needs an app that writes what you say: this phone has none.</string>
+    <string name="search_voice_stuck">If Android no longer asks you: on the page of\u00A0the\u00A0app tap “Permissions”, then “Microphone”, and\u00A0“Allow only while using the\u00A0app”.</string>
+    <string name="search_voice_unseen">The app that listens doesn’t answer myGlass: in the phone’s settings, choose another one under “Voice\u00A0input”.</string>
+    <string name="search_voice_deaf">The app that listens has no microphone: on its\u00A0page tap “Permissions”, then “Microphone”, and\u00A0“Allow only while using the\u00A0app”.</string>
+    <string name="search_voice_foreign">The app that listens doesn’t know this language: in the phone’s settings, choose another one under “Voice\u00A0input”.</string>
+    <string name="search_voice_no_language">The app that listens lacks this language: open it and download\u00A0it.</string>
+    <string name="search_listen_at_once">Listen as soon as I open Search</string>
+    <string name="search_listen_at_once_detail">Without tapping the microphone</string>
+    <string name="search_voice_sound">The sound goes only to\u00A0%1$s, one sentence at a time, and myGlass doesn’t keep it.</string>
+    <string name="search_voice_sound_any">The sound goes only to the voice recognition chosen on the phone, one sentence at a time, and myGlass doesn’t keep it.</string>
     <string name="search_finds">What it finds</string>
     <string name="search_finds_detail">Your apps are always there. The rest, if you want.</string>
     <string name="search_finds_basics">Sums, actions and settings</string>
@@ -489,8 +519,8 @@
     <string name="search_short_chats">conversations</string>
     <string name="search_short_sms">text\u00A0messages</string>
     <string name="search_short_notices">notifications</string>
-    <string name="search_short_events">your events</string>
-    <string name="search_short_plan">new events</string>
+    <string name="search_short_events">your\u00A0events</string>
+    <string name="search_short_plan">new\u00A0events</string>
     <string name="search_short_clock">timers\u00A0and\u00A0alarms</string>
     <string name="search_short_music">music</string>
     <string name="search_short_files">files</string>
@@ -511,7 +541,7 @@
     <string name="search_house_update">House: update %1$s</string>
     <string name="search_house_update_on">Update %1$s to look there</string>
     <string name="search_house_refuses">%1$s does not accept this myGlass</string>
-    <string name="search_music_detail">The songs on the phone: title, artist, album</string>
+    <string name="search_music_detail">The songs on the phone: title, artist,\u00A0album</string>
     <string name="search_sms_detail">Who wrote and what, from three letters on</string>
     <string name="search_notices_detail">The messages in your notifications</string>
     <string name="search_files_detail">By name and folder</string>

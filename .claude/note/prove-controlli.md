@@ -792,6 +792,77 @@
     presa (col tasto sotto il nome) e pagina, sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve
     leggersi come la «Conferma» della 0.9.0). L'inglese al 200% è in `head-seen` perché lì c'era posto: con lui `head-seen-more`
     ha messo 790 s e 976 s con Android 15 (29 dicembre 2026). Le schede dicono «Avvialo con Friend», «Mettila con Friend».
+  - `voice`, le orecchie della voce (`ricerca-voce.md`): l'amica è il riconoscimento del telefono (`.Hears`, spenta finché
+    `ears_on` non la accende con `pm enable` e la sceglie con `settings put secure voice_recognition_service`), che non sente
+    niente e dice di ogni frase quello che il controllo le ha detto col `Writer` (`ears_say`: le parole, una in più ogni `WORD`,
+    8 s, perché uno sguardo allo schermo ne costa tre e una foto altrettanti; o l'errore con cui finire; senza niente, il
+    silenzio). Nel suo log solo quante parole e come è finita (`ears_said`). Pronta con `A_JOT`, perché le parole sono quelle di
+    una nota. Cancellata è anche quando Android la lascia andare: dopo il `destroy` di myGlass la slega subito dopo il `cancel`, e
+    su un emulatore lento a volte prima che il `cancel` arrivi (29 dicembre 2026, con il 17 e con il 15), e allora lo dice in
+    `onDestroy`; le cancellazioni si contano solo dopo che ascolta, appena prima di quello che la ferma. `voice-none`
+    (l'emulatore `default` non ha riconoscimenti, e se ne ha è `not seen`: la pagina ha «Come cerchi»
+    sopra «Cosa trova», «Voce» dice «Serve un’app che scrive quello che dici: nel telefono non c’è.» senza interruttore, niente
+    «Il suono va solo…», nessun segno nel campo, Android non ha chiesto niente; foto `voice-none-page`), `voice-off` (con
+    l'amica scelta «Voce» è spenta e dice «… Ascolta con Friend. Prima te lo chiede Android.», con dove va il suono, foto
+    `voice-off-page`; con le orecchie dello straniero scelte, la pagina riaperta dice Stranger, e poi di nuovo Friend),
+    `voice-asked` («Voce» toccata: la domanda di Android, foto `voice-asked-question`; dopo il no la pagina lo dice come di un
+    posto, `refused()`, con la riga di `Stuck` e «Apri», foto `voice-asked-refused`, la voce salvata accesa, il permesso
+    `USER_SET` non dato; «Apri» porta alla pagina di Android dell'app, e Indietro di nuovo alla pagina; il campo senza segno;
+    toccata di nuovo Android richiede, e dopo il sì «Voce» è accesa con «Ascolta appena apro Cerca» spenta sotto, foto
+    `voice-asked-on`), `voice-listens` (il segno subito prima di quello della pagina, alla stessa altezza, foto
+    `voice-listens-sign`; un tocco: l'amica è chiesta, il segno dice «Smetti di ascoltare» ed è nell'accento, almeno 40 punti
+    contro al più 10 prima, `accented`, il campo «Ti ascolto», foto `voice-listens-listening`; poi «comprare», foto
+    `voice-listens-words`; finita la frase «comprare il latte» è nel campo con la X, e sotto la riga della nota, foto
+    `voice-listens-heard`; niente è partito da solo: nessuna nota chiesta alla casa, myGlass davanti; un tocco sulla riga la
+    scrive), `voice-typing` (mentre ascolta si scrive «qwz»: all'amica arriva la cancellazione, nel campo c'è quello che si è
+    scritto con il web, e passata tutta la frase le sue parole non arrivano, foto `voice-typing-stopped`), `voice-head` (qui e non in
+    `voice-more`, che con la 17 passerebbe i 720 s di `ROOM`: quattro frasi della testa come le scrive Whisper, col punto, `HEARD_CARDS`:
+    nel campo senza il punto, e ognuna con la sua scheda, la luce della veranda con «Accendi», la sveglia alle 7:30 in cifre e in
+    lettere, il timer di cinque minuti con l'orologio dell'emulatore; foto `voice-head-<lamp|alarm|alarm-words|timer>`; niente parte
+    da solo), `voice-brief` (qui per lo stesso motivo: coi caratteri al 200% le poche parole del campo dopo una frase finita senza
+    parole sono intere, senza «…», larghe 411 dp come gli emulatori e 360 dp con `wm density 480`: «Non va» del 9, «Senza lingua»
+    del 13, «Riprova» del 7, «Non sente» del 9 con l'amica senza microfono (`pm revoke`, poi ridato), e in inglese «Try again» del
+    7; tagliato vuol dire che il testo finisce dove comincia il segno del microfono, perché è largo quanto il suo posto, mentre uno
+    intero finisce prima; la frase intera è quella che trova, perché chi si fa leggere lo schermo sente quella; dopo «Non va» e «Non
+    sente» la pagina, con tutta la frase sotto «Voce» accanto ad «Apri», per vedere come va a capo, e a 360 dp anche in inglese, dopo
+    «No answer» del 9, con «Open»; foto `voice-mend-unseen-200`, `voice-mend-unseen-page-200`, `voice-mend-no-language-200`,
+    `voice-unheard-not-understood-200`, `voice-mend-deaf-200`, `voice-mend-deaf-page-200`, `voice-unheard-not-understood-english-200`,
+    le stesse con `-360`, e `voice-mend-unseen-english-200-360`, `voice-mend-unseen-page-english-200-360`), `voice-quiet` (di
+    `VOICE_SECRET`, anche le parole delle frasi della testa, niente nel log di myGlass, né nei suoi file fuori da `recent.json`;
+    nessun file di suono).
+  - `voice-more`, con la voce già accesa e permessa per la via corta (`VOICE_ON`: `pm grant` e `search.json`): `voice-leaving`
+    (la pagina "Ricerca" aperta dal segno mentre ascolta, e il tasto Home: l'amica è cancellata tutte e due le volte, niente
+    arriva nel campo, e tornando la ricerca non ascolta da sola; foto `voice-leaving-again`), `voice-unheard` (errore 7, «Non ho
+    capito», foto `voice-unheard-not-understood`; errore 8, «Occupato: riprova tra poco», foto `voice-unheard-busy`; nel silenzio
+    il campo torna a dire «Cerca app e altro», senza altro; con l'amica che dopo il suono non dice più niente, `EARS_MUTE`, come
+    Whisper di una frase scritta vuota, dopo mezzo minuto ascolta ancora, e passato il minuto di `QUIET` il campo dice «Non ho
+    capito» e all'amica arriva la cancellazione, foto `voice-unheard-quiet`), `voice-mend` (errore 9 col microfono permesso: il campo
+    dice «Non risponde a myGlass», foto `voice-mend-unseen`, e la pagina sotto «Voce» tutta la frase con «Apri», foto
+    `voice-mend-unseen-page`; dopo una frase con parole, «Comprare il latte.», la pagina non la dice più; di nuovo il 9, e «Apri»
+    porta alla pagina Lingue di Android, quella con «Voice input» (non a quella dell'assistente digitale, che da Android 13 non ce
+    l'ha), foto `voice-mend-unseen-opened`; con Android 17 «Apri» apre «Language & region», che «Voice input» non ce l'ha: è nella
+    sua «Speech», e il controllo la tocca, foto `voice-mend-unseen-opened` della prima e `voice-mend-unseen-speech` della seconda,
+    poi Indietro a «Language & region»; tornando con Indietro la pagina "Ricerca" c'è, senza la frase; errore 12: «Manca questa
+    lingua», e la pagina dice di sceglierne un'altra in «Input vocale», foto `voice-mend-foreign` e `voice-mend-foreign-page`, e
+    «Apri» apre la stessa pagina delle lingue, foto `voice-mend-foreign-opened`; errore 9 con l'amica senza microfono (`pm revoke`,
+    e alla fine `pm grant`): Android finisce la frase appena l'amica è chiesta, il campo dice «Non ha il microfono», foto
+    `voice-mend-deaf` e `voice-mend-deaf-page`, e «Apri» apre la pagina di Android dell'amica, con «Friend», foto
+    `voice-mend-deaf-opened`; errore 13: «Manca questa lingua», foto `voice-mend-no-language` e `voice-mend-no-language-page`, e
+    «Apri» apre l'amica, foto `voice-mend-no-language-opened`; tornando, ogni volta lo stesso), `voice-recent` (le ultime ricerche di `together`; mentre ascolta si
+    tocca la più nuova: all'amica arriva la cancellazione, nel campo restano quelle parole, e passata tutta la frase le sue non
+    arrivano, foto `voice-recent-stopped`), `voice-at-once` («Ascolta appena apro Cerca» accesa, foto `voice-at-once-page`; dalla
+    pagina si accende File, che apre la pagina di Android, e tornando con Indietro la pagina "Ricerca" è lì e l'amica non è chiesta
+    di ascoltare; tornando dalla pagina non ascolta; aperta dal suo tasto ascolta senza tocchi, foto `voice-at-once-listening`, e
+    «ritirare le scarpe» arriva nel campo; con l'elenco delle app tirato su non ascolta; tirata giù la Home di 60 dp e lasciata, e
+    tirata giù di 80 e riportata su, la ricerca non si apre e l'amica non è chiesta; tirata giù di 130 e lasciata, si apre e
+    ascolta), `voice-more-quiet` (come `voice-quiet`).
+  - `voice-seen`: `voice-themes`, con le ultime ricerche di `together` e le quattro app della Home più usate (foto
+    `voice-themes-<tema>-<cosa>`: `page` la cima della pagina con la voce accesa, `sign` il campo vuoto col segno, sopra «Più usate»
+    e «Ultime ricerche», `listening` «Ti ascolto» col segno nell'accento, `words` le parole a metà, `heard` quelle della frase con
+    la riga della nota; sopra una foto scura sotto Chiaro, sotto Scuro, sotto Carta, e coi caratteri al 200%; sopra la foto scura e al
+    200% anche l'elenco delle app tirato su, col segno nel suo campo vuoto, `list`, e mentre ascolta lì, `list-listening`). L'amica dice la nota
+    come la scrive Whisper, «Comprare il latte.»: nel campo e nella riga il punto non c'è. Poi la pagina in inglese dalla cima,
+    sotto Chiaro sopra la foto scura, coi caratteri al 200% e come sono (`voice-themes-english-200-page`, `voice-themes-english-page`).
   - `together`, tutto insieme nella ricerca: l'amica è una casa che scrive nell'elenco Note e un'app di musica, lo straniero
     (`stranger`, che la build fa anche per questi gruppi) un'altra app di musica che trova cinque canzoni, tutte e due accese per
     la via corta; il calendario ha il dentista di domani e quattro passati (`PAST_EVENTS`); le quattro app della Home sono le più
@@ -808,10 +879,12 @@
     nuovo: `together-kept-before`, `-again`), `together-themes-more` (le foto di `together-themes` sotto Chiaro e al 200%).
   - `together-page`: `together-pages` (la pagina della ricerca coi blocchi in uso come in `together`: come si apre, tutti i
     gruppi chiusi, ognuno con com'è sotto il titolo, `together-page-<tema>-closed-1…`; col primo aperto, `-one-open`; poi tutti
-    aperti, da cima a fondo, `together-page-<tema>-1…`: Chiaro sopra una foto scura e Scuro). Le stesse foto, preparate allo
-    stesso modo, in altri due gruppi, che in uno solo erano 22 minuti: `together-page-more`, `together-pages-more` (Chiaro, e
-    Scuro al 200% solo chiusa e con un gruppo aperto, `dark-200`), e `together-page-large`, `together-pages-large` (Chiaro sopra
-    una foto scura al 200%, `letters-200`, che da sola ne vuole quanto due).
+    aperti, da cima a fondo, `together-page-<tema>-1…`: Chiaro sopra una foto scura e Scuro; una serie si ferma in fondo, o dopo 5
+    foto chiusa e 12 aperta, 12 e 24 al 200%, dove ne bastano 4 e 10, 9 o 10 e 21 o 22 (con Android 15 e 17, 29 dicembre 2026), e il
+    risultato dice quante ne ha fatte ognuna, e se una non è arrivata in fondo). Le stesse foto, preparate allo stesso modo, in
+    altri due gruppi, che in uno solo erano 22 minuti: `together-page-more`,
+    `together-pages-more` (Chiaro, e Scuro al 200% solo chiusa e con un gruppo aperto, `dark-200`), e `together-page-large`,
+    `together-pages-large` (Chiaro sopra una foto scura al 200%, `letters-200`, che da sola ne vuole quanto due).
   - `together-new`, con l'amica che apre un impegno nuovo accanto al calendario degli emulatori e nessuna scelta, le cene di
     quattro sabati che vengono e di due passati nel calendario e tra le ultime ricerche le parole delle schede (`NEW_EVENTS_MANY`):
     `together-new-high` («cena sabato» trova la scheda della prima cena, due righe, «Mostra altri» e la riga dei passati; con la
