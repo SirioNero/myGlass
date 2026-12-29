@@ -15891,7 +15891,7 @@ def car_wait():
     they stay. Where the door found no answer the row says so, over «Tutti i risultati», and a touch asks again, once."""
     row, asking, results = send_to("tramontana")[0], car_asking(PLAYER_NAME), car_all(PLAYER_NAME)
     look_for("tramontana", row)
-    higher(row)
+    up_the_screen(row)
     if find(results):
         raise Wrong(f"before a touch «{results}» is under the row. On the screen: {words()}")
     # How many times the door gave its songs: the friend gives them 13 s after the question, and the second touch is before that.
@@ -15928,7 +15928,7 @@ def car_wait():
         raise Wrong(f"a touch on the row with its songs under it, and myCar was asked {door_since(before)['search']}. On the screen: {words()}")
     row, gone = send_to("nessuna")[0], car_no_answer(PLAYER_NAME)
     look_for("nessuna", row)
-    higher(row)
+    up_the_screen(row)
     car_touch(row, gone, results)
     boxes = [find(text) for text in (row, gone, results)]
     if not all(boxes) or any(a[3] > b[1] for a, b in zip(boxes, boxes[1:])):
@@ -15944,7 +15944,7 @@ def car_wait():
     return "asked once for two touches, «Tutti i risultati» under the row from the first; the songs stay at a touch; asked again after no answer"
 
 
-def higher(text, most=1300):
+def up_the_screen(text, most=1300):
     """Scrolls the page until [text] is no lower on the screen than [most]: what comes under it then has room there, also with the
     letters at 200%."""
     for _ in range(3):
@@ -15999,7 +15999,7 @@ def car_wait_seen():
                     pills[letters] = find("Cerca")
                     look_for(GIVES_UP, LISTEN)
                 bring(row)
-                higher(row)
+                up_the_screen(row)
                 try:
                     car_touch(row, asking, results)
                 except Wrong as e:
