@@ -810,9 +810,11 @@
     parole sono intere, senza «…», larghe 411 dp come gli emulatori e 360 dp con `wm density 480`: «Non va» del 9, «Senza lingua»
     del 13, «Riprova» del 7, «Non sente» del 9 con l'amica senza microfono (`pm revoke`, poi ridato), e in inglese «Try again» del
     7; tagliato vuol dire che il testo finisce dove comincia il segno del microfono, perché è largo quanto il suo posto, mentre uno
-    intero finisce prima; la frase intera è quella che trova, perché chi si fa leggere lo schermo sente quella; foto
-    `voice-mend-unseen-200`, `voice-mend-no-language-200`, `voice-unheard-not-understood-200`, `voice-mend-deaf-200`,
-    `voice-unheard-not-understood-english-200`, e le stesse con `-360`), `voice-quiet` (di
+    intero finisce prima; la frase intera è quella che trova, perché chi si fa leggere lo schermo sente quella; dopo «Non va» e «Non
+    sente» la pagina, con tutta la frase sotto «Voce» accanto ad «Apri», per vedere come va a capo, e a 360 dp anche in inglese, dopo
+    «No answer» del 9, con «Open»; foto `voice-mend-unseen-200`, `voice-mend-unseen-page-200`, `voice-mend-no-language-200`,
+    `voice-unheard-not-understood-200`, `voice-mend-deaf-200`, `voice-mend-deaf-page-200`, `voice-unheard-not-understood-english-200`,
+    le stesse con `-360`, e `voice-mend-unseen-english-200-360`, `voice-mend-unseen-page-english-200-360`), `voice-quiet` (di
     `VOICE_SECRET`, anche le parole delle frasi della testa, niente nel log di myGlass, né nei suoi file fuori da `recent.json`;
     nessun file di suono).
   - `voice-more`, con la voce già accesa e permessa per la via corta (`VOICE_ON`: `pm grant` e `search.json`): `voice-leaving`

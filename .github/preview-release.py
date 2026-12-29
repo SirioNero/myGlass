@@ -12007,20 +12007,36 @@ def mended(error, few, all_of_it, opens, name):
 
 
 # What the empty field says of a sentence that brought nothing, where letters twice as large leave no room for all of it, in brief
-# (Voice.brief): by the error that the ears end it with, what all of it is, and the name of its picture. Non va, Senza lingua, Riprova;
-# Non sente, of the friend without the microphone. In English, I didn’t understand, which was cut there even 411 dp wide: Try again.
-VOICE_BRIEFS = ((EARS_UNSEEN, UNSEEN, "voice-mend-unseen"), (EARS_NO_LANGUAGE, NO_LANGUAGE, "voice-mend-no-language"),
-                (7, UNHEARD, "voice-unheard-not-understood"), (EARS_UNSEEN, DEAF, "voice-mend-deaf"))
+# (Voice.brief): by the error that the ears end it with, what all of it is, the name of its picture, and where the page says all of it
+# under Voce, beside Apri, what that is. Non va, Senza lingua, Riprova; Non sente, of the friend without the microphone. On the page the
+# longest, of the friend without the microphone, and that of a recognition that doesn't see myGlass, with «in “Input vocale”» held. In
+# English, I didn’t understand, which was cut there even 411 dp wide: Try again; and 360 dp wide the page of one that doesn't see myGlass,
+# where «under “Voice input”» was held, and wider than its column beside Open.
+VOICE_BRIEFS = ((EARS_UNSEEN, UNSEEN, "voice-mend-unseen", UNSEEN_SAID), (EARS_NO_LANGUAGE, NO_LANGUAGE, "voice-mend-no-language", None),
+                (7, UNHEARD, "voice-unheard-not-understood", None), (EARS_UNSEEN, DEAF, "voice-mend-deaf", DEAF_SAID))
 SPEAK_EN, UNHEARD_EN = "Speak", "I didn’t understand"
+UNSEEN_EN, UNSEEN_SAID_EN = "It doesn’t answer myGlass", "The app that listens doesn’t answer myGlass: in the phone’s settings, choose another one under “Voice\u00a0input”."
 
 
 def voice_brief():
     """With letters twice as large, what the empty field says of a sentence that brought nothing is whole, with no «…»: in a few words
     where all of it has no room between the lens and the signs. On the emulators, 411 dp wide, and on a screen of 360 dp, as a smaller
     phone has; in Italian, and in English of one. A text cut ends where the sign of the microphone begins, as wide as all its room, where
-    one whole ends before it; who has the screen read hears all of it, and that is what is found. A picture of each, to be looked at."""
+    one whole ends before it; who has the screen read hears all of it, and that is what is found. A picture of each, to be looked at; and
+    of two of them the page, which says all of it under Voce, beside Apri, as wide and in English 360 dp wide: how it goes on to the next
+    line, with no word cut."""
     larger, said, cut = "settings put system font_scale {}", [], []
     language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+
+    def page(all_of_it, name, english=False):
+        """From the empty field, the page with [all_of_it] under Voce, beside Apri: a picture, and back to the field."""
+        options, voice, button, close, field = (OPTIONS_EN, VOICE_EN, "Open", CLOSE_EN, FIELD_EN) if english else (OPTIONS, VOICE, "Apri", "Chiudi", FIELD)
+        go(on(options), HOW_EN if english else HOW, voice, fault=Wrong)
+        if not wait(all_of_it, button, within=10):
+            raise Wrong(f"the page does not say {all_of_it!r} under {voice}, with {button}. On the screen: {words()}")
+        picture(name)
+        said.append(f"{name}: the page says all of it")
+        go(lambda: find(close) and tap(close), field, fault=Wrong)
 
     def whole(full, name, speak=SPEAK):
         if not on_screen(lambda: find(full) and find(speak), 20):
@@ -12043,12 +12059,14 @@ def voice_brief():
                 time.sleep(3)
             home()
             search_door(SPEAK)
-            for error, full, name in VOICE_BRIEFS:
+            for error, full, name, all_of_it in VOICE_BRIEFS:
                 if full == DEAF:
                     adb("shell", "pm", "revoke", FRIENDLY, MICROPHONE)
                 try:
                     ended_with(error, came=full if full == DEAF else None)
                     whole(full, f"{name}-200{wide}")
+                    if all_of_it:
+                        page(all_of_it, f"{name}-page-200{wide}")
                 finally:
                     if full == DEAF:
                         adb("shell", "pm", "grant", FRIENDLY, MICROPHONE)
@@ -12064,6 +12082,10 @@ def voice_brief():
                 search_door(SPEAK_EN, touch_it=lambda: touch("swipe", *centre(pill) * 2, 60), field=FIELD_EN, clear=CLEAR_EN)
                 ended_with(7, SPEAK_EN)
                 whole(UNHEARD_EN, f"voice-unheard-not-understood-english-200{wide}", SPEAK_EN)
+                if narrow:
+                    ended_with(EARS_UNSEEN, SPEAK_EN)
+                    whole(UNSEEN_EN, f"voice-mend-unseen-english-200{wide}", SPEAK_EN)
+                    page(UNSEEN_SAID_EN, f"voice-mend-unseen-page-english-200{wide}", english=True)
             finally:
                 touch("keyevent", "KEYCODE_HOME")
                 language("it-IT")
@@ -23451,7 +23473,7 @@ STEPS = [
     # Here and not in voice-more, which would take longer than a group is meant to with the 17.
     ("voice-head", "four sentences of the head as Whisper writes them, with the full stop, come in the field without it and have their card: the lamp of the veranda with Accendi, an alarm at 7:30 in numbers and in words, a timer of five minutes; nothing starts by itself", voice_head),
     # Here too, for the same reason.
-    ("voice-brief", "with letters twice as large, what the empty field says of a sentence that brought nothing is whole, in a few words, with no «…», 411 dp wide and 360 dp wide: Non va, Senza lingua, Riprova, Non sente where the friend has no microphone, and in English Try again", voice_brief),
+    ("voice-brief", "with letters twice as large, what the empty field says of a sentence that brought nothing is whole, in a few words, with no «…», 411 dp wide and 360 dp wide: Non va, Senza lingua, Riprova, Non sente where the friend has no microphone, and in English Try again; and the page says all of it under Voce beside Apri, of Non sente and Non va, and in English 360 dp wide of No answer", voice_brief),
     # The last one: it is about all that was heard before it.
     ("voice-quiet", "nothing of what the ears said is in what myGlass wrote in the log, nor in its files but in that of the recent searches, and of the sound nothing anywhere", voice_quiet),
     group("voice-more", OPENED, A_JOT, VOICE_ON),

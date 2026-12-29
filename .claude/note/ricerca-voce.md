@@ -114,10 +114,10 @@ nuovo finché lo fa. Tolto più tardi dalle Impostazioni: il segno se ne va, e l
   erano tagliate con «…», e «I didn’t understand» (248) anche a 411. Ora sono «Senza lingua» (169,5: la più stretta, 4 dp di
   margine), «Non va» (94), «Riprova» (100), «Non sente» (135), e in inglese «No language», «No answer», «Try again», «Can’t hear»:
   `HearingTest` misura ogni stringa di `Voice.brief` nelle due lingue col carattere di myGlass, con un 2% in più come sullo
-  schermo, e il Preview le fotografa al 200% a 411 e a 360 dp (`voice-brief`). Chi si fa leggere lo schermo sente la frase
-  intera. La pagina lo dice finché non finisce la frase dopo (qualunque cosa dica), non ne ascolta un altro
-  (`Looks`), non si spegne la voce, o non si torna da quello che «Apri» ha aperto: lì si è fatto quello che si poteva, e la frase
-  dopo dirà com'è.
+  schermo, e il Preview le fotografa al 200% a 411 e a 360 dp (`voice-brief`), con la pagina dopo «Non va» e «Non sente», e in
+  inglese a 360 dp dopo «No answer». Chi si fa leggere lo schermo sente la frase intera. La pagina lo dice finché non finisce la
+  frase dopo (qualunque cosa dica), non ne ascolta un altro (`Looks`), non si spegne la voce, o non si torna da quello che «Apri» ha
+  aperto: lì si è fatto quello che si poteva, e la frase dopo dirà com'è.
 - «Voce» dice «Tocca il microfono nella ricerca, e parla. Ascolta con Friend», col nome dell'app del riconoscimento scelto; dove
   Android non dice quale, o uno che non c'è più, è l'unico che c'è, e con più d'uno niente nome. Sotto, «Il suono va solo a …, una
   frase alla volta, e myGlass non lo tiene.», in righe pari come ogni frase della pagina (`Detail` di `Kit.kt`). Senza riconoscimenti nel
