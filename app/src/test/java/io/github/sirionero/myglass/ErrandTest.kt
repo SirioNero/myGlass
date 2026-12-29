@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.Accent
+import io.github.sirionero.myglass.search.AlarmDay
 import io.github.sirionero.myglass.search.ClockApp
 import io.github.sirionero.myglass.search.ClockApps
 import io.github.sirionero.myglass.search.Errand
@@ -13,8 +14,10 @@ import io.github.sirionero.myglass.search.accentOf
 import io.github.sirionero.myglass.search.chooseClock
 import io.github.sirionero.myglass.search.clock
 import io.github.sirionero.myglass.search.clockCard
+import io.github.sirionero.myglass.search.dayWord
 import io.github.sirionero.myglass.search.errandIn
 import io.github.sirionero.myglass.search.lengthOf
+import io.github.sirionero.myglass.search.nextDayWord
 import io.github.sirionero.myglass.search.rings
 import io.github.sirionero.myglass.search.ringsOn
 import io.github.sirionero.myglass.search.sendable
@@ -29,6 +32,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.util.Locale
 import kotlin.random.Random
 
@@ -99,6 +103,8 @@ class ErrandTest {
             "timer" to "-", "timer alle 15" to "-", "timer di 10 minuti per la pasta" to "-", "comprare un timer da cucina" to "-", "timer di 25 ore" to "-",
             "timer di 0 minuti" to "-", "timer di 10" to "-", "attiva un timer" to "-", "set a timer" to "-",
         )
+        // As a voice writes them, with the full stop.
+        check("Timer di 15 minuti." to "timer 900", "Timer di un quarto d'ora." to "timer 900", "Timer di un'ora e un quarto." to "timer 4500")
     }
 
     @Test
@@ -111,10 +117,18 @@ class ErrandTest {
             "24 ore" to 86_400L, "10 min" to 600L, "5 mins" to 300L, "2 hrs" to 7200L, "1 hr" to 3600L, "10 sec" to 10L, "45 secs" to 45L,
             "1 ora, 20 minuti e 30 secondi" to 4830L, "2 minutes 30 seconds" to 150L, "a quarter of an hour" to 900L, "a quarter hour" to 900L,
             "10 minuti." to 600L, "1 hour and 15 minutes" to 4500L,
+            // As they are said: the quarters after the hours, half a minute.
+            "un'ora e un quarto" to 4500L, "un'ora e tre quarti" to 6300L, "2 ore e un quarto" to 8100L, "an hour and a quarter" to 4500L,
+            "an hour and three quarters" to 6300L, "three quarters of an hour" to 2700L, "mezzo minuto" to 30L, "half a minute" to 30L,
+            "mezzo minuto e 10 secondi" to 40L, "un'ora e un quarto d'ora" to 4500L, "mezz'ora e un quarto" to 2700L,
+            // As a clock writes them, the letter joined to the number.
+            "10m" to 600L, "2h 30m" to 9000L, "2h30m" to 9000L, "1h" to 3600L, "90s" to 90L, "5m30s" to 330L, "1h 30m 20s" to 5420L, "24h" to 86_400L,
         )) assertEquals(text, seconds, lengthOf(text))
         for (text in listOf(
             "", "10", "alle 15", "10 minuti per la pasta", "25 ore", "0 minuti", "minuti", "20 minuti e 2 ore", "1 ora e", "10 minuti e 20 minuti",
             "un secondo e mezzo", "domani", "10 giorni", "1,25 secondi", "dieci", "10:00", "quarto", "-5 minuti",
+            // A quarter is of an hour, after the hours only; a letter spaced from its number can be another word (metres).
+            "un quarto", "tre quarti", "10 minuti e un quarto", "un'ora e cinque quarti", "10 m", "90 s", "25h", "0m", "x10m",
         )) assertNull(text, lengthOf(text))
     }
 
@@ -160,6 +174,75 @@ class ErrandTest {
     }
 
     @Test
+    fun `after the words of an alarm «for» says its hour, as «at» does, and nowhere else`() {
+        check(
+            "set an alarm for 7" to "alarm 2026-12-29 07:00", "wake me up for 7" to "alarm 2026-12-29 07:00", "set an alarm for seven" to "alarm 2026-12-29 07:00",
+            "set an alarm for 6:30" to "alarm 2026-12-29 06:30", "set me an alarm for 6" to "alarm 2026-12-29 06:00", "set an alarm for 7 tomorrow" to "alarm 2026-12-29 07:00",
+            "alarm for 8" to "alarm 2026-12-29 08:00", "metti la sveglia per le 7" to "alarm 2026-12-29 07:00", "sveglia per le 6 e mezza" to "alarm 2026-12-29 06:30",
+        )
+        // How long is no hour: an alarm that lasts is none. Of a timer «for 7» is no length, and nothing.
+        check("set an alarm for 10 minutes" to "-", "set an alarm for 2 hours" to "-", "set a timer for 7" to "-", "timer for 7" to "-")
+    }
+
+    @Test
+    fun `an alarm at 1, 2 or 3 with nothing else is the first of the night and of the afternoon to come`() {
+        // As the user decided on 29 December 2026: as a clock rings, the first three to come, at three in the night or in the afternoon.
+        // Only of an alarm: an event at 3 stays in the afternoon (ErrandPhrasesTest).
+        fun at(typed: String, at: String, locale: Locale = Locale.ITALY) = errandAt(typed, at, locale).said()
+        assertEquals("alarm 2026-12-29 03:00", at("svegliami alle 3", "2026-12-28T23:00"))
+        assertEquals("alarm 2026-12-28 15:00", at("svegliami alle 3", "2026-12-28T10:00"))
+        assertEquals("alarm 2026-12-28 03:00", at("svegliami alle 3", "2026-12-28T02:00"))
+        assertEquals("alarm 2026-12-29 03:00", at("svegliami alle 3", "2026-12-28T15:30"))
+        // At the hour itself that one is over: the next.
+        assertEquals("alarm 2026-12-28 15:00", at("svegliami alle 3", "2026-12-28T03:00"))
+        assertEquals("alarm 2026-12-29 03:00", at("svegliami alle 3", "2026-12-28T15:00"))
+        // With its minutes too, and only from 1 to 3; in English the same.
+        for ((typed, wanted) in listOf(
+            "svegliami alle 2 e mezza" to "alarm 2026-12-29 02:30", "svegliami alle 3:15" to "alarm 2026-12-29 03:15",
+            "svegliami all'una" to "alarm 2026-12-29 01:00", "svegliami alle 3 meno un quarto" to "alarm 2026-12-29 02:45",
+            "svegliami alle 3:00" to "alarm 2026-12-29 03:00", "svegliami alle 4" to "alarm 2026-12-29 04:00", "svegliami alle 12" to "alarm 2026-12-29 12:00",
+        )) assertEquals(typed, wanted, at(typed, "2026-12-28T23:00"))
+        for ((typed, wanted) in listOf(
+            "wake me up at 3" to "alarm 2026-12-29 03:00", "set an alarm at 2:30" to "alarm 2026-12-29 02:30", "set an alarm at 1.30" to "alarm 2026-12-29 01:30",
+        )) assertEquals(typed, wanted, at(typed, "2026-12-28T23:00", Locale.UK))
+        // What is written says which: the part of the day, «am» and «pm», a clock of 24 hours.
+        assertEquals("alarm 2026-12-29 03:00", at("svegliami alle 3 di notte", "2026-12-28T10:00"))
+        assertEquals("alarm 2026-12-29 03:00", at("sveglia alle 3 del mattino", "2026-12-28T10:00"))
+        assertEquals("alarm 2026-12-29 15:00", at("svegliami alle 3 del pomeriggio", "2026-12-28T23:00"))
+        assertEquals("alarm 2026-12-29 15:00", at("wake me up at 3pm", "2026-12-28T23:00", Locale.UK))
+        assertEquals("alarm 2026-12-29 03:00", at("wake me up at 3am", "2026-12-28T10:00", Locale.UK))
+        assertEquals("alarm 2026-12-29 03:00", at("svegliami alle 03:00", "2026-12-28T10:00"))
+        assertEquals("alarm 2026-12-29 15:00", at("svegliami alle 15", "2026-12-28T23:00"))
+        assertEquals("alarm 2026-12-29 03:00", at("svegliami stanotte alle 3", "2026-12-28T23:00"))
+        assertEquals("alarm 2026-12-29 03:00", at("svegliami stanotte alle 3", "2026-12-28T10:00"))
+        // A day counts only where it is that one: «domani» at ten in the morning is the night after; at two in the night the three to
+        // come is today, and it is nothing.
+        assertEquals("alarm 2026-12-29 03:00", at("sveglia domani alle 3", "2026-12-28T10:00"))
+        assertEquals("-", at("sveglia domani alle 3", "2026-12-28T02:00"))
+        assertEquals("alarm 2026-12-28 15:00", at("sveglia oggi alle 3", "2026-12-28T10:00"))
+        assertEquals("-", at("sveglia oggi alle 3", "2026-12-28T16:00"))
+    }
+
+    @Test
+    fun `an hour that the clock skips is no alarm, and of an hour that comes twice the second does not count`() {
+        // On 28 March 2027 in Rome the clock jumps from 02:00 to 03:00: 02:30 is not on it that night. What a clock would ring at is
+        // not sure, and the card would say an hour that was not written: nothing. An event there is as it is after the jump (WrittenTest).
+        assertEquals("-", said("sveglia alle 02:30", "2027-03-27T23:00"))
+        assertEquals("-", said("svegliami alle 2:30", "2027-03-27T23:00"))
+        assertEquals("-", said("svegliami alle 2:30", "2027-03-28T01:00"))
+        assertEquals("alarm 2027-03-28 03:00", said("svegliami alle 3", "2027-03-27T23:00"))
+        assertEquals("alarm 2027-03-28 14:30", said("svegliami alle 2:30", "2027-03-28T04:00"))
+        // On 31 October 2027 02:30 comes twice. The night before, an alarm at 2:30 is at 02:30, which the clock says either time.
+        assertEquals("alarm 2027-10-31 02:30", said("svegliami alle 2:30", "2027-10-30T23:00"))
+        assertEquals("alarm 2027-10-31 02:30", said("sveglia alle 02:30", "2027-10-30T23:00"))
+        // Once the first is over, the second does not count: in the first of the two hours, the afternoon; in the second, where 02:30
+        // is to come again, nothing, as which of them was meant is not sure.
+        assertEquals("alarm 2027-10-31 14:30", said("svegliami alle 2:30", "2027-10-31T02:45"))
+        val second = ZonedDateTime.of(LocalDateTime.parse("2027-10-31T02:15"), ERRAND_ZONE).withLaterOffsetAtOverlap().toInstant().toEpochMilli()
+        assertEquals("-", errandIn("svegliami alle 2:30", second, ERRAND_ZONE, Locale.ITALY).said())
+    }
+
+    @Test
     fun `while the unit is being typed the card stays`() {
         // «min» is the minutes already, and so is all that comes after it: the card does not go and come back at each letter.
         fun from(typed: String, first: String, wanted: String) {
@@ -172,6 +255,20 @@ class ErrandTest {
         from("timer di 1 minuto", "1 min", "timer 60")
         from("svegliami tra 20 minuti", "20 min", "alarm 2026-12-28 22:20")
         from("wake me up in 20 minutes", "20 min", "alarm 2026-12-28 22:20")
+        // Joined to the number, from its first letter.
+        from("timer 10minuti", "10m", "timer 600")
+        from("timer 90secondi", "90s", "timer 90")
+        // All joined, as a clock writes it: the number after the letter of a unit is of the next one while its own letter is still
+        // to come, so the card stays at each digit, «1m3» a minute and three seconds, «1m30» a minute and a half, as «1m30s».
+        for ((typed, first) in listOf("timer 1m30s" to "1m", "timer 2m15s" to "2m", "set a timer for 3m30s" to "3m", "timer 2h15m30s" to "2h")) {
+            for (end in typed.indexOf(first) + first.length..typed.length) assertTrue(typed.take(end), said(typed.take(end)).startsWith("timer "))
+        }
+        check(
+            "timer 1m3" to "timer 63", "timer 1m30" to "timer 90", "timer 1m30s" to "timer 90", "timer 2h1" to "timer 7260", "timer 2h15" to "timer 8100",
+            "timer 2h15m3" to "timer 8103", "timer 2h15m30" to "timer 8130", "timer 2h15m30s" to "timer 8130", "set a timer for 3m3" to "timer 183",
+        )
+        // Spaced, as before; and a number joined to what is no unit is nothing.
+        check("timer 5m 3" to "timer 303", "timer 5m 30" to "timer 330", "timer 1x3" to "-", "timer 1m3x" to "-")
         // A piece that can be another word is nothing, as it was.
         check("timer di 10 m" to "-", "timer di 10 mi" to "-", "timer di 30 se" to "-")
     }
@@ -189,10 +286,49 @@ class ErrandTest {
     }
 
     @Test
+    fun `a question that asks for an alarm or a timer sets it, as an order does, with kind words anywhere`() {
+        check(
+            "mi metti la sveglia alle 7?" to "alarm 2026-12-29 07:00", "can you set an alarm at 7" to "alarm 2026-12-29 07:00",
+            "could you wake me up at 7" to "alarm 2026-12-29 07:00", "metti per favore la sveglia alle 7" to "alarm 2026-12-29 07:00",
+            "ok svegliami alle 7" to "alarm 2026-12-29 07:00", "grazie svegliami alle 7" to "alarm 2026-12-29 07:00",
+            "svegliami alle 7 ti prego" to "alarm 2026-12-29 07:00", "mi imposti la sveglia alle 7?" to "alarm 2026-12-29 07:00",
+            "mi punti la sveglia alle 6?" to "alarm 2026-12-29 06:00", "mi programmi la sveglia alle 7" to "alarm 2026-12-29 07:00",
+            "mi attivi la sveglia alle 7?" to "alarm 2026-12-29 07:00", "would you set an alarm for 7am please" to "alarm 2026-12-29 07:00",
+            "will you wake me up at 6:30?" to "alarm 2026-12-29 06:30", "can you please set an alarm at 6" to "alarm 2026-12-29 06:00",
+            "puoi mettere la sveglia alle 7?" to "alarm 2026-12-29 07:00", "mi puoi mettere la sveglia alle 6?" to "alarm 2026-12-29 06:00",
+            "potresti svegliarmi alle 7?" to "alarm 2026-12-29 07:00", "mi puoi svegliare alle 6?" to "alarm 2026-12-29 06:00",
+            "perfavore svegliami alle 7" to "alarm 2026-12-29 07:00", "svegliami per piacere alle 7" to "alarm 2026-12-29 07:00",
+            "Ok, metti la sveglia alle 7." to "alarm 2026-12-29 07:00", "can you set alarms at 6" to "alarm 2026-12-29 06:00",
+            "mi metti un timer di 10 minuti?" to "timer 600", "can you set a timer for 10 minutes" to "timer 600",
+            "mi imposti un timer di 5 minuti" to "timer 300", "mi fai partire un timer di 3 minuti?" to "timer 180",
+            "puoi mettere un timer di 10 minuti?" to "timer 600", "could you set a 5 minute timer please" to "timer 300",
+            "ti prego metti un timer di 10 minuti" to "timer 600", "ok timer di 10 minuti" to "timer 600",
+            "potresti far partire un timer di 15 minuti?" to "timer 900", "mi raccomando svegliami alle 7" to "alarm 2026-12-29 07:00",
+            "puoi svegliarci alle 7?" to "alarm 2026-12-29 07:00", "potresti svegliarci alle 6?" to "alarm 2026-12-29 06:00",
+        )
+        // What is no alarm stays nothing, as it is asked too: somebody else to wake, another day, a label, something to do.
+        check(
+            "mi metti la sveglia per Anna alle 7?" to "-", "can you set an alarm on Thursday at 7" to "-", "mi metti un timer alle 15?" to "-",
+            "puoi comprare una sveglia alle 15?" to "-", "mi svegli Anna alle 7?" to "-", "can you wake Anna at 7" to "-",
+            "svegliare alle 7" to "-",
+        )
+        // Who is asked to wake: what it asks is not sure, and nothing; nor where «wake» wakes nobody, whose 6 is of the afternoon.
+        check(
+            "mi svegli alle 7?" to "-", "mi svegli tra 20 minuti?" to "-", "ci svegli alle 7?" to "-", "could you wake the kids at 7?" to "-",
+            "mi fai la sveglia alle 7?" to "-", "can you wake at 6" to "-", "can you wake at 7" to "-",
+        )
+        // Two orders, as they are asked too.
+        check("accendi la luce e mi metti la sveglia alle 7" to "-", "spegni la tv e mi imposti un timer di 10 minuti" to "-")
+    }
+
+    @Test
     fun `two orders ask nothing, nor a text longer than an event`() {
         check(
             "accendi la luce e spegni la tv" to "-", "accendi la luce, spegni la tv" to "-", "dov'è Anna? Accendi la luce" to "-",
             "turn on the light and open the door" to "-", "set a timer for 5 minutes and start it" to "-", "apri la porta e poi chiudi la finestra" to "-",
+            // What sets a timer or an alarm for whom is an order too: else the house would get «luce e mettimi un timer di 10 minuti».
+            "accendi la luce e mettimi un timer di 10 minuti" to "-", "spegni la tv e impostami la sveglia alle 7" to "-",
+            "apri la porta e attivami la sveglia alle 7" to "-", "accendi la luce e avviami un timer di 10 minuti" to "-",
         )
         // «e» alone is no second order.
         check("accendi la luce e la tv" to "On luce e la tv", "metti la sveglia alle sette e mezza" to "alarm 2026-12-29 07:30")
@@ -229,6 +365,34 @@ class ErrandTest {
         assertEquals("2026-12-29", on("00:00", "2026-12-28T23:59"))
         val alarm = Errand.Alarm(LocalDate.of(2026, 12, 29), LocalTime.of(7, 0))
         assertEquals(LocalDateTime.parse("2026-12-29T07:00").atZone(ERRAND_ZONE).toInstant().toEpochMilli(), alarm.rings(ERRAND_ZONE))
+    }
+
+    @Test
+    fun `an alarm of the small hours is tonight from the noon before, and stays so after midnight`() {
+        fun millis(at: String) = LocalDateTime.parse(at).atZone(ERRAND_ZONE).toInstant().toEpochMilli()
+        fun word(day: String, time: String, at: String) = Errand.Alarm(LocalDate.parse(day), LocalTime.parse(time)).dayWord(millis(at), ERRAND_ZONE)
+        // «svegliami alle 3» at eleven in the evening, from noon on, and after midnight until it rings.
+        for (at in listOf("2026-12-28T23:00", "2026-12-28T12:00", "2026-12-28T18:30", "2026-12-29T00:00", "2026-12-29T00:30", "2026-12-29T02:59"))
+            assertEquals(at, AlarmDay.Tonight, word("2026-12-29", "03:00", at))
+        // Before noon the night is still far: «Domani».
+        for (at in listOf("2026-12-28T11:59", "2026-12-28T10:00", "2026-12-28T00:30"))
+            assertEquals(at, AlarmDay.Tomorrow, word("2026-12-29", "03:00", at))
+        // From midnight to 04:59; at 05:00 the morning.
+        assertEquals(AlarmDay.Tonight, word("2026-12-29", "00:00", "2026-12-28T22:00"))
+        assertEquals(AlarmDay.Tonight, word("2026-12-29", "04:59", "2026-12-28T22:00"))
+        assertEquals(AlarmDay.Tomorrow, word("2026-12-29", "05:00", "2026-12-28T22:00"))
+        assertEquals(AlarmDay.Tomorrow, word("2026-12-29", "07:00", "2026-12-28T23:50"))
+        // In the day, as the day is: at 07:00 tomorrow is «Oggi» after midnight, at 23:00 today «Oggi».
+        assertEquals(AlarmDay.Today, word("2026-12-29", "07:00", "2026-12-29T00:10"))
+        assertEquals(AlarmDay.Today, word("2026-12-28", "23:00", "2026-12-28T22:00"))
+        assertEquals(AlarmDay.Today, word("2026-12-28", "15:00", "2026-12-28T10:00"))
+        // At 02:00 «svegliami alle 3» rings at three today, in the same night.
+        assertEquals(AlarmDay.Tonight, word("2026-12-28", "03:00", "2026-12-28T02:00"))
+        // The word may change at noon and at midnight, and the card looks again then.
+        assertEquals(millis("2026-12-28T12:00"), nextDayWord(millis("2026-12-28T10:00"), ERRAND_ZONE))
+        assertEquals(millis("2026-12-29T00:00"), nextDayWord(millis("2026-12-28T12:00"), ERRAND_ZONE))
+        assertEquals(millis("2026-12-29T00:00"), nextDayWord(millis("2026-12-28T22:00"), ERRAND_ZONE))
+        assertEquals(millis("2026-12-29T12:00"), nextDayWord(millis("2026-12-29T00:00"), ERRAND_ZONE))
     }
 
     @Test

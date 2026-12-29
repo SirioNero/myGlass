@@ -120,9 +120,12 @@
   tocchi la riga», e «Nuovi impegni» «Come “dentista / martedì alle 15”: / si apre in Calendario, / già riempito, / solo se
   tocchi la riga». In inglese, senza «Clock starts it» legato, «Clock» restava in fondo alla prima riga; ora «Like “10 minute
   timer”: Clock starts it, / only if you tap the row», e al 200% «Like “10 minute timer”: / Clock starts it, / only if you tap
-  the row». «Like» resta staccato: «Like “10 minute timer”:» tutto legato, al 200%, è più largo della colonna di un telefono di
-  360 dp. In «New events», al 200%, senza «on Tuesday» legato «on» restava in fondo alla prima riga («Like “dentist on / Tuesday
-  at 3pm”: opens / …»); ora «Like “dentist on Tuesday / at 3pm”: opens / in Calendar, filled in, / only if you tap the row», e
+  the row». «Like» resta da solo sulla prima riga sotto circa 375 dp di larghezza: al 200% «Like “10 minute timer”:» tutto
+  legato è largo circa 261 dp, e la colonna è lo schermo meno 112 dp. Si lascia così (revisione estetica del 29 dicembre 2026):
+  l'esempio resta intero sulla riga dopo ed è come lo dice una voce; uno più corto («10 min timer», circa 224 dp) starebbe intero
+  solo fino a circa 336 dp, e con le dimensioni di visualizzazione più grandi di un Pixel (circa 320 dp) nemmeno quello. In
+  italiano l'esempio si spezza già («Come “timer / di 10 minuti”:»). In «New events», al 200%, senza «on Tuesday» legato «on»
+  restava in fondo alla prima riga («Like “dentist on / Tuesday at 3pm”: opens / …»); ora «Like “dentist on Tuesday / at 3pm”: opens / in Calendar, filled in, / only if you tap the row», e
   come Android ha le lettere la riga è la stessa di prima. Le foto: con le lettere grandi il doppio `head-seen-more`, in inglese
   `head-seen` (anche con le lettere grandi il doppio, `prove-controlli.md`). Spenta, la scheda non c'è.
 - Sull'APK la provano `plan` (l'amica come calendario, che dice tutto quello che le arriva), `plan-seen` (le foto), `plan-more`
@@ -141,14 +144,24 @@
   Oltre 200 segni (`LONGEST_WRITTEN`) niente, e niente con due ordini, che nessuno sa quale sia: una parola che comanda dopo
   «e», «ed», «poi», «and», «then» o dopo un segno («accendi la luce e spegni la tv», «dov'è Anna? Accendi la luce»). La X è il
   resto, senza l'articolo in testa; un articolo o una parolina da sola non è una X («dov'è il», «where to eat»).
-- **Timer**: `[attiva | imposta | metti | avvia | fai partire] [un | il] timer [di | da | per | a] D`, `[set | start] [a] timer
-  [for | of] D`, `[set | start] [a] D timer`. D è tutto il resto, letto da `lengthOf` in `Written.kt` (`Reading.span`, coi suoi
+- **Timer**: `[attiva | imposta | metti | avvia | fai partire | attivami | impostami | mettimi | avviami] [un | il] [mio] timer [di |
+  da | per | a] D`, `[set | start] [me | up] [a | my] timer [for | of] D`, `[set | start] [me | up] [a] D timer`: come per la
+  sveglia, tra chi lo mette e la sua parola ci possono essere per chi e di chi (`WOKEN`, `MINE`, con «mio» e «miei»: «set me a
+  timer», «set up a timer», «set my timer», «metti il mio timer»). «metti il mio timer alle 8» e «set my timer at 8» non sono
+  niente, e nemmeno un impegno (`Written.alarm`); «mio» e «miei» contano per la sveglia solo prima della sua parola: «sveglia per i
+  miei alle 7» è la sveglia di altri, e non ha scheda, come «sveglia Anna». D è tutto il resto, letto da `lengthOf` in `Written.kt` (`Reading.span`, coi suoi
   `count` e `quantity`, non copiati; i secondi, e «sessanta», «novanta», «sixty», «ninety», solo lì): uno o più pezzi, ognuno di
   un'unità più piccola di quello prima, con «e», «and», la virgola o niente in mezzo, l'ultimo anche un numero solo dell'unità
-  dopo («1 ora e 20», «2 minuti e 30»); «mezz'ora», «un quarto d'ora», «tre quarti d'ora», «un'ora e mezza», «half an hour», «an
-  hour and a half», «a quarter of an hour», «1h30», «1,5 ore», «a 10-minute timer». Da 1 secondo a 24 ore, a secondi interi.
+  dopo («1 ora e 20», «2 minuti e 30»), o dopo le ore da uno a tre quarti d'ora («un'ora e un quarto», «2 ore e tre quarti», «an
+  hour and a quarter»; «un quarto» da solo e «10 minuti e un quarto» no); «mezz'ora», «un quarto d'ora», «tre quarti d'ora», «un'ora
+  e mezza», «mezzo minuto», «half an hour», «an hour and a half», «a quarter of an hour», «three quarters of an hour», «half a
+  minute», «1h30», «1,5 ore», «a 10-minute timer»; e come lo scrive un orologio, la lettera attaccata al numero (`SHORT_UNITS`:
+  «10m», «2h 30m», «2h30m», «1h», «90s», «5m30s»; anche «10mi» e «90se», perché la scheda arrivi alla prima lettera e resti mentre
+  si scrive «10minuti»; e in fondo un numero attaccato alla lettera di prima, dell'unità dopo, perché resti mentre si scrive
+  «1m30s»: «1m3» è un minuto e 3 secondi, «1m30» uno e mezzo, «2h15» due ore e un quarto), mai staccata («10 m» sono metri). Da 1 secondo a 24 ore, a secondi interi.
   «timer alle 15» (un'ora) e «timer di 10 minuti per la pasta» (l'etichetta, per dopo) non sono niente.
-- **Sveglia**: una parola che sveglia (sveglia, sveglie, svegliami, svegliarmi, svegliaci, alarm, alarms, wake) e quello che
+- **Sveglia**: una parola che sveglia (sveglia, sveglie, svegliami, svegliarmi, svegliaci, svegliarci, alarm, alarms, wake; «svegliare» solo
+  chiesto, «mi puoi svegliare alle 6?») e quello che
   `writtenIn` legge con un'ora (`Clue.Hour`, anche «tra 20 minuti»), senza ripetizione, fine o durata, di un giorno solo, col
   titolo fatto solo delle parole della sveglia, di `SETS` («metti», «punta», «imposta», «set»…), di «me», «up», «us» (`WOKEN`),
   di «my», «mia», «mie» (`MINE`), di `EARLY_ALARM` («presto», «molto», «prestissimo», «early», «very») e delle parolette, e che
@@ -156,9 +169,20 @@
   at 7», «set me up an alarm at 7», «set my alarm at 7», «metti la mia sveglia alle 7» (`ErrandPhrasesTest`). Il suo giorno è
   quello in cui l'orologio la suonerà la prima volta (`ringsOn`: oggi se l'ora deve ancora venire, se no domani), o non è
   niente: «sveglia giovedì alle 7» di lunedì, meglio niente che il giorno sbagliato. «domani», «stasera» valgono solo se sono
-  quel giorno. Mai un timer: «timer alle 15» non è una sveglia. Niente anche la seconda volta di un'ora che viene due volte, la
-  notte in cui l'ora torna indietro (`secondTime`: «svegliami tra 2 ore» alle 01:30 del 31 ottobre 2027 è la seconda 02:30):
-  all'orologio va solo l'ora, e suonerebbe alla prima, un'ora prima. Mentre si scrive l'unità, «minu», «minut», «seco», «secon»
+  quel giorno. `writtenIn` la legge come la sente l'orologio (`alarm`): dopo la parola che sveglia «for» dice l'ora come «at»
+  («set an alarm for 7»; «per le» lo dice sempre, «metti la sveglia per le 7»), e non in un impegno («dinner for 4», «table for 2
+  at 8», «tickets for 7» restano chi e quanti) né in un timer («set a timer for 7» resta niente); «for 10 minutes» resta quanto
+  dura, e niente. Un'ora da 1 a 3 senza mattino né pomeriggio («am», «pm»,
+  «di notte», «del mattino», «del pomeriggio», «di sera», «stanotte») e non scritta come un'ora di 24 («03:00») è la prima a venire
+  tra notte e pomeriggio (deciso dall'utente il 29 dicembre 2026): «svegliami alle 3» alle 23 è domani alle 03:00, alle 10 oggi alle
+  15:00, alle 02:00 oggi alle 03:00, alle 15:30 domani alle 03:00; «sveglia domani alle 3» alle 10 è domani alle 03:00, alle 02:00
+  niente (la prima è oggi). Solo per la sveglia: «dentista alle 3» alle 23 resta domani alle 15:00. Mai un timer: «timer alle 15»
+  non è una sveglia. Niente anche la seconda volta di un'ora che viene due volte, la notte in cui l'ora torna indietro
+  (`secondTime`: «svegliami tra 2 ore» alle 01:30 del 31 ottobre 2027 è la seconda 02:30): all'orologio va solo l'ora, e
+  suonerebbe alla prima, un'ora prima; così «svegliami alle 2:30» scritto nella seconda delle due ore, quando le 02:30 tornano, non
+  è niente, e nella prima, passate le 02:30, è alle 14:30. Niente anche un'ora che quella notte non c'è, dove l'ora salta avanti
+  («sveglia alle 02:30» il 28 marzo 2027 a Roma): cosa suonerebbe non è sicuro, e la scheda direbbe un'ora che non è scritta (un
+  impegno lì è quello dopo il salto, sotto). Mentre si scrive l'unità, «minu», «minut», «seco», «secon»
   sono già i minuti e i secondi (`UNITS_IT`, `UNITS_EN`, `SECOND_WORDS`): la scheda arriva a «min» o a «sec» e resta, senza
   andare e tornare a ogni lettera con le righe sotto che saltano della sua altezza.
 - **La scheda** (`Group.Clock`, `Found.Clock`, `ClockCard.kt`): in `Search.now`, nello stesso fotogramma della lettera, prima
@@ -166,8 +190,11 @@
   Titolo «Nuovo timer» o «Nuova sveglia»; sorella di quella dell'impegno: l'icona vera dell'orologio (`AppMark`, 40 dp), quanto o
   quando in `Type.Section` a pezzi che vanno a capo interi («1 ora» «e 30 minuti», «Domani,» «alle 07:00»), sotto con chi farlo
   in `Small` tenue, col verbo di quello che resta da fare («Avvialo con Orologio», «Mettila con Orologio»: «Lo avvia Orologio»
-  si leggeva come fatto, e chi posava il telefono restava senza timer). «Oggi» e «Domani» cambiano a mezzanotte, anche con la
-  scheda sullo schermo (`rememberToday`). Chi si fa leggere lo schermo la sente in una frase, un tasto («Nuovo timer: 10 minuti.
+  si leggeva come fatto, e chi posava il telefono restava senza timer). Una sveglia da mezzanotte alle 04:59 letta da mezzogiorno
+  del giorno prima è «Stanotte, alle 03:00» («Tonight, at 3:00 AM», `find_clock_tonight`, `dayWord`), e lo resta dopo mezzanotte
+  finché suona: «Domani, alle 03:00» alle 23 faceva pensare alla notte dopo (revisione del 29 dicembre 2026); prima di mezzogiorno
+  resta «Domani». «Oggi» e «Domani» cambiano a mezzanotte, «Domani» e «Stanotte» a mezzogiorno, anche con la scheda sullo schermo
+  (`nextDayWord`, `rememberNow`). Chi si fa leggere lo schermo la sente in una frase, un tasto («Nuovo timer: 10 minuti.
   Avvialo con Orologio»), il cui doppio tocco dice «Avvia in Orologio», «Metti in Orologio» (dove si apre e basta, «Apri in
   Orologio»). Sotto la scheda non c'è niente che scriva le parole (`writes`), né «Cerca … in» (`canSend`), né le app da
   scaricare: lo decide la scheda (`clockCard`, puro, in `ErrandTest`), non la frase. Senza scheda («Timer e sveglie» spento,
@@ -187,27 +214,35 @@
   permesso normale, Android lo dà senza chiedere niente, e con lui myGlass non può fare altro che chiedere a un orologio. Così
   quello di Android avvia il timer e si apre lì (`head-asks`), e mette la sveglia (nella prova della voce, `design-1.0-voice.md`,
   dove senza il permesso rispondeva «Permission Denial»): la scheda dice «Avvialo con Orologio», «Mettila con Orologio». Un orologio che vuole
-  un permesso che myGlass non ha: la scheda lo dice in inchiostro, «Si apre X: lì lo avvii tu» («lì la metti tu»), e il tocco lo
-  apre come l'elenco delle app, senza passargli niente. «Annulla» non c'è: Android non ha una richiesta per togliere
+  un permesso che myGlass non ha: la scheda lo dice in inchiostro, «Si apre X: lì lo avvii tu» («lì la metti tu»; «Opens X: start
+  it there», «set it there»), con quelle ultime parole unite (U+00A0, `HeldWordsTest`), che al 200% «tu» e «there» non restino
+  soli, e il tocco lo apre come l'elenco delle app, senza passargli niente. «Annulla» non c'è: Android non ha una richiesta per togliere
   il timer o la sveglia di un'altra app, e myGlass non sa cosa l'orologio ha fatto.
 - «Timer e sveglie» nella pagina "Ricerca", dopo «Nuovi impegni»: acceso dall'inizio (`FROM_THE_START`, `Clock` in
   `search.json`), dice chi avvia un timer, o che si apre e lo si avvia lì. Lo dice anche `search_private`.
 - Con «apri X» la X si cerca anche tra le app, senza indovinare (un'app a caso aprirebbe quello che nessuno ha chiesto), e tra le
   pagine di Android, prima di quello che trovano tutte le parole.
-- Non capisce, e si sa: «set an alarm for 7» senza am o pm (`Written` non legge «for 7» come un'ora; «at 7» sì); «timer di
-  un'ora e un quarto», «mezzo minuto», «2h 30m», «10m» (per dopo, non in questo ramo); una sveglia «alle 1», «alle 2», «alle 3»
-  scritta di notte è del pomeriggio dopo, come un impegno (23:00, «svegliami alle 3»: domani alle 15:00; da decidere con
-  l'utente); la X tiene
+- Non capisce, e si sa: la X tiene
   quello che viene dopo («dov'è Anna adesso» cerca «Anna adesso»); «accendi la luce alle 8» è una frase di casa con X «luce alle
   8», che tra le cose non trova niente, e la scheda «Nuovo impegno» resta. Le parole gentili contano solo ai capi, come il disegno
-  dice (`polite` in `Errand.kt`, `Written.alarm`): in mezzo non c'è nessuna scheda («svegliami per favore alle 7», «svegliami, per
-  favore, alle 7», «sveglia per favore alle 7», «set an alarm please at 7», «wake me up please at 7»), e «metti per favore la
-  sveglia alle 7» è un «Nuovo impegno». Lo sono anche «svegliami alle 7 ti prego», «svegliami alle 7 perfavore», «ok svegliami alle
-  7» e «grazie svegliami alle 7»: «ti prego», «perfavore» attaccato e «ok» non sono parole gentili, e «grazie» lo è solo in fondo.
-  Se contarle dovunque nel titolo è da decidere col direttore artistico o con l'utente (dalla revisione del 29 dicembre 2026).
-  Così una domanda: «can you set an alarm at 7», «could you wake me up at 7», «mi metti la sveglia alle 7?» sono un «Nuovo
-  impegno» («Can you set an alarm»), perché «can you», «could you» e «mi metti» non sono né gentili né della sveglia; da decidere
-  con le parole gentili.
+  dice (`polite` in `Errand.kt`), per le frasi di casa e per dov'è. Per una sveglia e un timer dovunque, e come si chiedono
+  (revisione del 29 dicembre 2026: una frase che chiede una sveglia non dà mai un «Nuovo impegno»; `asked` in `Errand.kt`):
+  «per favore», «perfavore», «per piacere», «ti prego», «mi raccomando», «grazie», «please», «thanks», «thank you», «ok»
+  dovunque («metti per favore la sveglia alle 7», «ok svegliami alle 7», «svegliami alle 7 ti prego»); in testa «can you», «could
+  you», «would you», «will you», «puoi» e «potresti» (con quello che la mette: «puoi mettere la sveglia alle 7?», «mi puoi svegliare
+  alle 6?»), e «mi» davanti a quello che la mette, anche detto a chi lo chiede: «mi metti la sveglia alle 7?», «mi imposti»,
+  «mi punti», «mi programmi», «mi attivi» (in `SETS`), «mi fai partire un timer?». Danno la scheda della sveglia («Nuova sveglia /
+  Domani, alle 07:00»), del timer («mi metti un timer di 10 minuti?», «can you set a timer for 10 minutes»), o niente. E dove non
+  si capisce tutto, una parola che sveglia con una che la mette o la chiede non scrive mai un impegno (`asksForAlarm`): «metti
+  subito la sveglia alle 7», «set the alarm clock at 7», «set an alarm Anna at 7» non danno nessuna scheda, e così quello che chiede
+  a chi lo sveglia: «svegli» dopo «mi» e «ci» («mi svegli alle 7?», «ci svegli tra 20 minuti?»), «wake» dopo «can you», «could
+  you», «would you», «will you» («can you wake Anna at 7», «could you wake the kids at 7?»), «fai» dopo «mi» («mi fai la sveglia
+  alle 7?»). Un impegno sì se una sua parola lo è da sola (`ALWAYS`: «set up meeting about alarm system at 3»), e «ricordami di
+  puntare la sveglia alle 22», «comprare una sveglia», dove non la si mette; «ti svegli alle 7?» e «mi fai una torta alle 7?» non
+  la chiedono. «svegliarci» è come «svegliarmi»: «puoi svegliarci alle 7?», «potresti svegliarci alle 6?» sono la sveglia. Un «wake»
+  che non sveglia nessuno non la fa nemmeno chiesto, che le sue 6 sono del pomeriggio: «can you wake at 6» non dà niente (in
+  `alarm` di `Errand.kt` conta la prima parola che sveglia qualcuno). Non le capisce ancora: «mi svegli alle 7?» non dà nessuna
+  scheda, e se debba essere una sveglia lo decide l'utente; «ci puoi svegliare alle 7?» niente, mentre «puoi svegliarci» sì.
 - Sull'APK la provano `head` (l'amica come orologio che non chiede permessi, e che dice tutto quello che le arriva; come uno che
   vuole un permesso suo, che myGlass non chiede mai, e si apre e basta; l'orologio dell'emulatore, che vuole `SET_ALARM` e avvia il
   timer), `head-house` (la casa dell'amica, l'accento, l'attesa, la riga della pagina),
@@ -259,11 +294,12 @@
   per un'altra, con la prima giusta: «aprire», «salato», «saggio» non sono aprile, sabato, maggio. Non contano un nome (`NAMES`,
   «Monday.com», una strada, una parola con la maiuscola dopo l'inizio: «Domenico», «Paolo Marzo»), un numero che conta o dice
   quale («per 4», «room 3», «binario 9», «Apollo 13»).
-- Un'ora che si legge in due modi: da 1 a 6 del pomeriggio, da 7 a 11 della mattina, 12 a mezzogiorno. La decidono uno zero
+- Un'ora che si legge in due modi: da 1 a 6 del pomeriggio, da 7 a 11 della mattina, 12 a mezzogiorno (una sveglia da 1 a 3 è la
+  prima a venire tra notte e pomeriggio, sopra). La decidono uno zero
   davanti («06:45»), un'ora dopo le 12, «pm», «di sera», «del mattino». Da 5 a 11 la dice anche il titolo: «cena», «aperitivo»,
   «cinema», «festa», «pizza», «serata», «dinner», «movie», «party», «date night» la sera, «colazione», «breakfast» la mattina; da 4
   a 7, «volo», «aereo», «treno», «partenza», le parole che svegliano qualcuno («sveglia», «svegliami», «svegliarmi»,
-  «svegliaci», «alarm»), «flight», «train» la mattina («volo domani alle 6», «aereo per Napoli alle 6:50»); «wake» solo se
+  «svegliaci», «svegliarci», «alarm»), «flight», «train» la mattina («volo domani alle 6», «aereo per Napoli alle 6:50»); «wake» solo se
   sveglia qualcuno («wake me up at 6:30», «wake us at 5», `WOKEN`), «sveglie» e «alarms» solo se il titolo è tutto della sveglia,
   con quello che la mette, quanto presto, per chi e di chi (`SETS`, `EARLY_ALARM`, `WOKEN`, `MINE`: «metti le sveglie alle 6»,
   «alarms at 5», «metti le sveglie molto presto alle 6», «set alarms early at 5», «set up alarms at 6», «set my alarms at 5»,
@@ -312,7 +348,8 @@
   6 alle 2» è 18–02). «fino alle 17» da solo non basta.
 - Quanto dura, senza quando: niente («ferie per tre giorni»). Ore e giorni interi insieme: niente.
 - Un'ora scritta che non può essere («at 25:00»): non si è capito, niente.
-- Dove l'ora salta: un'ora che quella notte non c'è è quella dopo il salto (02:30 il 28 marzo a Roma è 03:30); quanto dura è di
+- Dove l'ora salta: un'ora che quella notte non c'è è quella dopo il salto (02:30 il 28 marzo a Roma è 03:30; una sveglia lì non
+  c'è, sopra); quanto dura è di
   ore vere; una fine nell'ora che torna è la seconda volta, se la prima non viene dopo l'inizio. Da adesso («tra due ore») è
   tanto tempo vero dopo adesso, anche la notte in cui l'ora torna: alle 01:50 è la seconda volta delle 02:50 (`secondTime`).
 
@@ -343,7 +380,26 @@
   ai capi; i segni ai capi e quelli doppi dove si è tagliato vanno via, e le parentesi rimaste vuote («Cena (domani alle 20)» è
   «Cena»). In fondo va via anche il punto che chiude una frase, come lo scrive una voce («Dentista martedì alle 15.» è
   «Dentista»), ma non i puntini, né il punto di una parola accorciata («dott.», `SHORTENED`) o di un'iniziale («Marco B.»,
-  «S.p.A.»). Il possessivo inglese va col giorno («Tuesday's meeting» è «meeting»).
+  «S.p.A.»). In testa vanno via i segni che chiudono una frase, con uno spazio dopo, come una voce scrive quello che dice quando
+  prima del resto: «Domani alle 15. Dentista.» è «Dentista», «Stasera alle 20! Cena con Anna.» «Cena con Anna», «Domani alle
+  15... dentista» «dentista» (prima il titolo cominciava col segno); attaccati alla parola dopo restano, perché lì sono di un nome
+  («domani alle 18 .NET meetup» è «.NET meetup»). Il possessivo inglese va col giorno («Tuesday's meeting» è «meeting»).
+- Le parole gentili ai capi non sono del titolo, se resta qualcosa (quelle di `POLITE_START` in testa e di `POLITE_END` in fondo,
+  `Errand.kt`): «sveglia Anna alle 7 grazie» è «Sveglia Anna», «dentista martedì alle 15 per favore» è «Dentista», «please dinner
+  with Sam at 8» è «Dinner with Sam», «cena alle 20, grazie» è «Cena». In fondo solo se quello che dice quando, o un segno, le
+  stacca dal resto: attaccate alla parola prima dicono altro, e restano («viaggio per piacere», «Santa Maria delle Grazie», «party
+  to say thank you», «festa per dire grazie», «cena per favore alle 20»); le stacca anche il segno che chiude la frase prima, e
+  va via con loro quello che chiude la loro: «Dentista domani alle 15. Grazie.» è «Dentista», «cena alle 20, grazie!» «Cena»,
+  «dinner at 8, thanks!» «Dinner», ma «festa alle 20!» resta «Festa!». Restano anche in fondo dove sono un nome, ogni loro parola
+  con la maiuscola e le minuscole, e prima nessuna frase che finisce: «cinema alle 21 Thank You» è «Cinema Thank You»,
+  «spettacolo alle 21 Grazie» «Spettacolo Grazie»; «Cena alle 20. Grazie», «CENA ALLE 20 GRAZIE» e «cinema alle 21 Thank you» no
+  (la maiuscola è della frase, o di tutto). In testa no dove cominciano un nome, la loro parola e la
+  dopo con la maiuscola o la stessa parola di nuovo («Please Like Me», «Please Please Me», «Per Favore Ristorante»); con loro
+  vanno via i segni che chiudono la loro frase, come la scrive una voce: «Per favore. Riunione alle 15» è «Riunione», «Please!
+  Dinner at 8» «Dinner», «per favore... cena alle 20» «Cena» (prima il titolo cominciava col segno). In mezzo
+  restano («festa per favore no»), e così da sole («grazie alle 20» è «Grazie»), e «Thank you party», «Grazie a tutti», che
+  cominciano con parole gentili solo di fondo. Non si distingue un titolo che comincia con «Per favore,» e una virgola («Per favore,
+  non mordermi sul collo», un film): perde le sue prime parole.
 
 ## I tempi
 
@@ -361,6 +417,9 @@
   compare quando il testo è tutto il nome di una cosa trovata. «Ubuntu 20.10» è alle 20:10.
 - «spostare il dentista da lunedì a martedì» è un impegno da lunedì a martedì; «riunione domani 9.30-11» è domani tutto il
   giorno, con «9.30-11» nel titolo (un'ora coi minuti e una senza, col trattino, non si leggono).
+- In mezzo al titolo, dove quello che dice quando stava tra due segni, restano tutti e due: «Riunione, domani alle 9. Con Marco.»
+  è «Riunione,. Con Marco», «Riunione. Domani alle 9. Con Marco.» «Riunione.. Con Marco» (due separatori diventano uno, un segno
+  che chiude una frase accanto a un altro no).
 - Due impegni in una riga con la settimana dopo staccata: «consegna venerdì, revisione la settimana prossima» è il venerdì della
   settimana dopo. Più giorni del mese o dell'anno dopo, detto in fondo, non danno niente («ferie dal 3 al 10 del mese
   prossimo», «ferie dal 3 al 10 agosto dell'anno prossimo»), se l'ultimo non ci cade già («ferie dal 28 dicembre al 6 gennaio

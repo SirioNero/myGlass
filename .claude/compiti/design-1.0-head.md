@@ -13,7 +13,9 @@ Nomi inventati; quello vero dell'utente mai (`[nome]`). **Già nella 0.9.0**: ni
 - **Niente parte da solo**: lo fa un dito sulla sua riga, mai Vai, che con una tastiera che detta arriva senza che nessuno guardi. Prima
   del tocco non esce niente; dopo, all'orologio vanno solo numeri.
 - Si legge con `wordsOf`: maiuscole, accenti, apostrofi e segni in fondo («.», «?», «!») non contano, né «per favore», «grazie»,
-  «please» ai capi. La forma apre la frase; oltre 200 segni, o con due ordini, niente.
+  «please» ai capi. La forma apre la frase; oltre 200 segni, o con due ordini, niente. Per una sveglia e un timer le parole gentili
+  non contano dovunque, e una domanda vale l'ordine: «mi metti la sveglia alle 7?», «can you set a timer for 10 minutes» (`asked`);
+  una frase che chiede una sveglia non dà mai un «Nuovo impegno» (revisione del 29 dicembre 2026).
 - **La casa si aspetta.** Con una frase di Dove o di Casa, e Casa accesa, la casa fuori memoria va tra le fonti lente (`slow`, non
   `aside`) con la pazienza di un posto appena permesso (`ALLOWED`, 3 s): se no arriva sotto il web, e Vai aprirebbe il web. Le righe che
   spinge giù valgono un tocco mezzo secondo dopo (`Arrivals`); oltre i 3 s va in fondo, come oggi.
@@ -36,27 +38,42 @@ the porch light off».
 Non valgono: «accendi» da solo · «apri il mare» (niente con quel nome) · «accendi la luce alle 8» (X non è una cosa: resta «Nuovo
 impegno», come oggi) · «spegnimento automatico» · «apri il cancello» (si vede, senza tasto: myGlass non apre mai quello che fa entrare).
 
-**3. Timer**: `[attiva | imposta | metti | avvia | fai partire] [un | il] timer [di | da | per | a] D`; `[set | start] [a] timer [for] D`
-e `[set | start] [a] D timer`. D: un numero (in cifre, o a parole come le legge `Written`, più «sessanta», «novanta», «sixty», «ninety»)
+**3. Timer**: `[attiva | imposta | metti | avvia | fai partire | attivami | impostami | mettimi | avviami] [un | il] [mio] timer [di |
+da | per | a] D`; `[set | start] [me | up] [a | my] timer [for] D` e `[set | start] [me | up] [a] D timer`. D: un numero (in cifre, o a parole come le legge `Written`, più «sessanta», «novanta», «sixty», «ninety»)
 con `secondi | secondo | sec | minuti | minuto | min | ore | ora | h` (`seconds | second | sec | secs | minutes | minute | min | mins |
 hours | hour | hr | hrs`), anche due o tre di fila («1 ora e 20 minuti», «1 ora e 20», «2 minuti e 30 secondi»); o «mezz'ora», «un
-quarto d'ora», «un'ora e mezza», «half an hour», «an hour and a half», «1h30», «1,5 ore». Da 1 secondo a 24 ore (`EXTRA_LENGTH`).
+quarto d'ora», «tre quarti d'ora», «un'ora e mezza», «un'ora e un quarto», «un'ora e tre quarti», «mezzo minuto», «half an hour», «an
+hour and a half», «a quarter of an hour», «an hour and a quarter», «three quarters of an hour», «half a minute», «1h30», «1,5 ore»; o
+come lo scrive un orologio, la lettera attaccata al numero: «10m», «2h 30m», «1h», «90s» («10 m» staccato no: sono metri). Da 1
+secondo a 24 ore (`EXTRA_LENGTH`).
 Valgono: «timer di 10 minuti» · «attiva un timer di dieci minuti» · «Attiva un timer di 10 minuti.» · «imposta un timer da 5 min» ·
 «metti il timer a mezz'ora» · «timer 1 ora e 20» · «timer di 90 secondi» · «set a timer for 10 minutes» · «set a 5 minute timer» ·
-«timer for half an hour».
+«timer for half an hour» · «set me a timer for 10 minutes» · «start me a timer for 10 minutes» · «set up a timer for 10 minutes» ·
+«set my timer for 10 minutes» · «mettimi un timer di 10 minuti» · «impostami un timer di 5 minuti» · «metti il mio timer di 10 minuti» ·
+«timer di un'ora e un quarto» · «timer di mezzo minuto» · «set a timer for an hour and a quarter» · «timer 2h 30m» · «timer 90s» ·
+«Timer di un quarto d'ora.».
 Non valgono: «timer» (le azioni dell'Orologio, come oggi) · «timer alle 15» (un'ora, non quanto) · «timer di 10 minuti per la pasta»
-(l'etichetta è per dopo) · «comprare un timer da cucina» · «timer di 25 ore».
+(l'etichetta è per dopo) · «comprare un timer da cucina» · «timer di 25 ore» · «set a timer for 7» (un numero solo non è quanto) ·
+«metti il mio timer alle 8», «set my timer at 8» (un'ora: niente, e nemmeno un «Nuovo impegno»).
 
 **4. Sveglia**: quello che `writtenIn` legge con un'ora (`Clue.Hour`, anche «tra 20 minuti»), senza ripetizione né fine, col titolo
-fatto solo di parole della sveglia (`SETS`, `ALARMS`, «wake», «me», «up», «us», «my», «mia», «mie», «presto», «molto», «prestissimo», «early», «very», e le parolette di `LITTLE`; anche tra chi la mette e la sua parola, «set me an alarm», «set up an alarm», «set my alarm», «metti la mia sveglia»; le parole gentili ai capi non sono un nome), e il cui momento è il primo a
+fatto solo di parole della sveglia (`SETS`, `ALARMS`, «wake», «me», «up», «us», «my», «mia», «mie», «presto», «molto», «prestissimo», «early», «very», e le parolette di `LITTLE`; anche tra chi la mette e la sua parola, «set me an alarm», «set up an alarm», «set my alarm», «metti la mia sveglia»; le parole gentili, dovunque, e come la si chiede non sono un nome), e il cui momento è il primo a
 venire con quell'ora e quei minuti: quando suonerà quella che l'orologio mette. «domani», «stasera», un giorno valgono solo se sono
 quello. L'ora come per un impegno, e le parole che svegliano qualcuno partono presto come «sveglia» (`EARLY_WORDS` + svegliami,
 svegliarmi, svegliaci; «wake» solo con me, us, up; «sveglie», «alarms» solo in un titolo tutto della sveglia, «set up alarms at 6»: «funeral wake at 6»
-e «check alarms at 5» restano del pomeriggio): da 4 a 11 è mattina, da 1 a 3 pomeriggio, «pm», «di sera» e 13-23 come scritto.
+e «check alarms at 5» restano del pomeriggio): da 4 a 11 è mattina, «pm», «di sera» e 13-23 come scritto. Da 1 a 3 senza
+mattino né pomeriggio («am», «pm», «di notte», «del mattino», «del pomeriggio», «di sera», «stanotte»), e non scritta come un'ora di 24
+(«03:00»), è la prima a venire tra notte e pomeriggio, come suona l'orologio (deciso dall'utente il 29 dicembre 2026): «svegliami alle
+3» alle 23 è alle 03:00 di domani, alle 10 alle 15:00 di oggi; «sveglia domani alle 3» alle 10 è stanotte alle 03:00, alle 2 di notte
+niente. Solo per la sveglia: un impegno alle 3 resta del pomeriggio.
 La seconda volta di un'ora che viene due volte, la notte in cui l'ora torna indietro, non vale: l'orologio suonerebbe alla prima.
+Un'ora che quella notte non c'è, dove l'ora salta avanti («sveglia alle 02:30» il 28 marzo a Roma), non dà scheda: cosa suonerebbe non
+è sicuro, e la scheda direbbe un'ora che non è scritta.
+Dopo le parole della sveglia «for» dice l'ora, come «at», e «per le» come sempre: «set an alarm for 7», «metti la sveglia per le 7»;
+non in un impegno («dinner for 4», «table for 2 at 8») né in un timer («set a timer for 7» resta niente).
 Valgono (lunedì 28 alle 22): «sveglia alle 7» · «svegliami alle 7» · «metti la sveglia alle sette e mezza» · «Metti la sveglia alle
 sette.» · «sveglia domani alle 6:45» · «punta la sveglia alle 5» · «sveglia alle 23» (oggi) · «svegliami tra 20 minuti» (22:20) · «set
-an alarm for 7am» · «wake me up at 6:30».
+an alarm for 7am» · «set an alarm for 7» · «sveglia per le 6 e mezza» · «wake me up at 6:30».
 Non valgono: «sveglia» (le azioni dell'Orologio) · «sveglia giovedì alle 7» (non è la prima: meglio niente che il giorno sbagliato) ·
 «sveglia ogni giorno alle 7» (dopo) · «comprare una sveglia domani alle 15» («Nuovo impegno», come oggi) · «sveglia Anna alle 7» (sotto).
 
@@ -81,11 +98,14 @@ Luce cucina», stanza e stato).
   (`PRESSED`), angoli `ROUND - EDGE`; mai accesa, mai accento.
 - Quanto, in cifre: «10 minuti», «30 minuti» (anche per «mezz'ora»), «1 ora e 30 minuti», «1 minuto e 30 secondi» / «10 minutes»,
   «1 hour and 30 minutes». Quando: «Domani, alle 07:00», «Oggi, alle 23:00» / «Tomorrow, at 7:00 AM», con le ore del telefono
-  (`Words`). Sotto, col verbo di quello che resta da fare: «Avvialo con Orologio» / «Start it with Clock», «Mettila con
+  (`Words`); «Stanotte, alle 03:00» / «Tonight, at 3:00 AM» dove suona da mezzanotte alle 04:59 e la si legge da mezzogiorno del
+  giorno prima, e resta così dopo mezzanotte; prima di mezzogiorno «Domani» (revisione del 29 dicembre 2026; `dayWord`,
+  `find_clock_tonight`). La scheda guarda di nuovo a mezzogiorno e a mezzanotte (`nextDayWord`). Sotto, col verbo di quello che resta da fare: «Avvialo con Orologio» / «Start it with Clock», «Mettila con
   Orologio» / «Set it with Clock», col nome dell'app («Lo avvia Orologio» si leggeva come fatto: correzione del 28 dicembre).
-- Al 200% va a capo a pezzi interi («1 ora» | «e 30 minuti», «Domani,» | «alle 07:00»); niente si taglia.
+- Al 200% va a capo a pezzi interi («1 ora» | «e 30 minuti», «Domani,» | «alle 07:00», «Stanotte,» | «alle 03:00»); niente si taglia.
 - TalkBack, un nodo e un tasto: «Nuovo timer: 10 minuti. Avvialo con Orologio», «Nuova sveglia: domani, alle 07:00. Mettila con
-  Orologio»; il doppio tocco «Avvia in Orologio» / «Start in Clock», «Metti in Orologio» / «Set in Clock» (`find_clock_start_in`,
+  Orologio», «Nuova sveglia: stanotte, alle 03:00. Mettila con Orologio» / «New alarm: tonight, at 3:00 AM. Set it with Clock»;
+  il doppio tocco «Avvia in Orologio» / «Start in Clock», «Metti in Orologio» / «Set in Clock» (`find_clock_start_in`,
   `find_clock_set_in`); dove si apre e basta, «Apri in Orologio» (`find_open_in`).
 - Sotto, il web col suo titolo; niente «Scrivi … in», «Nuovo impegno», «Cerca … in», come sotto un conto (`writes`, `canSend`):
   dove c'è la scheda (`clockCard`); senza, la ricerca di sempre. Vai
@@ -97,8 +117,10 @@ Luce cucina», stanza e stato).
   scheda mostra icona e nome di quello che userà.
 - L'Orologio di Android vuole `SET_ALARM`, che myGlass ha: lui può, e col tocco avvia il timer o mette la sveglia, e si apre lì.
 - **Quando nessuno può** (un orologio che vuole un permesso che myGlass non ha): la stessa scheda; sotto, in inchiostro come «controlla che si
-  ripeta», «Si apre [app]: lì lo avvii tu» / «Opens [app]: start it there» («lì la metti tu» / «set it there»), e il tocco apre
-  l'orologio come l'elenco delle app, senza passargli niente. Nessun orologio nell'elenco: né scheda né riga nella pagina.
+  ripeta», «Si apre [app]: lì lo avvii tu» / «Opens [app]: start it there» («lì la metti tu» / «set it there»), le ultime parole
+  unite (U+00A0), che al 200% vanno a capo insieme e l'ultima non resta sola («Si apre Friend: lì lo / avvii tu», «Opens Friend:
+  start it / there» prima, revisione del 29 dicembre 2026), e il tocco apre l'orologio come l'elenco delle app, senza passargli
+  niente. Nessun orologio nell'elenco: né scheda né riga nella pagina.
 - Pagina Ricerca, dopo «Nuovi impegni»: «Timer e sveglie» / «Timers and alarms», acceso dall'inizio (`FROM_THE_START`; `Clock` in
   `search.json`), con «Come “timer di 10 minuti”: lo avvia Orologio, solo se tocchi la riga» («lo» e «avvia» uniti, che «lo» non resti
   solo in fondo a una riga) / «Like “10 minute timer”: Clock starts
