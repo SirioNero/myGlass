@@ -15,5 +15,7 @@ if [ -n "$gone" ]; then
     echo "      the door's page went for the car's screen at line $gone of $(wc -l < "$log"); the console lines after it, by what they say:"
     tail -n +"$gone" "$log" | grep 'chromium: \[INFO:CONSOLE' | sed -E 's/^.*\[INFO:CONSOLE[^]]*\] "//; s#https?://([^/" ]+)[^" ]*#\1#g' | cut -c1-100 | sort | uniq -c | sort -rn | head -8 | sed 's/^/        /'
 fi
+# Every such line, where it is among what the door wrote: the addresses cut down to their hosts.
+grep -n -E "chromium: \[INFO:CONSOLE|door: (a page for|the search's page is gone)" "$log" | sed -E 's/^([0-9]+):.*(door: .*)$/\1: \2/; s/^([0-9]+):.*\[INFO:CONSOLE[^]]*\] "/\1: console: /; s#https?://([^/" ]+)[^" ]*#\1#g' | cut -c1-170 | tail -24 | sed 's/^/        /'
 [ -n "$lines" ] && echo "$lines" | grep -i -E "$SECRET" | head -3 | cut -c1-1100 | sed 's/^/      WITH THE WORDS: /'
 exit 0

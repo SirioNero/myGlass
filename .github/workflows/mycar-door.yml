@@ -136,8 +136,9 @@ jobs:
           script: |
             bash .github/mycar-door/door.sh "$RUNNER_TEMP/apks"; echo $? > "$RUNNER_TEMP/script.status"
             bash .github/mycar-door/console.sh "$RUNNER_TEMP/log.txt"
+            bash .github/mycar-door/race.sh 8 "$CAR_REF"; echo $? > "$RUNNER_TEMP/race.status"
             if [ "$CAR_REF" = v0.8.5-alpha ]; then echo 0 > "$RUNNER_TEMP/languages.status"; else bash .github/mycar-door/languages.sh "$RUNNER_TEMP/apks"; echo $? > "$RUNNER_TEMP/languages.status"; fi
             timeout 10 adb emu kill || true
             n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done
             pkill -e -KILL "$EMULATOR_NAMES" || true
-            exit $(( $(cat "$RUNNER_TEMP/script.status") + $(cat "$RUNNER_TEMP/languages.status") ))
+            exit $(( $(cat "$RUNNER_TEMP/script.status") + $(cat "$RUNNER_TEMP/race.status") + $(cat "$RUNNER_TEMP/languages.status") ))
