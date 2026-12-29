@@ -33,9 +33,12 @@
     li mette insieme), e il suo stato non ha genere: «Con corrente», «Senza corrente» (in inglese On e Off), nella riga, nella
     tessera e per chi si fa leggere lo schermo (`ThingKind.says`).
   - Un tocco non vale (`Press`) se il tasto è arrivato, ha cambiato parola o si è spostato da meno di mezzo secondo: era
-    per quello che c'era prima. Né se da meno di mezzo secondo è cambiato quello che ha intorno (`Calm`): un menu, la pagina
-    "Ricerca", le notifiche o la tastiera che se ne sono andati, il foglio che è tornato al suo posto. Vanno via tutti in un
-    momento, il tasto lì sotto c'era da sempre, e il secondo di due tocchi svelti fuori da un menu accenderebbe una luce. Una
+    per quello che c'era prima. Un tasto che se ne va, perché la cosa per un po' non c'è, e torna è un tasto nuovo
+    (`HouseRow` fa un altro `Press` quando il tasto c'è o non c'è): via lui, via anche «Tocca ancora», e la riga dice come sta
+    la cosa; tornato, è appena arrivato, anche nello stesso posto con la stessa parola (`HousePressTest`). Né se da meno di
+    mezzo secondo è cambiato quello che ha intorno (`Calm`): un menu, la pagina "Ricerca", le notifiche o la tastiera che se
+    ne sono andati, il foglio che è tornato al suo posto. Vanno via tutti in un momento, il tasto lì sotto c'era da sempre, e
+    il secondo di due tocchi svelti fuori da un menu accenderebbe una luce. Una
     cosa nuova che può coprire i risultati si aggiunge lì (`beside` in `home/Library.kt`, `Searching.covered`). Un dito che si
     sposta, anche lungo il tasto, non l'ha toccato. Quello che un tocco fa è il verbo che c'era scritto quando il dito è
     sceso. Nessuno comanda senza passare da lì.

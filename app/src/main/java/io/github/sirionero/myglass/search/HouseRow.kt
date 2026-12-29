@@ -155,13 +155,15 @@ internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, t
     // The touches of the button are counted here, as what is under the name says with it that one more is wanted (ASKS): beside
     // Spegni in the accent, Conferma in the same accent would be only another word. There it is in the place of how the thing is,
     // and the line keeps the room of both. Where it does not say where the thing is, just after a touch it may be of two lines, or it
-    // may say nothing: then none comes for it.
-    val press = remember(typed, sight.calm) { Press(sight.calm) }
+    // may say nothing: then none comes for it. A button that goes, as the thing is not available for a while, and comes back is
+    // another one: what it asked goes with it, and the row says how the thing is; back, it has come, and the touch that comes at
+    // once is for what was there before (Press).
+    val verb = doing?.takeIf { it != Verb.Level } ?: known?.verb
+    val press = remember(typed, sight.calm, verb != null) { Press(sight.calm) }
     val asking = remember(press) { mutableStateOf(false) }
     val again = stringResource(R.string.house_again).takeIf { thing.kind.twice && (line.where != null || after == null && line.rest.isNotEmpty()) }
     val (how, other) = if (again != null && asking.value) again to line.rest else line.rest to again
     val act: @Composable (Modifier) -> Unit = { modifier ->
-        val verb = doing?.takeIf { it != Verb.Level } ?: known?.verb
         if (verb != null) Act(verb, thing.kind, thing.title, line.toString().takeIf { !touched }, waits = doing != null, press, asking, modifier, marked) {
             touched = true
             searching.touch(one.id, thing.kind, it)
