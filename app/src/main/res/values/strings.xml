@@ -117,6 +117,8 @@
     <string name="find_plan_spoken">New event: %1$s, %2$s. %3$s</string>
     <string name="find_clock_timer">New timer</string>
     <string name="find_clock_alarm">New alarm</string>
+    <!-- The day of an alarm that rings from midnight to 05:00, read from noon the day before: "Tonight, at 3:00 AM". -->
+    <string name="find_clock_tonight">tonight</string>
     <plurals name="find_clock_hours">
         <item quantity="one">%1$d hour</item>
         <item quantity="other">%1$d hours</item>

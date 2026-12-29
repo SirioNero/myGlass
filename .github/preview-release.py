@@ -11093,9 +11093,10 @@ def at_night():
 
 def head_night():
     """With the clock of the phone at 23, or at 22 near the end of an hour, «svegliami alle 3» has the card of an alarm tomorrow at
-    03:00, the first 3 that comes, as who sets an alarm at 3 wants it in the night; and no card of a new event. A touch gives the
-    friend 3 and 0, and nothing else. «dentista alle 3» is a new event tomorrow at 15:00, with no alarm: an event at 3 is in the
-    afternoon, at any hour. Then the clock is that of Rome again."""
+    03:00, the first 3 that comes, as who sets an alarm at 3 wants it in the night: «Stanotte, alle 03:00», as of an alarm of the
+    small hours from the noon before; and no card of a new event. A touch gives the friend 3 and 0, and nothing else. «dentista alle
+    3» is a new event tomorrow at 15:00, with no alarm: an event at 3 is in the afternoon, at any hour. Then the Home, and the clock
+    is that of Rome again."""
     typed, event = "svegliami alle 3", "dentista alle 3"
     try:
         clock = at_night()
@@ -11103,7 +11104,7 @@ def head_night():
         if not on_screen(lambda: clock_said(ALARM), 20):
             raise Wrong(f"at {clock} {typed} has no card of a new alarm. On the screen: {words()}")
         said, _ = clock_said(ALARM)
-        wanted = f"{ALARM}: domani, alle 03:00. Mettila con Friend"
+        wanted = f"{ALARM}: stanotte, alle 03:00. Mettila con Friend"
         if said != wanted:
             raise Wrong(f"at {clock} the card of {typed} says {said!r} to who has the screen read, and not {wanted!r}")
         if plan_said() or find(PLAN):
@@ -11124,7 +11125,15 @@ def head_night():
         picture("head-night-event")
         return f"at {clock}: {said!r}, and the friend was given 3:00; {plan_said()[0]!r}"
     finally:
-        adb("shell", "cmd", "alarm", "set-timezone", ROME)
+        # The Home first, as head_opens does: the picture that the runner takes after the check is of the Home, with the search shut.
+        # Under the clock of Rome, left on the search, it was of a card of the dentist «domani» at 12:41, which read as a mistake. Only
+        # for that picture: where the Home does not come, what went wrong before is what the check says.
+        try:
+            home()
+        except Unseen:
+            pass
+        finally:
+            adb("shell", "cmd", "alarm", "set-timezone", ROME)
 
 
 def head_for():
@@ -11428,11 +11437,11 @@ def head_opens():
 # as Android has them and twice as large, where a word of what goes together may be the one left at the end of a line. The first
 # three looks are of head-seen, the others of head-seen-more: the English with letters twice as large is in the first, where there
 # was room for it (with it head-seen-more took 790 s and 976 s with Android 15, 29 December 2026). The alarm at 3 is typed with the
-# clock of the phone at 23, or at 22 near the end of an hour (at_night): its card is of tomorrow at 03:00, the first 3 to come. It is
-# here with letters twice as large, after the English: first under them, with Android 17 the field was read after the 12 s that
-# found_for waits, and the English waits longer. Its card is that of any alarm, which is under Chiaro, and head-night has it under
-# Scuro: with it also under Chiaro head-seen took 735 s with Android 17, and head 775 s with them both in head-night, which has to
-# make the letters larger and start myGlass again for them (29 December 2026).
+# clock of the phone at 23, or at 22 near the end of an hour (at_night): its card is of tomorrow at 03:00, the first 3 to come, and
+# says «Stanotte». It is here with letters twice as large, after the English: first under them, with Android 17 the field was read
+# after the 12 s that found_for waits, and the English waits longer. Its card is that of any alarm, which is under Chiaro, and
+# head-night has it under Scuro: with it also under Chiaro head-seen took 735 s with Android 17, and head 775 s with them both in
+# head-night, which has to make the letters larger and start myGlass again for them (29 December 2026).
 HEAD_LOOKS = (("light", "light", None, 1.0, ("timer", "alarm", "asks", "house", "where", "english")),
               ("light-on-a-dark-photo", "light", "night.png", 1.0, ("timer", "house")),
               ("letters-200", "light", "night.png", 2.0, ("english", "night")),
@@ -11442,7 +11451,7 @@ HEAD_LOOKS = (("light", "light", None, 1.0, ("timer", "alarm", "asks", "house", 
 HEAD_KINDS = {
     "timer": ("timer 1 ora e 30", lambda: clock_said(TIMER)),
     "alarm": ("sveglia alle 6:45", lambda: clock_said(ALARM)),
-    "night": ("svegliami alle 3", lambda: (clock_said(ALARM) or ("",))[0].startswith(f"{ALARM}: domani, alle 03:00.")),
+    "night": ("svegliami alle 3", lambda: (clock_said(ALARM) or ("",))[0].startswith(f"{ALARM}: stanotte, alle 03:00.")),
     "asks": ("timer 10 minuti", lambda: (clock_said(TIMER) or ("",))[0].endswith("lì lo avvii tu")),
     "house": ("accendi luce veranda", lambda: find(f"Accendi, {LAMP}")),
     "plug": ("spegni presa acquario", lambda: find(f"Spegni, {PLUG}")),

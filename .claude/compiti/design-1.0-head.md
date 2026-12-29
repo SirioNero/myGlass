@@ -98,11 +98,14 @@ Luce cucina», stanza e stato).
   (`PRESSED`), angoli `ROUND - EDGE`; mai accesa, mai accento.
 - Quanto, in cifre: «10 minuti», «30 minuti» (anche per «mezz'ora»), «1 ora e 30 minuti», «1 minuto e 30 secondi» / «10 minutes»,
   «1 hour and 30 minutes». Quando: «Domani, alle 07:00», «Oggi, alle 23:00» / «Tomorrow, at 7:00 AM», con le ore del telefono
-  (`Words`). Sotto, col verbo di quello che resta da fare: «Avvialo con Orologio» / «Start it with Clock», «Mettila con
+  (`Words`); «Stanotte, alle 03:00» / «Tonight, at 3:00 AM» dove suona da mezzanotte alle 04:59 e la si legge da mezzogiorno del
+  giorno prima, e resta così dopo mezzanotte; prima di mezzogiorno «Domani» (revisione del 29 dicembre 2026; `dayWord`,
+  `find_clock_tonight`). La scheda guarda di nuovo a mezzogiorno e a mezzanotte (`nextDayWord`). Sotto, col verbo di quello che resta da fare: «Avvialo con Orologio» / «Start it with Clock», «Mettila con
   Orologio» / «Set it with Clock», col nome dell'app («Lo avvia Orologio» si leggeva come fatto: correzione del 28 dicembre).
-- Al 200% va a capo a pezzi interi («1 ora» | «e 30 minuti», «Domani,» | «alle 07:00»); niente si taglia.
+- Al 200% va a capo a pezzi interi («1 ora» | «e 30 minuti», «Domani,» | «alle 07:00», «Stanotte,» | «alle 03:00»); niente si taglia.
 - TalkBack, un nodo e un tasto: «Nuovo timer: 10 minuti. Avvialo con Orologio», «Nuova sveglia: domani, alle 07:00. Mettila con
-  Orologio»; il doppio tocco «Avvia in Orologio» / «Start in Clock», «Metti in Orologio» / «Set in Clock» (`find_clock_start_in`,
+  Orologio», «Nuova sveglia: stanotte, alle 03:00. Mettila con Orologio» / «New alarm: tonight, at 3:00 AM. Set it with Clock»;
+  il doppio tocco «Avvia in Orologio» / «Start in Clock», «Metti in Orologio» / «Set in Clock» (`find_clock_start_in`,
   `find_clock_set_in`); dove si apre e basta, «Apri in Orologio» (`find_open_in`).
 - Sotto, il web col suo titolo; niente «Scrivi … in», «Nuovo impegno», «Cerca … in», come sotto un conto (`writes`, `canSend`):
   dove c'è la scheda (`clockCard`); senza, la ricerca di sempre. Vai

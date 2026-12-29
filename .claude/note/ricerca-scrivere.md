@@ -187,8 +187,11 @@
   Titolo «Nuovo timer» o «Nuova sveglia»; sorella di quella dell'impegno: l'icona vera dell'orologio (`AppMark`, 40 dp), quanto o
   quando in `Type.Section` a pezzi che vanno a capo interi («1 ora» «e 30 minuti», «Domani,» «alle 07:00»), sotto con chi farlo
   in `Small` tenue, col verbo di quello che resta da fare («Avvialo con Orologio», «Mettila con Orologio»: «Lo avvia Orologio»
-  si leggeva come fatto, e chi posava il telefono restava senza timer). «Oggi» e «Domani» cambiano a mezzanotte, anche con la
-  scheda sullo schermo (`rememberToday`). Chi si fa leggere lo schermo la sente in una frase, un tasto («Nuovo timer: 10 minuti.
+  si leggeva come fatto, e chi posava il telefono restava senza timer). Una sveglia da mezzanotte alle 04:59 letta da mezzogiorno
+  del giorno prima è «Stanotte, alle 03:00» («Tonight, at 3:00 AM», `find_clock_tonight`, `dayWord`), e lo resta dopo mezzanotte
+  finché suona: «Domani, alle 03:00» alle 23 faceva pensare alla notte dopo (revisione del 29 dicembre 2026); prima di mezzogiorno
+  resta «Domani». «Oggi» e «Domani» cambiano a mezzanotte, «Domani» e «Stanotte» a mezzogiorno, anche con la scheda sullo schermo
+  (`nextDayWord`, `rememberNow`). Chi si fa leggere lo schermo la sente in una frase, un tasto («Nuovo timer: 10 minuti.
   Avvialo con Orologio»), il cui doppio tocco dice «Avvia in Orologio», «Metti in Orologio» (dove si apre e basta, «Apri in
   Orologio»). Sotto la scheda non c'è niente che scriva le parole (`writes`), né «Cerca … in» (`canSend`), né le app da
   scaricare: lo decide la scheda (`clockCard`, puro, in `ErrandTest`), non la frase. Senza scheda («Timer e sveglie» spento,

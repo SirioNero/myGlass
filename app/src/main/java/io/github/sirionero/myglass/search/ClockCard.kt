@@ -15,7 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,7 +40,6 @@ import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import kotlinx.coroutines.delay
-import java.time.LocalDate
 import java.time.ZoneId
 
 /*
@@ -72,27 +71,34 @@ private fun timerPieces(seconds: Long): List<String> {
 }
 
 /**
- * Today on the clock of [zone], and again at each midnight while the card is there: «sveglia alle 7» written at 23:50 is «Domani»
- * until midnight, and «Oggi» after it.
+ * Now on the wall clock, looked at again at each noon and midnight on the clock of [zone] while the card is there, where the word of
+ * its day may change ([nextDayWord]): «sveglia alle 7» written at 23:50 is «Domani» until midnight, and «Oggi» after it; «sveglia
+ * alle 4» written at 11:50 is «Domani» until noon, and «Stanotte» after it.
  */
 @Composable
-private fun rememberToday(zone: ZoneId): LocalDate {
-    var today by remember(zone) { mutableStateOf(LocalDate.now(zone)) }
+private fun rememberNow(zone: ZoneId): Long {
+    var now by remember(zone) { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(zone) {
         while (true) {
-            val midnight = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-            delay((midnight - System.currentTimeMillis()).coerceAtLeast(0))
-            today = LocalDate.now(zone)
+            delay((nextDayWord(now, zone) - System.currentTimeMillis()).coerceAtLeast(0))
+            now = System.currentTimeMillis()
         }
     }
-    return today
+    return now
 }
 
-/** When an alarm rings, [today] being that day, in pieces and in a sentence: «Domani,» «alle 07:00», and «domani, alle 07:00». */
-private fun Words.alarm(alarm: Errand.Alarm, at: String, zone: ZoneId, today: LocalDate): Pair<List<String>, String> {
-    val word = if (alarm.day == today) DayWord.Today else DayWord.Tomorrow
+/**
+ * When an alarm rings, at [now], in pieces and in a sentence: «Domani,» «alle 07:00», and «domani, alle 07:00»; «Stanotte,» «alle
+ * 03:00» ([tonight]) where it rings in the small hours of a night already near ([dayWord]).
+ */
+private fun Words.alarm(alarm: Errand.Alarm, at: String, tonight: String, zone: ZoneId, now: Long): Pair<List<String>, String> {
+    val word = when (alarm.dayWord(now, zone)) {
+        AlarmDay.Tonight -> tonight
+        AlarmDay.Today -> day(DayWord.Today)
+        AlarmDay.Tomorrow -> day(DayWord.Tomorrow)
+    }
     val hour = at.format(hour(alarm.rings(zone), zone))
-    return listOf("${first(day(word))},", hour) to "${day(word)}, $hour"
+    return listOf("${first(word)},", hour) to "$word, $hour"
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -106,8 +112,9 @@ internal fun ClockCard(searching: Searching, one: Found.Clock, apps: List<AppEnt
     val (said, aloud) = when (val errand = one.errand) {
         is Errand.Timer -> timerPieces(errand.seconds).let { it to it.joinToString(" ") }
         is Errand.Alarm -> {
-            val today = rememberToday(zone)
-            remember(errand, words, at, today) { words.alarm(errand, at, zone, today) }
+            val now = rememberNow(zone)
+            val tonight = stringResource(R.string.find_clock_tonight)
+            remember(errand, words, at, tonight, now) { words.alarm(errand, at, tonight, zone, now) }
         }
         is Errand.Where, is Errand.Turn -> return
     }

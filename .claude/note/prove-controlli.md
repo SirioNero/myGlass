@@ -742,9 +742,11 @@
     tastiera; un tocco dà all'amica 600 secondi, `SKIP_UI` falso, e nient'altro), `head-alarm` («sveglia alle 7» e «svegliami
     alle 6:45»: «Nuova sveglia: oggi | domani, alle 07:00. Mettila con Friend», nessun «Nuovo impegno»; all'amica l'ora e i minuti e
     nient'altro), `head-night` (l'orologio del telefono alle 23, o alle 22 verso la fine di un'ora, con una zona di ore intere da
-    UTC e senza ora legale, `Etc/GMT-N` è N ore a est, `at_night`: «svegliami alle 3» ha «Nuova sveglia: domani, alle 03:00. Mettila
-    con Friend», foto `head-night-alarm`, nessun «Nuovo impegno», e all'amica 3 e 0; «dentista alle 3» è un impegno nuovo di domani
-    alle 15:00, senza sveglia, foto `head-night-event`; poi l'orologio è di nuovo quello di Roma), `head-for` («set me a timer for 10
+    UTC e senza ora legale, `Etc/GMT-N` è N ore a est, `at_night`: «svegliami alle 3» ha «Nuova sveglia: stanotte, alle 03:00.
+    Mettila con Friend», foto `head-night-alarm`, nessun «Nuovo impegno», e all'amica 3 e 0; «dentista alle 3» è un impegno nuovo
+    di domani alle 15:00, senza sveglia, foto `head-night-event`; poi la Home, come in `head-opens`, che la foto `head-night` dopo il
+    controllo sia la Home e non la ricerca col dentista «domani» alle 12:41, che si leggeva come uno sbaglio, e l'orologio è di nuovo
+    quello di Roma), `head-for` («set me a timer for 10
     minutes»: «Nuovo timer: 10 minuti. Avvialo con Friend», foto `head-for-timer`, e all'amica 600 secondi; «set an alarm for 7»:
     «Nuova sveglia: oggi | domani, alle 07:00», nessun impegno nuovo, foto `head-for-alarm`), `head-nothing` («timer alle 15» e una sveglia di tre giorni dopo non hanno la scheda; «sveglia Ottavio alle 7» è
     un impegno nuovo, «Sveglia Ottavio»), `head-asks` (`.ClockAsks`, che vuole un permesso suo, `<pacchetto>.CLOCK`, che myGlass
@@ -771,7 +773,7 @@
     `head-opens-english-page-1`…: senza, «and» restava in fondo a una riga), `head-house-quiet` (come `head-quiet`).
   - `head-seen` e `head-seen-more`: `head-themes` e `head-themes-more` (foto `head-themes-<tema>-<cosa>`: `timer` «timer 1 ora e
     30», con la tastiera sotto Chiaro, `alarm` «sveglia alle 6:45», `night` «svegliami alle 3» con l'orologio alle 23 (`at_night`),
-    la scheda di domani alle 03:00, `asks` la scheda di un orologio che si apre e basta, `house`
+    la scheda di domani alle 03:00, «Stanotte, alle 03:00», `asks` la scheda di un orologio che si apre e basta, `house`
     la luce con «Accendi» nell'accento, `plug` «spegni presa acquario», con «Spegni» nell'accento e, dopo un tocco solo,
     `plug-confirm` con «Conferma» e «Tocca ancora» sotto il nome (che restano senza il secondo tocco, poi tornano «Spegni» e «Con
     corrente»: l'amica non riceve azioni), `where` Ginevra, `page` la pagina della

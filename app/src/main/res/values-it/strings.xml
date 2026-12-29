@@ -118,6 +118,7 @@
     <string name="find_plan_spoken">Nuovo impegno: %1$s, %2$s. %3$s</string>
     <string name="find_clock_timer">Nuovo timer</string>
     <string name="find_clock_alarm">Nuova sveglia</string>
+    <string name="find_clock_tonight">stanotte</string>
     <plurals name="find_clock_hours">
         <item quantity="one">%1$d ora</item>
         <item quantity="many">%1$d ore</item>

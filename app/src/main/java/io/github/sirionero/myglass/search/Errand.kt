@@ -349,6 +349,36 @@ fun ringsOn(time: LocalTime, at: Long, zone: ZoneId): LocalDate {
 /** When the alarm rings, in milliseconds, on the clock of [zone]: once that is past, its card goes. */
 fun Errand.Alarm.rings(zone: ZoneId): Long = day.atTime(time).atZone(zone).toInstant().toEpochMilli()
 
+/** The word that says the day an alarm rings on its card: «Oggi», «Domani», «Stanotte». */
+enum class AlarmDay { Today, Tomorrow, Tonight }
+
+/** The small hours, of the night that has «Stanotte» on the card of an alarm: until 05:00. */
+private val SMALL_HOURS_END: LocalTime = LocalTime.of(5, 0)
+
+/**
+ * The word for the day the alarm rings, at [now] on the clock of [zone]. Where it rings in the small hours, from midnight to 05:00,
+ * and its eve is past noon, «Stanotte»: who reads «Domani, alle 03:00» at eleven in the evening may think of the night after. So it
+ * stays after midnight, until it rings; before noon the night is still far, and it is «Domani». Else «Oggi» or «Domani», as the
+ * day is.
+ */
+fun Errand.Alarm.dayWord(now: Long, zone: ZoneId): AlarmDay {
+    val at = Instant.ofEpochMilli(now).atZone(zone)
+    val eve = day.minusDays(1).atTime(LocalTime.NOON).atZone(zone)
+    return when {
+        time < SMALL_HOURS_END && !at.isBefore(eve) -> AlarmDay.Tonight
+        day == at.toLocalDate() -> AlarmDay.Today
+        else -> AlarmDay.Tomorrow
+    }
+}
+
+/** The next moment after [now] at which [dayWord] may say another word, on the clock of [zone]: noon or midnight, the nearer. */
+fun nextDayWord(now: Long, zone: ZoneId): Long {
+    val at = Instant.ofEpochMilli(now).atZone(zone)
+    val noon = at.toLocalDate().atTime(LocalTime.NOON).atZone(zone)
+    val next = if (at.isBefore(noon)) noon else at.toLocalDate().plusDays(1).atStartOfDay(zone)
+    return next.toInstant().toEpochMilli()
+}
+
 // What the card says.
 
 /** The parts of a timer as its card says them: so many hours, minutes and seconds, those that are not none. «1 ora e 30 minuti». */

@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.Accent
+import io.github.sirionero.myglass.search.AlarmDay
 import io.github.sirionero.myglass.search.ClockApp
 import io.github.sirionero.myglass.search.ClockApps
 import io.github.sirionero.myglass.search.Errand
@@ -13,8 +14,10 @@ import io.github.sirionero.myglass.search.accentOf
 import io.github.sirionero.myglass.search.chooseClock
 import io.github.sirionero.myglass.search.clock
 import io.github.sirionero.myglass.search.clockCard
+import io.github.sirionero.myglass.search.dayWord
 import io.github.sirionero.myglass.search.errandIn
 import io.github.sirionero.myglass.search.lengthOf
+import io.github.sirionero.myglass.search.nextDayWord
 import io.github.sirionero.myglass.search.rings
 import io.github.sirionero.myglass.search.ringsOn
 import io.github.sirionero.myglass.search.sendable
@@ -356,6 +359,34 @@ class ErrandTest {
         assertEquals("2026-12-29", on("00:00", "2026-12-28T23:59"))
         val alarm = Errand.Alarm(LocalDate.of(2026, 12, 29), LocalTime.of(7, 0))
         assertEquals(LocalDateTime.parse("2026-12-29T07:00").atZone(ERRAND_ZONE).toInstant().toEpochMilli(), alarm.rings(ERRAND_ZONE))
+    }
+
+    @Test
+    fun `an alarm of the small hours is tonight from the noon before, and stays so after midnight`() {
+        fun millis(at: String) = LocalDateTime.parse(at).atZone(ERRAND_ZONE).toInstant().toEpochMilli()
+        fun word(day: String, time: String, at: String) = Errand.Alarm(LocalDate.parse(day), LocalTime.parse(time)).dayWord(millis(at), ERRAND_ZONE)
+        // «svegliami alle 3» at eleven in the evening, from noon on, and after midnight until it rings.
+        for (at in listOf("2026-12-28T23:00", "2026-12-28T12:00", "2026-12-28T18:30", "2026-12-29T00:00", "2026-12-29T00:30", "2026-12-29T02:59"))
+            assertEquals(at, AlarmDay.Tonight, word("2026-12-29", "03:00", at))
+        // Before noon the night is still far: «Domani».
+        for (at in listOf("2026-12-28T11:59", "2026-12-28T10:00", "2026-12-28T00:30"))
+            assertEquals(at, AlarmDay.Tomorrow, word("2026-12-29", "03:00", at))
+        // From midnight to 04:59; at 05:00 the morning.
+        assertEquals(AlarmDay.Tonight, word("2026-12-29", "00:00", "2026-12-28T22:00"))
+        assertEquals(AlarmDay.Tonight, word("2026-12-29", "04:59", "2026-12-28T22:00"))
+        assertEquals(AlarmDay.Tomorrow, word("2026-12-29", "05:00", "2026-12-28T22:00"))
+        assertEquals(AlarmDay.Tomorrow, word("2026-12-29", "07:00", "2026-12-28T23:50"))
+        // In the day, as the day is: at 07:00 tomorrow is «Oggi» after midnight, at 23:00 today «Oggi».
+        assertEquals(AlarmDay.Today, word("2026-12-29", "07:00", "2026-12-29T00:10"))
+        assertEquals(AlarmDay.Today, word("2026-12-28", "23:00", "2026-12-28T22:00"))
+        assertEquals(AlarmDay.Today, word("2026-12-28", "15:00", "2026-12-28T10:00"))
+        // At 02:00 «svegliami alle 3» rings at three today, in the same night.
+        assertEquals(AlarmDay.Tonight, word("2026-12-28", "03:00", "2026-12-28T02:00"))
+        // The word may change at noon and at midnight, and the card looks again then.
+        assertEquals(millis("2026-12-28T12:00"), nextDayWord(millis("2026-12-28T10:00"), ERRAND_ZONE))
+        assertEquals(millis("2026-12-29T00:00"), nextDayWord(millis("2026-12-28T12:00"), ERRAND_ZONE))
+        assertEquals(millis("2026-12-29T00:00"), nextDayWord(millis("2026-12-28T22:00"), ERRAND_ZONE))
+        assertEquals(millis("2026-12-29T12:00"), nextDayWord(millis("2026-12-29T00:00"), ERRAND_ZONE))
     }
 
     @Test
