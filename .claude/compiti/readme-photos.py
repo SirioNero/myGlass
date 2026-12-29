@@ -221,7 +221,10 @@ def main():
     for file, order in frames.items():
         data = io.BytesIO()
         first, *rest = [picture for picture, _ in order]
-        first.save(data, "WEBP", save_all=True, append_images=rest, duration=[time for _, time in order], loop=0, quality=80, method=6)
+        # Each frame whole (kmax=1): made from the one before, a frame keeps faint pieces of it where they are nearly alike, as
+        # the empty field kept the bottom of the board of tomorrow in 0.9.
+        first.save(data, "WEBP", save_all=True, append_images=rest, duration=[time for _, time in order], loop=0, quality=80, method=6,
+                   kmin=0, kmax=1)
         made[file] = data.getvalue()
     for file, picture in pictures.items():
         data = io.BytesIO()
