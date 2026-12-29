@@ -136,6 +136,12 @@ internal fun serviceMark(own: Boolean, door: Boolean): ServiceMark = when {
     else -> ServiceMark.Letter
 }
 
+/**
+ * How round the corners of the card "Found myCar" are, in dp: as those of the [screen] at the bottom, which Android says, or none, as
+ * far in as the card is from the edge ([side]), and never less than [least]. With a corner of 45 dp they are 32.4, and follow it.
+ */
+internal fun cardRound(screen: Float?, side: Float, least: Float): Float = maxOf(least, (screen ?: 0f) - side)
+
 /** The state that the door says with [word]; null for one that this myGlass doesn't know, which says nothing. */
 internal fun carState(word: String?): CarState? = when (word) {
     "ask" -> CarState.Ask
