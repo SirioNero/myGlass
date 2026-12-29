@@ -3,7 +3,10 @@
 release of myCar, signed by the same key; the card «Ho trovato myCar» and its yes; Spotify's row, a touch, the songs with their
 titles, who sings them and their covers, and after how long, cold and warm; «Mostra altri»; «Tutti i risultati in Spotify»; a
 song that opens; YouTube among the videos; no network; myCar closed, and killed while it searches; the switch of the page off
-and on again; the search kept and found again; and nothing of the words in the log, or in the files of the two apps.
+and on again; the search kept and found again; and nothing of the words in the log, or in the files of the two apps. First
+with myCar in Italian, as on the user's phone, from before it is ever opened, then in the phone's language, English, as in
+the runs before: the same Italian and English words in both, and Spotify's page as a web engine of the phone gets it in each
+language, by the shape of its links only (the browser of the test, browser.Look).
 
     songs.py <checkout of myGlass> <folder with myGlass.apk, mycar.apk, browser.apk> <folder for the results>
 
@@ -50,8 +53,10 @@ CAR_SETTINGS = """<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 SERVICES = "Spotify", "Deezer", "YouTube", "RaiPlay", "Twitch"
 # What is typed: the words of the coordinator, then others for a search with myCar awake.
 WORDS, AGAIN = "bohemian rhapsody", "dancing queen"
+# The tries of myCar in each language, with the same words in both: Italian ones and English ones.
+IT_WORDS, EN_WORDS = "vasco rossi", "queen bohemian rhapsody"
 # The words as a file or a line of a log could write them, whatever is between the two.
-PHRASES = r"bohemian.{0,6}rhapsody|dancing.{0,6}queen"
+PHRASES = r"bohemian.{0,6}rhapsody|dancing.{0,6}queen|vasco.{0,6}rossi"
 # What the rows say (values-it of myGlass, and the decisions of the coordinator for the words that are new).
 SONGS_HERE, VIDEOS_HERE, OPENS = "Le canzoni arrivano qui, con myCar", "I video arrivano qui, con myCar", "Si apre sui risultati"
 MORE, OFFLINE = "Mostra altri", "Il telefono è senza rete"
@@ -204,6 +209,27 @@ def browser_lines():
     return len(re.findall(r"opened .*", adb("shell", "logcat", "-d", "-v", "raw", "-s", "Browser:I")))
 
 
+def looked():
+    """What the browser of the test said of Spotify's page (browser.Look): its shape, never the words."""
+    return re.findall(r"spotify .*", adb("shell", "logcat", "-d", "-v", "raw", "-s", "Look:I"))
+
+
+def locales_of(app, *tags):
+    """[app] in these languages, as Android's own setting of an app's language keeps them (none: the phone's), and what
+    Android says it has: «[it-IT]», «[]»."""
+    if tags:
+        adb("shell", f"cmd locale set-app-locales {app} --user 0 --locales {','.join(tags)}")
+    said = adb("shell", f"cmd locale get-app-locales {app} --user 0")
+    found = re.search(r"\[[^\]]*\]", said)
+    return found[0] if found else said.strip()[-120:] or "nothing"
+
+
+def phone_language():
+    """myCar back in the phone's language: Android's setting of its language taken away."""
+    adb("shell", f"cmd locale set-app-locales {CAR} --user 0")
+    return locales_of(CAR)
+
+
 def online():
     return pr.until(lambda: re.search(r"Active default network: \d", adb("shell", "dumpsys", "connectivity")), 40)
 
@@ -284,9 +310,9 @@ def ask(words, service, picture, within=25):
         looked = started
         if seen["said"]:
             break
-    door = car_said()[door_before:]
-    seen["door"] = [line for line in door if line.startswith(f"door: {service.lower()}") or "door: cinema" in line or "page" in line]
+    seen["door"] = door_lines(door_before, service)
     seen["after"] = door_after(token)
+    seen["token"], seen["door_before"] = token, door_before
     if seen["answers"] is not None:
         # The covers come a moment after the lines.
         first = next((line for line in seen["lines"] if pr.find(line)), None)
@@ -294,6 +320,20 @@ def ask(words, service, picture, within=25):
             pr.on_screen(lambda: pr.covered(first), 8)
     pr.picture(picture)
     return seen
+
+
+def door_lines(before, service):
+    """What myCar's door said of a search of [service] since [before] lines of its log."""
+    return [line for line in car_said()[before:] if line.startswith(f"door: {service.lower()}") or "door: cinema" in line or "page" in line]
+
+
+def door_ended(seen, service):
+    """The door's own end of the search of a touch that brought nothing: what it said goes with that touch, and not with
+    whatever is asked next."""
+    if seen["answers"] is None and seen["after"] is None:
+        pr.until(lambda: door_after(seen["token"]) is not None, 15)
+        seen["after"] = door_after(seen["token"])
+        seen["door"] = door_lines(seen["door_before"], service)
 
 
 def page_said_no(seen):
@@ -344,6 +384,10 @@ def mycar_in():
     done = subprocess.run(["adb", "install", "-r", str(APKS / "mycar.apk")], capture_output=True, text=True, timeout=180)
     if "Success" not in done.stdout:
         raise Wrong(f"Android refused myCar: {(done.stdout + done.stderr).strip()[-300:]}")
+    # In Italian from the start, as on the user's phone: myGlass may have woken it already, as it was installed, and it is
+    # closed, so that it starts again in Italian. Its settings are written while it is closed.
+    language = locales_of(CAR, "it-IT")
+    adb("shell", f"am force-stop {CAR}")
     folder = f"/data/user/0/{CAR}/shared_prefs"
     made = f"[ -d {folder} ] || {{ mkdir {folder}; chown $(stat -c %U:%G {folder}/..) {folder}; chcon $(stat -c %C {folder}/..) {folder}; }}"
     adb("shell", f"{made}; cat > {CAR_PREFS}; chown $(stat -c %U:%G {folder}) {CAR_PREFS}; chmod 660 {CAR_PREFS}; chcon $(stat -c %C {folder}) {CAR_PREFS}",
@@ -358,7 +402,7 @@ def mycar_in():
     if opens != BROWSER:
         raise Unseen(f"an address opens in {opens}, and not in the browser of the test")
     version = re.findall(r"versionName=\S+", adb("shell", "dumpsys", "package", CAR))[:1]
-    return f"myCar {version[0] if version else '?'}, {'running' if car_running() else 'not running'}; addresses open in the browser of the test"
+    return f"myCar {version[0] if version else '?'}, in the languages {language} for Android, {'running' if car_running() else 'not running'}; addresses open in the browser of the test"
 
 
 def card():
@@ -390,6 +434,107 @@ def yes():
         raise Wrong(f"after the yes the card stayed. On the screen: {pr.words()}")
     pr.picture("03-yes")
     return f"myCar's door is ready after {ready:.1f} s, and the card is gone"
+
+
+def mycar_is(wanted):
+    """What Android says myCar's language is, when it is [wanted]: else a try of a language would say nothing true."""
+    said = locales_of(CAR)
+    if said != wanted:
+        raise Unseen(f"myCar should be in {wanted} for Android, and it is in {said}")
+    return said
+
+
+def in_language(name, words, expect, cold, wanted):
+    """A touch on Spotify's row for [words], with myCar in the language that Android has for it, [wanted], and closed first
+    if [cold]: how many songs come under the row, after how long, and what myCar's door said, as the user would see it."""
+    language = mycar_is(wanted)
+    to_search(words)
+    bring_row(words, "Spotify", SONGS_HERE)
+    if cold:
+        adb("shell", f"am force-stop {CAR}")
+        time.sleep(2)
+        if car_running():
+            raise Unseen("myCar could not be closed")
+    awake = bool(car_running())
+    seen = ask(words, "Spotify", name)
+    times[name] = seen["answers"]
+    door_ended(seen, "Spotify")
+    found = under(look(), words, "Spotify") if seen["answers"] is not None else None
+    told = f"myCar {language}, {'closed' if cold else 'awake' if awake else 'asleep'}: {timeline(seen)}"
+    if found:
+        told += f"; {found['rows']} songs in sight{', then «Mostra altri»' if found['more'] else ''}"
+    note(told)
+    note(f"the answers: {seen['lines'][:8]}")
+    page_said_no(seen)
+    if seen["answers"] is None:
+        raise Wrong(f"no songs under Spotify's row in 25 s: {told}. On the screen: {pr.words()}")
+    if not any(expect.lower() in line.lower() for line in seen["lines"]):
+        raise Wrong(f"the songs are not those of the words: {seen['lines'][:8]}; {told}")
+    return told
+
+
+def videos_in(name, words, wanted):
+    """YouTube's row for [words], among the videos, with myCar in [wanted]: how many videos come, after how long, and what its
+    door said. Under «Da guardare» there is one row before «Mostra altri»: where YouTube is not it, a touch there shows it."""
+    language = mycar_is(wanted)
+    to_search(words)
+    pr.bring(WATCH)
+    time.sleep(1)
+    if not pr.find(row(words, "YouTube")):
+        more = watch_more()
+        if more:
+            pr.touch("swipe", *pr.centre(more) * 2, 60)
+            time.sleep(2)
+    pr.bring(row(words, "YouTube"))
+    bring_row(words, "YouTube", VIDEOS_HERE)
+    seen = ask(words, "YouTube", name)
+    times[name] = seen["answers"]
+    door_ended(seen, "YouTube")
+    found = under(look(), words, "YouTube") if seen["answers"] is not None else None
+    told = f"myCar {language}: {timeline(seen)}" + (f"; {found['rows']} videos in sight" if found else "")
+    note(told)
+    note(f"the answers: {seen['lines'][:8]}")
+    page_said_no(seen)
+    if seen["answers"] is None:
+        raise Wrong(f"no videos under YouTube's row in 25 s: {told}. On the screen: {pr.words()}")
+    return told
+
+
+LOOK = f"{BROWSER}/browser.Look"
+
+
+def links(name, tag):
+    """Spotify's page as a web engine of this phone gets it in [tag], out of sight as myCar's door has it: the browser of the
+    test in that language (Android's setting of an app's language, as for myCar), the search page without words, the words
+    told to its router, and the address with them (browser.Look). Only the shape of what it showed: where it was, its
+    language, how many rows of songs, and how the links in them begin. The words go to it as hex: no command has them."""
+    adb("shell", f"am force-stop {BROWSER}")
+    language = locales_of(BROWSER, tag)
+    before = len(looked())
+    adb("shell", f"am start -n {LOOK} --es lang {tag} --es hex {IT_WORDS.encode().hex()}")
+    pr.until(lambda: any(line.endswith(": done") for line in looked()[before:]), 75)
+    said = looked()[before:]
+    pr.picture(name)
+    adb("shell", f"am force-stop {BROWSER}")
+    for line in said:
+        note(line)
+    if not said:
+        raise Unseen(f"the browser of the test said nothing of Spotify's page in 75 s. In front: {pr.front()}")
+    if not any(line.endswith(": done") for line in said):
+        raise Unseen(f"the browser of the test did not end its look at Spotify's page in 75 s: {said[-1]}")
+    shapes = [re.sub(r"^spotify \S+: ", "", line) for line in said if '"rows"' in line and "without words" not in line]
+    return f"the browser of the test, {language} for Android: " + "; ".join(shapes)
+
+
+def english():
+    """myCar back in the phone's language, English, as in the runs before: Android's setting of its language taken away, and
+    myCar closed, so that it starts again in it."""
+    said = phone_language()
+    adb("shell", f"am force-stop {CAR}")
+    if said != "[]":
+        raise Unseen(f"myCar's language could not be taken back: Android says {said}")
+    phone = adb("shell", "getprop", "persist.sys.locale").strip() or adb("shell", "getprop", "ro.product.locale").strip()
+    return f"Android has {said} for myCar, which speaks the phone's language, {phone or '?'}; closed"
 
 
 def the_row():
@@ -723,8 +868,7 @@ def kept():
 
 def sixteen(phrase):
     """[phrase] as UTF-16-LE writes it, small letters, with up to six characters of any kind between its words."""
-    first, second = (re.escape(word.encode("utf-16-le")) for word in phrase.split())
-    return first + rb".{0,12}" + second
+    return rb".{0,12}".join(re.escape(word.encode("utf-16-le")) for word in phrase.split())
 
 
 def quiet():
@@ -732,8 +876,8 @@ def quiet():
     searches) and of myCar."""
     problems, says = [], []
     titled = {word.lower() for line in all_lines for word in re.findall(r"[A-Za-zÀ-ÿ]{5,}", line)} - {
-        "bohemian", "rhapsody", "dancing", "spotify", "youtube", "deezer", "raiplay", "twitch"}
-    secret = {"bohemian", "rhapsody", "dancing", "queen", *sorted(titled)[:30]}
+        "bohemian", "rhapsody", "dancing", "vasco", "rossi", "spotify", "youtube", "deezer", "raiplay", "twitch"}
+    secret = {"bohemian", "rhapsody", "dancing", "queen", "vasco", "rossi", *sorted(titled)[:30]}
     note(f"what is looked for: {len(secret)} words, those typed and those of {len(all_lines)} lines that were found")
     try:
         says.append(pr.nothing_told(secret))
@@ -749,6 +893,23 @@ def quiet():
         (OUT / "log-android.txt").write_text("\n".join(line[:200] + " … " + line[line.find("capturedLink="):][:160] for line in android))
         note(f"{len(android)} verbose lines of Android's window manager have the address of a page that was opened (capturedLink), words and all: log-android.txt")
     told = [line for line in told if line not in android]
+    apps = {int(uid): name for name, uid in re.findall(r"package:(\S+) uid:(\d+)", adb("shell", "cmd package list packages -U"))}
+
+    def who(line):
+        parts = line.split()
+        uid, tag = (parts[2], re.sub(r":$", "", parts[6])) if len(parts) > 6 else ("?", "?")
+        number = re.match(r"u(\d+)_a(\d+)$", uid)
+        if uid.isdigit() and int(uid) < 10000:
+            owner = f"uid {uid}, of Android itself"
+        else:
+            owner = apps.get(int(number.group(1)) * 100000 + 10000 + int(number.group(2)), uid) if number else apps.get(int(uid), uid) if uid.isdigit() else uid
+        return f"{tag} ({owner})"
+    # The browser of the test loads Spotify's page with the words itself (browser.Look): what its own web engine says of
+    # it is the test's, neither myGlass's nor myCar's. Only counted, and who wrote it.
+    own = [line for line in told if who(line).endswith(f"({BROWSER})")]
+    if own:
+        note(f"{len(own)} lines of the browser of the test have the words, of its own look at Spotify's page: {', '.join(sorted({who(line) for line in own}))}")
+    told = [line for line in told if line not in own]
     if told:
         # The start of each line, and where the words are in it, which may be far along: what wrote them and what says them.
         def around(line):
@@ -756,16 +917,6 @@ def quiet():
             return line[:200] + (" … " + line[max(200, found.start() - 400):found.end() + 200] if found.start() > 150 else line[200:found.end() + 200])
         (OUT / "log-told.txt").write_text("\n".join(around(line) for line in told))
         # Who wrote them, by the tag and the app of the uid: what the words were is in log-told.txt only.
-        apps = {int(uid): name for name, uid in re.findall(r"package:(\S+) uid:(\d+)", adb("shell", "cmd package list packages -U"))}
-        def who(line):
-            parts = line.split()
-            uid, tag = (parts[2], re.sub(r":$", "", parts[6])) if len(parts) > 6 else ("?", "?")
-            number = re.match(r"u(\d+)_a(\d+)$", uid)
-            if uid.isdigit() and int(uid) < 10000:
-                owner = f"uid {uid}, of Android itself"
-            else:
-                owner = apps.get(int(number.group(1)) * 100000 + 10000 + int(number.group(2)), uid) if number else apps.get(int(uid), uid) if uid.isdigit() else uid
-            return f"{tag} ({owner})"
         writers = sorted({who(line) for line in told})
         note(f"the words in the log, written by: {', '.join(writers)}")
         problems.append(f"{len(told)} lines of the whole log have the words, written by {', '.join(writers)}: log-told.txt")
@@ -803,7 +954,7 @@ def quiet():
     except tarfile.TarError:
         note(f"nothing of myCar in /{shared}")
     leaks = sorted(name for name, inside in car_files.items() if re.search(PHRASES.encode(), inside, re.I)
-                   or any(re.search(sixteen(phrase), inside.lower(), re.S) for phrase in (WORDS, AGAIN)))
+                   or any(re.search(sixteen(phrase), inside.lower(), re.S) for phrase in (WORDS, AGAIN, IT_WORDS, EN_WORDS)))
     if leaks:
         problems.append(f"the words are in myCar's files: {leaks[:8]}")
     says.append(f"{len(car_files)} files of myCar, {len(leaks)} with the words (as UTF-8 or UTF-16-LE)")
@@ -817,9 +968,19 @@ def quiet():
 STEPS = [
     ("install", "the release of myGlass, opened the first time", install, True),
     ("home", "the light theme over a dark photo, the Home still", light_photo, True),
-    ("mycar", "myCar's release installed, with Spotify and Deezer on in its Music; the browser of the test", mycar_in, True),
+    ("mycar", "myCar's release installed, in Italian before anything opens it, with Spotify and Deezer on in its Music; the browser of the test", mycar_in, True),
     ("card", "the card «Ho trovato myCar» by itself, on the still Home of a new life of myGlass", card, True),
     ("yes", "«Aggiungi alla ricerca»: myCar's door is ready", yes, True),
+    ("it-cold", f"myCar in Italian, closed: a touch on Spotify's row for «{IT_WORDS}», what comes under it and when, and what the door says",
+     lambda: in_language("it-cold", IT_WORDS, "Vasco Rossi", True, "[it-IT]"), False),
+    ("it-warm", f"myCar in Italian, awake: the same for «{EN_WORDS}»", lambda: in_language("it-warm", EN_WORDS, "Bohemian Rhapsody", False, "[it-IT]"), False),
+    ("it-videos", f"myCar in Italian: YouTube's row for «{IT_WORDS}», among the videos", lambda: videos_in("it-videos", IT_WORDS, "[it-IT]"), False),
+    ("it-links", "Spotify's page as a web engine of the phone in Italian gets it, by the shape of its links: the browser of the test",
+     lambda: links("it-links", "it-IT"), False),
+    ("english", "myCar back in the phone's language, English, as in the runs before, and closed", english, False),
+    ("en-links", "Spotify's page as a web engine of the phone in English gets it, by the shape of its links", lambda: links("en-links", "en-US"), False),
+    ("en-cold", f"myCar in English, closed: a touch on Spotify's row for «{IT_WORDS}»", lambda: in_language("en-cold", IT_WORDS, "Vasco Rossi", True, "[]"), False),
+    ("en-warm", f"myCar in English, awake: the same for «{EN_WORDS}»", lambda: in_language("en-warm", EN_WORDS, "Bohemian Rhapsody", False, "[]"), False),
     ("row", f"«{WORDS}»: Spotify's row says that songs come here, with myCar", the_row, True),
     ("cold", "myCar closed, a touch on Spotify's row: songs, with who sings them and covers, and when", cold, False),
     ("more", "«Mostra altri» shows more songs, and «Tutti i risultati in Spotify» is at the end", more, False),
@@ -876,8 +1037,9 @@ def main():
         with report.open("a") as out:
             out.write(line + "\n" + "".join(said + "\n" for said in said_lines))
     with report.open("a") as out:
-        out.write("\nmyCar's door, in the log (never the words):\n" + "".join(f"  {line}\n" for line in car_said()[-40:]))
+        out.write("\nmyCar's door, in the log (never the words):\n" + "".join(f"  {line}\n" for line in car_said()[-90:]))
         out.write("The browser of the test, in the log:\n" + "".join(f"  {line}\n" for line in opened_in_browser(0)))
+        out.write("Its look at Spotify's page, in the log (never the words):\n" + "".join(f"  {line}\n" for line in looked()))
         out.write("Times: " + ", ".join(f"{what} {took:.1f} s" if took is not None else f"{what} none" for what, took in times.items()) + "\n")
         out.write(f"\n{verdicts.count('ok')} ok, {verdicts.count('FAIL')} FAIL, {verdicts.count('not seen')} not seen, in {time.monotonic() - begun:.0f} s\n")
     try:
