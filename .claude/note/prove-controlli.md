@@ -720,7 +720,12 @@
     titolo e sopra il web, letta in una frase, «Nuovo timer: 10 minuti. Avvialo con Friend»; Vai non apre niente e abbassa la
     tastiera; un tocco dà all'amica 600 secondi, `SKIP_UI` falso, e nient'altro), `head-alarm` («sveglia alle 7» e «svegliami
     alle 6:45»: «Nuova sveglia: oggi | domani, alle 07:00. Mettila con Friend», nessun «Nuovo impegno»; all'amica l'ora e i minuti e
-    nient'altro), `head-nothing` («timer alle 15» e una sveglia di tre giorni dopo non hanno la scheda; «sveglia Ottavio alle 7» è
+    nient'altro), `head-night` (l'orologio del telefono alle 23, o alle 22 verso la fine di un'ora, con una zona di ore intere da
+    UTC e senza ora legale, `Etc/GMT-N` è N ore a est, `at_night`: «svegliami alle 3» ha «Nuova sveglia: domani, alle 03:00. Mettila
+    con Friend», foto `head-night-alarm`, nessun «Nuovo impegno», e all'amica 3 e 0; «dentista alle 3» è un impegno nuovo di domani
+    alle 15:00, senza sveglia, foto `head-night-event`; poi l'orologio è di nuovo quello di Roma), `head-for` («set me a timer for 10
+    minutes»: «Nuovo timer: 10 minuti. Avvialo con Friend», foto `head-for-timer`, e all'amica 600 secondi; «set an alarm for 7»:
+    «Nuova sveglia: oggi | domani, alle 07:00», nessun impegno nuovo, foto `head-for-alarm`), `head-nothing` («timer alle 15» e una sveglia di tre giorni dopo non hanno la scheda; «sveglia Ottavio alle 7» è
     un impegno nuovo, «Sveglia Ottavio»), `head-asks` (`.ClockAsks`, che vuole un permesso suo, `<pacchetto>.CLOCK`, che myGlass
     non chiede mai, da sola: la scheda dice «Si apre Friend: lì lo avvii tu», e il tocco la apre come l'elenco delle app, `MAIN` e
     `LAUNCHER`, senza niente; poi l'orologio dell'emulatore da solo, foto della scheda `head-asks-clock-card`: «Avvialo con Orologio», e
@@ -739,15 +744,20 @@
     scrive le parole tutte insieme, aspetta la casa, e la luce arriva sopra il web), `head-off` («Timer e sveglie» nella pagina
     della ricerca dice «Come “timer di 10 minuti”: lo avvia Friend, solo se tocchi la riga», con «di 10 minuti», «lo avvia» e «solo
     se tocchi» uniti da spazi che non vanno a capo, foto `head-off-page`; spento non c'è la scheda, riacceso
-    sì; senza orologi, né la scheda né la riga), `head-house-quiet` (come `head-quiet`).
+    sì; senza orologi, né la scheda né la riga), `head-opens` (in inglese coi caratteri al 200%, con il solo `.ClockAsks`: la
+    scheda di «10 minute timer» dice «Opens Friend: start it there», foto `head-opens-english-timer`, e la riga «Timers and alarms»
+    tutta intera, «Like “10 minute timer”: opens Friend, and you start it there», con «and you» unito, foto
+    `head-opens-english-page-1`…: senza, «and» restava in fondo a una riga), `head-house-quiet` (come `head-quiet`).
   - `head-seen` e `head-seen-more`: `head-themes` e `head-themes-more` (foto `head-themes-<tema>-<cosa>`: `timer` «timer 1 ora e
-    30», con la tastiera sotto Chiaro, `alarm` «sveglia alle 6:45», `asks` la scheda di un orologio che si apre e basta, `house`
+    30», con la tastiera sotto Chiaro, `alarm` «sveglia alle 6:45», `night` «svegliami alle 3» con l'orologio alle 23 (`at_night`),
+    la scheda di domani alle 03:00, `asks` la scheda di un orologio che si apre e basta, `house`
     la luce con «Accendi» nell'accento, `plug` «spegni presa acquario», con «Spegni» nell'accento e, dopo un tocco solo,
     `plug-confirm` con «Conferma» e «Tocca ancora» sotto il nome (che restano senza il secondo tocco, poi tornano «Spegni» e «Con
     corrente»: l'amica non riceve azioni), `where` Ginevra, `page` la pagina della
     ricerca alle righe «Nuovi impegni» e «Timer e sveglie», `page-1`, `page-2`… finché quello che dicono è stato tutto intero in
     una, `english` in inglese la scheda di «10 minute timer» e la stessa pagina, `english-timer` e `english-page-1`…; in
-    `head-seen` sotto Chiaro tutte con l'inglese, sopra una foto scura timer e casa, e lì coi caratteri al 200% l'inglese
+    `head-seen` sotto Chiaro tutte con l'inglese, sopra una foto scura timer, sveglia della notte e casa, e lì coi caratteri al 200%
+    la sveglia della notte e l'inglese
     (`letters-200-english-timer`, `letters-200-english-page-1`…: nessuna parolina da sola in fondo a una riga, «Clock starts it»
     e «on Tuesday» insieme); in `head-seen-more` sotto Scuro sveglia, casa e presa, coi caratteri al 200% timer, sveglia, casa,
     presa (col tasto sotto il nome) e pagina, sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve
