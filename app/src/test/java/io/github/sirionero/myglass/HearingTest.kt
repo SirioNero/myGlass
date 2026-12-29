@@ -334,7 +334,7 @@ class HearingTest {
         // What the field says in brief: the strings of Voice.brief.
         val brief = File("src/main/java/io/github/sirionero/myglass/search/Voice.kt").readText().substringAfter("internal fun Voice.brief(").substringBefore("\n}\n")
         val names = Regex("""R\.string\.(\w+)""").findAll(brief).map { it.groupValues[1] }.toSet()
-        assertTrue("$names", "voice_unseen_brief" in names && "voice_no_language_brief" in names && "voice_deaf_brief" in names && "voice_unheard" !in names)
+        assertTrue("$names", names.containsAll(listOf("voice_listening", "voice_busy_brief", "voice_failed_brief", "voice_unseen_brief", "voice_deaf_brief", "voice_no_language_brief")))
         for (folder in listOf("values", "values-it")) {
             val texts = texts(folder)
             for (name in names) {
