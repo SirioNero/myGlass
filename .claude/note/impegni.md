@@ -39,7 +39,7 @@
   che non ha regola sua, si ripete e basta.
 - L'ordine (`nextFirst`): quello in corso e i prossimi, per data, quelli di tutto il giorno prima degli altri dello stesso
   giorno; poi i passati, il più recente prima. `nextChange` dice quando quello che si mostra cambia da solo (un inizio, una
-  fine, la mezzanotte): è per il widget, che non guarda niente ogni minuto.
+  fine, la mezzanotte): il widget rilegge allora, e la ricerca aperta ritrova (sotto); nessuno dei due guarda niente ogni minuto.
 - `changes` avvisa quando il calendario cambia (`ContentObserver` su `CalendarContract.CONTENT_URI`), finché qualcuno
   ascolta; senza permesso finisce subito, e chi ascolta ricomincia quando c'è.
 - `open(event)` apre quella volta nel calendario del telefono: `ACTION_VIEW` su `Events/<id>` con inizio e fine, se no uno
@@ -97,6 +97,11 @@
   alla prima sincronizzazione di otto anni di Baïkal (6.639 righe, corsa 52264912201) la ricerca aperta su «impegni», che rileggeva
   un secondo dopo ogni cambio, ha letto 209 volte in 103 s, 11,5 s passati a leggere, con myGlass fino al 100% di un core. **Spenta, o senza permesso, del calendario non si chiede niente, nemmeno all'avvio**
   (`SearchEventsTest`).
+  Mentre ascolta, avvisa anche quando quello che ha dato cambia da solo, al prossimo inizio o fine di uno di quelli trovati o a
+  mezzanotte (`nextChange` di quelli che `find` ha dato, e di un giorno chiesto anche senza niente, più 50 ms come il widget): chi
+  ha i risultati li rifà con l'ora di allora, senza rileggere il calendario. Prima la ricerca aperta su «impegni» a cavallo della
+  mezzanotte teneva «DOMANI» sopra le cose di oggi, e la riga «Tutto il giorno» quello che era finito (punto 9 della revisione,
+  29 dicembre 2026). Parole che non trovano niente non mettono nessuna sveglia; lasciata la ricerca, o spenta, non avvisa più.
 - Si trovano per le parole del titolo e del luogo (`Diary.find` in `Days.kt`, puro, con le regole di `Names.kt` e
   `Find.kt`), mai per la descrizione né per gli invitati, che non si leggono nemmeno. Solo alcune parole chiedono un tempo
   (`whenIn`, scritte intere, in italiano o in inglese): «impegni», «agenda», «appuntamenti» danno i prossimi, ognuno col suo

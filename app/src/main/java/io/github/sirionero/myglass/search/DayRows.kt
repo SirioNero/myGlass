@@ -141,8 +141,9 @@ internal fun LazyListScope.eventsUnder(
 
 /**
  * The name of a [day] among those to come, as the widget writes it, «OGGI», «DOMANI», «MERCOLEDÌ 30», over its own: where their text
- * begins, with room over it. TalkBack has it as a heading. Of the day of when it is drawn, which is that of its rows: the search
- * reads them again at midnight (nextChange), and the 29th that was «DOMANI» is «OGGI» with them.
+ * begins, with room over it. TalkBack has it as a heading. Of the day of when it is drawn, which is that of its rows: what was found
+ * is found again at midnight, as at each beginning and end of one of them (Planner, nextChange), and the 29th that was «DOMANI» is
+ * «OGGI» with them.
  */
 @Composable
 private fun DayName(day: LocalDate) {

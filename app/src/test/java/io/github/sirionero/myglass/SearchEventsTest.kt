@@ -408,6 +408,60 @@ class SearchEventsTest {
         }
     }
 
+    /**
+     * What was found changes by itself as one of them begins or ends, and at midnight (nextChange): whoever typed is told then, and
+     * finds it again, as after a change of the calendar. «DOMANI» was kept over the rows of today across midnight, and a line went on
+     * having what was over. Here on a clock that goes as the real one does, from 300 ms before.
+     */
+    @Test(timeout = 20_000)
+    fun `what was found is found again by itself as one of them ends, and at midnight, while it is watched`() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val changed = AtomicInteger()
+        var from = now
+        var started = System.currentTimeMillis()
+        val clock = { from + System.currentTimeMillis() - started }
+        fun from(time: Long) {
+            from = time
+            started = System.currentTimeMillis()
+        }
+        val brief = Event(990, 990, now - 3_600_000, now + 300, false, "Caffè con Elena", null, null, null)
+        val planner = Planner(scope, { _, _, _ -> listOf(brief, dentist) }, { MutableSharedFlow() }, clock = clock) { changed.incrementAndGet() }
+        try {
+            planner.refresh()
+            // Words that find none of them: nothing of what is shown changes, and nobody is told.
+            from(now)
+            assertTrue(planner.find(Wanted("zanzibar"), clock(), rome, MOST_EVENTS).second.found.isEmpty())
+            delay(600)
+            assertEquals(0, changed.get())
+            // The coffee ends in 300 ms: then whoever typed is told, once; found again, the next change is at midnight, hours away.
+            from(now)
+            assertEquals(listOf(brief), planner.find(Wanted("caffè"), clock(), rome, MOST_EVENTS).second.found.map { it.event })
+            withTimeout(5_000) { while (changed.get() == 0) delay(10) }
+            assertTrue(clock() >= brief.end)
+            planner.find(Wanted("caffè"), clock(), rome, MOST_EVENTS)
+            delay(600)
+            assertEquals(1, changed.get())
+            // At midnight, also of a day that has nothing: «domani» on Thursday at 23:59:59.7 is of another day 300 ms later.
+            from(at("2026-12-24T23:59:59.700"))
+            assertTrue(planner.find(Wanted("domani"), clock(), rome, MOST_EVENTS).second.found.isEmpty())
+            withTimeout(5_000) { while (changed.get() == 1) delay(10) }
+            assertEquals(2, changed.get())
+            // Let go after the search, or turned off: nobody is told any more.
+            from(now)
+            planner.find(Wanted("caffè"), clock(), rome, MOST_EVENTS)
+            planner.drop()
+            delay(600)
+            planner.refresh()
+            from(now)
+            planner.find(Wanted("caffè"), clock(), rome, MOST_EVENTS)
+            planner.turn(false)
+            delay(600)
+            assertEquals(2, changed.get())
+        } finally {
+            scope.cancel()
+        }
+    }
+
     @Test
     fun `a calendar that can't be read finds nothing, and is not one in which nothing is planned`() = runBlocking {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
