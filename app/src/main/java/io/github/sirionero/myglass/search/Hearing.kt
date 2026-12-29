@@ -1,0 +1,126 @@
+package io.github.sirionero.myglass.search
+
+/*
+ * The ears of the search (design-1.0-voice.md): when they listen, and what becomes of what they hear. They are not myGlass's: the
+ * search asks the phone to listen, with the recognition chosen in its settings, and only Ears.kt talks with that. Here is the rest,
+ * with nothing of Android, and with its tests (HearingTest).
+ */
+
+/**
+ * What the ears do now. They listen only with the search open and in front, one sentence at a time: after a touch on their sign
+ * ([touched]), or, with "Listen as soon as I open Search", as soon as the search alone opens with nothing written ([opened]). Whatever
+ * is written stops them, and what is written counts ([wrote]); so does the search closing, or anything coming over it ([left]). Once
+ * the sentence is over its words are in the field as if written ([ended]), and nothing starts by itself: a finger on its row does that,
+ * or Go, as for what is typed. In the silence they stop, and say nothing ([failed]).
+ */
+internal sealed interface Hearing {
+    /** Not listening. [said] is why the last sentence brought no words, where that is worth saying: the empty field says it, until anything else comes. */
+    data class Still(val said: Unheard? = null) : Hearing
+
+    /**
+     * Listening to the [sentence]th sentence since the Home began, which tells it from one before or after it: what the phone still says of
+     * another is not for this one. [heard] is what it has understood of it so far, which the empty field shows in place of its hint.
+     */
+    data class Listening(val sentence: Int, val heard: String = "") : Hearing
+}
+
+/** What the phone has said of a sentence, as the search takes it: how the ears are [now], and the [words] to write in the field, if any. */
+internal data class Over(val now: Hearing, val words: String? = null)
+
+/** Why a sentence brought no words, where the empty field says so. */
+internal enum class Unheard {
+    /** Something was heard, and nothing understood. */
+    NotUnderstood,
+
+    /** The recognition was listening for another, or was asked too much: in a moment it may listen. */
+    Busy,
+
+    /** It did not listen, for a reason of its own: the network that it wanted, the microphone, a language it doesn't know, or myGlass, which it doesn't see. */
+    Failed,
+}
+
+/** A touch on the sign: it listens to a sentence, the [next] one; or, while it listens, it stops, and nothing of that sentence counts. */
+internal fun Hearing.touched(next: Int): Hearing = if (this is Hearing.Listening) Hearing.Still() else Hearing.Listening(next)
+
+/**
+ * The search alone has opened, with what is [written] in it: with "Listen as soon as I open Search" ([atOnce]) it listens to the [next]
+ * sentence, unless something is written already (a search that was kept, and is back with its words: those are what it is for).
+ * Whatever it said of the last time is gone.
+ */
+internal fun Hearing.opened(atOnce: Boolean, written: String, next: Int): Hearing = if (atOnce && written.isEmpty()) Hearing.Listening(next) else Hearing.Still()
+
+/** Something is written in the field, or taken away from it: it stops listening, and what is written counts. What it said before goes. */
+internal fun Hearing.wrote(): Hearing = Hearing.Still()
+
+/** The search has closed, or something has come over it, or the Home is not in front any more: it stops listening, and nothing of that counts. */
+internal fun Hearing.left(): Hearing = wrote()
+
+/** What the phone has understood so far of a [sentence], best first: shown, and never written, until the sentence is over. Of another nothing. */
+internal fun Hearing.partly(sentence: Int, words: List<String>?): Hearing =
+    if (this is Hearing.Listening && this.sentence == sentence) spoken(words)?.let { copy(heard = it) } ?: this else this
+
+/**
+ * The [sentence] is over, and these are its [words], best first: written in the field, as if typed. Where there are none the phone has
+ * understood nothing; and what it says of another sentence, one that was stopped, counts for nothing.
+ */
+internal fun Hearing.ended(sentence: Int, words: List<String>?): Over {
+    if (this !is Hearing.Listening || this.sentence != sentence) return Over(this)
+    val spoken = spoken(words)
+    return Over(Hearing.Still(if (spoken == null) Unheard.NotUnderstood else null), spoken)
+}
+
+/** The [sentence] has brought no words, for this [error] of SpeechRecognizer, where myGlass [mayRecord] or not: see [unheard]. */
+internal fun Hearing.failed(sentence: Int, error: Int, mayRecord: Boolean): Hearing =
+    if (this is Hearing.Listening && this.sentence == sentence) Hearing.Still(unheard(error, mayRecord)) else this
+
+/** Of the words that the phone says, the best that has anything in it, on one line: what another app says passes from [told]. */
+internal fun spoken(words: List<String>?): String? = words?.firstNotNullOfOrNull { told(it) }
+
+/** Of what was [heard] so far, the last [count] words, after "…" where there were more: what the field shows of it where it has little room. */
+internal fun lastWords(heard: String, count: Int = 3): String {
+    val words = heard.split(' ').filter { it.isNotEmpty() }
+    return if (words.size <= count) heard else "…" + words.takeLast(count).joinToString(" ")
+}
+
+/**
+ * Of an error of SpeechRecognizer, by its number: what the empty field says of it, or null for nothing. In the silence it says nothing,
+ * and so where Android has taken the microphone from myGlass: the sign is gone then, and the page "Search" says why. With the
+ * microphone, a recognition that refuses for permissions is one that doesn't see myGlass (it needs to, to know that it may listen).
+ */
+internal fun unheard(error: Int, mayRecord: Boolean): Unheard? = when (error) {
+    SPEECH_TIMEOUT -> null
+    NO_MATCH -> Unheard.NotUnderstood
+    RECOGNIZER_BUSY, TOO_MANY_REQUESTS -> Unheard.Busy
+    INSUFFICIENT_PERMISSIONS -> if (mayRecord) Unheard.Failed else null
+    else -> Unheard.Failed
+}
+
+/** The errors of SpeechRecognizer that are told apart, by their numbers in Android: HearingTest has them from there. */
+internal const val SPEECH_TIMEOUT = 6
+internal const val NO_MATCH = 7
+internal const val RECOGNIZER_BUSY = 8
+internal const val INSUFFICIENT_PERMISSIONS = 9
+internal const val TOO_MANY_REQUESTS = 10
+
+/** How loud what is heard is, from 0 to 1, of the level that the phone says of it in dB (onRmsChanged): from about -2, nothing, to 10. */
+internal fun loudness(rmsDb: Float): Float = if (rmsDb.isNaN()) 0f else ((rmsDb + 2f) / 12f).coerceIn(0f, 1f)
+
+/** Who listens on this phone: the recognition that Android has chosen, by the [name] of its app where that is known. */
+internal data class Recognition(val name: String?)
+
+/**
+ * Of the recognitions of the phone, by the component of each with the name of its app, the one [chosen] in Android's settings
+ * (voice_recognition_service), both written as Android flattens a component: who listens, and by what name. Null where the phone has
+ * none: then the voice has nothing to listen with. Without a name where Android has not said which one, or not one of them: then it
+ * is choosing another, as when the one that was chosen goes away.
+ */
+internal fun recognition(chosen: String?, offered: Map<String, String>): Recognition? = if (offered.isEmpty()) null else Recognition(offered[chosen])
+
+/** Whether the field has the sign of the microphone: the voice turned on, the microphone allowed by Android, and something that listens. */
+internal fun hears(on: Boolean, allowed: Boolean, recognition: Recognition?): Boolean = on && allowed && recognition != null
+
+/**
+ * Whether the voice was turned on, but Android does not allow the microphone: as long as its question is on the screen that is not known.
+ * So it is also where the microphone was taken back later, in Android's settings, and where a copy has brought the voice from another phone.
+ */
+internal fun notAllowed(on: Boolean, allowed: Boolean, asking: Boolean): Boolean = on && !allowed && !asking

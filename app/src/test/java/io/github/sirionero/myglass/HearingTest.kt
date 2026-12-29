@@ -1,0 +1,187 @@
+package io.github.sirionero.myglass
+
+import android.speech.SpeechRecognizer
+import io.github.sirionero.myglass.search.Hearing
+import io.github.sirionero.myglass.search.INSUFFICIENT_PERMISSIONS
+import io.github.sirionero.myglass.search.NO_MATCH
+import io.github.sirionero.myglass.search.RECOGNIZER_BUSY
+import io.github.sirionero.myglass.search.Recognition
+import io.github.sirionero.myglass.search.SPEECH_TIMEOUT
+import io.github.sirionero.myglass.search.TOO_MANY_REQUESTS
+import io.github.sirionero.myglass.search.Unheard
+import io.github.sirionero.myglass.search.ended
+import io.github.sirionero.myglass.search.failed
+import io.github.sirionero.myglass.search.hears
+import io.github.sirionero.myglass.search.lastWords
+import io.github.sirionero.myglass.search.left
+import io.github.sirionero.myglass.search.loudness
+import io.github.sirionero.myglass.search.notAllowed
+import io.github.sirionero.myglass.search.opened
+import io.github.sirionero.myglass.search.partly
+import io.github.sirionero.myglass.search.recognition
+import io.github.sirionero.myglass.search.spoken
+import io.github.sirionero.myglass.search.touched
+import io.github.sirionero.myglass.search.unheard
+import io.github.sirionero.myglass.search.wrote
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The ears of the search (Hearing.kt): when they listen, when they stop, what of what they hear is shown and what is written, and
+ * what the field says when a sentence brings no words. The phone listens, with the recognition chosen in its settings.
+ */
+class HearingTest {
+    private val still = Hearing.Still()
+
+    @Test
+    fun `a touch listens to one sentence, and a touch while it listens stops, with nothing of that sentence`() {
+        val listening = still.touched(1)
+        assertEquals(Hearing.Listening(1), listening)
+        val heard = listening.partly(1, listOf("comprare latte"))
+        assertEquals(Hearing.Listening(1, "comprare latte"), heard)
+        val stopped = heard.touched(2)
+        assertEquals(still, stopped)
+        // What the phone still says of it afterwards counts for nothing, the words that it understood too.
+        assertEquals(still, stopped.partly(1, listOf("comprare latte e")))
+        assertEquals(still, stopped.ended(1, listOf("comprare latte e pane")).now)
+        assertNull(stopped.ended(1, listOf("comprare latte e pane")).words)
+        assertEquals(still, stopped.failed(1, NO_MATCH, mayRecord = true))
+        // The next touch listens to another sentence, which what is said of the one before does not reach.
+        val again = stopped.touched(3)
+        assertEquals(Hearing.Listening(3), again)
+        assertEquals(again, again.partly(1, listOf("vecchie parole")))
+        assertNull(again.ended(1, listOf("vecchie parole")).words)
+    }
+
+    @Test
+    fun `once the sentence is over its words are written, as if typed, and nothing else happens`() {
+        val heard = still.touched(1).partly(1, listOf("comprare")).partly(1, listOf("comprare latte e"))
+        // What is understood so far is shown, and only the best of it, never written.
+        assertEquals(Hearing.Listening(1, "comprare latte e"), heard)
+        assertEquals(Hearing.Listening(1, "comprare latte e"), heard.partly(1, listOf("", " ")))
+        val over = heard.ended(1, listOf("comprare latte e pane", "comprare latte e cane"))
+        assertEquals("comprare latte e pane", over.words)
+        // It does not listen any more: one sentence at a time, and the next only with another touch.
+        assertEquals(still, over.now)
+        // Nothing is said of it twice.
+        assertNull(over.now.ended(1, listOf("comprare latte e pane")).words)
+    }
+
+    @Test
+    fun `what the phone writes is taken as a line of text`() {
+        assertEquals("comprare latte e pane", spoken(listOf("  comprare\nlatte\te   pane ")))
+        assertEquals("dov'è Zoe Prova", spoken(listOf("", "   ", "dov'è Zoe Prova")))
+        assertNull(spoken(listOf("", " \n ")))
+        assertNull(spoken(emptyList()))
+        assertNull(spoken(null))
+        // No longer than a line.
+        assertEquals(160, spoken(listOf("parola ".repeat(100)))!!.length)
+        // A sentence with no words is one that nothing was understood of.
+        assertEquals(Hearing.Still(Unheard.NotUnderstood), still.touched(1).ended(1, listOf(" ")).now)
+        assertEquals(Hearing.Still(Unheard.NotUnderstood), still.touched(1).ended(1, null).now)
+    }
+
+    @Test
+    fun `whoever writes stops it, and what is written counts`() {
+        val heard = still.touched(1).partly(1, listOf("comprare latte"))
+        val written = heard.wrote()
+        assertEquals(still, written)
+        assertNull(written.ended(1, listOf("comprare latte e pane")).words)
+        // And what it said of the sentence before goes with the first letter.
+        assertEquals(still, Hearing.Still(Unheard.Busy).wrote())
+    }
+
+    @Test
+    fun `leaving the search stops it, and it does not listen by itself when the search is back`() {
+        val heard = still.touched(1).partly(1, listOf("dentista"))
+        assertEquals(still, heard.left())
+        assertEquals(still, Hearing.Still(Unheard.Failed).left())
+        assertNull(heard.left().ended(1, listOf("dentista martedì")).words)
+    }
+
+    @Test
+    fun `it listens as soon as the search opens only where it is asked to, and with nothing written`() {
+        // Voice.opened asks only for the search alone, with the voice on and allowed.
+        assertEquals(Hearing.Listening(4), still.opened(atOnce = true, written = "", next = 4))
+        assertEquals(still, still.opened(atOnce = false, written = "", next = 4))
+        // A search that was kept comes back with its words: those are what it is for.
+        assertEquals(still, still.opened(atOnce = true, written = "monte bianco", next = 4))
+        // What it said the last time is gone.
+        assertEquals(still, Hearing.Still(Unheard.NotUnderstood).opened(atOnce = false, written = "", next = 5))
+    }
+
+    @Test
+    fun `in the silence it stops and says nothing, and of the rest it says what can be done`() {
+        assertNull(unheard(SPEECH_TIMEOUT, mayRecord = true))
+        assertEquals(Unheard.NotUnderstood, unheard(NO_MATCH, mayRecord = true))
+        assertEquals(Unheard.Busy, unheard(RECOGNIZER_BUSY, mayRecord = true))
+        assertEquals(Unheard.Busy, unheard(TOO_MANY_REQUESTS, mayRecord = true))
+        // Without the microphone the sign goes, and the page says why: the field says nothing. With it, the recognition does not see myGlass.
+        assertNull(unheard(INSUFFICIENT_PERMISSIONS, mayRecord = false))
+        assertEquals(Unheard.Failed, unheard(INSUFFICIENT_PERMISSIONS, mayRecord = true))
+        // The network that it wanted, the sound, the client, the server, a language that it does not know: it did not listen.
+        for (error in listOf(1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 99)) assertEquals("$error", Unheard.Failed, unheard(error, mayRecord = true))
+        val listening = still.touched(1)
+        assertEquals(still, listening.failed(1, SPEECH_TIMEOUT, mayRecord = true))
+        assertEquals(Hearing.Still(Unheard.Busy), listening.failed(1, RECOGNIZER_BUSY, mayRecord = true))
+        assertEquals(still, listening.failed(1, INSUFFICIENT_PERMISSIONS, mayRecord = false))
+        // Of a sentence that is not this one nothing.
+        assertEquals(listening, listening.failed(2, RECOGNIZER_BUSY, mayRecord = true))
+    }
+
+    @Test
+    fun `the numbers are those of Android`() {
+        assertEquals(SpeechRecognizer.ERROR_SPEECH_TIMEOUT, SPEECH_TIMEOUT)
+        assertEquals(SpeechRecognizer.ERROR_NO_MATCH, NO_MATCH)
+        assertEquals(SpeechRecognizer.ERROR_RECOGNIZER_BUSY, RECOGNIZER_BUSY)
+        assertEquals(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, INSUFFICIENT_PERMISSIONS)
+        assertEquals(SpeechRecognizer.ERROR_TOO_MANY_REQUESTS, TOO_MANY_REQUESTS)
+    }
+
+    @Test
+    fun `the sign breathes with the voice, and where it has little room the field shows the last words`() {
+        assertEquals(0f, loudness(-2f), 0f)
+        assertEquals(0f, loudness(-40f), 0f)
+        assertEquals(1f, loudness(10f), 0f)
+        assertEquals(1f, loudness(30f), 0f)
+        assertEquals(0.5f, loudness(4f), 0.0001f)
+        assertEquals(0f, loudness(Float.NaN), 0f)
+        assertEquals("comprare latte", lastWords("comprare latte"))
+        assertEquals("comprare latte e", lastWords("comprare latte e"))
+        assertEquals("…latte e pane", lastWords("comprare latte e pane"))
+    }
+
+    @Test
+    fun `who listens is the one chosen in Android's settings, with the name of its app, and none is no voice`() {
+        val whisper = "org.woheller69.whisper/com.whispertflite.WhisperRecognitionService"
+        val friend = "io.github.sirionero.myglass.friend/io.github.sirionero.myglass.friend.Hears"
+        val offered = mapOf(whisper to "Whisper", friend to "Friend")
+        assertNull(recognition(whisper, emptyMap()))
+        assertNull(recognition(null, emptyMap()))
+        assertEquals(Recognition("Whisper"), recognition(whisper, offered))
+        // Another one chosen: the name is that of now.
+        assertEquals(Recognition("Friend"), recognition(friend, offered))
+        // Not said, or one that is gone, of which Android is choosing another: there is one, without a name.
+        assertEquals(Recognition(null), recognition(null, offered))
+        assertEquals(Recognition(null), recognition("org.gone/org.gone.Ears", offered))
+    }
+
+    @Test
+    fun `the sign is there with the voice on, the microphone allowed and something that listens, and else the page says why`() {
+        val some = Recognition("Whisper")
+        assertTrue(hears(on = true, allowed = true, recognition = some))
+        assertTrue(hears(on = true, allowed = true, recognition = Recognition(null)))
+        assertFalse(hears(on = false, allowed = true, recognition = some))
+        assertFalse(hears(on = true, allowed = true, recognition = null))
+        // Refused, or taken back later in Android's settings, or not given on the phone that a copy went to.
+        assertFalse(hears(on = true, allowed = false, recognition = some))
+        assertTrue(notAllowed(on = true, allowed = false, asking = false))
+        // While Android asks, that is not known yet; off, nothing is refused.
+        assertFalse(notAllowed(on = true, allowed = false, asking = true))
+        assertFalse(notAllowed(on = false, allowed = false, asking = false))
+        assertFalse(notAllowed(on = true, allowed = true, asking = false))
+    }
+}
