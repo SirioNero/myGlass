@@ -189,7 +189,7 @@ class CarSongsTest {
     }
 
     @Test
-    fun `all the results are under the songs or in their place, once something came, and never after a stop or an off`() {
+    fun `all the results are under the songs or in their place, from the touch where the app has its own, and never after a stop or an off`() {
         val page = "https://open.spotify.com/search/a"
         assertTrue(allShown(Heard.Songs(emptyList(), page = page), own = false))
         assertTrue(allShown(Heard.Songs(listOf(Track("a", "A", null, null, "a")), page = null), own = true))
@@ -201,9 +201,16 @@ class CarSongsTest {
         // Nothing in time: in its app, where it has its own.
         assertTrue(allShown(Heard.Late, own = true))
         assertFalse(allShown(Heard.Late, own = false))
-        assertFalse(allShown(Heard.Asking, own = true))
+        // While myCar is asked, in its app, where it has its own: who does not want to wait goes there. Never before a touch.
+        assertTrue(allShown(Heard.Asking, own = true))
+        assertFalse(allShown(Heard.Asking, own = false))
         assertFalse(allShown(null, own = true))
-        // It is one of what is under the row, last, for Arrivals.
+        // And when the answer comes, it stays.
+        for (answer in listOf(Heard.Songs(emptyList()), Heard.Songs(listOf(Track("a", "A", null, null, "a"))), Heard.Late, Heard.Trouble(CarTrouble.NoAnswer, null))) {
+            assertTrue(allShown(answer, own = true))
+        }
+        // It is one of what is under the row, last, for Arrivals: from the touch, and under the songs once they come.
+        assertEquals(listOf("results mycar spotify"), underRow("mycar spotify", emptyList(), all = false, results = allShown(Heard.Asking, own = true)))
         assertEquals(listOf("song mycar spotify a", "results mycar spotify"), underRow("mycar spotify", listOf(Track("a", "A", null, null)), all = false, results = true))
     }
 

@@ -273,14 +273,15 @@ internal val Heard.doorPage: String?
 /**
  * Whether «All the results in …» is under the row of a service of myCar that has [heard] something, after its songs or in their
  * place: where its door gave the page of its results ([doorPage]) or, where it gave none, as when it said nothing in time, where the
- * app of the service has a page or a search of its own ([own]). Not before a touch, nor while it is asked, nor after an error that
- * asks hello again, nor after a stop.
+ * app of the service has a page or a search of its own ([own]). So also from the touch, while myCar is asked, where the app has its
+ * own: who does not want to wait goes there with the words, and when the answer comes it stays. Not before a touch, nor after an
+ * error that asks hello again, nor after a stop.
  */
 internal fun allShown(heard: Heard?, own: Boolean): Boolean = when (heard) {
     is Heard.Songs -> heard.page != null || own
     is Heard.Trouble -> heard.trouble.says != null && (heard.page != null || own)
-    Heard.Late -> own
-    Heard.Asking, Heard.Refused, null -> false
+    Heard.Late, Heard.Asking -> own
+    Heard.Refused, null -> false
 }
 
 /**

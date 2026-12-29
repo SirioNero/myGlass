@@ -182,7 +182,9 @@ internal fun ListenRow(
         Hair()
         More(songs.size - FEW_SONGS) { unfold(app.key) }
     }
-    // Last, after the songs of a service of myCar or in their place: all its results, where its door said them, or else in its app.
+    // Last, after the songs of a service of myCar or in their place: all its results, where its door said them, or else in its app;
+    // in its app also from the touch, while myCar is asked. When the songs come it goes down under them, and as any row that moved
+    // it takes a touch again only a moment later ([Knock]).
     if (car != null && manner == Manner.Answers && allShown(heard, app.search(words) != null)) {
         Hair()
         val page = heard?.doorPage

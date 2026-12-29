@@ -460,7 +460,11 @@
     Quello che arriva è come quello di un'app di musica (tre, «Mostra altri», `Arrivals`), e per ultimo, sotto le canzoni o al
     loro posto, «Tutti i risultati in Spotify», solo parole col segno che si esce (`Glyph.Out`, 16 dp, dopo l'ultima parola e a metà
     della sua riga, anche quando va a capo: `WordsOut` in `PlayerBlock.kt`), che apre `page` (`allShown`: c'è se c'è la pagina, o
-    l'app che la apre da sé). Gli errori: «Spotify chiede l’accesso: si fa in myCar, in Musica», «Il telefono è senza rete», «Spotify non ha
+    l'app che la apre da sé). Dove l'app del servizio ha una sua ricerca c'è già dal tocco, mentre myCar è chiesto, subito sotto la
+    riga: chi non vuole aspettare va lì con le parole, e quando arriva la risposta resta (con la pagina della porta, se c'è). Arrivate
+    le canzoni scende sotto di loro: è tra quello che sta sotto la riga (`underRow`), e come ogni riga che si è mossa conta un tocco
+    solo mezzo secondo dopo (`Knock`); le canzoni, appena nate dove era lei, lo stesso.
+    Gli errori: «Spotify chiede l’accesso: si fa in myCar, in Musica», «Il telefono è senza rete», «Spotify non ha
     risposto in tempo» (anche nessuna risposta, o myCar che muore), «myCar è in auto, e adesso non cerca». La riga sotto il nome
     ne ha tre al più, per la prima: al 200% è «Spotify chiede | l’accesso: si fa | in myCar, in Musica», e in due si tagliava proprio
     dove dice dove si fa (`car-seen-letters-200-error`); le altre ci stanno in due. `off` e `unknown`
