@@ -10643,7 +10643,7 @@ def events_past_themes():
 # calendar of the emulators, and in apps-calendars the real ones. Nothing that is typed has an accent, which `input text` can't
 # type: Written reads «martedi» as «martedì».
 PLAN, PLAN_ROW, PLAN_GROUP = "Nuovo impegno", "Nuovi impegni", "Plan"
-PLAN_DETAIL = "Come “dentista martedì\u00a0alle\u00a015”: si\u00a0apre in\u00a0Friend, già\u00a0riempito, solo se tocchi la riga"
+PLAN_DETAIL = "Come “dentista martedì\u00a0alle\u00a015”: si\u00a0apre in\u00a0Friend, già\u00a0riempito, solo\u00a0se\u00a0tocchi la riga"
 # The words of what is typed, none of which is to be anywhere but in the calendar: in the log all of them, in the files the names,
 # which no code of myGlass has by chance.
 PLAN_KEPT = {"Brambilla", "Ottorino"}
@@ -10950,7 +10950,7 @@ def plan_themes():
 # accent. Nothing typed has an accent, nor an apostrophe: `input text` can't type the first, and the second is in the unit tests.
 TIMER, ALARM, CLOCK_ROW, CLOCK_GROUP = "Nuovo timer", "Nuova sveglia", "Timer e sveglie", "Clock"
 FRIEND_CLOCK, FRIEND_ASKS = f"{FRIENDLY}/.Clock", f"{FRIENDLY}/.ClockAsks"
-CLOCK_DETAIL = "Come “timer di 10\u00a0minuti”: lo\u00a0avvia Friend, solo se tocchi la riga"
+CLOCK_DETAIL = "Come “timer di\u00a010\u00a0minuti”: lo\u00a0avvia Friend, solo\u00a0se\u00a0tocchi la riga"
 # What a clock is given, by the names that Android has: the friend writes them all after what it was given.
 LENGTH, HOUR, MINUTES, SKIP_UI = (f"android.intent.extra.alarm.{name}" for name in ("LENGTH", "HOUR", "MINUTES", "SKIP_UI"))
 # The words that are typed, none of which is to be in what myGlass writes in the log; and of a timer and an alarm, in its files.
@@ -11310,11 +11310,15 @@ def head_off():
 # with letters twice as large, and Carta, whose accent is red: there Accendi is not to read as the Conferma of the 0.9.0. What each
 # kind types, and what is to be on the screen then. The plug, which is on, is turned off with two touches: the picture after the
 # first has its Conferma, which is to read as a step of its own after Spegni, both in the accent. The page is that of the search, at
-# its rows of a new event and of a clock, with letters twice as large; in English, the card of a timer and that page.
+# its rows of a new event and of a clock, with letters twice as large; in English, the card of a timer and that page, with letters
+# as Android has them and twice as large, where a word of what goes together may be the one left at the end of a line. The first
+# three looks are of head-seen, the others of head-seen-more: the English with letters twice as large is in the first, where there
+# was room for it (with it head-seen-more took 790 s and 976 s with Android 15, 29 December 2026).
 HEAD_LOOKS = (("light", "light", None, 1.0, ("timer", "alarm", "asks", "house", "where", "english")),
               ("light-on-a-dark-photo", "light", "night.png", 1.0, ("timer", "house")),
+              ("letters-200", "light", "night.png", 2.0, ("english",)),
               ("dark", "dark", None, 1.0, ("alarm", "house", "plug")),
-              ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house", "page")),
+              ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house", "plug", "page")),
               (PAPER, PAPER, None, 1.0, ("house", "plug", "timer")))
 HEAD_KINDS = {
     "timer": ("timer 1 ora e 30", lambda: clock_said(TIMER)),
@@ -11326,8 +11330,8 @@ HEAD_KINDS = {
 }
 # The rows of the page of the search that the pictures are of, and how what they say begins, whatever app opens a new event; the
 # same in English, with what is typed there for the card of a timer, and the names of the page.
-HEAD_PAGE = (PLAN_ROW, CLOCK_ROW), ("Come “dentista martedì\u00a0alle\u00a015”: si\u00a0apre ", "Come “timer di 10\u00a0minuti”: ")
-HEAD_PAGE_EN = ("New events", "Timers and alarms"), ("Like “dentist on Tuesday at\u00a03pm”: opens in\u00a0", "Like “10 minute timer”: ")
+HEAD_PAGE = (PLAN_ROW, CLOCK_ROW), ("Come “dentista martedì\u00a0alle\u00a015”: si\u00a0apre ", "Come “timer di\u00a010\u00a0minuti”: ")
+HEAD_PAGE_EN = ("New events", "Timers and alarms"), ("Like “dentist on\u00a0Tuesday at\u00a03pm”: opens in\u00a0", "Like “10\u00a0minute\u00a0timer”: ")
 HEAD_TIMER_EN, TIMER_EN, OPTIONS_EN, FINDS_EN, CLOSE_EN = "10 minute timer", "New timer", "Search settings", "What it finds", "Close"
 
 
@@ -11387,8 +11391,8 @@ def head_english(name):
 
 
 def head_confirm(name):
-    """A touch on Spegni of the plug, which asks for another one: the picture as it says Conferma, and none comes; then it says Spegni
-    again, and nothing was turned off."""
+    """A touch on Spegni of the plug, which asks for another one: the picture as it says Conferma, with Tocca ancora under the name,
+    and none comes; then it says Spegni again, and nothing was turned off."""
     done = told_to_do()
     touch("tap", *centre(need_push(PLUG, "Spegni")))
     as_it_comes(f"head-themes-{name}-plug-confirm", 1.2)
@@ -22067,9 +22071,9 @@ STEPS = [
     ("head-off", "Timer e sveglie on the page of the search says who starts a timer; off, no card, and on again the card; with no clock, neither", head_off),
     ("head-house-quiet", "nothing of what was typed is in what myGlass wrote in the log, nor of a timer or an alarm in its files", head_quiet),
     group("head-seen", OPENED, A_HOUSE, CLOCK_FRIEND),
-    ("head-themes", "pictures of the card of a timer with the keyboard and without, of an alarm, of one that only opens, of the lamp with Accendi in the accent and of who lives in the house: light, and light over a dark photo; in English the card of a timer and the page of the search", lambda: head_themes(HEAD_LOOKS[:2])),
+    ("head-themes", "pictures of the card of a timer with the keyboard and without, of an alarm, of one that only opens, of the lamp with Accendi in the accent and of who lives in the house: light, and light over a dark photo; in English the card of a timer and the page of the search, also with letters twice as large", lambda: head_themes(HEAD_LOOKS[:3])),
     group("head-seen-more", OPENED, A_HOUSE, CLOCK_FRIEND),
-    ("head-themes-more", "the same pictures: dark, with letters twice as large, and on Carta; the plug with Spegni and Conferma, dark and on Carta, and the page of the search with letters twice as large", lambda: head_themes(HEAD_LOOKS[2:])),
+    ("head-themes-more", "the same pictures: dark, with letters twice as large, and on Carta; the plug with Spegni and Conferma, dark, with letters twice as large and on Carta, and the page of the search with letters twice as large", lambda: head_themes(HEAD_LOOKS[3:])),
     # Everything together: the same words reach the music apps, the notes, a new event and the web, and the calendar has what they
     # find. The pictures are in more groups: in one they would take longer than a group is meant to.
     group("together", OPENED, PAST_EVENTS, TOGETHER_READY),

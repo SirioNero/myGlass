@@ -48,10 +48,10 @@ Non valgono: «timer» (le azioni dell'Orologio, come oggi) · «timer alle 15»
 (l'etichetta è per dopo) · «comprare un timer da cucina» · «timer di 25 ore».
 
 **4. Sveglia**: quello che `writtenIn` legge con un'ora (`Clue.Hour`, anche «tra 20 minuti»), senza ripetizione né fine, col titolo
-fatto solo di parole della sveglia (`SETS`, `ALARMS`, «wake», «me», «up», «presto», «molto», «prestissimo», «early», «very», e le parolette di `LITTLE`; le parole gentili ai capi non sono un nome), e il cui momento è il primo a
+fatto solo di parole della sveglia (`SETS`, `ALARMS`, «wake», «me», «up», «us», «my», «mia», «mie», «presto», «molto», «prestissimo», «early», «very», e le parolette di `LITTLE`; anche tra chi la mette e la sua parola, «set me an alarm», «set up an alarm», «set my alarm», «metti la mia sveglia»; le parole gentili ai capi non sono un nome), e il cui momento è il primo a
 venire con quell'ora e quei minuti: quando suonerà quella che l'orologio mette. «domani», «stasera», un giorno valgono solo se sono
 quello. L'ora come per un impegno, e le parole che svegliano qualcuno partono presto come «sveglia» (`EARLY_WORDS` + svegliami,
-svegliarmi, svegliaci; «wake» solo con me, us, up; «sveglie», «alarms» solo in un titolo tutto della sveglia: «funeral wake at 6»
+svegliarmi, svegliaci; «wake» solo con me, us, up; «sveglie», «alarms» solo in un titolo tutto della sveglia, «set up alarms at 6»: «funeral wake at 6»
 e «check alarms at 5» restano del pomeriggio): da 4 a 11 è mattina, da 1 a 3 pomeriggio, «pm», «di sera» e 13-23 come scritto.
 La seconda volta di un'ora che viene due volte, la notte in cui l'ora torna indietro, non vale: l'orologio suonerebbe alla prima.
 Valgono (lunedì 28 alle 22): «sveglia alle 7» · «svegliami alle 7» · «metti la sveglia alle sette e mezza» · «Metti la sveglia alle
@@ -69,7 +69,8 @@ contatti, con la riga di sempre: di loro myGlass non sa dove siano, e non lo dic
 **Casa**: nessuna riga nuova; quelle di oggi per X, e **una sola ha il tasto nell'accento** (`theme.own.accent`, la parola in
 `onAccent`, come «Conferma»): la prima, nell'ordine in cui arrivano, il cui tasto dice il verbo chiesto. Ce l'ha finché il suo tasto
 lo dice, e non passa a un'altra. Misure di oggi: 40 dp disegnato, 48 per il dito, largo quanto la sua parola più larga. Una luce già
-accesa ha «Spegni» grigio e dice «Accesa». Prese e clima: «Accendi» nell'accento, poi «Conferma». X che è una stanza dà la sua plancia,
+accesa ha «Spegni» grigio e dice «Accesa». Prese e clima: «Accendi» nell'accento, poi «Conferma», e sotto il nome «Tocca ancora» al
+posto dello stato (dalle foto del 29 dicembre: nello stesso accento «Conferma» era solo un'altra parola). X che è una stanza dà la sua plancia,
 senza accento. Al 200% il tasto va sotto (`narrowHouse`), uguale. Vai su una cosa abbassa la tastiera; TalkBack come oggi («Accendi,
 Luce cucina», stanza e stato).
 

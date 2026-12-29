@@ -112,6 +112,27 @@ class HousePressTest {
     }
 
     @Test
+    fun `a button that went away and came back has just come`() {
+        // A plug asks for its second touch, then for a while it is not available: the row has no button. Back in the same place, with
+        // the same word, for the press it had the button has not changed, and the touch that comes at once would be the second.
+        val kept = button(Verb.Off, twice = true)
+        assertEquals("asks", kept.touch(1_000))
+        kept.says(Verb.Off, true, 2_500)
+        kept.lies(300f, slight, 2_500)
+        assertEquals("off", kept.touch(2_700))
+        // So the row makes another one when its button comes (HouseRow): what was asked has gone with the button, «Tocca ancora» with
+        // it, and the touch that comes at once is for what was there before.
+        val back = Press(calm()).apply {
+            says(Verb.Off, true, 2_500)
+            lies(300f, slight, 2_500)
+        }
+        assertFalse(back.asks)
+        assertEquals("nothing", back.touch(2_700))
+        assertEquals("asks", back.touch(3_100))
+        assertEquals("off", back.touch(4_000))
+    }
+
+    @Test
     fun `a button that comes under a finger from elsewhere does nothing`() {
         val one = button()
         one.lies(380f, slight, 5_000)

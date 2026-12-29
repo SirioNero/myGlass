@@ -166,6 +166,11 @@ class PlanTest {
         )) assertFalse(typed, written(typed)?.shown == true)
         for (typed in listOf("sveglia Anna alle 7 grazie", "per favore sveglia la nonna alle 7", "timer forno alle 8 grazie"))
             assertTrue(typed, written(typed)?.shown == true)
+        // Nor who the alarm is for and whose, between what sets it and its word.
+        for (typed in listOf(
+            "set me an alarm for 7am", "set up an alarm at 7", "set me up an alarm at 7", "set my alarm at 7", "metti la mia sveglia alle 7",
+            "set up alarms at 6",
+        )) assertFalse(typed, written(typed)?.shown == true)
         assertEquals("Sveglia Anna", written("sveglia Anna alle 7")!!.heading())
         for (title in listOf("comprare una sveglia", "riparare il timer", "wake for grandpa", "set up the meeting"))
             assertTrue(title, Written(title, day, by = Clue.Hour, begin = LocalTime.of(15, 0)).shown)

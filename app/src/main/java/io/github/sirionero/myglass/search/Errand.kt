@@ -213,10 +213,11 @@ private fun timer(text: String, words: List<Word>): Errand.Timer? {
 private val WAKING = setOf("sveglia", "sveglie", "svegliami", "svegliarmi", "svegliaci", "alarm", "alarms", "wake")
 
 /**
- * What may be in the title of an alarm, beside the words that wake, and the little ones: «metti la sveglia», «wake me up», «sveglia
- * presto domani alle 6», «sveglia molto presto», «svegliami prestissimo» ([EARLY_ALARM]).
+ * What may be in the title of an alarm, beside the words that wake, and the little ones: «metti la sveglia», «wake me up», «set me up an
+ * alarm» ([WOKEN]), «set my alarm», «metti la mia sveglia» ([MINE]), «sveglia presto domani alle 6», «sveglia molto presto», «svegliami
+ * prestissimo» ([EARLY_ALARM]).
  */
-private val OF_AN_ALARM = SETS + EARLY_ALARM + setOf("me", "up", "us")
+private val OF_AN_ALARM = SETS + EARLY_ALARM + WOKEN + MINE
 
 /**
  * «sveglia alle 7», «svegliami alle 7», «metti la sveglia alle sette e mezza», «sveglia domani alle 6:45», «svegliami tra 20 minuti»,

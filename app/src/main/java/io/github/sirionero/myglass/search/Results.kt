@@ -740,8 +740,9 @@ internal fun Searching.ran(one: Found) = came.ran(one.arrival, SystemClock.uptim
 /**
  * A row: what was found, and what touching it does, that TalkBack says too. One that [opens] nothing is only read. What a row
  * says that is [spoken] is read aloud also when it changes by itself. What is of a certain [time] says it at the other end of
- * its title. Before the [detail] there may be [where] something is, which is cut first where there is no room. What is
- * [trailing] is at the end of the row, and [under] what it says there may be more.
+ * its title. Before the [detail] there may be [where] something is, which is cut first where there is no room; with it, what is
+ * [also] said there for a while, in the place of the detail or before it again, has its lines there already. What is [trailing]
+ * is at the end of the row, and [under] what it says there may be more.
  */
 @Composable
 internal fun Touched(
@@ -759,6 +760,7 @@ internal fun Touched(
     spoken: Boolean = false,
     lines: Int = 1,
     where: String? = null,
+    also: String? = null,
     under: @Composable () -> Unit = {},
     trailing: @Composable RowScope.() -> Unit = {},
     sign: @Composable () -> Unit,
@@ -819,7 +821,7 @@ internal fun Touched(
                     // touch does says all of it, on as many lines as it takes, about as long as each other.
                     Say(title, (if (large) Type.Section else Type.Body).even(one.saysWhatItDoes), lines = if (one.saysWhatItDoes) Int.MAX_VALUE else if (one is Found.OfHouse) 2 else 1)
                 }
-                if (where != null) WhereAndHow(where, detail, soft) else if (detail.isNotEmpty()) Say(detail, Type.Small.even(one.saysWhatItDoes), soft, lines = if (one.saysWhatItDoes) Int.MAX_VALUE else lines)
+                if (where != null) WhereAndHow(where, detail, soft, also) else if (detail.isNotEmpty()) Say(detail, Type.Small.even(one.saysWhatItDoes), soft, lines = if (one.saysWhatItDoes) Int.MAX_VALUE else lines)
             }
             under()
         }
