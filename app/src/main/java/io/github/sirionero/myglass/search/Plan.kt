@@ -103,10 +103,12 @@ internal val Written.alarm: Boolean
     get() {
         val all = wordsOf(title).split(' ').filter { it.isNotEmpty() }
         if (alarmIn(all)) return true
-        // Who it is said to, before a comma: «Mamma, svegliami alle 7», «Mom, wake me up at 7». No event; nor the card of the clock
-        // (Errand.kt), as it was asked of somebody else.
-        val to = wordsOf(title.substringBefore(',', "")).split(' ').filter { it.isNotEmpty() }
-        return to.size == 1 && to[0] !in ALWAYS && alarmIn(all.drop(1))
+        // Who it is said to, before a comma, also after what a voice says first: «Mamma, svegliami alle 7», «Mom, wake me up at 7»,
+        // «Ehi Luca, svegliami alle 7», «Ok Google, svegliami alle 7». No event; nor the card of the clock (Errand.kt), as it was
+        // asked of somebody else.
+        val before = wordsOf(title.substringBefore(',', "")).split(' ').filter { it.isNotEmpty() }
+        val to = unopened(before)
+        return to.size == 1 && to[0] !in ALWAYS && alarmIn(all.drop(before.size))
     }
 
 /**

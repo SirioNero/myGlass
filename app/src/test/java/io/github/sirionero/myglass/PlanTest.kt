@@ -201,7 +201,8 @@ class PlanTest {
             "Allora, svegliami alle 7.", "Ehi, svegliami alle 7.", "Senti, svegliami alle 7.", "Dai, svegliami alle 7.", "Va bene, svegliami alle 7.",
             "Mamma, svegliami alle 7.", "Svegliami alle 7, va bene?", "Svegliami alle 7 allora.", "Svegliami alle 7 che ho il treno.",
             "Svegliami alle 7 domani che ho il treno.", "Hey, wake me up at 7.", "So, wake me up at 7.", "Well, wake me up at 7.", "Mom, wake me up at 7.",
-            "Ok allora svegliami alle 7.", "Perfetto, svegliami alle 7.",
+            "Ok allora svegliami alle 7.", "Perfetto, svegliami alle 7.", "Ehi Luca, svegliami alle 7.", "Senti Anna, svegliami alle 7.",
+            "Ok Google, svegliami alle 7.", "Ok Google, wake me up at 7.", "Alexa, svegliami alle 7.",
             // Asked of who wakes, as it would be, with kind words in the middle, and with what it is for.
             "can you please wake Anna at 7?", "could you please wake the kids at 7?", "Mi metteresti la sveglia alle 7?", "Mi imposteresti una sveglia alle 7?",
             "Mi faresti la sveglia alle 7?", "Mi sveglieresti alle 7?", "Ci sveglieresti alle 6?", "Mi svegli per la riunione alle 7?",
