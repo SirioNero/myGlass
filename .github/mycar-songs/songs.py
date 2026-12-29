@@ -209,7 +209,7 @@ def browser_lines():
     return len(re.findall(r"opened .*", adb("shell", "logcat", "-d", "-v", "raw", "-s", "Browser:I")))
 
 
-def looked():
+def page_looked():
     """What the browser of the test said of Spotify's page (browser.Look): its shape, never the words."""
     return re.findall(r"spotify .*", adb("shell", "logcat", "-d", "-v", "raw", "-s", "Look:I"))
 
@@ -510,10 +510,10 @@ def links(name, tag):
     language, how many rows of songs, and how the links in them begin. The words go to it as hex: no command has them."""
     adb("shell", f"am force-stop {BROWSER}")
     language = locales_of(BROWSER, tag)
-    before = len(looked())
+    before = len(page_looked())
     adb("shell", f"am start -n {LOOK} --es lang {tag} --es hex {IT_WORDS.encode().hex()}")
-    pr.until(lambda: any(line.endswith(": done") for line in looked()[before:]), 75)
-    said = looked()[before:]
+    pr.until(lambda: any(line.endswith(": done") for line in page_looked()[before:]), 75)
+    said = page_looked()[before:]
     pr.picture(name)
     adb("shell", f"am force-stop {BROWSER}")
     for line in said:
@@ -1039,7 +1039,7 @@ def main():
     with report.open("a") as out:
         out.write("\nmyCar's door, in the log (never the words):\n" + "".join(f"  {line}\n" for line in car_said()[-90:]))
         out.write("The browser of the test, in the log:\n" + "".join(f"  {line}\n" for line in opened_in_browser(0)))
-        out.write("Its look at Spotify's page, in the log (never the words):\n" + "".join(f"  {line}\n" for line in looked()))
+        out.write("Its look at Spotify's page, in the log (never the words):\n" + "".join(f"  {line}\n" for line in page_looked()))
         out.write("Times: " + ", ".join(f"{what} {took:.1f} s" if took is not None else f"{what} none" for what, took in times.items()) + "\n")
         out.write(f"\n{verdicts.count('ok')} ok, {verdicts.count('FAIL')} FAIL, {verdicts.count('not seen')} not seen, in {time.monotonic() - begun:.0f} s\n")
     try:
