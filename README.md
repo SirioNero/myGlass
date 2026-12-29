@@ -70,8 +70,8 @@ asks F-Droid nothing.
 
 <p align="center"><i>Speak, and the words appear in the field. Nothing starts until you tap the card.</i></p>
 
-The search also understands four sentences, typed or said the way you speak. Lights, timers and alarms start only with
-a tap on their row, never with Go.
+The search also understands four sentences, typed or said the way you speak. A light turns on or off only with a tap on
+its button, a timer or an alarm starts only with a tap on its card: never with Go.
 
 | You say or type | You get |
 |---|---|

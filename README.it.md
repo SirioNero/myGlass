@@ -70,8 +70,8 @@ scaricare non chiede niente a F-Droid.
 
 <p align="center"><i>Parli, e le parole compaiono nel campo. Niente parte finché non tocchi la scheda.</i></p>
 
-La ricerca capisce anche quattro frasi, scritte o dette come parli. Luci, timer e sveglie partono solo con un tocco
-sulla loro riga, mai con Vai.
+La ricerca capisce anche quattro frasi, scritte o dette come parli. Una luce si accende o si spegne solo con un tocco
+sul suo tasto, un timer o una sveglia partono solo con un tocco sulla loro scheda: mai con Vai.
 
 | Dici o scrivi | Hai |
 |---|---|
