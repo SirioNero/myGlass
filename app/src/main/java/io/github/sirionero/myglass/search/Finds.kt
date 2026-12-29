@@ -34,11 +34,13 @@ internal fun rowOf(group: Group): FindRow? = if (group == Group.Jot) FindRow.Not
 /**
  * Whether the group of [row] opens by itself: that of the source that the page is opened [about], with its switch in sight; the
  * music for the music and video apps ([players]); and one where something waits for a finger, the source that Android is to be told
- * about ([helped]), or the events, which are on with no calendar to read them in ([calendarless]). What somebody came for, or has
- * to do, does not stay closed.
+ * about ([helped]), the events, which are on with no calendar to read them in ([calendarless]), or what the row does not say while
+ * it is closed ([waiting]: where notes go after a copy, or to a list that can't be written in now, and a music app that was on in a
+ * copy). What somebody came for, or has to do, does not stay closed.
  */
-internal fun opensItself(row: FindRow, about: Group?, players: Boolean, helped: Group?, calendarless: Boolean): Boolean =
-    about?.let(::rowOf) == row || players && row == FindRow.Media || helped?.let(::rowOf) == row || calendarless && row == FindRow.Time
+internal fun opensItself(row: FindRow, about: Group?, players: Boolean, helped: Group?, calendarless: Boolean, waiting: Set<FindRow>): Boolean =
+    about?.let(::rowOf) == row || players && row == FindRow.Media || helped?.let(::rowOf) == row || calendarless && row == FindRow.Time ||
+        row in waiting
 
 /**
  * One of the things that a group finds, as its row says it while it is closed: by its [name], whether it is [on], and whether that is

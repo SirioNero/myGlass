@@ -100,8 +100,10 @@
   titolo, il suo dettaglio e le sue righe `Stuck`, e dentro al gruppo quello che si sceglie con loro (lo store, il motore di
   ricerca, "Dentro le app di musica e video"), senza i loro titoli di blocco. Nessun gruppo è aperto quando la pagina si apre,
   tranne quello per cui la si apre (una riga dei risultati, `about`), la musica se la si apre per le app di musica, quello di
-  una fonte che Android non lascia più chiedere (`helped`) e il calendario se non c'è nessun calendario da leggere
-  (`opensItself`); e si apre da solo quando lo diventa (`follows`), senza scorrere la pagina, che niente si sposta sotto il dito.
+  una fonte che Android non lascia più chiedere (`helped`), il calendario se non c'è nessun calendario da leggere, le note
+  dopo una copia o con un elenco scelto che la casa adesso non lascia scrivere (`notesWait`: chiuso diceva «Spesa», e dentro
+  «accendi Casa qui sopra») e la musica con un'app che era accesa nella copia (`opensItself`, `waiting`); e si apre da solo quando
+  lo diventa (`follows`), senza scorrere la pagina, che niente si sposta sotto il dito.
   Poi «Cosa ricorda» (`search_remembers`): «Tieni la ricerca», «Ultime ricerche», "Più usate", e la frase sulla riservatezza
   16 dp più giù dello spazio fra due blocchi, 32 in tutto, come fra due gruppi: non sembra più una riga delle "Più usate".
   Ogni frase della pagina va a capo a righe pari (`Detail`), come nel disegno; di «Conti, azioni e impostazioni» e «Persone e

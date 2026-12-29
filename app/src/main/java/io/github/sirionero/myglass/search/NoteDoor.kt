@@ -234,6 +234,15 @@ internal fun notesSays(place: Place?, house: NoteHouse, copied: Boolean, listles
     )
 }
 
+/**
+ * Whether where notes go waits for a finger, which the row of their group on the page does not say while it is closed: a choice that
+ * a copy brought ([copied]), or a list chosen ([place]) that the [house] does not let them be written in now. Not where nothing is
+ * chosen: there a house that does not allow its lists is as it is for who writes in none.
+ */
+internal fun notesWait(place: Place?, house: NoteHouse, copied: Boolean): Boolean = notesSays(place, house, copied).any {
+    it == NotesSays.Copied || it == NotesSays.ListShut || it == NotesSays.ListUpdate || it == NotesSays.ListClosed
+}
+
 /** The names that the page shows for [lists], in their order: as they are called, and one called as one before it with a number. */
 internal fun namesOf(lists: List<HomeList>): List<String> {
     val used = HashSet<String>()

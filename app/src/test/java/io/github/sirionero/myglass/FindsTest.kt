@@ -68,8 +68,8 @@ class FindsTest {
 
     @Test
     fun `the group of what the page is opened for opens by itself, and so does one where something waits for a finger`() {
-        fun opened(about: Group? = null, players: Boolean = false, helped: Group? = null, calendarless: Boolean = false) =
-            FindRow.entries.filter { opensItself(it, about, players, helped, calendarless) }
+        fun opened(about: Group? = null, players: Boolean = false, helped: Group? = null, calendarless: Boolean = false, waiting: Set<FindRow> = emptySet()) =
+            FindRow.entries.filter { opensItself(it, about, players, helped, calendarless, waiting) }
         assertEquals(emptyList<FindRow>(), opened())
         assertEquals(listOf(FindRow.People), opened(about = Group.Sms))
         assertEquals(listOf(FindRow.Web), opened(about = Group.Web))
@@ -81,7 +81,11 @@ class FindsTest {
         assertEquals(listOf(FindRow.Media), opened(helped = Group.Files))
         // Opened for the apps, which have no switch, or for the house, which does not open: none.
         assertEquals(emptyList<FindRow>(), opened(about = Group.Apps))
-        assertTrue(opensItself(FindRow.House, Group.House, false, null, false))
-        assertFalse(opensItself(FindRow.Basics, Group.House, true, Group.Events, true))
+        assertTrue(opensItself(FindRow.House, Group.House, false, null, false, emptySet()))
+        assertFalse(opensItself(FindRow.Basics, Group.House, true, Group.Events, true, setOf(FindRow.Notes)))
+        // Where notes go after a copy, or to a list that can't be written in now, and a music app that was on in a copy: what the row
+        // does not say while it is closed.
+        assertEquals(listOf(FindRow.Media, FindRow.Notes), opened(waiting = setOf(FindRow.Notes, FindRow.Media)))
+        assertEquals(listOf(FindRow.People, FindRow.Notes), opened(about = Group.Chats, waiting = setOf(FindRow.Notes)))
     }
 }

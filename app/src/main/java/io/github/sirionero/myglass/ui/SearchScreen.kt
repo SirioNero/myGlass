@@ -91,6 +91,7 @@ import io.github.sirionero.myglass.search.manner
 import io.github.sirionero.myglass.search.namesOf
 import io.github.sirionero.myglass.search.noteHouse
 import io.github.sirionero.myglass.search.notesSays
+import io.github.sirionero.myglass.search.notesWait
 import io.github.sirionero.myglass.search.opensHouse
 import io.github.sirionero.myglass.search.opensItself
 import io.github.sirionero.myglass.search.placeOf
@@ -593,11 +594,17 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
             // The same helps with all of them: it is there once, under the one that somebody is here for, or else the first.
             val helped = about?.takeIf(sources::stuck) ?: there.values.flatten().firstOrNull(sources::stuck)
             val shown = FindRow.entries.filter { if (it == FindRow.Notes) notes.shows else there.getValue(it).isNotEmpty() }
+            // What waits for a finger and the closed row does not say: where notes go after a copy, or to a list that can't be written
+            // in now, and a music app that was on in a copy.
+            val waiting = setOfNotNull(
+                FindRow.Notes.takeIf { notesWait(notes.place, notes.house, notes.copied) },
+                FindRow.Media.takeIf { apps.any { playerLine(it.app, chosen.players, granted.players) == PlayerLine.Copied } },
+            )
             Rows {
                 for ((at, row) in shown.withIndex()) key(row) {
                     if (at > 0) Hairline()
                     val groups = there.getValue(row)
-                    val opened = opensItself(row, about, players, helped, calendarless)
+                    val opened = opensItself(row, about, players, helped, calendarless, waiting)
                     when (row) {
                         FindRow.House -> HouseSwitch(sources, search.keeper.label)
                         FindRow.Notes -> {

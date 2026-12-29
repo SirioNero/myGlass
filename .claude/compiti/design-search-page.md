@@ -53,7 +53,8 @@ notifiche» / “Contacts and conversations, not text messages or notifications�
 
 **Si apre da solo** (`opened = true`): il gruppo di `about`, con l'interruttore in vista come oggi; Musica per `players`, Note per
 `Group.Jot`, Web per `Group.Web` (il campo in vista); e ogni gruppo con una riga `Stuck` o col «Perché?» degli impegni senza
-calendario: quello che aspetta l'utente non resta chiuso.
+calendario, Note dopo una copia o verso un elenco che la casa adesso non lascia scrivere, Musica con un'app che era accesa nella
+copia: quello che aspetta l'utente non resta chiuso.
 
 **Cosa ricorda** / “What it remembers”: «Tieni la ricerca», «Ultime ricerche», «Più usate» come oggi, nello stesso ordine, le
 capsule in righe pari (§3). Il tasto delle Ultime ricerche diventa «Rimuovi tutte» (`find_recent_remove_all`, come nel menu) e
