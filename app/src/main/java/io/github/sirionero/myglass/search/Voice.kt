@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -24,8 +25,10 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.ui.FieldSign
 import io.github.sirionero.myglass.ui.LocalTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /** How much larger than itself the sign of the microphone is drawn where the voice is loudest. */
 private const val BREATH = 0.22f
@@ -36,7 +39,7 @@ private const val BREATH = 0.22f
  */
 @Stable
 internal class Voice(private val ears: Ears, private val sources: Sources, private val write: (String) -> Unit) {
-    /** Who listens on this phone, as Android said when the search last opened, or the Home came back. */
+    /** Who listens on this phone, as Android said last: when the Home came, or came back, or the voice was turned on ([Looks]). */
     var recognition by mutableStateOf<Recognition?>(null)
         private set
 
@@ -48,18 +51,21 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
 
     private var sentences = 0
 
+    /** How many times Android was to be asked again who listens ([look]). */
+    private var looks by mutableIntStateOf(0)
+
     /** Whether the field has the sign of the microphone ([hears]). */
     val ready: Boolean get() = hears(sources.choices.voice, sources.voiceAllowed, recognition)
 
     val listening: Boolean get() = hearing is Hearing.Listening
 
     /**
-     * Who listens is asked of Android where the voice is on, as the search opens and each time it is in front again, and whether the
-     * microphone is allowed: either may have changed in Android's settings.
+     * Whether the microphone is allowed, and who listens, are asked of Android again: either may have changed in Android's settings. The
+     * microphone at once; who listens away from the main thread ([Looks]), and until it answers the sign is that of the last answer.
      */
     fun look() {
         sources.lookAtMicrophone()
-        recognition = if (sources.choices.voice) ears.recognition() else null
+        looks++
     }
 
     fun touched() {
@@ -68,10 +74,11 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
 
     /**
      * The search has opened, [alone] or with all the apps, or is [back] from a page of Android as it was left, with what is [written] in
-     * it: only the search alone that somebody opens listens at once, and only if asked to.
+     * it: only the search alone that somebody opens listens at once, and only if asked to. Who listens is the last that Android said:
+     * asking again here would be on the main thread as the search comes, and one that has gone away says so as it is asked to listen.
      */
     fun opened(written: String, alone: Boolean, back: Boolean) {
-        look()
+        sources.lookAtMicrophone()
         hearing = hearing.opened(alone && ready && sources.choices.listenAtOnce, written, ++sentences, back)
     }
 
@@ -104,6 +111,20 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
 
         override fun level(loud: Float) {
             this@Voice.loud.floatValue = loud
+        }
+    }
+
+    /**
+     * Who listens, asked of Android away from the main thread where the voice is on: as it is turned on, and each time it is asked to
+     * [look]. The binder of the package manager, and the names of the apps, which the first time are read from their resources, are not
+     * for the frame in which the search or the Home moves.
+     */
+    @Composable
+    fun Looks() {
+        LaunchedEffect(this) {
+            snapshotFlow { sources.choices.voice to looks }.collectLatest { (on, _) ->
+                recognition = if (on) withContext(Dispatchers.IO) { ears.recognition() } else null
+            }
         }
     }
 
@@ -144,11 +165,15 @@ internal fun rememberVoice(searching: Searching, there: () -> Boolean, write: (S
     val window = LocalWindowInfo.current
     val free = { present() && !searching.covered && window.isWindowFocused }
     LaunchedEffect(voice) {
-        // Whatever takes the search away, or comes over it, stops the voice, and what it said of the sentence before goes. Once it is in
-        // front again, as after the page "Search", where the voice may have been turned on, Android is asked who listens.
-        snapshotFlow(free).collect { if (it) voice.look() else voice.left() }
+        // Whatever takes the search away, or comes over it, stops the voice, and what it said of the sentence before goes.
+        snapshotFlow(free).collect { if (!it) voice.left() }
     }
-    LifecycleResumeEffect(voice) { onPauseOrDispose { voice.left() } }
+    LifecycleResumeEffect(voice) {
+        // The Home is in front again, as after a page of Android, where another may have been chosen to listen, or installed, or taken away.
+        voice.look()
+        onPauseOrDispose { voice.left() }
+    }
+    voice.Looks()
     voice.Listens(free)
     return voice
 }

@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -12,6 +13,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.search.Ears
 import io.github.sirionero.myglass.search.Sources
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * How one searches, at the top of the page "Search" (design-search-page.md, §1): with the voice too, which listens with the recognition
@@ -23,10 +27,12 @@ import io.github.sirionero.myglass.search.Sources
 internal fun HowYouSearch(sources: Sources) {
     val context = LocalContext.current
     val ears = remember(context) { Ears(context) }
+    // As the page comes, for it to be laid out as it is; then each time it is in front again, away from the main thread.
     var recognition by remember(ears) { mutableStateOf(ears.recognition()) }
+    val scope = rememberCoroutineScope()
     LifecycleResumeEffect(ears) {
-        recognition = ears.recognition()
-        onPauseOrDispose { }
+        val asking = scope.launch { recognition = withContext(Dispatchers.IO) { ears.recognition() } }
+        onPauseOrDispose { asking.cancel() }
     }
     val theme = LocalTheme.current
     val name = recognition?.name
