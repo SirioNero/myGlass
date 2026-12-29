@@ -27,9 +27,9 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
      «Ehi…»), messaggi chiari quando non ascolta, via le frasi che Whisper inventa nel silenzio. Due scelte chieste all'utente.
 3. **I lavori che aspettano**: `compiti/next-1.0.md`, cinque, in ordine (la voce per prima). Quello che è rimasto di piccolo è in `compiti/after-0.9.md`.
 
-### Le squadre di adesso (29 dicembre, 08:50 UTC)
+### Le squadre di adesso (29 dicembre, 10:00 UTC)
 
-Tre che scrivono e una prova, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti). Nessuna unisce in `main`: lo fa il coordinatore.
+Tre, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti). Nessuna unisce in `main`: lo fa il coordinatore.
 - **La testa della voce** (`feature/voice-words`, next-1.0 n. 1): **in `main`** (8aef702d, 29 dicembre 08:37 UTC; Build 52483302969 verde), con
   `SET_ALARM`. Prima: Build 52474795424 verde e Preview 52475644049 (15) e 52475646726 (17) con 17 ok a 5dd27888, riletta e guardata tre volte.
 - **Timer e sveglie come si dicono** (`feature/voice-clock`, da `main` 8aef702d; wf_b981d65d-dee): la sveglia di notte che prende la prima che viene
@@ -38,12 +38,18 @@ Tre che scrivono e una prova, ognuna sul suo ramo (Workflow; il lavoro non spint
   dell'orologio. Le ultime tre le ha trovate l'ultima rilettura della testa: non fermavano l'unione.
 - **Le orecchie** (`feature/voice-ears`, nato da `feature/voice-words`, n. 2): **pronte** (c9cfa7cc, 29 dicembre 07:40 UTC): il punto 52, il microfono
   nel campo, `RECORD_AUDIO` chiesto solo accendendo «Voce», «Come cerchi» in cima alla pagina «Ricerca», l'amica che finge di sentire. Build 52465110781
-  verde, Preview 52465182316 (15) e 52468268431 (17) con 23 ok ciascuna; riletta e guardata due volte: «si può unire». **Si unisce insieme alla
-  pagina «Ricerca»**: un solo scontro, in `ui/SearchScreen.kt`, da risolvere con `FamilyRow()`, poi `HowYouSearch(sources)`, poi la `Section` di «Cosa
-  trova» col suo `Block` (provato nel ramo `feature/voice-ears-try`, 49b0217c); poi `Sound` in `HowYouSearch.kt` può diventare `Detail`.
+  verde, Preview 52465182316 (15) e 52468268431 (17) con 23 ok ciascuna; riletta e guardata due volte: «si può unire». **Ora incontra la pagina
+  nuova** (wf_5f021eea-087): `main` nel ramo, con l'unico scontro in `ui/SearchScreen.kt` (`FamilyRow()`, poi `HowYouSearch(sources)`, poi la
+  `Section` di «Cosa trova» col suo `Block`, come nel ramo `feature/voice-ears-try`); tre ritocchi della pagina («i tuoi impegni» e «nuovi impegni»
+  legati, la riga «Musica» al 200%, la descrizione di `only`); e le orecchie più chiare in italiano senza scelte dell'utente: cosa fare con gli
+  errori 9, 12 e 13, via le frasi che Whisper inventa nel silenzio, le prove con le frasi come le scrivono i riconoscimenti, le note (myCar non è un
+  orecchio per myGlass). Poi in `main`. Dopo il sì dell'utente: la lingua detta al riconoscimento e «Puoi…», «Mi metti…», «Ehi…».
 - **Le giornate piene** (`feature/full-days`, n. 3): dal disegno di `design-full-days.md` (1784272a), con le due scelte come le consiglia: l'utente
   ha detto sì (qui sotto). Scritte e provate; si rileggono e si guardano.
-- **La pagina «Ricerca» e la scheda «Ho trovato myCar»** (`feature/search-page`, n. 5, prima parte): dal disegno confermato.
+- **La pagina «Ricerca» e la scheda «Ho trovato myCar»** (`feature/search-page`, n. 5, prima parte): **in `main`** (0563a105, 29 dicembre 09:42 UTC;
+  Build 52493571441 verde). Prima: 46 gruppi verdi a ea20c061 (178 ok con 15 e con 17), 27 a 4c2ad185, e Preview 52484763709 (15) e 52484779168 (17)
+  a 84a0f988; riletta e guardata tre volte. La scheda in Chiaro sopra una foto scura è chiara, come dice il §2 del disegno (la tavola la mostrava
+  scura): il direttore artistico l'ha tenuta così.
 Poi le foto della pagina su GitHub (n. 4), dal codice della 1.0 finito, e la 1.0.0.
 
 **Risposte dell'utente, 29 dicembre 06:00 UTC** («Ok» a «Giornate piene e sveglia di notte: va bene come ti consiglio?»):
@@ -168,6 +174,10 @@ minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
 - Una cosa della firma di Plancia, già detta: solo l'utente la può sistemare. Qui, in un file pubblico, non si scrive quale.
 
 ## Per dopo
+
+- Dalla pagina «Ricerca» (29 dicembre): al 200% i titoli e gli artisti dei brani si tagliano con «…»; una foto della pagina chiusa al 200% su uno
+  schermo stretto (`wm density` 500 e 540, cioè 345 e 320 dp) per vedere i casi che oggi si calcolano; in codice, un nome tenuto unito che non entra
+  nella sua riga lasciato libero invece che spezzato dentro una parola; «Scrivi le note in» con un nome di 9-10 lettere a 320 dp.
 
 - `house-on` su Android 17 conta un aggiornamento in più su una macchina lenta. I gruppi `search` (fino a 889 s), `sources-seen` (821 s),
   `house-trust` (728 s), `apps-widgets` e `apps-sizes` passano i 720 s di `ROOM`. La descrizione di `only` in `preview.yml` non nomina i
