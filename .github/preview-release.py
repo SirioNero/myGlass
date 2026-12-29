@@ -11048,8 +11048,10 @@ def head_quiet():
 
 def head_house():
     """«accendi la luce veranda» finds the lamp of the veranda, which is off, over the web, and its button Accendi is in the accent:
-    the picture says it. A touch turns it on, and its button says Spegni, out of the accent; another one turns it off again. «spegni
-    la lampada isola» finds the lamp of the kitchen, which is on, with Spegni in the accent; Go turns nothing on or off."""
+    the picture says it. A touch turns it on, and its button says Spegni, out of the accent; another one turns it off again. Go, with
+    the keyboard there, opens nothing: the lamp, whose page the friend shows, has no mark of Go, as only a finger turns it on, and the
+    keyboard goes. «spegni la lampada isola» finds the lamp of the kitchen, which is on, with Spegni in the accent; Go turns nothing on
+    or off."""
     typed = "accendi la luce veranda"
     look_for(typed, IN_HOUSE, LAMP, f"{VERANDA} · Spenta", f"Accendi, {LAMP}", within=30)
     button, web = find(f"Accendi, {LAMP}"), starting("Cerca “")
@@ -11064,6 +11066,21 @@ def head_house():
     tap(f"Spegni, {LAMP}")
     if not wait(f"{VERANDA} · Spenta", f"Accendi, {LAMP}", within=20):
         raise Wrong(f"a touch on Spegni did not turn {LAMP} off again. On the screen: {words()}")
+    # Go, with the keyboard there: without the verb it would open the page of the lamp in the friend (house-act).
+    look_for(typed, IN_HOUSE, f"Accendi, {LAMP}", within=30, read=False)
+    done = told_to_do()
+    touch("keyevent", "KEYCODE_ENTER")
+    time.sleep(5)
+    if told_to_do() != done or front() != APP:
+        raise Wrong(f"Go on the keyboard, with «{typed}», did something in the house, or opened {front()}: the friend was told {told_to_do() - done} times")
+    if not until(lambda: not writing(), 10):
+        raise Wrong(f"Go on the keyboard, with «{typed}», left the keyboard there")
+    field = find(typed)
+    if field:
+        begin_to_scroll(field)
+    if not wait(f"{VERANDA} · Spenta", f"Accendi, {LAMP}", within=15):
+        raise Wrong(f"after Go, {LAMP} is not off with Accendi any more. On the screen: {words()}")
+    picture("head-house-go")
     typed = "spegni la lampada isola"
     look_for(typed, IN_HOUSE, f"Spegni, {ISLAND}", within=30, read=False)
     done = told_to_do()
@@ -11077,7 +11094,7 @@ def head_house():
     if not wait(f"Spegni, {ISLAND}", within=15):
         raise Wrong(f"after Go, {ISLAND} does not say Spegni any more. On the screen: {words()}")
     picture("head-house-off")
-    return f"{LAMP} over the web, turned on and off again with its button; Go turned nothing off"
+    return f"{LAMP} over the web, turned on and off again with its button; Go opened nothing on it, and turned nothing off"
 
 
 def head_where():
@@ -21687,7 +21704,7 @@ STEPS = [
     # The last one: it is about all that was typed before it.
     ("head-quiet", "nothing of what was typed is in what myGlass wrote in the log, nor of a timer or an alarm in its files", head_quiet),
     group("head-house", OPENED, A_HOUSE, CLOCK_FRIEND),
-    ("head-lamp", "«accendi la luce veranda» finds the lamp over the web with Accendi in the accent, which a touch turns on and off again; «spegni la lampada isola» has Spegni, and Go turns nothing off", head_house),
+    ("head-lamp", "«accendi la luce veranda» finds the lamp over the web with Accendi in the accent, which a touch turns on and off again, and Go opens nothing; «spegni la lampada isola» has Spegni, and Go turns nothing off", head_house),
     ("head-where", "«dove si trova ginevra» and «where is ottavio» find who lives in the house, with where they are, over the web", head_where),
     ("head-waits", "after myGlass starts again, «accendi la luce veranda» from the recent searches waits for the house, and its lamp comes over the web", head_waits),
     ("head-off", "Timer e sveglie on the page of the search says who starts a timer; off, no card, and on again the card; with no clock, neither", head_off),

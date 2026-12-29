@@ -110,8 +110,12 @@
     un'altra, nemmeno a una che arriva prima di lei (`accentOf` e `Accent` in `Errand.kt`, che `HouseRow` segna in un
     `SideEffect` quando lo disegna). Toccato, il tasto dice l'altro verbo, e l'accento se ne va. Una luce già accesa ha
     «Spegni» grigio; una stanza dà la sua plancia, senza accento; un cancello si vede, senza tasto. Prese e clima: «Accendi»
-    nell'accento, poi «Conferma». Il tasto lo preme solo un dito: Vai su una cosa fa quello di sempre (apre la sua pagina
-    nell'app, se lei la mostra), mai il verbo.
+    nell'accento, poi «Conferma». Il tasto lo preme solo un dito. Con la frase di un verbo Vai non apre una cosa né una stanza
+    della casa, e non le segna (`byGo(errand)` in `Found.kt`, `SearchGoTest`): con il segno di Vai sulla riga del tasto
+    nell'accento, Vai sembrava il verbo, e apriva la pagina della cosa nell'app con una tastiera che detta e nessuno che guarda. Con
+    una di loro in cima Vai abbassa la tastiera e basta, come il disegno dice e come sotto la scheda di un timer; non scende a
+    quello che c'è sotto. Senza il verbo («luce veranda») fa quello di sempre: apre la sua pagina nell'app, se lei la mostra.
+    Mai il verbo. Lo guarda `head-lamp` (`head-house-go`).
   - **La casa si aspetta.** Con una di quelle frasi, Casa accesa e l'elenco fuori memoria, la casa va tra le fonti lente
     (`slow`, non `aside`) con la pazienza di un posto appena permesso (3 s: `waitsForHouse`, `patience(house = true)`): se no
     arriverebbe sotto il web, e Vai aprirebbe quello. Non finché la sua porta non è aperta (`Housed.open`): lì arriva da parte,

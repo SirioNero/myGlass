@@ -232,7 +232,7 @@ fun SearchResults(
     // words are more a note than a title.
     val within = remember(under, inside, typed) { under.withInside(inside).underPlan().withJot(typed) }
     val answered = tail.of == typed && tail.whole
-    val best = firstOf(now, within.forGo, all = answered) { it.byGo }
+    val best = firstOf(now, within.forGo, all = answered) { it.byGo(errand) }
     val sight = remember { InSight() }
     // Who lives in the house is kept up to date as its things are, also among the people.
     val house = within.all.any { it.group == Group.House || it.rows.any { one -> one is Found.Somebody } }

@@ -730,7 +730,9 @@
     quello delle ultime ricerche qui non c'è, perché le parole di un orologio non ci vanno mai).
   - `head-house`, con la casa dell'amica accesa (`A_HOUSE`) e l'amica orologio: `head-lamp` («accendi la luce veranda»: la luce,
     spenta, sopra il web, col tasto «Accendi» nell'accento, foto `head-house-accent`; un tocco la accende e l'accento se ne va,
-    un altro la rispegne; «spegni la lampada isola» ha «Spegni», e Vai non comanda niente: l'amica non riceve azioni),
+    un altro la rispegne; con la tastiera, Vai non apre niente, nemmeno la pagina della luce che l'amica mostra, e abbassa la
+    tastiera, foto `head-house-go` senza il segno di Vai; «spegni la lampada isola» ha «Spegni», e Vai non comanda niente: l'amica
+    non riceve azioni),
     `head-where` («dove si trova ginevra» trova Ginevra, «Palestra · da 2 ore», sopra il web; «where is ottavio» Ottavio, in
     casa), `head-waits` (myGlass ripartita, la casa fuori memoria: «accendi la luce veranda» toccata tra le ultime ricerche, che
     scrive le parole tutte insieme, aspetta la casa, e la luce arriva sopra il web), `head-off` («Timer e sveglie» nella pagina
