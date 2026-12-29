@@ -546,4 +546,57 @@ class SearchEventsTest {
     fun `a year back and a year ahead`() {
         assertEquals(365 * DAY, YEAR)
     }
+
+    /** All day, as Android writes it: from the midnight of the first day in UTC to that of the day after the last one. */
+    private fun allDay(title: String, first: LocalDate, last: LocalDate = first) = (++ids).let {
+        Event(it, it, first.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(), last.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(), true, title, null, null, null)
+    }
+
+    /**
+     * A year of a full calendar, 6,600 times as one kept in sync with a server has them: seventeen a day with their hours, a birthday
+     * every three days, a convention of four days every two weeks, five that repeat every week. What a day, those to come and some
+     * words find there, with what is under the title of the events, takes this long at most, on a machine of GitHub, which is not a
+     * phone: the search does it away from the main thread, and it was so before a day had its line.
+     */
+    @Test
+    fun `a year of 6600 events is found and laid out in a few milliseconds`() {
+        val random = java.util.Random(11)
+        val titles = listOf(
+            "Dentista", "Riunione di reparto", "Spesa al mercato", "Piscina", "Telefonata alla nonna", "Cena con Paolo", "Corso di inglese",
+            "Revisione dell'auto", "Allenamento", "Colazione con Marta", "Call con il cliente", "Pranzo con i colleghi",
+        )
+        val places = listOf("Studio Rossi", "Palestra Delta", "Via dei Mille 8", null, null)
+        val first = LocalDate.parse("2026-06-23")
+        val year = buildList {
+            for (n in 0 until 365) {
+                val day = first.plusDays(n.toLong())
+                repeat(17) { at ->
+                    val hour = 7 + at * 15 / 17
+                    val minute = random.nextInt(4) * 15
+                    add(event(titles[random.nextInt(titles.size)], "${day}T%02d:%02d".format(hour, minute), "${day}T%02d:%02d".format(hour, minute + 10), places[random.nextInt(places.size)]))
+                }
+                if (n % 3 == 0) add(allDay("Compleanno di Giulia", day))
+                if (n % 14 == 0) add(allDay("Convegno a Milano", day, day.plusDays(3)))
+                if (n % 7 == 0) for (series in 0 until 5) add(event("Tennis $series", "${day}T%02d:00".format(18 + series % 3), "${day}T%02d:45".format(18 + series % 3), series = 5_000L + series))
+            }
+        }.take(6_600)
+        assertEquals(6_600, year.size)
+        val diary = Diary(year.shuffled(java.util.Random(5)))
+        val typed = listOf("oggi", "domani", "dopodomani", "lunedì", "impegni", "dentista", "d", "de", "riunione di", "via dei mille")
+        fun laid(text: String): Int {
+            val finding = diary.finding(Wanted(text), now, rome, MOST_EVENTS)
+            return eventsPieces(rows(finding.found), 3, all = false, open = false, past = PAST_FEW, left = finding.left).size
+        }
+        repeat(10) { typed.forEach(::laid) }
+        val times = typed.associateWith { text ->
+            List(5) {
+                val start = System.nanoTime()
+                laid(text)
+                (System.nanoTime() - start) / 1e6
+            }.min()
+        }
+        println("search: a year of 6,600 events: " + times.entries.joinToString { (text, ms) -> "«$text» %.2f ms".format(java.util.Locale.ROOT, ms) })
+        val most = times.values.max()
+        assertTrue("$most ms", most < 100)
+    }
 }
