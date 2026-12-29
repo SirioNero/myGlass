@@ -19,6 +19,12 @@ internal const val STEP = "step"
 internal const val ERROR = "error"
 
 /**
+ * In the place of an error, ears that say no more once the sound is over, neither words nor an error: as Whisper does of a sentence that it
+ * writes as nothing (WhisperRecognitionService, V4.0), with the voice that it heard begun and the sound over.
+ */
+internal const val MUTE = -1
+
+/**
  * What a check tells the ears of the friend to say of the next sentences, until it tells them something else: as `am broadcast` with
  * `--es words "…" --el step 3000 --ei error 7`.
  */
@@ -33,8 +39,9 @@ internal fun Context.hears(intent: Intent) {
 /**
  * The ears of the phone, as the recognition that Android's settings choose would be (Whisper, on GrapheneOS), for the voice of the
  * search: these hear nothing. Of each sentence they say what a check told them ([hears]): one word more each step, as louder and softer
- * sound, then all the words; or else, at the end, the error that they were told; with no words and no error, the silence. Asked to stop
- * they say what they had, and asked to cancel they say no more. In the log only that they were asked and how it ended, never a word.
+ * sound, then all the words; or else, at the end, the error that they were told, or nothing at all ([MUTE]); with no words and no error,
+ * the silence. Asked to stop they say what they had, and asked to cancel they say no more. In the log only that they were asked and how
+ * it ended, never a word.
  * There are none until a check turns them on (pm enable) and chooses them in Android's settings (voice_recognition_service).
  */
 class Hears : RecognitionService() {
@@ -51,13 +58,14 @@ class Hears : RecognitionService() {
         val step = told.getLong(STEP, 700)
         // With no words and no error, the silence: as a real one, it says so once it has waited.
         val error = told.getInt(ERROR, 0).let { if (it == 0 && words.isEmpty()) SpeechRecognizer.ERROR_SPEECH_TIMEOUT else it }
-        Log.i("Friend", "The ears are asked to listen by ${intent.getStringExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE) ?: "somebody"}: ${words.size} words, then ${if (error == 0) "the end" else "error $error"}")
+        Log.i("Friend", "The ears are asked to listen by ${intent.getStringExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE) ?: "somebody"}: ${words.size} words, then ${when (error) { 0 -> "the end"; MUTE -> "nothing"; else -> "error $error" }}")
         said = emptyList()
         // Who is busy says so at once.
         if (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) return end(listener, error)
         listening = true
         tell { listener.readyForSpeech(Bundle()) }
-        if (words.isNotEmpty()) tell { listener.beginningOfSpeech() }
+        if (words.isNotEmpty() || error == MUTE) tell { listener.beginningOfSpeech() }
+        if (error == MUTE) tell { listener.rmsChanged(10f) }
         for (count in 1..words.size) {
             later.postDelayed({
                 said = words.take(count)
@@ -66,6 +74,7 @@ class Hears : RecognitionService() {
             }, step * count)
         }
         later.postDelayed({
+            if (error == MUTE) return@postDelayed mute(listener)
             if (words.isNotEmpty()) {
                 tell { listener.rmsChanged(-2f) }
                 tell { listener.endOfSpeech() }
@@ -103,6 +112,12 @@ class Hears : RecognitionService() {
         listening = false
         Log.i("Friend", "The ears give the ${words.size} words of the sentence")
         tell { listener.results(results(words)) }
+    }
+
+    /** The sound is over, as Whisper says it, and then nothing: the sentence is on until it is cancelled. */
+    private fun mute(listener: Callback) {
+        Log.i("Friend", "The ears say no more, after ${said.size} words")
+        tell { listener.rmsChanged(-20f) }
     }
 
     private fun end(listener: Callback, error: Int) {

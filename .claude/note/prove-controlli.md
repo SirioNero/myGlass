@@ -779,7 +779,9 @@
     (la pagina "Ricerca" aperta dal segno mentre ascolta, e il tasto Home: l'amica è cancellata tutte e due le volte, niente
     arriva nel campo, e tornando la ricerca non ascolta da sola; foto `voice-leaving-again`), `voice-unheard` (errore 7, «Non ho
     capito», foto `voice-unheard-not-understood`; errore 8, «Occupato: riprova tra poco», foto `voice-unheard-busy`; nel silenzio
-    il campo torna a dire «Cerca app e altro», senza altro), `voice-recent` (le ultime ricerche di `together`; mentre ascolta si
+    il campo torna a dire «Cerca app e altro», senza altro; con l'amica che dopo il suono non dice più niente, `EARS_MUTE`, come
+    Whisper di una frase scritta vuota, dopo mezzo minuto ascolta ancora, e passato il minuto di `QUIET` il campo dice «Non ho
+    capito» e all'amica arriva la cancellazione, foto `voice-unheard-quiet`), `voice-recent` (le ultime ricerche di `together`; mentre ascolta si
     tocca la più nuova: all'amica arriva la cancellazione, nel campo restano quelle parole, e passata tutta la frase le sue non
     arrivano, foto `voice-recent-stopped`), `voice-at-once` («Ascolta appena apro Cerca» accesa, foto `voice-at-once-page`; dalla
     pagina si accende File, che apre la pagina di Android, e tornando con Indietro la pagina "Ricerca" è lì e l'amica non è chiesta

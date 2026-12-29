@@ -58,6 +58,10 @@ nuovo finché lo fa. Tolto più tardi dalle Impostazioni: il segno se ne va, e l
   o la finestra perde il primo piano o l'attività va in pausa (`left`), nel silenzio (errore 6, senza dire niente), e a frase finita.
   `wrote` arriva dal flusso su `query`, un messaggio dopo quello che ha scritto: la frase che finisce in quel momento scrive solo nel
   campo vuoto (`written` in `Hearing.ended`), o una lettera battuta mentre arriva la frase sparirebbe sotto le sue parole.
+- Dove il riconoscimento non dice più niente di una frase per un minuto (`QUIET`: né parole, né un errore, né il volume), la frase
+  finisce come una senza parole, «Non ho capito» (`Hearing.quiet`), e gli si dice `cancel`. Così fa Whisper di quello che scrive
+  come niente (sotto). Non meno: Whisper tace mentre aspetta la voce e la registra, al più 30 s, e mentre scrive, che
+  nell'emulatore ha preso altri 30 s; un tetto più corto taglierebbe le frasi che sono solo lente.
 - Dopo una frase non parte niente da solo: le parole sono nel campo come scritte e la ricerca risponde nello stesso fotogramma (la
   riga della nota c'è dal primo, `withJot` in `ricerca.md`); la fa un dito sulla sua riga, o Vai.
 
@@ -95,6 +99,9 @@ dice `beginningOfSpeech` e `rmsChanged(10)`, poi niente fino al silenzio, quando
 «Processing» in basso; a parole scritte dice `endOfSpeech` e subito dopo `results`, senza parole a metà. Così il segno resta grande
 (il volume al massimo) finché registra, e torna com'è mentre scrive; uno stato «Scrivo…» su `onEndOfSpeech` con Whisper non si
 vedrebbe mai, e non c'è. Senza il microfono dice l'errore 9, nel silenzio il 6, e la lingua è quella delle sue impostazioni.
+Di una frase che il suo VAD ha preso per voce e che scrive vuota (un rumore) non dice più niente, né `results` né un errore:
+`onResultReceived` risponde solo a un testo che non è vuoto, e il 6 viene solo se il VAD non ha mai sentito voce. Il suo
+«Processing» intanto si rimostra da solo finché il `cancel` non scarica il modello. Lì finisce il tetto di un minuto (sopra).
 
 ## Le prove
 
@@ -103,7 +110,8 @@ il solo `Ears.kt`, il manifest), `SearchPlayersTest`
 (la riga della nota dal primo fotogramma). Nella Preview l'amica è il riconoscimento del telefono (`tools/friend`, `Hears.kt`):
 non sente niente e dice di ogni frase quello che il controllo le ha detto col `Writer` (`hears`: le parole, quanto dura ognuna,
 l'errore con cui finire), una parola in più a ogni passo e poi tutte; si accende con `pm enable` e si sceglie con
-`settings put secure voice_recognition_service`. I gruppi `voice`, `voice-more` e `voice-seen` (`prove-controlli.md`), verdi con
+`settings put secure voice_recognition_service`; detto `MUTE` (-1) al posto di un errore, finito il suono non dice più niente, come
+Whisper di una frase scritta vuota. I gruppi `voice`, `voice-more` e `voice-seen` (`prove-controlli.md`), verdi con
 Android 15 e 17 il 29 dicembre 2026. Lì si è visto anche quello che fa Android: la sua domanda per il microfono ha tre risposte
 (sugli emulatori, in inglese: «While using the app», «Only this time», «Don't allow»); mentre il riconoscimento ascolta per
 myGlass, in alto c'è il segno verde del microfono, di Android; il riconoscimento scelto si legge da `voice_recognition_service`

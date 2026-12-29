@@ -4,6 +4,7 @@ import android.speech.SpeechRecognizer
 import io.github.sirionero.myglass.search.Hearing
 import io.github.sirionero.myglass.search.INSUFFICIENT_PERMISSIONS
 import io.github.sirionero.myglass.search.NO_MATCH
+import io.github.sirionero.myglass.search.QUIET
 import io.github.sirionero.myglass.search.RECOGNIZER_BUSY
 import io.github.sirionero.myglass.search.Recognition
 import io.github.sirionero.myglass.search.SPEECH_TIMEOUT
@@ -18,6 +19,7 @@ import io.github.sirionero.myglass.search.loudness
 import io.github.sirionero.myglass.search.notAllowed
 import io.github.sirionero.myglass.search.opened
 import io.github.sirionero.myglass.search.partly
+import io.github.sirionero.myglass.search.quiet
 import io.github.sirionero.myglass.search.recognition
 import io.github.sirionero.myglass.search.spoken
 import io.github.sirionero.myglass.search.touched
@@ -137,6 +139,24 @@ class HearingTest {
         assertNull(heard.ended(1, listOf("comprare latte e pane"), written = "dentista domani").words)
         // With nothing written its words are written, as ever.
         assertEquals("comprare latte e pane", heard.ended(1, listOf("comprare latte e pane"), written = "").words)
+    }
+
+    @Test
+    fun `where the phone says no more of a sentence, it is over as one that brought no words`() {
+        // As Whisper does of a sentence that it writes as nothing: no words, and no error.
+        val listening = still.touched(1).partly(1, listOf("comprare"))
+        val quiet = listening.quiet(1)
+        assertEquals(Hearing.Still(Unheard.NotUnderstood), quiet)
+        // Nothing of it is written, also if the phone says something of it after all.
+        assertNull(quiet.ended(1, listOf("comprare latte")).words)
+        assertEquals(quiet, quiet.partly(1, listOf("comprare latte")))
+        // Of another sentence nothing; and not listening, it is as it was.
+        assertEquals(listening, listening.quiet(2))
+        assertEquals(still, still.quiet(1))
+        assertEquals(Hearing.Still(Unheard.Busy), Hearing.Still(Unheard.Busy).quiet(1))
+        // Whisper says nothing while it waits for the voice and records it, 30 s at most, and on the emulator wrote them in 30 more:
+        // a sentence that is only slow is not cut.
+        assertTrue(QUIET >= 2 * 30_000)
     }
 
     @Test

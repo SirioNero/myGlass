@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.search
 
+import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** How much larger than itself the sign of the microphone is drawn where the voice is loudest. */
 private const val BREATH = 0.22f
@@ -92,9 +94,13 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
         hearing = hearing.left()
     }
 
-    /** What the phone says goes to the [sentence] that it is said of. */
-    private fun heard(sentence: Int) = object : Listened {
+    /** What the phone says goes to the [sentence] that it is said of; and when it said something last, in the time of [SystemClock.uptimeMillis]. */
+    private inner class Heard(private val sentence: Int) : Listened {
+        var said = SystemClock.uptimeMillis()
+            private set
+
         override fun partly(words: List<String>?) {
+            said = SystemClock.uptimeMillis()
             hearing = hearing.partly(sentence, words)
         }
 
@@ -113,6 +119,7 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
         }
 
         override fun level(loud: Float) {
+            said = SystemClock.uptimeMillis()
             this@Voice.loud.floatValue = loud
         }
     }
@@ -133,8 +140,8 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
 
     /**
      * While it listens to a sentence the phone is asked once to listen, and stops as soon as that is over, for whatever reason: also as
-     * soon as the search is not [free] any more. Where it is not free from the start, as the search that is back from a page of Android
-     * under the page "Search", the phone is not even asked, and the sentence is over.
+     * soon as the search is not [free] any more, or the phone has said nothing of it for so long ([QUIET]). Where it is not free from the
+     * start, as the search that is back from a page of Android under the page "Search", the phone is not even asked, and the sentence is over.
      */
     @Composable
     fun Listens(free: () -> Boolean) {
@@ -142,9 +149,18 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
         val frees by rememberUpdatedState(free)
         LaunchedEffect(sentence) {
             if (frees()) {
-                val stop = ears.listen(heard(sentence))
+                val heard = Heard(sentence)
+                val stop = ears.listen(heard)
                 try {
-                    snapshotFlow { frees() }.first { !it }
+                    while (true) {
+                        val taken = withTimeoutOrNull(heard.said + QUIET - SystemClock.uptimeMillis()) { snapshotFlow { frees() }.first { !it } }
+                        if (taken != null) break
+                        // It may have said something meanwhile: then it waits again, for as long as is left from then.
+                        if (SystemClock.uptimeMillis() - heard.said >= QUIET) {
+                            hearing = hearing.quiet(sentence)
+                            return@LaunchedEffect
+                        }
+                    }
                 } finally {
                     stop()
                     loud.floatValue = 0f

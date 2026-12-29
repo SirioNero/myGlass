@@ -11342,6 +11342,9 @@ CUT_SHORT, AT_ONCE_HEARD, AS_WHISPER = "lavare le tende", "ritirare le scarpe", 
 VOICE_SECRET = {"comprare", "latte", "lavare", "tende", "ritirare", "scarpe"}
 # Each word of a sentence takes this long: a look at the screen takes some three seconds, and a picture as much.
 WORD = 8000
+# Told in the place of an error, the ears of the friend say no more once the sound is over, as Whisper of a sentence that it writes as
+# nothing (MUTE in Hears.kt); and after so many seconds of that the search ends the sentence, as one with no words (QUIET in Hearing.kt).
+EARS_MUTE, EARS_QUIET = -1, 60
 ANDROID_ASKS = "com.android.permissioncontroller:id/"
 
 
@@ -11610,7 +11613,8 @@ def voice_leaving():
 
 def voice_unheard():
     """What the empty field says of a sentence that brought no words: Non ho capito, and Occupato when the ears are busy; in the silence
-    it stops and says nothing; and the sign is there again each time."""
+    it stops and says nothing; and the sign is there again each time. Where the ears say no more of a sentence, as Whisper of one that it
+    writes as nothing, it goes on for as long as a slow one may, and then ends as one with no words, and the phone is told so."""
     home()
     search_door(SPEAK)
     for error, said, name in ((7, UNHEARD, "not-understood"), (8, BUSY, "busy")):
@@ -11629,7 +11633,22 @@ def voice_unheard():
         raise Wrong(f"in the silence it did not stop, or the field does not say what it says when nothing is written. On the screen: {words()}")
     if find(UNHEARD) or find(BUSY):
         raise Wrong(f"in the silence the field says something. On the screen: {words()}")
-    return f"{UNHEARD}; {BUSY}; nothing in the silence"
+    ears_say(step=3000, error=EARS_MUTE)
+    muted = ears_said("say no more")
+    listens()
+    began, cancelled = time.monotonic(), ears_said("are cancelled")
+    if not until(lambda: ears_said("say no more") > muted, 15):
+        raise Unseen(f"the ears of the friend were told to say no more, and did not say so")
+    time.sleep(EARS_QUIET // 2)
+    if not find(STOP_LISTENING) or find(UNHEARD):
+        raise Wrong(f"the ears said no more, and after {time.monotonic() - began:.0f} s it does not listen any more: a sentence only slow would be cut. On the screen: {words()}")
+    if not on_screen(lambda: find(UNHEARD) and find(SPEAK), EARS_QUIET + 20):
+        raise Wrong(f"the ears said no more, and after {time.monotonic() - began:.0f} s it still listens, or the field does not say {UNHEARD}. On the screen: {words()}")
+    quiet = time.monotonic() - began
+    if not until(lambda: ears_said("are cancelled") > cancelled, 15):
+        raise Wrong(f"the sentence that the ears said no more of is over, and the phone was not told to stop")
+    picture("voice-unheard-quiet")
+    return f"{UNHEARD}; {BUSY}; nothing in the silence; {UNHEARD} {quiet:.0f} s after ears that said no more"
 
 
 def voice_recent():
@@ -22322,7 +22341,7 @@ STEPS = [
     ("voice-quiet", "nothing of what the ears said is in what myGlass wrote in the log, nor in its files but in that of the recent searches, and of the sound nothing anywhere", voice_quiet),
     group("voice-more", OPENED, A_JOT, VOICE_ON),
     ("voice-leaving", "the page of the search opened over it, and the Home button, stop it while it listens, and nothing comes; from its button again it does not listen by itself", voice_leaving),
-    ("voice-unheard", "of a sentence with no words the empty field says Non ho capito, or Occupato where the ears are busy; in the silence it stops and says nothing", voice_unheard),
+    ("voice-unheard", "of a sentence with no words the empty field says Non ho capito, or Occupato where the ears are busy; in the silence it stops and says nothing; where the ears say no more, as Whisper of a sentence that it writes as nothing, Non ho capito once they have been quiet for a minute", voice_unheard),
     ("voice-recent", "a recent search touched while it listens stops it, and its words count: what the ears were still to say never comes", voice_recent),
     ("voice-at-once", "Ascolta appena apro Cerca has the search listen as soon as it opens from its button, with no touch, and the words come in the field; not back from a page of Android under the page, nor from the page, nor with the list of the apps, nor under a finger that pulls the Home down and does not let it open; once it does, it listens", voice_at_once),
     ("voice-more-quiet", "nor is anything of them there after those sentences", voice_quiet),

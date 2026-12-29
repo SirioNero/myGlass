@@ -13,7 +13,8 @@ import java.util.Locale
  * ([touched]), or, with "Listen as soon as I open Search", as soon as the search alone opens with nothing written ([opened]). Whatever
  * is written stops them, and what is written counts ([wrote]); so does the search closing, or anything coming over it ([left]). Once
  * the sentence is over its words are in the field as if written ([ended]), and nothing starts by itself: a finger on its row does that,
- * or Go, as for what is typed. In the silence they stop, and say nothing ([failed]).
+ * or Go, as for what is typed. In the silence they stop, and say nothing ([failed]); where the phone says no more of a sentence, it is
+ * over as one with no words ([quiet]).
  */
 internal sealed interface Hearing {
     /** Not listening. [said] is why the last sentence brought no words, where that is worth saying: the empty field says it, until anything else comes. */
@@ -74,6 +75,20 @@ internal fun Hearing.ended(sentence: Int, words: List<String>?, written: String 
     val spoken = spoken(words)
     return Over(Hearing.Still(if (spoken == null) Unheard.NotUnderstood else null), spoken)
 }
+
+/**
+ * The phone has said nothing more of the [sentence] for [QUIET] ms, neither words nor an error, nor how loud it is: the sentence is over,
+ * as one that brought no words. So Whisper does of a sentence that it writes as nothing (WhisperRecognitionService: no results, no
+ * error), and the field would say Ti ascolto until a touch.
+ */
+internal fun Hearing.quiet(sentence: Int): Hearing =
+    if (this is Hearing.Listening && this.sentence == sentence) Hearing.Still(Unheard.NotUnderstood) else this
+
+/**
+ * How long the phone may say nothing of a sentence, in ms. Whisper says nothing while it waits for the voice and records it, 30 s at
+ * most, and then while it writes, which on the emulator took 30 s more: a sentence quiet for less may only be slow.
+ */
+internal const val QUIET = 60_000L
 
 /** The [sentence] has brought no words, for this [error] of SpeechRecognizer, where myGlass [mayRecord] or not: see [unheard]. */
 internal fun Hearing.failed(sentence: Int, error: Int, mayRecord: Boolean): Hearing =
