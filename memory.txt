@@ -1,0 +1,36 @@
+--- family ---
+=== after the pictures of the card of the family
+  Native Heap    30476    30404        0        0    34376    44756    37035     3804
+  Dalvik Heap    11235    11080        0        0    18588    19046     9523     9523
+    Other dev       35        0       32        0      352                           
+         Native Heap:    30404                          34376
+            Graphics:        0                              0
+           TOTAL PSS:   128568            TOTAL RSS:   272528      TOTAL SWAP (KB):        0
+               Views:        9         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+    Death Recipients:        1             WebViews:        0
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 806.24 KB (1 entry)
+  Glyph Count: 103 
+Total CPU memory usage:
+  825588 bytes, 806.24 KB (0.00 bytes is purgeable)
+GPU Caches:
+  Other:
+    Other: 25.69 KB (1 entry)
+    Buffer Object: 464.00 bytes (2 entries)
+    StencilAttachment: 156.00 KB (6 entries)
+  Image:
+    Texture: 11.59 MB (18 entries)
+  Scratch:
+    RenderTarget: 1.44 MB (14 entries)
+    Texture: 22.08 MB (5 entries)
+    Buffer Object: 174.00 KB (5 entries)
+Total GPU memory usage:
+  37186348 bytes, 35.46 MB (21.70 MB is purgeable)
