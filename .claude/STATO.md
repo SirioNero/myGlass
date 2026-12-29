@@ -46,7 +46,7 @@ Tre, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` og
   errori 9, 12 e 13, via le frasi che Whisper inventa nel silenzio, le prove con le frasi come le scrivono i riconoscimenti, le note (myCar non è un
   orecchio per myGlass). Poi in `main`. Dopo il sì dell'utente: la lingua detta al riconoscimento e «Puoi…», «Mi metti…», «Ehi…».
 - **Le giornate piene** (`feature/full-days`, n. 3): dal disegno di `design-full-days.md` (1784272a), con le due scelte a cui l'utente ha detto sì
-  (qui sotto). **In `main`** (1b9fb891, 29 dicembre 11:52 UTC). Prima: a c45179b5, con `main` dentro, Build 52502001773 verde, Preview 52502047061
+  (qui sotto). **In `main`** (1b9fb891, 29 dicembre 11:52 UTC; Build 52514809140 verde). Prima: a c45179b5, con `main` dentro, Build 52502001773 verde, Preview 52502047061
   (15) con 45 ok e 52502058418 (17) con 44 ok e `plan-card` «not seen» (da solo di nuovo, 52508606116: 5 ok); riletta e guardata tre volte prima
   di `main` e una dopo: «si può unire». La freccia del conto cresce con le lettere anche nella riga «Tutto il giorno».
 - **La pagina «Ricerca» e la scheda «Ho trovato myCar»** (`feature/search-page`, n. 5, prima parte): **in `main`** (0563a105, 29 dicembre 09:42 UTC;
