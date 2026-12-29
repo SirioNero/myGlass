@@ -201,8 +201,8 @@ internal enum class CarSays {
     Offline,
 
     /**
-     * «myCar found no answer in Spotify»: its door gave up, in its time or long before it, and not myGlass waiting. Not «Spotify
-     * didn't answer in time», which is what the row says where nothing came from the door in time (Heard.Late).
+     * «myCar found no answer in Spotify»: its door gave up, in its time or long before it, and not myGlass waiting. Not «myCar didn't
+     * answer in time», which is what the row says where nothing came from the door in time, or nothing at all (Heard.Late, carHeard).
      */
     NoAnswer,
 
@@ -262,7 +262,12 @@ internal fun carAnswer(error: String?, results: List<CarSaid>?, page: String?, s
     return CarAnswer(null, results.asSequence().take(CAR_SONGS * 2).mapNotNull { carTrack(it, service, door) }.distinctBy { it.id }.take(CAR_SONGS).toList(), all)
 }
 
-/** What a row of a service of myCar has [heard] from its door: its songs, its error, or that it said nothing in time. */
+/**
+ * What a row of a service of myCar has [heard] from its door: its songs, its error, or that it said nothing in time ([Heard.Late]).
+ * Nothing is also where the door gave nothing at once: myCar died while it was asked, its door said nothing, or is no longer the
+ * door that was found (KinDoor.search). Each time who did not answer is myCar, whom myGlass asked, and not the service: the row says
+ * «myCar didn't answer in time», and a touch asks again.
+ */
 internal fun carHeard(answer: CarAnswer?): Heard = when {
     answer == null -> Heard.Late
     answer.trouble == null -> Heard.Songs(answer.songs, page = answer.page)

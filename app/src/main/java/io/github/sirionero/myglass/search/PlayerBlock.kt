@@ -202,11 +202,12 @@ internal fun ListenRow(
  * What the row of an app says under its name, once it has [heard] something: that it is asked, that it found nothing or did not
  * answer in time, and for a service of myCar ([car]) the error that myCar said in a sentence of its own; else [here], as after a
  * stop. While a service of myCar is asked, who is asked is myCar ([via]), which looks in the page of the service: the row says so.
+ * And so who did not answer in time is myCar, whom myGlass asked, and not the service: «myCar didn't answer in time» (carHeard).
  */
 @Composable
 private fun said(heard: Heard?, label: String, via: String, here: String, car: Boolean): String = when (heard) {
     Heard.Asking -> if (car) stringResource(R.string.find_car_asking, label, via) else stringResource(R.string.find_player_asking, label)
-    Heard.Late -> stringResource(R.string.find_player_late, label)
+    Heard.Late -> stringResource(R.string.find_player_late, if (car) via else label)
     is Heard.Songs -> when {
         heard.more -> stringResource(R.string.find_player_more)
         heard.songs.isEmpty() -> stringResource(R.string.find_none)
