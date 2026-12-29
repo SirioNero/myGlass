@@ -894,11 +894,16 @@
     (ogni frase di `VOICE_ASKED` e, con myGlass in inglese, di `VOICE_ASKED_EN`, detta dopo la stessa come ordine, ha la sua scheda
     parola per parola, quella che sente chi si fa leggere lo schermo: «Ehi, mi accendi la luce della veranda?», «Ok, fammi un timer
     di cinque minuti.», «Senti, mi metti la sveglia alle 7:30?», «Allora, svegliami alle sette e trenta, va bene?», «Hey, can you
-    turn on luce veranda?», «So, can you set a timer for five minutes?», «Hey, could you wake me up at seven thirty, please?»),
-    `voice-said-quiet` (come `voice-quiet`).
-  - `voice-said-seen`: `voice-ways-themes`, foto delle schede di quelle frasi, `voice-ways-<aspetto>-<lamp|timer|alarm>` e le
-    stesse con `-english`: sopra una foto scura sotto Chiaro, sotto Scuro, e coi caratteri al 200% sopra la foto, in italiano e
-    in inglese. In un gruppo suo, perché con `voice-said` passerebbe i 720 s di `ROOM`.
+    turn on luce veranda?», «So, can you set a timer for five minutes?», «Hey, could you wake me up at seven thirty, please?»; delle
+    prime tre e di quelle in inglese la foto sotto Scuro, come lo lascia il benvenuto, `voice-ways-dark-<lamp|timer|alarm>` e le
+    stesse con `-english`), `voice-said-quiet` (come `voice-quiet`).
+  - `voice-said-seen`: `voice-ways-themes`, le stesse foto sopra una foto scura sotto Chiaro e coi caratteri al 200% sopra la foto,
+    `voice-ways-<aspetto>-<lamp|timer|alarm>` e con `-english`. In un gruppo suo, perché con `voice-said` passerebbe i 720 s di
+    `ROOM`. Le foto sono prese come vengono (`as_it_comes`, tre secondi dopo la scheda): il cursore lampeggia alla fine delle parole,
+    e `picture`, che aspetta due schermi uguali, l'aspettava invano, una trentina di secondi a foto (con Android 17 il gruppo, allora
+    anche con Scuro, prendeva 1108 s); e se gli sguardi non trovano le parole nel campo, o la scheda, uno in più dice se mancano
+    (`still_missing`): con Android 15 per venti secondi non le avevano trovate, e quello che diceva cosa c'era sullo schermo le aveva
+    (29 dicembre 2026).
   - `together`, tutto insieme nella ricerca: l'amica è una casa che scrive nell'elenco Note e un'app di musica, lo straniero
     (`stranger`, che la build fa anche per questi gruppi) un'altra app di musica che trova cinque canzoni, tutte e due accese per
     la via corta; il calendario ha il dentista di domani e quattro passati (`PAST_EVENTS`); le quattro app della Home sono le più

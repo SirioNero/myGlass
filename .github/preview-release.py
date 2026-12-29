@@ -12526,15 +12526,18 @@ VOICE_ASKED_EN = (("Turn on luce veranda.", "Hey, can you turn on luce veranda?"
                   ("Set a timer for five minutes.", "So, can you set a timer for five minutes?", "timer"),
                   ("Set an alarm for seven thirty.", "Hey, could you wake me up at seven thirty, please?", "alarm"))
 ALARM_EN = "New alarm"
-# The pictures of those cards: light over a dark photo, dark, and with letters twice as large over the photo, as head-themes has it.
-VOICE_WAYS_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), ("letters-200", "light", "night.png", 2.0))
+# The pictures of those cards: light over a dark photo, and with letters twice as large over the photo, as head-themes has it. Dark, as
+# the welcome leaves it, voice-ways has them: the same sentences are heard there.
+VOICE_WAYS_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("letters-200", "light", "night.png", 2.0))
 
 
-def heard_card(sentence, kind, pill=None):
+def heard_card(sentence, kind, pill=None, name=None):
     """[sentence] said by the ears of the friend in the empty search, opened from its button, as Whisper writes it: it comes in the
     field as typed, without the full stop, and has the card of [kind] at once, as typed: the lamp of the veranda with its verb, a timer
     of five minutes, which the clock of the emulators sets, an alarm at 7:30; and nothing starts by itself. With the [pill] of the search
-    where it is on the Home, all of it in English. What the card says to who has the screen read."""
+    where it is on the Home, all of it in English. With a [name], the picture of the card by that name, as it comes: the caret blinks at
+    the end of the words, and a picture taken when two in a row are the same would wait for it in vain, some thirty seconds each time
+    (voice-ways-themes, 29 December 2026). What the card says to who has the screen read."""
     speak, clear, verb, timer, alarm = (SPEAK_EN, CLEAR_EN, "Turn on", TIMER_EN, ALARM_EN) if pill else (SPEAK, CLEAR, "Accendi", TIMER, ALARM)
     if pill:
         go(lambda: touch("keyevent", "KEYCODE_HOME"), SEARCH_EN, within=20)
@@ -12553,7 +12556,10 @@ def heard_card(sentence, kind, pill=None):
         raise Wrong(f"a touch on {speak} did not ask the phone to listen. On the screen: {words()}")
     if not until(lambda: ears_said("give the") > gave, len(sentence.split()) + 20):
         raise Unseen(f"the ears of the friend were to say «{sentence}», and did not")
-    if not on_screen(lambda: find(typed) and find(clear), 20) or typed != sentence and find(sentence):
+    # The looks may miss the words while the caret blinks: with Android 15 they did for twenty seconds, and the one that said what was
+    # on the screen had them (29 December 2026). One more look says whether they are missing.
+    there = lambda: find(typed) and find(clear)
+    if not on_screen(there, 20) and still_missing(there, f"after «{sentence}»") or typed != sentence and find(sentence):
         raise Wrong(f"the ears said «{sentence}», and the field does not have «{typed}», without the full stop. On the screen: {words()}")
     if kind == "lamp":
         card = lambda: find(f"{verb}, {LAMP}") and (f"{verb}, {LAMP}", find(f"{verb}, {LAMP}"))
@@ -12563,8 +12569,11 @@ def heard_card(sentence, kind, pill=None):
         card = lambda: "7:30" in (clock_said(alarm) or ("",))[0] and clock_said(alarm)
     # What the card says, as the look that found it saw it: the next look may come while the caret blinks, and find nothing.
     got = []
-    if not on_screen(lambda: got.append(card()) or got[-1], 20):
+    shown = lambda: got.append(card()) or got[-1]
+    if not on_screen(shown, 20) and still_missing(shown, f"after «{sentence}»"):
         raise Wrong(f"«{typed}», as the ears said it, has no card of {kind}. On the screen: {words()}")
+    if name:
+        as_it_comes(name, 3)
     if front() != APP or ears_said("are asked to listen") > asked + 1:
         raise Wrong(f"after «{typed}» something started by itself: in front {front()}, and the ears were asked {ears_said('are asked to listen') - asked} times")
     return got[-1][0]
@@ -12620,12 +12629,14 @@ def voice_language():
 
 def voice_ways():
     """Each sentence of the head as a voice asks it has the card of the same one as an order, word for word, and nothing starts by
-    itself: those of VOICE_ASKED in Italian, and of VOICE_ASKED_EN with myGlass in English."""
+    itself: those of VOICE_ASKED in Italian, and of VOICE_ASKED_EN with myGlass in English. Pictures of those that voice-ways-themes
+    has under its looks, dark, as the welcome leaves it."""
     said, wrong = [], []
 
     def both(sentences, pill=None):
-        for order, asked, kind in sentences:
-            first, then = heard_card(order, kind, pill), heard_card(asked, kind, pill)
+        for at, (order, asked, kind) in enumerate(sentences):
+            name = f"voice-ways-dark{'-english' if pill else ''}-{kind}" if at < 3 else None
+            first, then = heard_card(order, kind, pill), heard_card(asked, kind, pill, name)
             (said if then == first else wrong).append(f"«{asked}»: {then!r}" + ("" if then == first else f", and «{order}»: {first!r}"))
 
     both(VOICE_ASKED)
@@ -12644,8 +12655,7 @@ def voice_ways_themes(looks=VOICE_WAYS_LOOKS):
 
     def pictures(name, sentences, pill=None):
         for _, asked, kind in sentences:
-            card = heard_card(asked, kind, pill)
-            picture(f"voice-ways-{name}{'-english' if pill else ''}-{kind}")
+            card = heard_card(asked, kind, pill, f"voice-ways-{name}{'-english' if pill else ''}-{kind}")
             said.append(f"{name}{' english' if pill else ''} {kind}: {card!r}")
 
     try:
@@ -24054,11 +24064,11 @@ STEPS = [
     # group of their own, as with them this one would take longer than a group is meant to.
     group("voice-said", OPENED, A_JOT, VOICE_ON),
     ("voice-language", "the ears are asked to listen in the language in which myGlass speaks, with the country of the phone: it-IT in Italian, en-US in English, and in Spanish, which myGlass does not speak, in English; each time a sentence as a voice asks it has its card", voice_language),
-    ("voice-ways", "sentences of the head as a voice asks them, as Whisper writes them, with what is said before them, a comma and «?», have the card of the same one as an order, word for word, and nothing starts by itself: the lamp of the veranda, a timer of five minutes and an alarm at 7:30 twice, and in English the lamp, the timer and the alarm", voice_ways),
+    ("voice-ways", "sentences of the head as a voice asks them, as Whisper writes them, with what is said before them, a comma and «?», have the card of the same one as an order, word for word, and nothing starts by itself: the lamp of the veranda, a timer of five minutes and an alarm at 7:30 twice, and in English the lamp, the timer and the alarm; with pictures of them in Scuro", voice_ways),
     # The last one: it is about all that was heard before it.
     ("voice-said-quiet", "nothing of what the ears said is in what myGlass wrote in the log, nor in its files but in that of the recent searches, and of the sound nothing anywhere", voice_quiet),
     group("voice-said-seen", OPENED, A_JOT, VOICE_ON),
-    ("voice-ways-themes", "pictures of the cards of the lamp of the veranda with Accendi in the accent, of a timer and of an alarm, of sentences as a voice asks them: light over a dark photo, dark, and with letters twice as large over the photo, in Italian and in English", voice_ways_themes),
+    ("voice-ways-themes", "pictures of the cards of the lamp of the veranda with Accendi in the accent, of a timer and of an alarm, of sentences as a voice asks them: light over a dark photo, and with letters twice as large over the photo, in Italian and in English", voice_ways_themes),
     # Everything together: the same words reach the music apps, the notes, a new event and the web, and the calendar has what they
     # find. The pictures are in more groups: in one they would take longer than a group is meant to.
     group("together", OPENED, PAST_EVENTS, TOGETHER_READY),
