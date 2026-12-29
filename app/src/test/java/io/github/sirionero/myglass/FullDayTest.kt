@@ -5,8 +5,10 @@ import io.github.sirionero.myglass.events.DayWord
 import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Every
 import io.github.sirionero.myglass.events.Said
+import io.github.sirionero.myglass.events.byDays
 import io.github.sirionero.myglass.events.byTime
 import io.github.sirionero.myglass.events.everyOf
+import io.github.sirionero.myglass.events.fills
 import io.github.sirionero.myglass.events.firstByTime
 import io.github.sirionero.myglass.events.fullDay
 import io.github.sirionero.myglass.events.going
@@ -123,7 +125,7 @@ class FullDayTest {
         assertEquals(trip, before.first)
         assertEquals(listOf(giulia), before.line)
         // As the first it says when it begins, «Dalle 15:00»: under the name of the day that is all.
-        assertEquals(Said.From(DayWord.Today, trip.begin), trip.saidInDay(now, rome))
+        assertEquals(Said.From(DayWord.Today, trip.begin), trip.saidInDay(today, now, rome))
         // From the moment it begins, which is when what is shown changes.
         val after = (events + timed("Cena", "2026-12-28T20:30", "2026-12-28T22:00")).full(today, at("2026-12-28T15:00"))
         assertEquals(listOf(giulia, trip), after.line)
@@ -137,45 +139,73 @@ class FullDayTest {
         val fair = timed("Fiera del libro", "2026-12-26T09:00", "2026-12-28T15:00")
         val events = listOf(fair, market, meeting)
         assertTrue(fair in events.full(today))
-        assertEquals(Said.Now(fair.end), fair.saidInDay(now, rome))
+        assertEquals(Said.Now(fair.end), fair.saidInDay(today, now, rome))
         val after = events.full(today, at("2026-12-28T15:00"))
         assertFalse(fair in after)
         assertEquals(meeting, after.first)
         // What is all day and ends today is all of today.
-        assertEquals(Said.AllDay(DayWord.Today), allDay("Vacanza", "2026-12-24", "2026-12-28").saidInDay(now, rome))
+        assertEquals(Said.AllDay(DayWord.Today), allDay("Vacanza", "2026-12-24", "2026-12-28").saidInDay(today, now, rome))
         // The others as they are said anywhere else.
-        assertEquals(market.saidInDay(now, rome), Said.Hours(DayWord.Today, market.begin, market.end))
-        assertEquals(Said.Until(DayWord.Weekday(day("2026-12-30"))), convention.saidInDay(now, rome))
+        assertEquals(market.saidInDay(today, now, rome), Said.Hours(DayWord.Today, market.begin, market.end))
+        assertEquals(Said.Until(DayWord.Weekday(day("2026-12-30"))), convention.saidInDay(today, now, rome))
+        // Under a day of its own after today, as on it: tomorrow until Wednesday, and on Wednesday, its last, all of it.
+        assertEquals(Said.Until(DayWord.Weekday(day("2026-12-30"))), convention.saidInDay(tomorrow, now, rome))
+        assertEquals(Said.AllDay(DayWord.Weekday(day("2026-12-30"))), convention.saidInDay(day("2026-12-30"), now, rome))
     }
 
     @Test
     fun `a night shift is of its evening, and the next morning the first of today, never in the line`() {
         val shift = timed("Turno di notte", "2026-12-29T22:00", "2026-12-30T06:00")
         assertFalse(shift.long(rome))
+        assertFalse(shift.fills(day("2026-12-30"), rome))
         val tuesday = listOf(shift).full(tomorrow)
         assertEquals(shift, tuesday.first)
         assertEquals(emptyList<Event>(), tuesday.line)
         val night = at("2026-12-30T03:00")
-        val wednesday = listOf(shift, convention, timed("Pulizie scale", "2026-12-30T19:00", "2026-12-30T20:00")).full(day("2026-12-30"), night)
+        val stairs = timed("Pulizie scale", "2026-12-30T19:00", "2026-12-30T20:00")
+        val wednesday = listOf(shift, convention, stairs).full(day("2026-12-30"), night)
         assertEquals(shift, wednesday.first)
         assertEquals(listOf(convention), wednesday.line)
+        // So «impegni» and the widget have it at 03:00, by days: among those of today, though it began yesterday, and the first.
+        val days = listOf(shift, convention, stairs).byTime(rome).byDays(day("2026-12-30"), night, rome)
+        assertEquals(listOf(day("2026-12-30")), days.map { it.day })
+        assertEquals(shift, days[0].first)
+        assertEquals(listOf(shift, stairs), days[0].own)
+        assertEquals(listOf(convention), days[0].line)
+        // Once it is over, at 06:00, it is of yesterday only.
+        assertEquals(listOf(stairs), listOf(shift, convention, stairs).byTime(rome).byDays(day("2026-12-30"), at("2026-12-30T06:00"), rome).single().own)
     }
 
     @Test
     fun `a seminar of 33 hours is in the line on Tuesday from its beginning, and on Wednesday until its end`() {
         val seminar = timed("Seminario a Bologna Fiere", "2026-12-29T09:00", "2026-12-30T18:00")
         assertTrue(seminar.long(rome))
-        val walks = listOf(seminar, walk, timed("Cena", "2026-12-29T20:00", "2026-12-29T22:00"), timed("Cinema", "2026-12-30T21:00", "2026-12-30T23:00"))
+        val cinema = timed("Cinema", "2026-12-30T21:00", "2026-12-30T23:00")
+        val walks = listOf(seminar, walk, timed("Cena", "2026-12-29T20:00", "2026-12-29T22:00"), cinema)
         // From Monday, «domani»: at 09:00, one with its hours.
         assertEquals(listOf(walk, seminar), walks.ofDay(tomorrow, now, rome).byTime(rome).take(2))
         assertFalse(seminar in walks.full(tomorrow))
-        // On Tuesday from 09:00 in the line.
+        // On Tuesday from 09:00 in the line, until tomorrow: «Fino alle 18:00» read as today.
+        val tuesday = at("2026-12-29T10:00")
         assertTrue(seminar in walks.full(tomorrow, at("2026-12-29T09:00")))
-        // On Wednesday, until 18:00, in the line of today; it is not of Wednesday for who looks from before.
+        assertEquals(Said.Until(DayWord.Tomorrow), seminar.saidInDay(tomorrow, tuesday, rome))
+        // On Wednesday until 18:00 in its line, also for who looks from before, which says until when; then over.
         val wednesday = day("2026-12-30")
+        assertTrue(seminar.fills(wednesday, rome))
+        assertTrue(seminar in walks.full(wednesday))
+        assertTrue(seminar in walks.full(wednesday, tuesday))
         assertTrue(seminar in walks.full(wednesday, at("2026-12-30T10:00")))
-        assertFalse(seminar.isOn(wednesday, rome))
+        assertEquals(Said.Now(seminar.end), seminar.saidInDay(wednesday, now, rome))
+        assertEquals(Said.Now(seminar.end), seminar.saidInDay(wednesday, at("2026-12-30T10:00"), rome))
         assertFalse(seminar in walks.full(wednesday, at("2026-12-30T18:00")))
+        // By days, from Monday: on Tuesday at 09:00 one of its own, on Wednesday in the line over the cinema.
+        val days = walks.byTime(rome).byDays(today, now, rome)
+        assertEquals(listOf(tomorrow, wednesday), days.map { it.day })
+        assertTrue(seminar in days[0].own)
+        assertEquals(listOf(seminar), days[1].line)
+        assertEquals(listOf(cinema), days[1].own)
+        // On Wednesday morning, by days of today.
+        assertEquals(listOf(seminar), walks.byTime(rome).byDays(wednesday, at("2026-12-30T10:00"), rome).single().line)
     }
 
     @Test
@@ -262,7 +292,7 @@ class FullDayTest {
                 val day = first.plusDays(n.toLong())
                 for (now in listOf(day.atStartOfDay(zone).toInstant().toEpochMilli() + 10 * 3_600_000L, at("2026-12-28T10:41"))) {
                     val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-                    val long = all.filter { it.isOn(day, zone) || day == today && it.going(now, zone) }
+                    val long = all.filter { it.fills(day, zone) || day == today && it.going(now, zone) }
                     assertEquals("$zone $day", long, all.ofDay(day, now, zone))
                 }
             }

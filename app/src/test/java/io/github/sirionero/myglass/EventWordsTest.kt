@@ -5,10 +5,13 @@ import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Every
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.dayTitle
+import io.github.sirionero.myglass.events.hour
 import io.github.sirionero.myglass.events.pieces
 import io.github.sirionero.myglass.events.place
+import io.github.sirionero.myglass.events.placePieces
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.events.spoken
+import io.github.sirionero.myglass.events.widestHours
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -117,7 +120,10 @@ class EventWordsTest {
         assertEquals("Tutto il giorno", italian.row(allDay("2026-12-24"), withDay = false))
         assertEquals("All day", english.row(allDay("2026-12-24"), withDay = false))
         assertEquals("Dalle 22:00", italian.row(timed("2026-12-24T22:00", "2026-12-25T01:00"), withDay = false))
-        assertEquals("Adesso · fino alle 10:15", italian.row(timed("2026-12-23T08:30", "2026-12-23T10:15"), withDay = false))
+        // What goes on is only until when: «fino» says it goes on already. Elsewhere «Adesso», as the day.
+        assertEquals("Fino alle 10:15", italian.row(timed("2026-12-23T08:30", "2026-12-23T10:15"), withDay = false))
+        assertEquals("Until 10:15 AM", english.row(timed("2026-12-23T08:30", "2026-12-23T10:15"), withDay = false))
+        assertEquals("Adesso · fino alle 10:15", italian.row(timed("2026-12-23T08:30", "2026-12-23T10:15")))
         assertEquals("Domani · giovedì 24 dicembre", italian.dayTitle(LocalDate.parse("2026-12-24"), LocalDate.parse("2026-12-23")))
         assertEquals("Tomorrow · Thursday 24 December", english.dayTitle(LocalDate.parse("2026-12-24"), LocalDate.parse("2026-12-23")))
         assertEquals("Oggi · mercoledì 23 dicembre", italian.dayTitle(LocalDate.parse("2026-12-23"), LocalDate.parse("2026-12-23")))
@@ -153,6 +159,49 @@ class EventWordsTest {
         assertEquals("Tomorrow, from 8:30 PM to 11:00 PM", english.spoken(dinner.said(nine, rome), rome))
         assertEquals("Dalle 20:30 alle 23:00", italian.spoken(dinner.said(nine, rome), rome, withDay = false))
         assertEquals("Adesso, fino alle 10:15", italian.spoken(timed("2026-12-23T08:30", "2026-12-23T10:15").said(nine, rome), rome))
+    }
+
+    @Test
+    fun `under the title of a day the card says until when what goes on, and with large letters «Adesso,» is not alone on a line`() {
+        // As the drawing writes it, and as the widget does for the same event: one piece, with nothing after a comma.
+        val coffee = timed("2026-12-23T08:30", "2026-12-23T10:15")
+        assertEquals(listOf("Fino alle 10:15"), italian.pieces(coffee.said(nine, rome), rome, withDay = false))
+        assertEquals("Fino alle 10:15", italian.card(coffee, withDay = false))
+        assertEquals("Fino alle 10:15", italian.spoken(coffee.said(nine, rome), rome, withDay = false))
+        assertEquals("Adesso, fino alle 10:15", italian.card(coffee))
+    }
+
+    @Test
+    fun `how often and where are two pieces, with the dot only between them`() {
+        val tennis = timed("2026-12-26T10:00", "2026-12-26T11:30", "Circolo Tennis Lame", Every.Week)
+        assertEquals(listOf("Ogni settimana", "Circolo Tennis Lame"), italian.placePieces(tennis))
+        assertEquals(listOf("Palestra"), italian.placePieces(timed("2026-12-26T10:00", "2026-12-26T11:30", "Palestra")))
+        assertEquals(listOf("Ogni giorno"), italian.placePieces(timed("2026-12-26T10:00", "2026-12-26T11:30", every = Every.Day)))
+        assertTrue(italian.placePieces(timed("2026-12-26T10:00", "2026-12-26T11:30")).isEmpty())
+        assertEquals(italian.place(tennis), italian.placePieces(tennis).joinToString(" · "))
+    }
+
+    /**
+     * The column of the hours of a day is as wide as the widest hour, with the letters of myGlass as they are drawn and each digit as
+     * wide as the others ("tnum"): of the hours of 12 «AM» is wider than «PM», and a column as wide as «10:59 PM» cut «10:00 AM».
+     */
+    @Test
+    fun `the column of the hours is as wide as the widest of the morning and of the evening, and cuts none`() {
+        val font = java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, File("src/main/res/font/text_medium.otf")).deriveFont(
+            mapOf(java.awt.font.TextAttribute.SIZE to 1000f, java.awt.font.TextAttribute.KERNING to java.awt.font.TextAttribute.KERNING_ON),
+        )
+        val drawn = java.awt.font.FontRenderContext(null, true, true)
+        fun wide(hour: String) = java.awt.font.TextLayout(hour.replace(Regex("[0-9]"), "0"), font, drawn).advance
+        assertEquals(listOf("10:59 AM", "10:59 PM"), english.widestHours())
+        assertEquals(listOf("10:59", "22:59"), italian.widestHours())
+        assertTrue("«AM» is the wider", wide("10:00 AM") > wide("10:59 PM"))
+        for (words in listOf(english, italian)) {
+            val column = words.widestHours().maxOf(::wide)
+            for (minute in 0 until 24 * 60) {
+                val hour = words.hour(LocalDateTime.of(2026, 12, 28, minute / 60, minute % 60).toInstant(ZoneOffset.UTC).toEpochMilli(), ZoneOffset.UTC)
+                assertTrue(hour, wide(hour) <= column)
+            }
+        }
     }
 
     @Test

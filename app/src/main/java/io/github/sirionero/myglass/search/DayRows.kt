@@ -141,12 +141,14 @@ internal fun LazyListScope.eventsUnder(
 
 /**
  * The name of a [day] among those to come, as the widget writes it, «OGGI», «DOMANI», «MERCOLEDÌ 30», over its own: where their text
- * begins, with room over it. TalkBack has it as a heading.
+ * begins, with room over it. TalkBack has it as a heading. Of the day of when it is drawn, which is that of its rows: the search
+ * reads them again at midnight (nextChange), and the 29th that was «DOMANI» is «OGGI» with them.
  */
 @Composable
 private fun DayName(day: LocalDate) {
     val words = rememberWords()
-    val name = remember(day, words) { words.first(words.day(dayWord(day, LocalDate.now()))).uppercase(words.locale) }
+    val today = LocalDate.now()
+    val name = remember(day, words, today) { words.first(words.day(dayWord(day, today))).uppercase(words.locale) }
     Say(
         name,
         Type.Label.copy(fontWeight = FontWeight.SemiBold),
@@ -199,8 +201,9 @@ private fun LineRow(searching: Searching, piece: EventsPiece.Line, fold: LineFol
             .seesDown(down)
             .press(onClick = ::touch)
             .heightIn(min = RowHeight)
-            .padding(start = ROW_SIDE, end = ROW_SIDE)
-            .drawBehind { dayLine(colour, DAY_LINE.toPx() * letters) },
+            // From the edges of the whole row, as the line of a row of a day is (EventGround): inside its sides it was 16 dp in.
+            .drawBehind { dayLine(colour, DAY_LINE.toPx() * letters) }
+            .padding(start = ROW_SIDE, end = ROW_SIDE),
         Arrangement.spacedBy(ROW_GAP),
         Alignment.CenterVertically,
     ) {
@@ -248,7 +251,10 @@ private fun AsHighAsEither(modifier: Modifier, open: Boolean, closed: @Composabl
     }
 }
 
-/** The line of the calendar of a row of a day, [long], in the middle of the room of its sign, and of the row. */
+/**
+ * The line of the calendar of a row of a day, [long], in the middle of the room of its sign, and of the row: drawn on the whole row,
+ * from its edges, as EventGround lays the sign out, from the left or from the right.
+ */
 internal fun androidx.compose.ui.graphics.drawscope.DrawScope.dayLine(colour: Color, long: Float) {
     val wide = 3.dp.toPx()
     val middle = ROW_SIDE.toPx() + MARK.toPx() / 2
@@ -286,9 +292,9 @@ private fun Context.mayOpen(intent: Intent): Boolean = runCatching {
 
 /**
  * Under the last of the events open, once all those found are there, where the calendar has more than the search gives
- * (MOST_EVENTS): how many, «Altri 140 nel calendario». As high as «Mostra altri», with its words, in the soft ink. Where an app opens
- * the calendar on a day, a touch opens it on the day of the last there, and TalkBack says it as a button; where none does, nothing
- * touches it.
+ * (MOST_EVENTS): how many, «Altri 140 nel calendario». As high as «Mostra altri», with its words. Where an app opens the calendar on
+ * a day, a touch opens it on the day of the last there, and TalkBack says it as a button, and it is in the ink of «Mostra altri», as
+ * what a finger opens; where none does, nothing touches it, and it is a note, in the soft ink.
  */
 @Composable
 private fun Beyond(searching: Searching, piece: EventsPiece.Beyond) {
@@ -307,7 +313,8 @@ private fun Beyond(searching: Searching, piece: EventsPiece.Beyond) {
             .padding(start = ROW_TEXT, end = ROW_SIDE),
         Alignment.CenterStart,
     ) {
-        Say(words, Type.Small.copy(fontWeight = FontWeight.Medium), LocalTheme.current.soft, Modifier.padding(vertical = 8.dp))
+        val theme = LocalTheme.current
+        Say(words, Type.Small.copy(fontWeight = FontWeight.Medium), if (opens && intent != null) theme.ink else theme.soft, Modifier.padding(vertical = 8.dp))
     }
 }
 

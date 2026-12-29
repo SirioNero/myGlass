@@ -51,11 +51,12 @@ import io.github.sirionero.myglass.events.dayTitle
 import io.github.sirionero.myglass.events.eventWords
 import io.github.sirionero.myglass.events.fromTheLeft
 import io.github.sirionero.myglass.events.hour
-import io.github.sirionero.myglass.events.inLine
 import io.github.sirionero.myglass.events.line
 import io.github.sirionero.myglass.events.pieces
 import io.github.sirionero.myglass.events.place
+import io.github.sirionero.myglass.events.placePieces
 import io.github.sirionero.myglass.events.spoken
+import io.github.sirionero.myglass.events.widestHours
 import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.RowHeight
@@ -245,6 +246,7 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
     val withDay = one.day == null
     val title = event.title ?: words.untitled
     val place = remember(event, words) { words.place(event) }
+    val placed = remember(event, words) { words.placePieces(event) }
     val said = remember(one, words) { words.pieces(one.said, zone, withDay).joined(",") }
     val over = if (one.coming) null else pastSpoken(one.ago)
     val spoken = remember(one, words, over) { listOfNotNull(over, title, words.spoken(one.said, zone, withDay), place).joinToString(". ") }
@@ -271,11 +273,11 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
             )
             if (place != null) {
                 Row(Modifier.heightIn(min = PLACE_ROW), Arrangement.spacedBy(ROW_GAP), Alignment.CenterVertically) {
-                    Say(
-                        place, Type.Small, if (lit) theme.softMarked else theme.soft,
-                        Modifier.weight(1f).onPlaced { reach.last = it }.clearAndSetSemantics { },
-                        lines = if (large) 2 else 1,
-                    )
+                    // Where letters are large how often and where take two lines, and the dot between them stays only where they
+                    // are on one: «Ogni settimana ·» was left at the end of a line.
+                    val soft = if (lit) theme.softMarked else theme.soft
+                    val placing = Modifier.weight(1f).onPlaced { reach.last = it }.clearAndSetSemantics { }
+                    if (large) Pieces(placed, Type.Small, soft, placing) else Say(place, Type.Small, soft, placing, lines = 1)
                     if (arrow) {
                         Box(Modifier.size(ButtonHeight), Alignment.Center) {
                             way?.let { (to, app) ->
@@ -306,7 +308,7 @@ internal fun EventRow(searching: Searching, one: Found.Event, best: Boolean) {
     val withDay = one.day == null
     val title = event.title ?: words.untitled
     val place = event.place?.takeIf { one.byPlace }
-    val pieces = remember(one, words) { (if (one.lined) words.inLine(one.said, zone) else words.pieces(one.said, zone, withDay)) + listOfNotNull(place) }
+    val pieces = remember(one, words) { words.pieces(one.said, zone, withDay) + listOfNotNull(place) }
     val spoken = remember(one, words) { listOfNotNull(title, words.spoken(one.said, zone, withDay), place).joinToString(". ") }
     val colour = rememberLine(event)
     val large = LocalDensity.current.fontScale > LARGE
@@ -365,16 +367,13 @@ private fun HourRow(searching: Searching, one: Found.Event, best: Boolean) {
 private const val HOUR_LARGE = 1.3f
 
 /**
- * How wide the column of the hours of the events of a day is: as «22:59» as the phone writes it, «10:59 PM» with the hours of 12, in
- * these letters, the widest an hour may be. Measured once for each size of the letters and way of writing the hours.
+ * How wide the column of the hours of the events of a day is: as the widest of «22:59», or of «10:59 AM» and «10:59 PM» with the
+ * hours of 12, as the phone writes them in these letters ([widestHours]), the widest an hour may be. Measured once for each size of
+ * the letters and way of writing the hours.
  */
 @Composable
 private fun hourColumn(words: Words, style: androidx.compose.ui.text.TextStyle): Dp {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    return remember(words, style, density) {
-        val zone = ZoneId.systemDefault()
-        val late = LocalDate.now(zone).atTime(22, 59).atZone(zone).toInstant().toEpochMilli()
-        with(density) { measurer.measure(words.hour(late, zone), style).size.width.toDp() }
-    }
+    return remember(words, style, density) { with(density) { words.widestHours().maxOf { measurer.measure(it, style).size.width }.toDp() } }
 }

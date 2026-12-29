@@ -21,7 +21,7 @@ import io.github.sirionero.myglass.search.eventsPieces
 import io.github.sirionero.myglass.search.finding
 import io.github.sirionero.myglass.search.firstOf
 import io.github.sirionero.myglass.search.key
-import io.github.sirionero.myglass.search.leads
+import io.github.sirionero.myglass.search.lead
 import io.github.sirionero.myglass.search.ofWritten
 import io.github.sirionero.myglass.search.writtenIn
 import org.junit.Assert.assertEquals
@@ -79,9 +79,9 @@ class SearchDaysTest {
     private fun finding(typed: String, at: Long = now) = diary.finding(Wanted(typed), at, rome, MOST_EVENTS)
 
     /** As the search makes its rows of them (Search.planned): under the day typed, or under their own. */
-    private fun rows(typed: String, asked: LocalDate?) = finding(typed).let { found ->
+    private fun rows(typed: String, asked: LocalDate?, at: Long = now) = finding(typed, at).let { found ->
         found.found.mapIndexed { number, one ->
-            Found.Event(one.event, one.event.said(now, rome), one.event.ahead(now, rome), asked ?: one.under, false, card = number == found.card, under = one.under, lined = one.lined, hour = one.hour)
+            Found.Event(one.event, one.event.said(at, rome), one.event.ahead(at, rome), asked ?: one.under, false, card = number == found.card, under = one.under, lined = one.lined, hour = one.hour)
         }
     }
 
@@ -114,8 +114,8 @@ class SearchDaysTest {
                 Triple(today, meeting, false), Triple(today, swim, false),
                 Triple(tomorrow, ecology, true), Triple(tomorrow, matteo, true), Triple(tomorrow, convention, true),
                 Triple(tomorrow, walk, false), Triple(tomorrow, seminar, false), Triple(tomorrow, dentist, false),
-                // Wednesday: the convention to its end; the seminar is of Tuesday, as before.
-                Triple(day("2026-12-30"), convention, true), Triple(day("2026-12-30"), boiler, false),
+                // Wednesday: in its line the seminar until 18:00, which began on Tuesday, then the convention to its end.
+                Triple(day("2026-12-30"), seminar, true), Triple(day("2026-12-30"), convention, true), Triple(day("2026-12-30"), boiler, false),
                 // New Year's Eve has only what is all day: as before, a row, and no line.
                 Triple(day("2026-12-31"), newYear, false),
                 Triple(day("2027-01-01"), lunch, false),
@@ -124,7 +124,7 @@ class SearchDaysTest {
         )
         assertEquals(2, coming.card)
         assertFalse(coming.found.any { it.event == coffee })
-        // Each the same row only once, but in a line on each day: three times the convention, each with a key of its own.
+        // Each the same row only once, but in a line on each day: three times the convention, twice the seminar, each with a key of its own.
         val ids = rows("impegni", null).map { it.id }
         assertEquals(ids.size, ids.distinct().size)
         // Under the title «Impegni», and not that of the day of the first: each day has its name under it. A day typed has its title.
@@ -134,14 +134,25 @@ class SearchDaysTest {
 
     @Test
     fun `Go opens the card, and not what the line has over it, hidden or open`() {
+        fun go(rows: List<Found>) = firstOf(listOf(Section(Group.Events, rows)), emptyList(), all = true, lead = { it.lead() }) { it.byGo }
         for ((typed, asked) in listOf("domani" to tomorrow, "impegni" to null, "oggi" to today)) {
             val rows = rows(typed, asked)
             assertTrue(typed, rows.first().lined)
-            assertEquals(typed, rows.first { it.card }, firstOf(listOf(Section<Found>(Group.Events, rows)), emptyList(), all = true, leads = { it.leads }) { it.byGo })
+            assertEquals(typed, rows.first { it.card }, go(rows))
         }
+        // At 18:00 today has nothing with its hours left, and no line: what is all day is first, rows as they were, and the card is
+        // tomorrow's first, under its line. Go opens the card, and not the convention of today.
+        val evening = rows("impegni", null, at("2026-12-28T18:00"))
+        assertEquals(listOf(convention, giulia), evening.takeWhile { it.under == today }.map { it.event })
+        assertFalse(evening.first().lined)
+        assertEquals(walk, evening.first { it.card }.event)
+        assertEquals(evening.first { it.card }, go(evening))
         // A day with no line is as it was: its first.
         val thursday = rows("giovedì", day("2026-12-31"))
-        assertEquals(thursday.first(), firstOf(listOf(Section<Found>(Group.Events, thursday)), emptyList(), all = true, leads = { it.leads }) { it.byGo })
+        assertEquals(thursday.first(), go(thursday))
+        // Where nothing has a card, as under that of a new event, the first that is not in a line.
+        val uncarded = rows("domani", tomorrow).map { it.copy(card = false) }
+        assertEquals(uncarded.first { !it.lined }, go(uncarded))
     }
 
     @Test

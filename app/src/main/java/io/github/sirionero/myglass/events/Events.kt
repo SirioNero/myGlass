@@ -401,6 +401,15 @@ fun Words.hour(at: Long, zone: ZoneId): String {
     return if (hours24) clock(time) else "${clock(time)} ${half(time)}"
 }
 
+/**
+ * The hours as wide as any hour of a day may be, as the phone writes them, with digits all as wide («tnum»): «22:59», and with the
+ * hours of 12 one of the morning and one of the evening, «10:59 AM» and «10:59 PM», since their halves are not as wide: in the
+ * letters of myGlass «AM» is wider than «PM», and a column as wide as «10:59 PM» cut «10:00 AM». The column of the hours of a day
+ * is as wide as the widest of them (HourRow, in the search).
+ */
+fun Words.widestHours(): List<String> =
+    listOf(10, 22).map { hour(LocalDate.of(2026, 12, 28).atTime(it, 59).toInstant(ZoneOffset.UTC).toEpochMilli(), ZoneOffset.UTC) }.distinct()
+
 /** From an hour to another of the same day: «16:30 – 17:15», «4:30 – 5:15 PM», «11:30 AM – 12:15 PM». A moment is its hour. */
 fun Words.hours(begin: Long, end: Long, zone: ZoneId): String {
     if (end <= begin) return hour(begin, zone)
@@ -420,12 +429,13 @@ private fun Words.half(time: ZonedDateTime): String = DateTimeFormatter.ofPatter
 
 /**
  * When it is, in one piece or two: the day, and what is said of it, the hours. A card writes the second after a comma, and a row
- * after a dot, «Sabato 26 · 10:00 – 11:30». [withDay] false where the day is said over them already, as the title of a day. The
- * hours alone are written from the left ([fromTheLeft]); after the day they go as its words do. [short] for where those have no room:
- * the days by their short names ([dayShort]), «Fino a mer 30».
+ * after a dot, «Sabato 26 · 10:00 – 11:30». [withDay] false where the day is said over them already, as the title of a day: there
+ * what goes on is only until when, «Fino alle 10:45», since «fino» says it goes on already, and at 200% «Adesso,» was left alone on
+ * a line of the card; elsewhere «Adesso, fino alle 10:45». The hours alone are written from the left ([fromTheLeft]); after the day
+ * they go as its words do. [short] for where those have no room: the days by their short names ([dayShort]), «Fino a mer 30».
  */
 fun Words.pieces(said: Said, zone: ZoneId, withDay: Boolean = true, short: Boolean = false): List<String> = when (said) {
-    is Said.Now -> listOf(first(now), untilHour.format(hour(said.end, zone)))
+    is Said.Now -> untilHour.format(hour(said.end, zone)).let { if (withDay) listOf(first(now), it) else listOf(first(it)) }
     is Said.AllDay -> if (withDay) listOf(first(day(said.day, short)), allDay) else listOf(first(allDay))
     is Said.Hours -> hours(said.begin, said.end, zone).let { if (withDay) listOf(first(day(said.day, short)), it) else listOf(fromTheLeft(it)) }
     is Said.From -> fromHour.format(hour(said.begin, zone)).let { if (withDay) listOf(first(day(said.day, short)), it) else listOf(first(it)) }
@@ -463,7 +473,10 @@ fun Words.often(event: Event): String? {
 }
 
 /** What is said under it beside the place: how often it repeats, «Ogni settimana · Circolo Tennis Lame», or the place alone. */
-fun Words.place(event: Event): String? {
-    val often = often(event)?.let(::first) ?: return event.place
-    return if (event.place == null) often else "$often · ${event.place}"
-}
+fun Words.place(event: Event): String? = placePieces(event).takeIf { it.isNotEmpty() }?.joinToString(" · ")
+
+/**
+ * The same in its pieces, how often and where, for where letters are large and they take two lines: with a dot only between two
+ * on the same one, and never at the end of a line, «Ogni settimana ·» (Pieces, in the search).
+ */
+fun Words.placePieces(event: Event): List<String> = listOfNotNull(often(event)?.let(::first), event.place)

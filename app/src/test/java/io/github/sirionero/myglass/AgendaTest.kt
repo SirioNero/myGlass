@@ -9,6 +9,7 @@ import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Every
 import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.events.Words
+import io.github.sirionero.myglass.events.firstDay
 import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.startOf
 import io.github.sirionero.myglass.playing.Art
@@ -43,6 +44,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -71,6 +73,9 @@ class AgendaTest {
         (++ids).let { Event(it, it, utcMidnight(first), utcMidnight(last) + DAY, true, title, null, null, null) }
 
     private fun known(at: Long, vararg events: Event, zone: ZoneId = rome) = Agenda.Known(events.toList(), at, zone, hours24 = true)
+
+    /** When it is, as the widget says it under the day that it is listed under: the day it begins on, or today. */
+    private fun Event.inAgenda(at: Long, zone: ZoneId): Said = inAgenda(maxOf(firstDay(zone), LocalDate.ofInstant(Instant.ofEpochMilli(at), zone)), at, zone)
 
     /** Wednesday 23 December 2026, at 9:41 in Rome. */
     private val now = at("2026-12-23T09:41")
@@ -804,6 +809,62 @@ class AgendaTest {
         }
     }
 
+    /**
+     * Today's line gives way to its first and to how many others: with letters twice as large a 4×2 at the bottom of a screen 320 dp
+     * wide had the line and nothing under it, and today looked empty; a low Wide had the line and its first, and nothing said that
+     * five more were today.
+     */
+    @Test
+    fun `the line of today gives way to its first and to how many others, which TalkBack says all the same`() {
+        val four = known(now, allDay("2026-12-23", title = "Compleanno di Giulia"), timed("2026-12-23T12:30", "2026-12-23T13:00"),
+            timed("2026-12-23T18:30", "2026-12-23T19:30", "Palestra"), timed("2026-12-23T20:30", "2026-12-23T22:30", "Cena"))
+        val listed = four.listed()
+        val low = AgendaLayout(253f, 132f, twice)
+        assertEquals(Form.Narrow, low.form)
+        assertEquals(listOf("Dentista", "+2 Today"), low.shows(listed))
+        assertEquals("Mercoledì 23. Tutto il giorno: Compleanno di Giulia. Dentista, dalle 12:30 alle 13:00. Altri 2 oggi.", four.told(low.lines(listed), italian, "Niente", italianOthers, italianLine))
+        // A little higher, both, as it was drawn.
+        assertEquals(listOf("[Compleanno di Giulia]", "Dentista", "+2 Today"), AgendaLayout(253f, 140f, twice).shows(listed))
+        Full().run {
+            val line = "[Compleanno di Giulia, Convegno a Milano]"
+            // A Wide two rows high: «Altri 5 oggi» under the first, and the line only where all three have room.
+            assertEquals(listOf("Analisi dei requisiti", "+5 Row"), AgendaLayout(400f, 100f, bare).shows(all))
+            assertEquals(listOf(line, "Analisi dei requisiti", "+5 Row"), AgendaLayout(400f, 110f, bare).shows(all))
+            // Where neither says how many, the line stays over the first, as in a line, and TalkBack says how many.
+            assertEquals(listOf(line, "Analisi dei requisiti"), AgendaLayout(400f, 100f, twice).shows(all))
+            // At every height, with each size of the letters: today's first is there wherever it has room alone, and how many
+            // others wherever that is said without the line.
+            for (letters in listOf(bare, 1.3f, twice)) for (wide in listOf(253f, 400f)) for (quarter in 200..800) {
+                val layout = AgendaLayout(wide, quarter / 4f, letters)
+                if (layout.form != Form.Wide && layout.form != Form.Narrow) continue
+                val with = layout.shows(all)
+                val without = layout.shows(all.drop(1))
+                val at = "${layout.form} ${layout.high} at $letters: $with, without the line $without"
+                if ("Analisi dei requisiti" in without) assertTrue(at, "Analisi dei requisiti" in with)
+                if (without.any { it.startsWith("+") }) assertTrue(at, with.any { it.startsWith("+") })
+            }
+        }
+    }
+
+    /** Of what goes on from another day: the shift of the night until 06:00, a seminar of 33 hours until 18:00 of its second day. */
+    @Test
+    fun `at three in the night the shift is the first of today, and the seminar of two days is in the line of its second`() {
+        val shift = timed("2026-12-29T22:00", "2026-12-30T06:00", "Turno di notte")
+        val seminar = timed("2026-12-29T09:00", "2026-12-30T18:00", "Seminario a Bologna Fiere")
+        val stairs = timed("2026-12-30T19:00", "2026-12-30T20:00", "Pulizie scale")
+        val night = known(at("2026-12-30T03:00"), shift, seminar, stairs)
+        assertEquals(listOf("[Seminario a Bologna Fiere]", "Turno di notte", "Pulizie scale"), night.titles())
+        assertEquals("Mercoledì 30. Tutto il giorno: Seminario a Bologna Fiere. Turno di notte, fino alle 06:00. Pulizie scale, dalle 19:00 alle 20:00.", night.told(AgendaLayout(345.4f, 430.8f, bare).lines(night.listed()), italian, "Niente", italianOthers, italianLine))
+        // From Tuesday morning, before it begins, it is the first of tomorrow at 09:00; on Tuesday evening in the line of today and,
+        // until 18:00, in that of Wednesday.
+        assertEquals(listOf("Turno di notte", "2026-12-30", "Pulizie scale"), known(at("2026-12-29T10:00"), shift, stairs).titles())
+        assertEquals(listOf("2026-12-29", "Seminario a Bologna Fiere", "Turno di notte"), known(at("2026-12-28T10:00"), shift, seminar).titles())
+        assertEquals(
+            listOf("[Seminario a Bologna Fiere]", "Turno di notte", "2026-12-30", "[Seminario a Bologna Fiere]", "Pulizie scale"),
+            known(at("2026-12-29T20:00"), shift, seminar, stairs).titles(),
+        )
+    }
+
     @Test
     fun `how many of today are not seen counts those beyond the first sixty, read at the same time`() {
         val many = List(100) { timed("2026-12-23T%02d:%02d".format(10 + it / 12, it % 12 * 5), "2026-12-23T%02d:%02d".format(10 + it / 12, it % 12 * 5 + 4), "Turno $it") }
@@ -845,7 +906,7 @@ class AgendaTest {
     }
 
     @Test
-    fun `a finger on the line opens the one in it, or the calendar where they are more`() {
+    fun `a finger on the line opens the calendar, also with one in it, which is less than a finger high, and the first under it its own`() {
         Full().run {
             val layout = size("4x2", bare)
             val lines = layout.lines(all)
@@ -853,7 +914,10 @@ class AgendaTest {
             assertEquals(analysis, layout.at(Offset(200f, 40f), lines))
             val alone = known(monday, giulia, analysis)
             val one = layout.lines(alone.listed())
-            assertEquals(giulia, layout.at(Offset(200f, 10f), one))
+            assertTrue(layout.day < 48f)
+            assertNull(layout.at(Offset(200f, 10f), one))
+            assertNull(layout.at(Offset(200f, layout.day - (layout.pitch - layout.row) / 2 - 0.5f), one))
+            assertEquals(analysis, layout.at(Offset(200f, layout.day - (layout.pitch - layout.row) / 2 + 0.5f), one))
             assertEquals(analysis, layout.at(Offset(200f, 40f), one))
             // Under the number, on its first event, a finger opens it: as on a row.
             val day = size("1x2", bare)

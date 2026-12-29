@@ -123,7 +123,7 @@ fun Agenda.Known.listed(): List<Listed> {
         for (one in events.filter { it.ahead(at, zone) && it.from(zone) < end }.byTime(zone).byDays(first, at, zone)) {
             if (one.day != first) add(Listed.Day(one.day))
             if (one.line.isNotEmpty()) add(Listed.Line(one.day, one.line))
-            one.own.mapTo(this) { Listed.Planned(it, it.inAgenda(at, zone)) }
+            one.own.mapTo(this) { Listed.Planned(it, it.inAgenda(one.day, at, zone)) }
         }
     }
 }
@@ -135,13 +135,13 @@ private fun Agenda.Known.unseen(all: List<Listed>, shown: List<Listed>): Int {
 }
 
 /**
- * When it is, as the widget says it under the title at [now]: the hours of a day, «Tutto il giorno», «Dalle 20:00» for one that
- * begins on a day and ends on another, «Fino alle 10:15» while it goes on, and «Fino a venerdì 25» for one of more days that is
- * going on. The day itself is said by the row over it. As the search says it under the name of a day ([saidInDay]), and one all
- * day still to come until when it lasts, «Fino a giovedì 31»: there is no room for more.
+ * When it is, as the widget says it under the title, under [day] at [now]: the hours of a day, «Tutto il giorno», «Dalle 20:00» for
+ * one that begins on a day and ends on another, «Fino alle 10:15» while it goes on, and «Fino a venerdì 25» for one of more days
+ * that is going on. The day itself is said by the row over it. As the search says it under the name of a day ([saidInDay]), and one
+ * all day still to come until when it lasts, «Fino a giovedì 31»: there is no room for more.
  */
-fun Event.inAgenda(now: Long, zone: ZoneId): Said {
-    val said = saidInDay(now, zone)
+fun Event.inAgenda(day: LocalDate, now: Long, zone: ZoneId): Said {
+    val said = saidInDay(day, now, zone)
     return if (said is Said.Days && !going(now, zone) && said.last !is DayWord.Date) Said.Until(said.last) else said
 }
 
@@ -280,9 +280,13 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
     /**
      * Those of [all] that have room, one under the other: as many events as fit, with the day over the first of each day that
      * isn't today, and its line over that where it has one, neither ever the last of them; and where some of today's have none,
-     * how many ([withOthers]), also of those the calendar has after the first ones ([beyond]). A line has the next one alone, and
-     * over it its day where there is room for both, or else the line of today; where there isn't, the day is said beside the hours
-     * ([dayBeside]). A widget with nothing else has today's first ones under its number ([dayBlocks]), and one too small for them none.
+     * how many ([withOthers]), also of those the calendar has after the first ones ([beyond]). The line of today gives way to its
+     * first and to how many: where with it the first has no room, or how many is not said where without it it is, it isn't there,
+     * and TalkBack says it all the same ([told]); where neither says how many, it stays, as over the first in a line. With letters
+     * twice as large, a 4×2 at the bottom of a screen 320 dp wide had the line and nothing under it, and today looked empty. A line
+     * has the next one alone, and over it its day where there is room for both, or else the line of today; where there isn't, the
+     * day is said beside the hours ([dayBeside]). A widget with nothing else has today's first ones under its number ([dayBlocks]),
+     * and one too small for them none.
      */
     fun lines(all: List<Listed>, beyond: Int = 0): List<AgendaLine> {
         if (form == Form.Day) return dayBlocks(all).map { AgendaLine(it.planned, it.top, high = it.high) }
@@ -299,6 +303,16 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
             }
             return listOf(AgendaLine(one, (high - row) / 2))
         }
+        val lined = column(all, beyond)
+        if (all.firstOrNull() !is Listed.Line) return lined
+        val bare = column(all.subList(1, all.size), beyond)
+        fun List<AgendaLine>.hasFirst() = any { it.listed === all[1] }
+        fun List<AgendaLine>.counts() = any { it.listed is Listed.Others }
+        return if (!lined.hasFirst() && bare.hasFirst() || lined.hasFirst() && !lined.counts() && bare.counts()) bare else lined
+    }
+
+    /** Those of [all] that have room, in a column, with how many of today's have none ([lines]). */
+    private fun column(all: List<Listed>, beyond: Int): List<AgendaLine> {
         val placed = mutableListOf<AgendaLine>()
         var y = top
         for ((at, one) in all.withIndex()) {
@@ -457,19 +471,16 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
 
     /**
      * The event whose row a finger [at] this point is on, of those [shown]; null beside all of them. A row has its whole step, half
-     * of what is between it and the next on each side, and all the width of the column; the line of a day as much as its own row,
-     * and is on its event where it has one alone; elsewhere what a touch opens is the calendar.
+     * of what is between it and the next on each side, and all the width of the column, 48 dp at the least as a finger has. The
+     * line of a day has as much as its own row, as high as the name of a day, which is less than a finger: there, as anywhere else,
+     * a touch opens the calendar, also where it has one alone, and is never on the event under it. TalkBack opens each in it.
      */
     fun at(point: Offset, shown: List<AgendaLine>): Event? {
         if (point.x < left - (PITCH - ROW) / 2 * letters || point.x > wide + SPILLS) return null
         val gap = if (form == Form.Day) BLOCK_GAP / 2 * letters else (pitch - row) / 2
         fun AgendaLine.bottom() = top + if (listed is Listed.Line) day - gap else (if (high > 0f) high else row) + gap
         val on = shown.firstOrNull { it.lies == Lies.Row && (it.listed is Listed.Planned || it.listed is Listed.Line) && point.y >= it.top - gap && point.y < it.bottom() }
-        return when (val one = on?.listed) {
-            is Listed.Planned -> one.event
-            is Listed.Line -> one.events.singleOrNull()
-            else -> null
-        }
+        return (on?.listed as? Listed.Planned)?.event
     }
 
     /**

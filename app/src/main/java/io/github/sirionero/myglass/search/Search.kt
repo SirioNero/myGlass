@@ -483,7 +483,7 @@ class Search private constructor(private val context: Context) {
             found.mapIndexed { at, one ->
                 val coming = one.event.ahead(now, zone)
                 val of = day ?: one.under
-                val said = if (of != null) one.event.saidInDay(now, zone) else one.event.said(now, zone)
+                val said = if (of != null) one.event.saidInDay(of, now, zone) else one.event.said(now, zone)
                 Found.Event(
                     one.event, said, coming, of, one.byPlace, card = at == finding.card, ago = if (coming) null else agoOf(one.event.lastDay(zone), today),
                     under = one.under, lined = one.lined, hour = one.hour,

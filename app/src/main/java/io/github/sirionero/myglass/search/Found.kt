@@ -180,12 +180,12 @@ internal val Found.saysWhatItDoes: Boolean
         this is Found.FromWeb || this == Found.Space || this is Found.NoCalendar || this is Found.Listen
 
 /**
- * Whether it may be the first of its group, which "Go" opens ([firstOf]): not one in the line «Tutto il giorno» of a day, which is
- * over the card, hidden or open. The card is the first of the events, wherever it is (design-full-days.md, 3): with the line first
- * "Go" opened what the line hides, the birthday of somebody, and marked it once it was open.
+ * The row of a group that "Go" opens ([firstOf]): of the events their card, which is the first of them wherever it is
+ * (design-full-days.md, 3), and where there is none the first that is not in the line «Tutto il giorno» of a day, over its card,
+ * hidden or open. With the line first "Go" opened what the line hides, the birthday of somebody, and marked it once it was open;
+ * and in «impegni», where today had only what is all day and tomorrow the card, the convention of today.
  */
-internal val Found.leads: Boolean
-    get() = this !is Found.Event || !lined
+internal fun List<Found>.lead(): Found? = firstOrNull { it is Found.Event && it.card } ?: firstOrNull { it !is Found.Event || !it.lined }
 
 /**
  * Whether "Go" on the keyboard may open it, and so mark it before. Not what plays, a song or a recording: who types a word and
