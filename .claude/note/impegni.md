@@ -134,13 +134,15 @@
   parole, di tutti per le parole del tempo: «impegni» con un calendario pieno, un giorno di più di 60), e `Section.left` lo porta
   fin sotto «Impegni». Quando gli aperti ci sono tutti (dopo «Mostra altri»), sotto l'ultimo c'è «Altri 140 nel calendario» /
   "140 more in the calendar" (plurale `events_beyond`; `EventsPiece.Beyond`), sopra la riga dei passati: una riga di parole
-  come «Mostra altri», Small Medium in `soft`, che non si tocca. Prima di «Mostra altri» no: c'è già il numero di «Mostra altri».
+  come «Mostra altri», Small Medium in `soft`. Prima di «Mostra altri» no: c'è già il numero di «Mostra altri».
   La provano `SearchEventsTest`, `EventsPastTest` e, coi 6.400 impegni di `events-past-far`, `events-beyond`, con le sue foto.
   Dove il calendario ne ha più dei 60, «Mostra altri» lo dice col «+»: «Mostra altri, 57+» (`events_more_beyond`, `EventsPiece.More`
   con `plus`; `design-full-days.md`, 3). «Altri N nel calendario» apre il calendario del telefono sul giorno dell'ultimo dei 60
-  (`content://com.android.calendar/time/` e il mezzogiorno di quel giorno, `calendarOn` e `dayAt` in `search/DayRows.kt`), dove
-  un'app lo apre (`anyFor`, chiesto lontano dal main thread): lì TalkBack la dice come un bottone; dove nessuna lo apre resta una
-  riga di parole che non si tocca.
+  (`content://com.android.calendar/time/` e il mezzogiorno di quel giorno, col tipo `time/epoch`: `calendarOn` e `dayAt` in
+  `search/DayRows.kt`), dove lo apre un'app che myGlass può aprire, che lo lascia aprire agli altri e non chiede permessi, o solo
+  uno che myGlass ha (`mayOpen`, chiesto lontano dal main thread): lì TalkBack la dice come un bottone; dove nessuna lo apre resta
+  una riga di parole che non si tocca. Il Calendario degli emulatori su quell'indirizzo parte e si chiude subito, anche dalla shell,
+  come cade su quello di un impegno: in `events-beyond` i giorni li apre l'amico, che dice l'indirizzo che ha avuto.
 - **La giornata piena** (`design-full-days.md`, il punto 3 di `next-1.0.md`, i punti 1-5 di `after-0.9.md`): di un giorno, e di
   ogni giorno di «impegni», quello che dura tutto il giorno o è cominciato un altro giorno e va oltre questo (`long` e `fullDay`
   in `events/FullDay.kt`, puro, con `FullDayTest` e `SearchDaysTest`) sta in una riga sola, «Tutto il giorno · Compleanno di

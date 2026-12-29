@@ -684,7 +684,7 @@
     il direttore artistico, ed `events-beyond-calendar`, l'amico con l'indirizzo),
     `events-past-more-quiet` (come `events-quiet`). È durato da 157 a 271 s con Android 15, da 189 a 290 s con la 17; con
     `events-beyond` (178 e 204 s, quasi tutti per scendere in fondo ai 60) 443 s con Android 15 e 465 con la 17 (corse 52315132779
-    e 52315136450).
+    e 52315136450); con l'amico che apre il giorno, 204 e 183 s, e il gruppo 493 e 448 (corse 52450782099 e 52450788281).
   - `events-past-seen`: `events-past-themes` (foto `events-past-<tema>-<cosa>`: `open` la riga chiusa sotto il dentista di
     domani, `fold` aperta, con anni diversi, `past` l'oculista, passato, `series` il tennis aperto, `yesterday` il trasloco; sotto
     Chiaro sopra una foto scura, Scuro, Carta e coi caratteri al 200%). Con venti foto è durato da 494 a 679 s con Android 15, da
