@@ -10414,20 +10414,31 @@ def events_past_far():
 
 # As many events open as the search gives for some words (MOST_EVENTS in search/Days.kt); and what it says of the others.
 EVENTS_MOST, BEYOND = 60, r"Altri (\d+) nel calendario"
+# The address of the calendar of the phone on a day, and the page of the friend that opens it, turned on only for events-beyond.
+DAYS, FRIEND_DAYS = "content://com.android.calendar/time", f"{FRIENDLY}/.Days"
+
+
+def day_given():
+    """What the friend says that it was given as the calendar of the phone on a day, as it says it of an event: the moment of the
+    address, in milliseconds, and from when to when, which it is not given. None while it says nothing of a day."""
+    for names, _ in screen():
+        for name in names:
+            given = re.fullmatch(rf"An event: {re.escape(DAYS)}/(-?\d+) from (-?\d+) to (-?\d+)", name)
+            if given:
+                return tuple(map(int, given.groups()))
+    return None
 
 
 def events_beyond():
     """Where the sixty events open that the search gives leave some of them out, the group says so: under «Impegni», «Mostra altri»
     with the number of those it would show, up to the sixty, and a «+», as the calendar has more (design-full-days.md, 3); once they
-    are all there, under the last of them and over the row of those over, «Altri N nel calendario», which opens the calendar on the
-    day of the last there, where an app opens it on a day, and else is not touched at all. N is as many Zibaldone of
-    events-past-far as are not over, but the sixty. Pictures, to be looked at by the
-    art director: the group with «Mostra altri» (events-beyond-more), its end (events-beyond-end), and the calendar it opens
-    (events-beyond-calendar)."""
+    are all there, under the last of them and over the row of those over, «Altri N nel calendario», a button for who has the screen
+    read, which opens the calendar of the phone on the day of the last there, at its noon. N is as many Zibaldone of events-past-far
+    as are not over, but the sixty. The calendar of the emulators starts on the address of a day and stops at once, from the shell
+    too, as it falls over that of an event (events-open): so here the friend is the calendar of the days, and says the address it
+    was given. Pictures, to be looked at by the art director: the group with «Mostra altri» (events-beyond-more), its end
+    (events-beyond-end); and the friend with that address (events-beyond-calendar)."""
     data = "/data/data/com.android.providers.calendar/databases"
-    # What Android hides from myGlass of the other apps, and why, it writes in its log from here: to know it if the row is not touched.
-    adb("shell", f"cmd package log-visibility --enable {APP}")
-    since = clock()
     look_for("zibaldone", IN_EVENTS, within=60)
     title = lambda: find(IN_EVENTS)
     more = lambda: next((box for box in boxes_of("Mostra altri") if title() and box[1] > title()[3]), None)
@@ -10477,57 +10488,48 @@ def events_beyond():
     over, between = [one for one in rows() if one[3] <= box[1]], [one for one in rows() if one[1] >= box[3] and (not under or one[3] <= under[1])]
     if not over or between or under and under[1] < box[3]:
         raise Wrong(f"{beyond!r} is not under the last {ZIBALDONE} and over the row of those over: {len(over)} over it, {len(between)} under it, and {row} at {under}")
-    # A touch opens the calendar of the emulators, on the day of the last there, which may ask first for its own permission, and who
-    # has the screen read hears a button that may be pushed: where an app that myGlass may open opens the calendar on a day, as Android
-    # answers to the shell, which sees all of them (one that asks for a permission that myGlass does not have, it may not open). Where
-    # there is none, nothing touches the row. What decides it is said, to know why from here, with what uiautomator and the reader say
-    # of the row, and what Android wrote of what it hid from myGlass.
-    day = "content://com.android.calendar/time/1798459200000"
-    found = adb("shell", f"cmd package query-activities -a android.intent.action.VIEW -d {day} -t time/epoch")
-    info = [line.strip() for line in found.splitlines() if re.match(r"\s*(?:name|packageName|enabled|permission)=", line)]
-    asks = set(re.findall(r"^\s*permission=(\S+)", found, re.M))
-    held = set(re.findall(r"([\w.]+): granted=true", adb("shell", "dumpsys", "package", APP)))
-    may = "exported=true" in found and asks <= held
-    keys = ("class", "clickable", "focusable", "bounds")
-    nodes = [{key: node.get(key) for key in keys} | {"by": "content-desc" if node.get("content-desc") == beyond else "text"}
-             for node in ui.dump() if beyond in (node.get("text"), node.get("content-desc"))]
+    # Who has the screen read hears a button that may be pushed; a touch opens the calendar of the phone at noon of the day of the last
+    # there, which no hour of the clocks moves: here the friend, with the calendar of the emulators turned off. What uiautomator and the
+    # reader say of the row is said if it opens nothing.
+    last = max(((name, one) for names, one in screen() for name in names if len(one) == 4 and one[3] <= box[1]
+                and re.fullmatch(rf"(?:{PAST_WORD}[^.]*\. )?{ZIBALDONE} \d\d\. .+", name)), key=lambda it: it[1][1], default=(None, None))[0]
     heard = None
     with suppress(Unseen):
         heard = read_and_told(beyond)
-    pushed = bool(heard) and "click" in heard[1].split(",")
-    hidden = [line[-160:] for line in written(since, r"AppsFilter|does not match|BLOCKED").splitlines() if "calendar" in line or "myglass" in line][-6:]
-    why = (f"Android answers {info or found.strip()[-120:]}; myGlass has {sorted(one for one in held if 'CALENDAR' in one)}; uiautomator says of the "
-           f"row {nodes}; the reader is told {heard}; Android hid {hidden}")
-    if not may:
-        if pushed or any(node["clickable"] == "true" for node in nodes):
-            raise Wrong(f"{beyond!r} may be touched, and no app that myGlass may open opens the calendar on a day: {why}")
-        return (f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}», which nothing touches, as no app that "
-                f"myGlass may open opens the calendar on a day ({why}): {coming} are open in the calendar, and the search gives {EVENTS_MOST}")
-    touched = clock()
+    keys = ("class", "clickable", "focusable", "bounds")
+    nodes = [{key: node.get(key) for key in keys} for node in ui.dump() if beyond in (node.get("text"), node.get("content-desc"))]
+    given = None
     try:
-        opens(f"touched, {beyond!r}", "events-beyond-calendar", lambda: touch("swipe", *centre(find(beyond) or box) * 2, 60), CALENDAR[1])
-    except Wrong as wrong:
-        # Whether the reader, which pushes it with no finger, opens it; what Android and myGlass wrote of what was started then, with
-        # its address cut (dat=content://com.android.calendar/...); and whether the calendar opens a day for the shell.
-        by_reader = None
-        with suppress(Unseen):
-            read_and_pushed(beyond)
-            by_reader = until(lambda: front() == CALENDAR[1], 10)
-        started = [re.sub(r"^\S+ \S+\s+\d+\s+\d+ ", "", line)[:240] for line in written(touched, r"com\.android\.calendar|time/epoch|AllInOne|ackground activit|"
-                   r"Nothing opens|FATAL|requireContentUri").splitlines()][-10:]
-        shell = adb("shell", f"am start -W -a android.intent.action.VIEW -d {day} -t time/epoch").strip().replace("\n", " | ")[-300:]
-        time.sleep(3)
-        by_shell = front()
-        picture("events-beyond-shell")
-        leave(CALENDAR[1])
-        raise Wrong(f"{wrong}; and an app that myGlass may open opens the calendar on a day: {why}; pushed by the reader "
-                    f"{'it opens it' if by_reader else 'it does not open it' if by_reader is False else 'it is not found'}; Android wrote {started}; "
-                    f"started by the shell ({shell}), in front is {by_shell}") from None
-    leave(CALENDAR[1])
-    if not pushed or BUTTON not in heard[0]:
-        raise Wrong(f"{beyond!r} opens {CALENDAR[0]}, and who has the screen read is not told of a button that may be pushed: {why}")
-    return (f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}», which opens {CALENDAR[0]}, and the reader is "
-            f"told of a button ({heard}; {why}): {coming} are open in the calendar, and the search gives {EVENTS_MOST}")
+        adb("shell", "pm", "enable", FRIEND_DAYS)
+        adb("shell", "pm", "disable-user", "--user", "0", CALENDAR[1])
+        calendar = who_opens("-a", "android.intent.action.VIEW", "-t", "time/epoch", "-d", f"{DAYS}/{emulator_day()[1] * 1000}")
+        if calendar != FRIENDLY:
+            raise Unseen(f"with {CALENDAR[1]} turned off, a day is opened by {calendar}, and not by the friend")
+        touch("swipe", *centre(find(beyond) or box) * 2, 60)
+        if not until(lambda: front() == FRIENDLY, 20):
+            raise Wrong(f"touched, {beyond!r} opened nothing: in front is {front()}; uiautomator says of the row {nodes}, and the reader is "
+                        f"told {heard}. On the screen: {words()}")
+        on_screen(day_given, 15)
+        picture("events-beyond-calendar")
+        given = day_given()
+    finally:
+        adb("shell", "pm", "disable", FRIEND_DAYS)
+        adb("shell", "pm", "enable", CALENDAR[1])
+    leave(FRIENDLY)
+    home()
+    if not given:
+        raise Wrong(f"touched, {beyond!r} opened the friend, which was given no day. On the screen: {words()}")
+    _, _, zone = emulator_day()
+    when = time.gmtime(given[0] // 1000 + zone)
+    day = f"{when.tm_mday} {MONTHS[when.tm_mon - 1]}"
+    if given[0] % 60000 or (when.tm_hour, when.tm_min) != (12, 0) or not last or not re.search(rf"\. {day},", last):
+        raise Wrong(f"«{beyond}» is to open the calendar at noon of the day of the last there, {last!r}: it was given {DAYS}/{given[0]}, which is "
+                    f"{day} at {when.tm_hour:02}:{when.tm_min:02}:{when.tm_sec:02}")
+    if not heard or BUTTON not in heard[0] or "click" not in heard[1].split(","):
+        raise Wrong(f"{beyond!r} opens the calendar, and who has the screen read is not told of a button that may be pushed: {heard}")
+    return (f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}», a button for the reader ({heard}), which "
+            f"opens the calendar on {day} at noon, the day of the last there ({last[:40]!r}): {coming} are open in the calendar, and the search "
+            f"gives {EVENTS_MOST}")
 
 
 # The pictures of what is over: with the light theme over a dark photo, dark, on white panels, and there with letters twice as large.

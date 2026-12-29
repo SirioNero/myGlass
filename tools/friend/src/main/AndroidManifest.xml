@@ -58,6 +58,21 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- A day: the calendar of the phone on the day of content://com.android.calendar/time/…, which «Altri N nel calendario»
+             opens, and that of the emulators stops at once on. There is none until a check turns it on (pm enable), and then it
+             says on its screen the address that it was given, as of an event. -->
+        <activity-alias
+            android:name=".Days"
+            android:enabled="false"
+            android:exported="true"
+            android:targetActivity=".FriendActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="time/epoch" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- What has people write to it, or takes away what they wrote, while something else is on the screen. -->
         <receiver
             android:name=".Writer"
