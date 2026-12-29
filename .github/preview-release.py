@@ -22419,28 +22419,35 @@ PAGE_SAYS = {
     "en": {
         "locale": "en-US", "search": "Search", "field": "Search apps and more",
         # Each search, with what is typed first and then; and what has to be there before its last picture.
-        "searches": (("cal", "c", "ca"), ("kitchen", "k", "kit"), ("tomorrow", "t", "tom"), ("pier", "p", "pi"),
-                     ("3.5 km in miles", "3", "3.5"), ("headphones", "h", "hea")),
-        "found": ((PAGE_PERSON, "Calendar 2027.png", "Call notes.txt"), ("Kitchen",), ("Dentist",),
+        "searches": (("cal", "c", "ca"), ("kitchen", "k", "kit"), ("tomorrow", "t", "tom"), ("pier", "p", "pie"),
+                     ("3.5 km in miles", "3", "3.5"), ("headphones", "h", "he")),
+        "found": ((PAGE_PERSON, "Calendar 2027.png", "Call notes.txt"), ("Kitchen",), ("Ottavio's birthday", "Dentist", "Dinner with friends"),
                   ("Waiting at the pier with dinner", "regatta"), ("2.1748",), ("Bluetooth",)),
         "files": (("Pictures", "Calendar 2027.png"), ("Documents", "Call notes.txt")),
-        "events": (("Dentist", "Rossi Dental", 12.5, 13), ("Dinner with friends", None, 20.5, 23)),
+        # Tomorrow's: two with their hours, and one that lasts all day, of a colour of its own.
+        "events": (("Dentist", "Rossi Dental", 12.5, 13), ("Dinner with friends", None, 20.5, 23)), "birthday": "Ottavio's birthday",
         # Each in 32 letters or fewer, as the Italian ones: a longer one is shown from a little before the word that was found.
         "texts": {"055123456": "Waiting at the pier with dinner", "5550101": "At the pier after the regatta"},
         "room": "kitchen", "lamp": "Island lamp", "tiles": ("Radio", "Thermometer"), "brightness": "Brightness",
-        "person": "ginevra", "people": "Contacts", "where": "Gym · ",
+        "person": "where is Ginevra", "people": "Contacts", "where": "Gym · ",
+        # The voice, after the searches (page_voice): the sign of the microphone as who has the screen read hears it, while it
+        # listens, and what the field says then; the sentence as Whisper writes it, with the capital and the full stop; its card.
+        "speak": "Speak", "stop": "Stop listening", "listening": "I’m listening", "heard": "Set a timer for 10 minutes.",
+        "card": ("New timer", "10 minutes", "Start it with Clock"), "web": "Show results from the web", "recent": "Recent searches",
     },
     "it": {
         "locale": "it-IT", "search": "Cerca", "field": FIELD,
-        "searches": (("cal", "c", "ca"), ("cucina", "c", "cuc"), ("domani", "d", "dom"), ("pontile", "p", "pont"),
+        "searches": (("cal", "c", "ca"), ("cucina", "c", "cuc"), ("domani", "d", "do"), ("pontile", "p", "pont"),
                      ("3,5 km in miglia", "3", "3,5"), ("cuffie", "c", "cuf")),
-        "found": ((PAGE_PERSON, "Calendario 2027.png", "Calcolo bolletta.txt"), ("Cucina",), ("Dentista",),
+        "found": ((PAGE_PERSON, "Calendario 2027.png", "Calcolo bolletta.txt"), ("Cucina",), ("Compleanno di Ottavio", "Dentista", "Cena con gli amici"),
                   ("Ti aspetto al pontile", "regata"), ("2,1748",), ("Bluetooth",)),
         "files": (("Pictures", "Calendario 2027.png"), ("Documents", "Calcolo bolletta.txt")),
-        "events": (("Dentista", "Studio Rossi", 12.5, 13), ("Cena con gli amici", None, 20.5, 23)),
+        "events": (("Dentista", "Studio Rossi", 12.5, 13), ("Cena con gli amici", None, 20.5, 23)), "birthday": "Compleanno di Ottavio",
         "texts": {"055123456": "Ti aspetto al pontile per cena", "5550101": "Al pontile dopo la regata"},
         "room": "cucina", "lamp": "Lampada isola", "tiles": ("Radiolina", "Termometro"), "brightness": "Luminosità",
-        "person": "ginevra", "people": "Contatti", "where": "Palestra · ",
+        "person": "dove si trova Ginevra", "people": "Contatti", "where": "Palestra · ",
+        "speak": "Parla", "stop": "Smetti di ascoltare", "listening": "Ti ascolto", "heard": "Attiva un timer di 10 minuti.",
+        "card": ("Nuovo timer", "10 minuti", "Avvialo con Orologio"), "web": "Mostra risultati dal web", "recent": "Ultime ricerche",
     },
 }
 # The apps of the Home in the pictures, all of Android's own, by their package: two rows of them under the widgets, and the dock.
@@ -22454,6 +22461,8 @@ PAGE_DEMO = "am broadcast -a com.android.systemui.demo -e command"
 # Apps of the emulator that never come into the pictures: its browser, whose robot would be in the dock and in the rows of the web; its
 # Search, which takes the words for the web without a browser, and is called as the button of myGlass in English; its SIM, TMoble.
 PAGE_GONE = "org.chromium.webview_shell", "com.android.quicksearchbox", "com.android.stk"
+# The colour of the birthday, which a calendar app gives it: neither that of the dentist nor that of the calendar, which the dinner has.
+PAGE_BIRTHDAY = 0x0B8043
 
 
 def page_still():
@@ -22567,7 +22576,8 @@ def page_ready(lang, house=False, things=False, home_too=False):
         adb("shell", f"cat > {COUNTED}; chown $(stat -c %U:%G {folder}) {COUNTED}; chcon $(stat -c %C {folder}) {COUNTED}",
             input=json.dumps({key: {"score": 9.0 - at, "at": now} for at, key in enumerate(filter(None, map(page_key, PAGE_MOST)))}))
     if groups:
-        looks_in(groups=groups, quiet=["Notices"])
+        # A search closed without reaching anything is not kept («Tieni la ricerca» on No): each comes again with its field empty.
+        looks_in(groups=groups, quiet=["Notices"], keep=0)
     if home_too:
         saved = settings()
         widgets = [tile for tile in saved.get("home", {}).get("tiles", []) if tile.get("widget") and not tile.get("page")]
@@ -22597,8 +22607,8 @@ def page_files(said):
 
 
 def page_events(said):
-    """Tomorrow's two events, at those hours of the day of Rome, in a calendar of the phone; the first one of the colour that the dentist
-    of the checks has."""
+    """Tomorrow's events, in a calendar of the phone: two at those hours of the day of Rome, the first one of the colour that the dentist
+    of the checks has, and a birthday that lasts all the day."""
     calendar = a_calendar()
     now, midnight, zone = emulator_day()
     for at, (title, place, begin, end) in enumerate(said["events"]):
@@ -22609,8 +22619,10 @@ def page_events(said):
         if not at:
             binds.append(f"eventColor:i:{(0xFF000000 | EVENT_COLOURS[DENTIST]) - (1 << 32)}")
         adb("shell", f"content insert --uri {EVENTS} " + " ".join(f"--bind {one}" for one in binds))
+    # All of tomorrow, from its midnight of UTC, as Android writes those.
+    an_event(said["birthday"], midnight + 86400 + zone, None, days=1, colour=PAGE_BIRTHDAY)
     have = adb("shell", f"content query --uri {EVENTS} --projection title")
-    missing = [title for title, *_ in said["events"] if f"title={title}" not in have]
+    missing = [title for title in [*(title for title, *_ in said["events"]), said["birthday"]] if f"title={title}" not in have]
     if missing:
         raise Unseen(f"the calendar of the emulator did not take {missing}")
 
@@ -22632,7 +22644,7 @@ def page_open(said):
 
 def page_search(lang):
     """What each search finds, as it comes: the field with nothing in it, after the first letter, after two or three, and all of it.
-    Under the Light theme, on its wallpaper. The last picture of each is taken when nothing moves under the field."""
+    Under the Light theme, on its wallpaper. The last picture of each is taken when nothing moves under the field. Then the voice."""
     said = PAGE_SAYS[lang]
     page_wears(said, "light")
     page_still()
@@ -22662,8 +22674,55 @@ def page_search(lang):
         if at == 1:
             # Not before: the message of Calogero would be among what cal finds, by his name, and the files under the picture.
             texted(said["texts"])
+    heard = page_voice(said, lang)
     page_home(said)
-    return f"Pictures of {', '.join(done)}, {page_version()}"
+    return f"Pictures of {', '.join(done)}, and of {heard} heard, {page_version()}"
+
+
+# Each word of the sentence of the voice takes so long, in ms: the picture while it listens is taken before the first one comes.
+PAGE_WORD = 12000
+
+
+def page_voice(said, lang):
+    """The voice, on the same phone and under the same theme, turned on and allowed, with the friend as the recognition of the phone,
+    as Whisper is on GrapheneOS (voice_on): the empty field with the sign of the microphone over the apps opened more, and no recent
+    search; a touch on it, and the field says that it listens, with the sign in the accent; then the sentence as Whisper writes it,
+    which the field has without the full stop, with the card of the timer, which the clock of the emulator starts. Each picture is
+    taken with nothing moving under the field, the last one without the keyboard, and so without the caret and nothing underlined."""
+    voice_on()
+    page_still()
+    field = page_open(said)
+    below = field[3] + 4
+    if not on_screen(lambda: find(said["speak"]), 15):
+        raise Unseen(f"with the voice on the empty field has no sign of the microphone. On the screen: {words()}")
+    if page_shows(said["recent"]):
+        raise Unseen(f"the empty field has recent searches over the apps opened more, which the searches before were not to leave. On the screen: {words()}")
+    page_snap(f"readme-voice-{lang}-1", below, least=3)
+    ears_say(said["heard"], step=PAGE_WORD)
+    asked, gave = ears_said("are asked to listen"), ears_said("give the")
+    for _ in range(2):
+        tap(said["speak"])
+        if until(lambda: ears_said("are asked to listen") > asked, 10):
+            break
+    else:
+        raise Unseen(f"a touch on {said['speak']} did not ask the phone to listen. On the screen: {words()}")
+    if not on_screen(lambda: find(said["listening"]) and find(said["stop"]), 6):
+        raise Unseen(f"the phone listens, and the field does not say {said['listening']}. On the screen: {words()}")
+    page_snap(f"readme-voice-{lang}-2", below, within=3, least=0.5)
+    first = said["heard"].split()[0]
+    if not find(said["listening"]) or starting(first):
+        raise Unseen(f"the first word came before the picture of {said['listening']}, which is then not of that. On the screen: {words()}")
+    typed = said["heard"].rstrip(".")
+    if not until(lambda: ears_said("give the") > gave, len(said["heard"].split()) * PAGE_WORD // 1000 + 30):
+        raise Unseen(f"the ears of the friend were to say «{said['heard']}», and did not")
+    if not on_screen(lambda: find(typed) and page_shows(*said["card"]), 20):
+        raise Unseen(f"«{said['heard']}», as the ears said it, did not bring the card of the timer in the field. On the screen: {words()}")
+    begin_to_scroll(field)
+    if not on_screen(lambda: find(typed) and page_shows(*said["card"], said["web"]) and not page_shows("Friend"), 20):
+        raise Unseen(f"the card of the timer is not that of the clock of the emulator, or the web is not under it. On the screen: {words()}")
+    page_snap(f"readme-voice-{lang}-3", below, within=30, least=4)
+    page_boxes(f"readme-voice-{lang}-3")
+    return f"«{typed}»"
 
 
 def page_house(lang):
