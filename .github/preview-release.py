@@ -10503,17 +10503,26 @@ def events_beyond():
             raise Wrong(f"{beyond!r} may be touched, and no app that myGlass may open opens the calendar on a day: {why}")
         return (f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}», which nothing touches, as no app that "
                 f"myGlass may open opens the calendar on a day ({why}): {coming} are open in the calendar, and the search gives {EVENTS_MOST}")
+    touched = clock()
     try:
         opens(f"touched, {beyond!r}", "events-beyond-calendar", lambda: touch("swipe", *centre(find(beyond) or box) * 2, 60), CALENDAR[1])
     except Wrong as wrong:
-        # Whether the reader, which pushes it with no finger, opens it, and what Android and myGlass wrote of what was started.
+        # Whether the reader, which pushes it with no finger, opens it; what Android and myGlass wrote of what was started then, with
+        # its address cut (dat=content://com.android.calendar/...); and whether the calendar opens a day for the shell.
         by_reader = None
         with suppress(Unseen):
             read_and_pushed(beyond)
             by_reader = until(lambda: front() == CALENDAR[1], 10)
-        started = [line[-200:] for line in written(since, r"START u0 .*calendar/time|ackground activit|Nothing opens what was touched").splitlines()][-4:]
+        started = [re.sub(r"^\S+ \S+\s+\d+\s+\d+ ", "", line)[:240] for line in written(touched, r"com\.android\.calendar|time/epoch|AllInOne|ackground activit|"
+                   r"Nothing opens|FATAL|requireContentUri").splitlines()][-10:]
+        shell = adb("shell", f"am start -W -a android.intent.action.VIEW -d {day} -t time/epoch").strip().replace("\n", " | ")[-300:]
+        time.sleep(3)
+        by_shell = front()
+        picture("events-beyond-shell")
+        leave(CALENDAR[1])
         raise Wrong(f"{wrong}; and an app that myGlass may open opens the calendar on a day: {why}; pushed by the reader "
-                    f"{'it opens it' if by_reader else 'it does not open it' if by_reader is False else 'it is not found'}; Android wrote {started}") from None
+                    f"{'it opens it' if by_reader else 'it does not open it' if by_reader is False else 'it is not found'}; Android wrote {started}; "
+                    f"started by the shell ({shell}), in front is {by_shell}") from None
     leave(CALENDAR[1])
     if not pushed or BUTTON not in heard[0]:
         raise Wrong(f"{beyond!r} opens {CALENDAR[0]}, and who has the screen read is not told of a button that may be pushed: {why}")
