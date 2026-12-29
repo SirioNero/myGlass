@@ -1,0 +1,8 @@
+readme-search-it
+     78 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     25 s  before its checks, the phone of the pictures, in Italian, with a house, a contact, files, events and text messages
+    272 s  page-search-it
+      4 s  the logs, at the end
+    340 s  all of readme-search-it: 860 s before the 1200 s after which no other check starts

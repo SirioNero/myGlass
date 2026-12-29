@@ -1,0 +1,37 @@
+readme-search-en
+     93 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     43 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     31 s  before its checks, the phone of the pictures, in English, with a house, a contact, files, events and text messages
+    391 s  page-search-en
+      9 s  the logs, at the end
+    498 s  all of readme-search-en: 702 s before the 1200 s after which no other check starts
+
+readme-search-it
+     78 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     25 s  before its checks, the phone of the pictures, in Italian, with a house, a contact, files, events and text messages
+    272 s  page-search-it
+      4 s  the logs, at the end
+    340 s  all of readme-search-it: 860 s before the 1200 s after which no other check starts
+
+readme-house-en
+     71 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     11 s  before its checks, the phone of the pictures, in English, with a house
+     76 s  page-house-en
+      3 s  the logs, at the end
+    157 s  all of readme-house-en: 1043 s before the 1200 s after which no other check starts
+
+readme-house-it
+     77 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     10 s  before its checks, the phone of the pictures, in Italian, with a house
+     82 s  page-house-it
+      3 s  the logs, at the end
+    163 s  all of readme-house-it: 1037 s before the 1200 s after which no other check starts
+
+   1467 s  the whole run, from the start of the build to the publishing of this
