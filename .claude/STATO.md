@@ -45,9 +45,9 @@ Tre, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` og
   errori 9, 12 e 13, via le frasi che Whisper inventa nel silenzio, le prove con le frasi come le scrivono i riconoscimenti, le note (myCar non è un
   orecchio per myGlass). Poi in `main`. Dopo il sì dell'utente: la lingua detta al riconoscimento e «Puoi…», «Mi metti…», «Ehi…».
 - **Le giornate piene** (`feature/full-days`, n. 3): dal disegno di `design-full-days.md` (1784272a), con le due scelte a cui l'utente ha detto sì
-  (qui sotto). **Pronte** a 8083ec0b (Build 52491715699 verde, Preview 52492484829 con 15 e 52492487368 con 17, 21 ok ciascuna), rilette e guardate
-  tre volte. **Ora incontrano `main`** (wf_3223c34d-5ac): due scontri nelle prove (`events_beyond` in `preview-release.py` e il suo paragrafo in
-  `prove-controlli.md`), la freccia nuova del conto nella riga «Tutto il giorno», e i gruppi degli impegni di nuovo con 15 e 17. Poi in `main`.
+  (qui sotto). **In `main`** (1b9fb891, 29 dicembre 11:52 UTC). Prima: a c45179b5, con `main` dentro, Build 52502001773 verde, Preview 52502047061
+  (15) con 45 ok e 52502058418 (17) con 44 ok e `plan-card` «not seen» (da solo di nuovo, 52508606116: 5 ok); riletta e guardata tre volte prima
+  di `main` e una dopo: «si può unire». La freccia del conto cresce con le lettere anche nella riga «Tutto il giorno».
 - **La pagina «Ricerca» e la scheda «Ho trovato myCar»** (`feature/search-page`, n. 5, prima parte): **in `main`** (0563a105, 29 dicembre 09:42 UTC;
   Build 52493571441 verde). Prima: 46 gruppi verdi a ea20c061 (178 ok con 15 e con 17), 27 a 4c2ad185, e Preview 52484763709 (15) e 52484779168 (17)
   a 84a0f988; riletta e guardata tre volte. La scheda in Chiaro sopra una foto scura è chiara, come dice il §2 del disegno (la tavola la mostrava
@@ -181,7 +181,11 @@ minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
   schermo stretto (`wm density` 500 e 540, cioè 345 e 320 dp) per vedere i casi che oggi si calcolano; in codice, un nome tenuto unito che non entra
   nella sua riga lasciato libero invece che spezzato dentro una parola; «Scrivi le note in» con un nome di 9-10 lettere a 320 dp.
 - Dalle giornate piene (29 dicembre): sotto la scheda di un impegno nuovo scritto («dentista oggi alle 15») le righe del calendario non si rifanno da
-  sole quando un impegno comincia o finisce (`Planner.find`, `next` è null; `Search.kt`, `planned()`).
+  sole quando un impegno comincia o finisce (`Planner.find`, `next` è null; `Search.kt`, `planned()`). Nelle note: `prove.md` 283-284 conta 87 gruppi
+  e 67 che aspettano (ora 90 e 70); `impegni.md` 239 dice la freccia di 18 dp (ora cresce fino a 27); `prove-controlli.md` 709 ha i tempi di
+  `events-beyond` di prima (ora 183 s con 15 e 224 con 17). La foto di fine controllo `events-beyond.png` è nera: dopo `start_with(first)` non si
+  aspetta la Home. `plan-card` con Android 17 va e viene (FAIL sul ramo dell'orologio, «not seen» sulle giornate): `words()` taglia a 30 lettere,
+  e il messaggio di `plan_card` dovrebbe dire il testo intero del campo. I rami `feature/full-days-17-try` e il suo `ci/…` si possono cancellare.
 
 - `house-on` su Android 17 conta un aggiornamento in più su una macchina lenta. I gruppi `search` (fino a 889 s), `sources-seen` (821 s),
   `house-trust` (728 s), `apps-widgets` e `apps-sizes` passano i 720 s di `ROOM`. La descrizione di `only` in `preview.yml` non nomina i

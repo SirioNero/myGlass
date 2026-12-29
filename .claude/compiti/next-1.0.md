@@ -30,7 +30,7 @@ Prima serve il punto 52 di `after-0.9.md` (la riga della nota arriva dopo le alt
 
 ## 3. Le giornate piene (l'utente ha «tantissimi impegni, sincronizzati con baikal») — `feature/full-days`
 
-Punti 1-5, 8, 17, 23-25 e 57 di `after-0.9.md`. Sul ramo c'è solo una prima pagina del disegno (5f8ab87d): si ricomincia dal disegno, a grandezza vera.
+**In `main` dal 29 dicembre 2026** (1b9fb891), dal disegno di `design-full-days.md`. Punti 1-5, 8, 17, 23-25 e 57 di `after-0.9.md`.
 Cosa deve diventare vero: in una giornata la prima cosa è **la prossima con un'ora non ancora finita**, e quello che dura tutto il giorno sta in una riga sola
 («Tutto il giorno · …»), uguale nella ricerca, nell'Agenda e per TalkBack; la lista aperta si legge come una giornata, con le ore in colonna, e «impegni» è
 diviso per giorno; un impegno che si ripete lo dice; al 200% un'ora non si taglia mai. Mai più lento con 6.600 impegni (`SearchEventsTest`).
