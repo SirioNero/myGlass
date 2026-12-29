@@ -40,7 +40,8 @@
     Compose; ma le sposta `OneLine`, che sa quanto ne resta nascosto: al capo dove continuano sfumano (`WordsLine`, con
     `FieldWordsTest`), quanto ne è nascosto e al più tre quarti di una lettera, mai sopra il cursore. Tagliata lì, al 200% la prima
     lettera era mezza: «ıccendi luce veranda». Al campo di Compose si dà tutto il posto che le parole vogliono, e lui non le sposta:
-    col dito non si trascinano più di lato; il cursore portato a un capo si porta dietro le parole, come prima.
+    col dito non si trascinano più di lato; il cursore portato a un capo si porta dietro le parole, come prima. Le foto al 200%,
+    prima e dopo, sono quelle di `web-seen` e `web-seen-more` (`prove-controlli.md`).
   - Nella pagina "Ricerca" «Tieni la ricerca» e «Ultime ricerche» sono un `Block`, le `Chips` coi tempi, sotto una riga di
     `Small` nel grigio del testo; «Rimuovi tutte» delle ultime, come nel loro menu, quando ce n'è qualcuna, è un `Chip` sotto
     quella riga, non accanto: i tempi sono già una riga piena. «Dimentica» resta solo delle "Più usate"; per TalkBack ognuno dice

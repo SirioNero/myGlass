@@ -249,7 +249,7 @@
     quella che chiede i risultati del web, per «timer 10 minuti» (`number`; in inglese «timer for 10 minutes») e per «accendi la
     luce della veranda» (`long`; «set me a timer for 10 minutes»), più lunga del campo e dei 24 segni che una riga ripete (foto
     `web-themes-<aspetto>[-english]-<cosa>`). Le due lingue insieme erano 381 s con Android 15, e con la 17 a 570 s mancava ancora
-    l'ultima frase: per questo due gruppi (29 dicembre 2026). Le frasi le dà la voce, le orecchie dell'amica (`VOICE_ON`), in
+    l'ultima frase: per questo due gruppi (29 dicembre 2026), che con la 17 hanno messo 272 s e 240 s. Le frasi le dà la voce, le orecchie dell'amica (`VOICE_ON`), in
     minuscolo e senza punto come un riconoscimento che non è Whisper: scritte lettera per lettera porterebbero il gruppo oltre. Gli
     emulatori non hanno store: l'amica lo è per un suo alias, `.Store` (`market://search`), spento finché `a_store` non lo accende
     con `pm enable`, e la riga dice «Cerca “…” in Friend». Il controllo vuole le tre righe con le parole come le ripete `quoted`

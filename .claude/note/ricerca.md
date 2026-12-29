@@ -187,7 +187,8 @@
   resterebbero meno di 12 segni, come prima di una parola lunghissima, si taglia dove finisce il posto. E un numero va a capo con la
   parola dopo, come nelle schede degli impegni (`quoted`, con `numbersKept` di `Plan.kt`; anche la riga sotto «Scritta in Note»): al
   200% «Cerca “timer 10 / minuti” sul web». Cambia solo dove si va a capo: si cerca, e si manda, quello che si è scritto. I controlli
-  fanno lo stesso in `quoted` di `preview-release.py`.
+  fanno lo stesso in `quoted` di `preview-release.py`; le foto al 200% di queste righe, con uno store, sono in `web-seen` e
+  `web-seen-more` (`prove-controlli.md`).
   «Mostra risultati dal web» ha «dal\u00A0web» legato, “Show results from\u00A0the\u00A0web”: al 200% «web» restava da solo sotto.
   Le file legate stanno nella colonna di una riga del telefono più stretto (320 dp: 200 di colonna, a 28 dp; `HeldWordsTest`).
   Quello che sente chi si fa leggere lo schermo (`find_web_ask_said`) non va a capo, ed è com'era: i controlli toccano quello.
