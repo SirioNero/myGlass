@@ -41,8 +41,8 @@ class FindsTest {
         // «non» and «né» go with what they say no to: at the end of a line, the line under them would read as what is found.
         assertEquals("Contatti e\u00A0conversazioni, non\u00A0SMS né\u00A0notifiche", stateOf(on("contatti", "conversazioni") + off("SMS", "notifiche"), italian))
         assertEquals(
-            "Contacts and\u00A0conversations, not\u00A0text messages or\u00A0notifications",
-            stateOf(on("contacts", "conversations") + off("text messages", "notifications"), english),
+            "Contacts and\u00A0conversations, not\u00A0text\u00A0messages or\u00A0notifications",
+            stateOf(on("contacts", "conversations") + off("text\u00A0messages", "notifications"), english),
         )
         // In the order of the group, whichever is on.
         assertEquals("Conti e\u00A0impostazioni, non\u00A0azioni", stateOf(listOf(Switched("conti", true), Switched("azioni", false), Switched("impostazioni", true)), italian))
@@ -51,7 +51,7 @@ class FindsTest {
             stateOf(on("i tuoi impegni") + off("nuovi impegni", "timer\u00A0e\u00A0sveglie"), italian),
         )
         assertEquals("App da scaricare, non\u00A0web, store né\u00A0Wikipedia", stateOf(on("app da scaricare") + off("web", "store", "Wikipedia"), italian))
-        assertEquals("Text messages, not\u00A0contacts", stateOf(off("contacts") + on("text messages"), english))
+        assertEquals("Text\u00A0messages, not\u00A0contacts", stateOf(off("contacts") + on("text\u00A0messages"), english))
         // A last name that has the word in it already: «e» is not said twice.
         assertEquals(
             "I tuoi impegni, timer\u00A0e\u00A0sveglie, non\u00A0nuovi impegni",
@@ -75,6 +75,21 @@ class FindsTest {
             val words = listOf("all_on", "all_off", "some", "and", "nor").map { texts.getValue("search_finds_$it") }
             val names = FindRow.Time.groups.map { Switched(texts.getValue(short.getValue(it)), it in Choices()) }
             assertEquals(folder, said, stateOf(names, StateWords(words[0], words[1], words[2], words[3], words[4])))
+        }
+    }
+
+    @Test
+    fun `text messages are one thing, as timers and alarms are: a line does not end between their words`() {
+        // With the largest letters the English pictures had «Conversations, / not contacts, text / messages or notifications».
+        val texts = texts("values")
+        val words = listOf("all_on", "all_off", "some", "and", "nor").map { texts.getValue("search_finds_$it") }
+        val people = listOf("people" to false, "chats" to true, "sms" to false, "notices" to false).map { (name, on) -> Switched(texts.getValue("search_short_$name"), on) }
+        assertEquals(
+            "Conversations, not\u00A0contacts, text\u00A0messages or\u00A0notifications",
+            stateOf(people, StateWords(words[0], words[1], words[2], words[3], words[4])),
+        )
+        for ((folder, names) in listOf("values" to listOf("sms", "clock"), "values-it" to listOf("clock"))) {
+            for (name in names) assertFalse("$folder: $name", ' ' in texts(folder).getValue("search_short_$name"))
         }
     }
 

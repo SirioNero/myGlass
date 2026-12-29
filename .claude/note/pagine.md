@@ -96,7 +96,8 @@
   (`under` di `Fold`, in `Detail`, su quante righe servono): «Tutto acceso», «Tutto spento», o quelli accesi e poi gli altri, coi
   nomi brevi uniti come li unisce la scheda (`stateOf`, `named` di `Kin.kt`: «Contatti e conversazioni, non SMS né notifiche»), in
   minuscolo tranne il primo e i nomi delle app. «e», «né» e «non» vanno con la parola dopo (`\u00A0`, e in `named`), «timer e
-  sveglie» è unito, e dove l'ultimo nome ha già la sua «e» non se ne mette un'altra: su un telefono nuovo «Nuovi impegni, timer e
+  sveglie» è unito, e così “text messages”, che al 200% andava a capo «…, text / messages or notifications»; e dove l'ultimo
+  nome ha già la sua «e» non se ne mette un'altra: su un telefono nuovo «Nuovi impegni, timer e
   sveglie, non i tuoi impegni», e non «Nuovi impegni e timer e sveglie, non impegni» (`FindsTest`, con le stringhe); quello che Android non lascia è spento, come il suo interruttore. Nella musica
   prima le app per nome, myCar per prima. Aperto, quello se ne va e sotto ci sono gli interruttori di oggi, ognuno col suo
   titolo, il suo dettaglio e le sue righe `Stuck`, e dentro al gruppo quello che si sceglie con loro (lo store, il motore di

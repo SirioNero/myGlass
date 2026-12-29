@@ -473,7 +473,7 @@
     <string name="search_short_pages">settings</string>
     <string name="search_short_people">contacts</string>
     <string name="search_short_chats">conversations</string>
-    <string name="search_short_sms">text messages</string>
+    <string name="search_short_sms">text\u00A0messages</string>
     <string name="search_short_notices">notifications</string>
     <string name="search_short_events">your events</string>
     <string name="search_short_plan">new events</string>
