@@ -418,7 +418,7 @@
     schermo sente con quello che myCar riceve; riacceso le righe tornano e la frase no; foto `car-page-switch`, `car-page-off`),
     `car-page-seen` (foto `car-page-<look>-on` e `-off` sotto Chiaro sopra la foto scura e coi caratteri al 200%),
     `car-page-english` (in inglese, nel gruppo della musica aperto, sotto Friend «Answers through myCar; on, you can also play at
-    once»; foto `car-page-english`), `car-quiet`
+    once»; foto `car-page-english-row`), `car-quiet`
     (`nothing_told` e `kept_nowhere`; di myCar solo i servizi in `no_backup/car.json`).
   - `car-songs-bad`: `car-fails` (accesso, senza rete, nessuna risposta, in auto: ognuno la sua frase sopra «Tutti i
     risultati»; foto `car-fails-*`), `car-stop` (una lettera in più e la ricerca chiusa fermano la domanda, che Friend tiene 13 s

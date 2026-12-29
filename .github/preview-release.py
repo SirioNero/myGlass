@@ -252,7 +252,7 @@ def bring(text):
     not that of the checks."""
     page = on_search_page()
     if page and text in IN_GROUP and not find(text):
-        opened(IN_GROUP[text])
+        group_opened(IN_GROUP[text])
     if scrolled_to(text):
         return
     if page:
@@ -334,7 +334,7 @@ def group_closed(title):
                for names, one in screen() if len(one) == 4)
 
 
-def opened(title):
+def group_opened(title):
     """The group of the page of the search with this title in sight and open: its title is touched where it is closed."""
     bring(title)
     for _ in range(3):
@@ -5952,13 +5952,13 @@ def on(label):
 
 
 def where_to_look(*groups, fault=Wrong):
-    """The page that says where to look, from the sign at the end of the field, with these [groups] of it open (opened). That
+    """The page that says where to look, from the sign at the end of the field, with these [groups] of it open (group_opened). That
     sign is there as long as nothing is written: what is goes first, with the sign that is in its place then."""
     if find(CLEAR):
         go(on(CLEAR), FIELD, OPTIONS, fault=fault)
     go(on(OPTIONS), FINDS, fault=fault)
     for group in groups:
-        opened(group)
+        group_opened(group)
 
 
 def back_to_search():
@@ -12089,13 +12089,13 @@ def told_last():
 
 
 def house_page(*groups):
-    """The page that says where to look, from the search, with these [groups] of it open (opened). The sign for it may be there
+    """The page that says where to look, from the search, with these [groups] of it open (group_opened). The sign for it may be there
     only while nothing is written."""
     if not find(OPTIONS):
         go(on(CLEAR), FIELD, OPTIONS, fault=Wrong)
     go(on(OPTIONS), FINDS, fault=Wrong)
     for group in groups:
-        opened(group)
+        group_opened(group)
 
 
 def push_of(thing):
@@ -13268,7 +13268,7 @@ def jot_page():
         home()
         search_door()
     house_page()
-    opened(NOTES_GROUP)
+    group_opened(NOTES_GROUP)
     # Its title near the top, with as much of what is in it under it as the screen has room for.
     title = find(NOTES_GROUP)
     if title and title[1] > 700:
@@ -13958,7 +13958,7 @@ def players_granted():
 def player_turned(wanted):
     """The switch of the friend on the page of the search, touched until it is chosen and allowed, or neither: in the group of the
     music, which is opened for it where it is closed."""
-    opened(MUSIC_AND_FILES)
+    group_opened(MUSIC_AND_FILES)
     bring(PLAYER_NAME)
     for _ in range(2):
         tap(PLAYER_NAME)
@@ -14951,12 +14951,12 @@ def car_page_english():
             raise Unseen(f"in English the Home did not come back, in English. On the screen: {words()}")
         search_door(touch_it=lambda: touch("swipe", *centre(pill) * 2, 60), field=FIELD_EN, clear=CLEAR_EN)
         go(on(PAGE_EN), FINDS_EN, fault=Wrong)
-        opened(MUSIC_AND_FILES_EN)
+        group_opened(MUSIC_AND_FILES_EN)
         try:
             bring(CAR_ANSWERS_EN)
         except Unseen:
             raise Wrong(f"in English the page does not say under the friend «{CAR_ANSWERS_EN}». At its end: {words()}")
-        picture("car-page-english")
+        picture("car-page-english-row")
         box = find(CAR_ANSWERS_EN)
     finally:
         language("it-IT")
@@ -21302,14 +21302,14 @@ def together_page(looks):
                 if group_closed(title) is not True:
                     raise Wrong(f"as the page opens the group {title} is to be closed, with what it finds under its title. On the screen: {words()}")
             to_the_top()
-            opened(FINDS_GROUPS[0])
+            group_opened(FINDS_GROUPS[0])
             picture(f"together-page-{name}-one-open")
             said.append(f"{name}: {len(there)} groups closed")
             if not down:
                 back_to_search()
                 continue
             for title in FINDS_GROUPS[1:]:
-                opened(title)
+                group_opened(title)
             to_the_top()
             time.sleep(2)
             pictures_down(f"together-page-{name}", 8 if letters == 1 else 20)
