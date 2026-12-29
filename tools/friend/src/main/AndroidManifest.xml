@@ -8,6 +8,13 @@
     <!-- What plays goes on with nothing on the screen. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Its ears (.Hears) hear nothing, but Android lets the one who asks have what they hear only if both may use the microphone;
+         and they see myGlass, or to Android it would be one without it. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <queries>
+        <package android:name="io.github.sirionero.myglass" />
+    </queries>
 
     <!-- What .ClockAsks wants: a permission of its own, which only an app with its key may have, and which myGlass never asks
          for. By the name of each package, so that the friend and the stranger may be on the same phone. -->
@@ -221,6 +228,19 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
+
+        <!-- The ears of the phone that it may be (Hears.kt), for the voice of the search: they hear nothing, and say what a check
+             told them. There are none until a check turns them on (pm enable) and chooses them in Android's settings. -->
+        <service
+            android:name=".Hears"
+            android:enabled="false"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
 
         <!-- It pushes a button as the app that reads the screen aloud does, for the checks. -->
         <service

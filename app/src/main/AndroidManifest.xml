@@ -25,11 +25,17 @@
          asks nothing, and with it myGlass can do nothing but ask a clock. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
+    <!-- Only for the voice of the search, and only for who turns it on: until then Android asks nothing, and without it all the
+         rest is the same. The sound goes to the recognition chosen in Android's settings, one sentence at a time, only with the
+         search open, and myGlass keeps none of it (search/Ears.kt, the only part of myGlass that asks the phone to listen). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <!-- The private space, from Android 15: Android shows it only to the default Home that has this, and asks nothing. Of
          it nothing is kept: see apps/PrivateSpace.kt. -->
     <uses-permission android:name="android.permission.ACCESS_HIDDEN_PROFILES" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
 
     <!-- The apps with an icon, and those that offer a widget for the Home: not every package on the phone. -->
@@ -64,6 +70,12 @@
              of them, and nothing reaches them, before a touch on its name (search/PlayerLink.kt). -->
         <intent>
             <action android:name="android.media.browse.MediaBrowserService" />
+        </intent>
+        <!-- The apps that listen for others, of which Android uses the one chosen in its settings, for the voice of the search: of
+             them only the name is read, and it is that one that hears, only after a touch on the sign, or with "Listen as soon as I
+             open Search" (search/Ears.kt). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
         <!-- The apps of notes, for the search of who chooses one for what is typed: those that make a note, and those that take a
              text, of which only those that F-Droid has among its apps of notes are offered. The text goes to the one chosen, and

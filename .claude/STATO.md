@@ -30,7 +30,7 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
      modi di dire si scrivono dopo che l'orologio e le orecchie sono in `main`, perché toccano i loro file.
 3. **I lavori che aspettano**: `compiti/next-1.0.md`, cinque, in ordine (la voce per prima). Quello che è rimasto di piccolo è in `compiti/after-0.9.md`.
 
-### Le squadre di adesso (29 dicembre, 14:40 UTC)
+### Le squadre di adesso (29 dicembre, 16:25 UTC)
 
 Tre, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti). Nessuna unisce in `main`: lo fa il coordinatore.
 - **La testa della voce** (`feature/voice-words`, next-1.0 n. 1): **in `main`** (8aef702d, 29 dicembre 08:37 UTC; Build 52483302969 verde), con
@@ -39,17 +39,15 @@ Tre, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` og
   (sì dell'utente, qui sotto); il timer detto come la sveglia («mettimi un timer…», «set me a timer…»); «set an alarm for 7» e «sveglia per le 7»;
   le durate dette («un quarto d'ora», «an hour and a quarter»); via le parole gentili dai titoli degli impegni; «and» legato nella riga inglese
   dell'orologio. Le ultime tre le ha trovate l'ultima rilettura della testa: non fermavano l'unione. Riletto, guardato e corretto (93e34fb9: Preview
-  verde con 15 e 17, 20 ok): «si può unire»; un secondo giro per due punti piccoli (il titolo che comincia con «.» dopo la data; domande che
-  chiedono una sveglia e danno «Nuovo impegno»).
-- **Le orecchie** (`feature/voice-ears`, nato da `feature/voice-words`, n. 2): **pronte** (c9cfa7cc, 29 dicembre 07:40 UTC): il punto 52, il microfono
-  nel campo, `RECORD_AUDIO` chiesto solo accendendo «Voce», «Come cerchi» in cima alla pagina «Ricerca», l'amica che finge di sentire. Build 52465110781
-  verde, Preview 52465182316 (15) e 52468268431 (17) con 23 ok ciascuna; riletta e guardata due volte: «si può unire». **Ora incontra la pagina
-  nuova** (wf_5f021eea-087): `main` nel ramo, con l'unico scontro in `ui/SearchScreen.kt` (`FamilyRow()`, poi `HowYouSearch(sources)`, poi la
-  `Section` di «Cosa trova» col suo `Block`, come nel ramo `feature/voice-ears-try`); tre ritocchi della pagina («i tuoi impegni» e «nuovi impegni»
-  legati, la riga «Musica» al 200%, la descrizione di `only`); e le orecchie più chiare in italiano senza scelte dell'utente: cosa fare con gli
-  errori 9, 12 e 13, via le frasi che Whisper inventa nel silenzio, le prove con le frasi come le scrivono i riconoscimenti, le note (myCar non è un
-  orecchio per myGlass). Fatto e ricontrollato a e29f4e40 (Build 52533940449 verde, Preview 52535157844 con 15 e 52535161011 con 17, 18 ok
-  ciascuna; le corse intere 52516149762 e 52516161242, 48 ok): «si può unire»; un secondo giro per tre ritocchi di chi guarda.
+  verde con 15 e 17, 20 ok): «si può unire»; secondo giro per due punti piccoli (il titolo che comincia con «.» dopo la data; domande che
+  chiedono una sveglia e danno «Nuovo impegno») fatto, con i brani di `main` (bfa93367); la rilettura finale lavora. Poi unisce `main` con le
+  orecchie: lo scontro è in `HeldWordsTest` (si tengono le due parti), e in `HeardPhrasesTest` il `notYet` di «Set an alarm for seven thirty.» si toglie.
+- **Le orecchie** (`feature/voice-ears`, nato da `feature/voice-words`, n. 2): **in `main`** (6fa3ebbb, 29 dicembre 16:20 UTC): il microfono
+  nel campo, `RECORD_AUDIO` chiesto solo accendendo «Voce», «Come cerchi» in cima alla pagina «Ricerca», l'amica che finge di sentire; cosa fare
+  con gli errori 9 (anche quando è l'app che ascolta a non avere il microfono), 12 e 13, con «Apri» che porta dove si sistema («Language &
+  region» da Android 17, con «Voice input» dentro «Speech»); via le frasi che Whisper inventa nel silenzio. Prima: Build 52552584457 verde e
+  Preview 52553685168 (15) e 52553698437 (17) con 19 ok a d4d91649, con `main` dentro; le corse intere dei suoi gruppi 52516149762 e 52516161242,
+  48 ok; riletta e guardata tre volte: «si può unire».
 - **I brani con myCar** (`feature/songs-help`, wf_dd56790f-9dd): **in `main`** (4c112d2b, 29 dicembre 14:55 UTC). Prima: Build 52537820526
   verde, Preview 52538130056 (15) e 52538143928 (17) con 33 ok a 17d67eff; riletto e guardato due volte: «si può unire».
 - **Le giornate piene** (`feature/full-days`, n. 3): dal disegno di `design-full-days.md` (1784272a), con le due scelte a cui l'utente ha detto sì
@@ -60,9 +58,9 @@ Tre, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` og
   Build 52493571441 verde). Prima: 46 gruppi verdi a ea20c061 (178 ok con 15 e con 17), 27 a 4c2ad185, e Preview 52484763709 (15) e 52484779168 (17)
   a 84a0f988; riletta e guardata tre volte. La scheda in Chiaro sopra una foto scura è chiara, come dice il §2 del disegno (la tavola la mostrava
   scura): il direttore artistico l'ha tenuta così.
-**L'ordine.** In `main` per prima l'orologio o le orecchie, quella che finisce prima: chi resta unisce `main` nel suo giro (orologio e orecchie
-si scontrano in `HeldWordsTest`, orecchie e brani nella descrizione di `only` in `preview.yml`: si tengono le due parti). Poi, da quel `main`,
-due squadre insieme: **la voce in italiano** (`feature/voice-italian`: la lingua detta al riconoscimento, i modi di dire come «Puoi…», «Mi
+**L'ordine.** Le orecchie sono entrate per prime (6fa3ebbb); l'orologio unisce `main` dopo la sua rilettura finale (lo scontro in
+`HeldWordsTest`: si tengono le due parti), e poi entra. La pagina su GitHub è già partita (wf_6018dd26-553, da e9f4c525): per le foto aspetta
+l'orologio in `main`. Poi, da quel `main`, due squadre insieme: **la voce in italiano** (`feature/voice-italian`: la lingua detta al riconoscimento, i modi di dire come «Puoi…», «Mi
 metti…», «Ehi…») e **la pagina su GitHub** (`feature/page-1.0`, n. 4: il direttore artistico sceglie prima le foto; poi i gruppi `readme-…` di
 `try/page-shots-0.9` su `main`, la corsa con 17, il taglio, le parole con il microfono e l'orologio; le foto finali si rifanno quando in `main`
 c'è tutto). Poi la 1.0.0.
@@ -210,6 +208,12 @@ minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
   dividere. Sul telefono vero: «Tutti i risultati in Spotify» mentre si aspetta apre `spotify:search:…`; se Spotify lo apre sui risultati o su una
   ricerca vuota non si è potuto provare. La frase del `no_answer` con un nome lungo («…in SoundCloud») al 200% può andare su tre righe: non
   fotografata.
+
+- Dalle orecchie (29 dicembre): `voice-more` con Android 17 ha preso 728 s, sopra i 720: se cresce va diviso. A 320 dp coi caratteri al 200%
+  le etichette lunghe accanto ad «Apri» («“Autorizzazioni”,», «“Permissions”,», «“Microphone”,») si spezzano dentro la parola (c'era già):
+  il pulsante sotto la frase quando non c'è posto, o la soglia di 360 dp scritta in `pagine.md`. In inglese a 360 dp al 200% «then» resta solo su
+  una riga nelle frasi «deaf» e «stuck»: il direttore artistico lo lascia; «tap “Permissions”, “Microphone”, then “Allow only while using the
+  app”» lo toglierebbe. Già in `main`: nei risultati al 200% «Mostra risultati dal web» lascia «web» da solo sull'ultima riga.
 
 - `house-on` su Android 17 conta un aggiornamento in più su una macchina lenta. I gruppi `search` (fino a 889 s), `sources-seen` (821 s),
   `house-trust` (728 s), `apps-widgets` e `apps-sizes` passano i 720 s di `ROOM`. La descrizione di `only` in `preview.yml` non nomina i

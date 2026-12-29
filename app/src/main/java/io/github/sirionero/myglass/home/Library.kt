@@ -126,10 +126,14 @@ import io.github.sirionero.myglass.search.RecentSearches
 import io.github.sirionero.myglass.search.SearchOptions
 import io.github.sirionero.myglass.search.SearchPages
 import io.github.sirionero.myglass.search.SearchResults
+import io.github.sirionero.myglass.search.VoiceSigns
 import io.github.sirionero.myglass.search.behindPages
+import io.github.sirionero.myglass.search.brief
+import io.github.sirionero.myglass.search.hint
 import io.github.sirionero.myglass.search.keyboardAway
 import io.github.sirionero.myglass.search.readAhead
 import io.github.sirionero.myglass.search.rememberSearching
+import io.github.sirionero.myglass.search.rememberVoice
 import io.github.sirionero.myglass.search.underPages
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.Field
@@ -206,6 +210,8 @@ fun Library(
     // The list from A to Z, which the field brings: it stays when a finger sends the keyboard away to look at it, and the
     // caret with it, and goes with the way back.
     val alphabet = remember { mutableStateOf(false) }
+    // The search that is opened again as it was, back from a page of Android: nobody has opened it, and it does not listen by itself.
+    val back = remember { mutableStateOf(false) }
     val searching = rememberSearching(
         apps,
         active = { sheet.out },
@@ -214,10 +220,21 @@ fun Library(
         // How far the sheet is, on which it moves as it is drawn, and how high the keyboard, from under which it comes.
         beside = { if (window.isWindowFocused && !menu()) sheet.open to ime.getBottom(density) else null },
         again = { typed, alone, type ->
+            // Closed, it is a page of Android that it is back from: open, it is only other words in it.
+            if (!sheet.out) back.value = true
             query = TextFieldValue(typed, TextRange(typed.length))
             sheet.reopen(alone, type)
         },
     ) { hands.launch(it, null) }
+    // What the voice hears is in the field as if it had been typed, with the caret after it (search/Voice.kt). It listens only while
+    // the search is open, or on its way to be, or in a finger's hands once a sentence has begun, and no menu of an app is over it.
+    val voice = rememberVoice(searching, there = { sheet.out && (sheet.wanted || sheet.held) && !menu() }, typed = { query.text }) { query = TextFieldValue(it, TextRange(it.length)) }
+    LaunchedEffect(voice) {
+        // Whatever writes in the field stops the voice, and what is written counts: a letter, a recent search, a word that the web
+        // offers. What the voice itself writes comes once it has stopped, and only in the empty field: a letter that comes as the
+        // sentence ends is there before this has told the voice (Hearing.ended).
+        snapshotFlow { query.text.isNotEmpty() }.collect { if (it) voice.wrote() }
+    }
     val away = behindPages(searching)
     LaunchedEffect(sheet) { snapshotFlow { sheet.typing }.collect { if (it) focus.requestFocus() } }
     LaunchedEffect(sheet) {
@@ -257,7 +274,11 @@ fun Library(
         // their place. Not after a page of Android, which brings back what was written itself.
         val keeping = searching.search.keeping
         var was: Boolean? = null
-        snapshotFlow { if (sheet.out) sheet.focus else null }.collect { now ->
+        // Whether the search alone is asked for: by its button, or by the finger that brought it down and let it go to open. Under
+        // that finger it is out from the first pixel, and may go back yet: only from here it listens by itself.
+        var asked = false
+        snapshotFlow { (if (sheet.out) sheet.focus else null) to (sheet.out && sheet.focus && sheet.wanted) }.collect { (now, alone) ->
+            if (now != was) voice.left()
             if (was == true && now != true) keeping.leave(searching.leave(query.text))
             if (now == null || was != null && now != was) query = TextFieldValue()
             // What myCar answers for is taken for the search that opens: in it, no row changes what it does under a finger.
@@ -269,6 +290,11 @@ fun Library(
                     query = TextFieldValue(left.words, TextRange(0, left.words.length))
                 }
             }
+            if (now != null && now != was || alone && !asked) {
+                voice.opened(query.text, alone = alone, back = back.value)
+                back.value = false
+            }
+            asked = alone
             was = now
             if (now == null) {
                 // Only asked for: a finger that is still scrolling them, when a key closes the list, would refuse
@@ -370,13 +396,13 @@ fun Library(
                 SideEffect { travel.written = !empty }
                 Field(
                     query,
-                    stringResource(R.string.search_all),
+                    voice.hint(stringResource(R.string.search_all)),
                     Modifier
                         // Closed, it can't be written in, whoever asks.
                         .focusProperties { canFocus = sheet.wanted }
                         .focusRequester(focus)
                         .onFocusChanged { caret.value = it.isFocused },
-                    brief = stringResource(R.string.search),
+                    brief = voice.brief(stringResource(R.string.search)),
                     glyph = Glyph.Search,
                     keyboard = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Go),
                     actions = KeyboardActions(onGo = {
@@ -390,9 +416,10 @@ fun Library(
                     words = Modifier.wordsOf(travel),
                     signs = {
                         Box(Modifier.endOf(travel)) {
-                            if (query.text.isEmpty()) SearchOptions(searching) else FieldSign(stringResource(R.string.search_clear), { clear() }) { GlyphIcon(Glyph.Close, it, size = 17.dp) }
+                            if (query.text.isEmpty()) VoiceSigns(voice) { SearchOptions(searching) } else FieldSign(stringResource(R.string.search_clear), { clear() }) { GlyphIcon(Glyph.Close, it, size = 17.dp) }
                         }
                     },
+                    listening = voice.listening,
                 ) { query = it }
             }
         }

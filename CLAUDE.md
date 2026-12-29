@@ -12,6 +12,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - Il permesso `INTERNET` solo per i risultati del web chiesti con un tocco (decisione dell'utente, 26 dicembre 2026): li
   chiede un file solo, `search/Web.kt`, e `NetworkTest` guarda che nessun'altra parte di myGlass usi la rete
   (`.claude/note/ricerca-web.md`). Niente Google Play Services, niente librerie proprietarie (F-Droid).
+- Il permesso `RECORD_AUDIO` solo per la voce della ricerca, che Android chiede quando la si accende (sì dell'utente, 28 dicembre
+  2026): ascolta il riconoscimento scelto nel telefono, e con lui parla un file solo, `search/Ears.kt` (`HearingTest`). myGlass non
+  tiene il suono, e di quello che si dice niente nel log (`.claude/note/ricerca-voce.md`).
 - Un permesso in più si chiede prima all'utente. `.github/apk_guard.txt` ferma l'APK che ne ha uno non scritto lì.
 - Chiedere prima di aggiungere una dipendenza o un file con licenza propria.
 - Niente asset, nomi, icone o sfondi di Apple: somiglianza di stile, disegni nostri. "Liquid Glass" e
@@ -52,6 +55,7 @@ quello che è vero adesso, non la storia, che sta in git. In questo file si scri
 | una nota scritta nella ricerca | `ricerca.md` e `ricerca-casa.md` | Esce solo con un tocco sulla riga che dice dove va. «Scritta» si dice solo quando chi la riceve ha risposto di sì |
 | app da scaricare | `ricerca-scaricare.md` | L'elenco di F-Droid si rifà prima di ogni versione |
 | risultati del web | `ricerca-web.md` | Il web si chiede solo con un tocco |
+| la voce della ricerca | `ricerca-voce.md` | Ascolta solo con la ricerca aperta, una frase alla volta, dopo un tocco o con «Ascolta appena apro Cerca». Dopo una frase non parte niente da solo. Con `SpeechRecognizer` parla solo `search/Ears.kt` |
 | `.github`, un controllo, una corsa | `prove.md` | Una corsa verde può avere controlli `not seen`: si legge `checks.txt` |
 | un controllo della release che c'è già | `prove-controlli.md` | È lungo: si cerca il nome del controllo con `grep` |
 | versione, firma, Release | `rilascio.md` | `[skip ci]` mai sul commit che si tagga |
