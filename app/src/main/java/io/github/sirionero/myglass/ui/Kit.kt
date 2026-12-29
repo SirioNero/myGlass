@@ -512,11 +512,14 @@ private val Picked = Type.Small.copy(fontWeight = FontWeight.SemiBold)
 /** What a row says under its title: its lines are about as long as each other, and no word is alone on the last. */
 internal val Detail = Type.Small.copy(lineBreak = LineBreak.Heading)
 
+/** What a question is about, on as many lines as the letters need: as long as each other, as those of what is said under it. */
+private val Asks = Named.copy(lineBreak = LineBreak.Heading)
+
 /** One of the questions of a group that has more than one: what it is about right over its answers, and well under the one before. */
 @Composable
 fun Question(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
     Column(modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Say(title, Named)
+        Say(title, Asks)
         content()
     }
 
@@ -545,11 +548,14 @@ fun Line(
     horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        // A title that needs two lines, with large letters, has them about as long as each other, as the detail: "Impostazioni /
+        // di Android", not "Impostazioni di / Android".
+        val titled = style.copy(lineBreak = LineBreak.Heading)
         if (beside == null) {
-            Say(title, style)
+            Say(title, titled)
         } else {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Say(title, style)
+                Say(title, titled)
                 Box(Modifier.align(Alignment.CenterVertically)) { beside() }
             }
         }
