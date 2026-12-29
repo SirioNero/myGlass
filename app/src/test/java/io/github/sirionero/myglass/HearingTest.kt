@@ -111,6 +111,9 @@ class HearingTest {
         assertEquals(still, still.opened(atOnce = false, written = "", next = 4))
         // A search that was kept comes back with its words: those are what it is for.
         assertEquals(still, still.opened(atOnce = true, written = "monte bianco", next = 4))
+        // Back from a page of Android, as it was left there, under the page "Search" or not, nobody has opened it: it does not listen.
+        assertEquals(still, still.opened(atOnce = true, written = "", next = 4, back = true))
+        assertEquals(still, still.opened(atOnce = false, written = "", next = 4, back = true))
         // What it said the last time is gone.
         assertEquals(still, Hearing.Still(Unheard.NotUnderstood).opened(atOnce = false, written = "", next = 5))
     }

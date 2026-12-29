@@ -210,6 +210,8 @@ fun Library(
     // The list from A to Z, which the field brings: it stays when a finger sends the keyboard away to look at it, and the
     // caret with it, and goes with the way back.
     val alphabet = remember { mutableStateOf(false) }
+    // The search that is opened again as it was, back from a page of Android: nobody has opened it, and it does not listen by itself.
+    val back = remember { mutableStateOf(false) }
     val searching = rememberSearching(
         apps,
         active = { sheet.out },
@@ -218,12 +220,15 @@ fun Library(
         // How far the sheet is, on which it moves as it is drawn, and how high the keyboard, from under which it comes.
         beside = { if (window.isWindowFocused && !menu()) sheet.open to ime.getBottom(density) else null },
         again = { typed, alone, type ->
+            // Closed, it is a page of Android that it is back from: open, it is only other words in it.
+            if (!sheet.out) back.value = true
             query = TextFieldValue(typed, TextRange(typed.length))
             sheet.reopen(alone, type)
         },
     ) { hands.launch(it, null) }
-    // What the voice hears is in the field as if it had been typed, with the caret after it (search/Voice.kt).
-    val voice = rememberVoice(searching) { query = TextFieldValue(it, TextRange(it.length)) }
+    // What the voice hears is in the field as if it had been typed, with the caret after it (search/Voice.kt). It listens only while
+    // the search is open, or on its way to be, or in a finger's hands, and no menu of an app is over it.
+    val voice = rememberVoice(searching, there = { sheet.out && (sheet.wanted || sheet.held) && !menu() }) { query = TextFieldValue(it, TextRange(it.length)) }
     val away = behindPages(searching)
     LaunchedEffect(sheet) { snapshotFlow { sheet.typing }.collect { if (it) focus.requestFocus() } }
     LaunchedEffect(sheet) {
@@ -276,7 +281,10 @@ fun Library(
                     query = TextFieldValue(left.words, TextRange(0, left.words.length))
                 }
             }
-            if (now != null && now != was) voice.opened(query.text, alone = now)
+            if (now != null && now != was) {
+                voice.opened(query.text, alone = now, back = back.value)
+                back.value = false
+            }
             was = now
             if (now == null) {
                 // Only asked for: a finger that is still scrolling them, when a key closes the list, would refuse

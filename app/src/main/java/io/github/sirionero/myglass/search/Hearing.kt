@@ -44,10 +44,11 @@ internal fun Hearing.touched(next: Int): Hearing = if (this is Hearing.Listening
 
 /**
  * The search alone has opened, with what is [written] in it: with "Listen as soon as I open Search" ([atOnce]) it listens to the [next]
- * sentence, unless something is written already (a search that was kept, and is back with its words: those are what it is for).
- * Whatever it said of the last time is gone.
+ * sentence, unless something is written already (a search that was kept, and is back with its words: those are what it is for), or it
+ * is only [back] from a page of Android, as it was left there: only who opens it has it listen. Whatever it said of the last time is gone.
  */
-internal fun Hearing.opened(atOnce: Boolean, written: String, next: Int): Hearing = if (atOnce && written.isEmpty()) Hearing.Listening(next) else Hearing.Still()
+internal fun Hearing.opened(atOnce: Boolean, written: String, next: Int, back: Boolean = false): Hearing =
+    if (atOnce && !back && written.isEmpty()) Hearing.Listening(next) else Hearing.Still()
 
 /** Something is written in the field, or taken away from it: it stops listening, and what is written counts. What it said before goes. */
 internal fun Hearing.wrote(): Hearing = Hearing.Still()

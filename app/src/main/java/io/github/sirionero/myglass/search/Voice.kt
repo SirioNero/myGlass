@@ -24,8 +24,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.ui.FieldSign
 import io.github.sirionero.myglass.ui.LocalTheme
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 
 /** How much larger than itself the sign of the microphone is drawn where the voice is loudest. */
 private const val BREATH = 0.22f
@@ -66,10 +66,13 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
         if (ready || listening) hearing = hearing.touched(++sentences)
     }
 
-    /** The search has opened, [alone] or with all the apps, with what is [written] in it: only the search alone listens at once, and only if asked to. */
-    fun opened(written: String, alone: Boolean) {
+    /**
+     * The search has opened, [alone] or with all the apps, or is [back] from a page of Android as it was left, with what is [written] in
+     * it: only the search alone that somebody opens listens at once, and only if asked to.
+     */
+    fun opened(written: String, alone: Boolean, back: Boolean) {
         look()
-        hearing = hearing.opened(alone && ready && sources.choices.listenAtOnce, written, ++sentences)
+        hearing = hearing.opened(alone && ready && sources.choices.listenAtOnce, written, ++sentences, back)
     }
 
     fun wrote() {
@@ -104,38 +107,49 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
         }
     }
 
-    /** While it listens to a sentence the phone is asked once to listen, and stops as soon as that is over, for whatever reason. */
+    /**
+     * While it listens to a sentence the phone is asked once to listen, and stops as soon as that is over, for whatever reason: also as
+     * soon as the search is not [free] any more. Where it is not free from the start, as the search that is back from a page of Android
+     * under the page "Search", the phone is not even asked, and the sentence is over.
+     */
     @Composable
-    fun Listens() {
+    fun Listens(free: () -> Boolean) {
         val sentence = (hearing as? Hearing.Listening)?.sentence ?: return
+        val frees by rememberUpdatedState(free)
         LaunchedEffect(sentence) {
-            val stop = ears.listen(heard(sentence))
-            try {
-                awaitCancellation()
-            } finally {
-                stop()
-                loud.floatValue = 0f
+            if (frees()) {
+                val stop = ears.listen(heard(sentence))
+                try {
+                    snapshotFlow { frees() }.first { !it }
+                } finally {
+                    stop()
+                    loud.floatValue = 0f
+                }
             }
+            left()
         }
     }
 }
 
 /**
- * The voice of the search that [searching] is: it listens only while that is in front, with nothing over it, and the Home in its window;
- * what it hears goes to [write].
+ * The voice of the search that [searching] is: it listens only while that is [there], open or on its way to be, with nothing over it,
+ * and the Home in the window that has the keys; what it hears goes to [write].
  */
 @Composable
-internal fun rememberVoice(searching: Searching, write: (String) -> Unit): Voice {
+internal fun rememberVoice(searching: Searching, there: () -> Boolean, write: (String) -> Unit): Voice {
     val context = LocalContext.current
     val writes by rememberUpdatedState(write)
+    val present by rememberUpdatedState(there)
     val voice = remember(context, searching) { Voice(Ears(context), searching.sources) { writes(it) } }
     val window = LocalWindowInfo.current
+    val free = { present() && !searching.covered && window.isWindowFocused }
     LaunchedEffect(voice) {
-        // Once it is in front again, as after the page "Search", where the voice may have been turned on, Android is asked who listens.
-        snapshotFlow { searching.covered || !window.isWindowFocused }.collect { away -> if (away) voice.left() else voice.look() }
+        // Whatever takes the search away, or comes over it, stops the voice, and what it said of the sentence before goes. Once it is in
+        // front again, as after the page "Search", where the voice may have been turned on, Android is asked who listens.
+        snapshotFlow(free).collect { if (it) voice.look() else voice.left() }
     }
     LifecycleResumeEffect(voice) { onPauseOrDispose { voice.left() } }
-    voice.Listens()
+    voice.Listens(free)
     return voice
 }
 
