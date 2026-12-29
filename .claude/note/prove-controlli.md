@@ -835,10 +835,12 @@
     `voice-listens-heard`; niente è partito da solo: nessuna nota chiesta alla casa, myGlass davanti; un tocco sulla riga la
     scrive), `voice-typing` (mentre ascolta si scrive «qwz»: all'amica arriva la cancellazione, nel campo c'è quello che si è
     scritto con il web, e passata tutta la frase le sue parole non arrivano, foto `voice-typing-stopped`), `voice-head` (qui e non in
-    `voice-more`, che con la 17 passerebbe i 720 s di `ROOM`: quattro frasi della testa come le scrive Whisper, col punto, `HEARD_CARDS`:
-    nel campo senza il punto, e ognuna con la sua scheda, la luce della veranda con «Accendi», la sveglia alle 7:30 in cifre e in
-    lettere, il timer di cinque minuti con l'orologio dell'emulatore; foto `voice-head-<lamp|alarm|alarm-words|timer>`; niente parte
-    da solo), `voice-brief` (qui per lo stesso motivo: coi caratteri al 200% le poche parole del campo dopo una frase finita senza
+    `voice-more`, che con la 17 passerebbe i 720 s di `ROOM`: sei frasi della testa come le scrive Whisper, col punto, `HEARD_CARDS`:
+    nel campo senza il punto, e ognuna con la sua scheda, la luce della veranda con «Accendi», la sveglia alle 7:30 in cifre, in
+    lettere e in inglese («Set an alarm for seven thirty.»), il timer di cinque minuti con l'orologio dell'emulatore, e per ultima,
+    con l'orologio del telefono alle 23 come in `head-night`, «Svegliami alle 3.», «Stanotte, alle 03:00», poi la Home e l'orologio
+    di Roma; foto `voice-head-<lamp|alarm|alarm-words|timer|alarm-english|alarm-night>`; niente parte da solo), `voice-brief` (qui per
+    lo stesso motivo: coi caratteri al 200% le poche parole del campo dopo una frase finita senza
     parole sono intere, senza «…», larghe 411 dp come gli emulatori e 360 dp con `wm density 480`: «Non va» del 9, «Senza lingua»
     del 13, «Riprova» del 7, «Non sente» del 9 con l'amica senza microfono (`pm revoke`, poi ridato), e in inglese «Try again» del
     7; tagliato vuol dire che il testo finisce dove comincia il segno del microfono, perché è largo quanto il suo posto, mentre uno

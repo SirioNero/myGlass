@@ -11698,12 +11698,14 @@ MICROPHONE = "android.permission.RECORD_AUDIO"
 # opens; and the note as Whisper writes it, with a capital and the full stop, which the field does not keep (spoken in Hearing.kt). None
 # of them is to be in what myGlass writes in the log, nor in a file of it but that of the recent searches.
 CUT_SHORT, AT_ONCE_HEARD, AS_WHISPER = "lavare le tende", "ritirare le scarpe", "Comprare il latte."
-# Four sentences of the head as Whisper writes them, with the full stop (HeardPhrasesTest), and the card that each has: the lamp of the
-# veranda, which the house of the notes has too, with Accendi; an alarm at 7:30, twice; a timer of five minutes, which the clock of the
-# emulators sets.
+# Six sentences of the head as Whisper writes them, with the full stop (HeardPhrasesTest), and the card that each has: the lamp of the
+# veranda, which the house of the notes has too, with Accendi; an alarm at 7:30, in numbers, in words and in English; a timer of five
+# minutes, which the clock of the emulators sets; and, with the clock of the phone at 23 (at_night), an alarm at 3, the first to come.
 HEARD_CARDS = (("Accendi la luce della veranda.", "lamp"), ("Sveglia alle 7:30.", "alarm"), ("Sveglia alle sette e trenta.", "alarm-words"),
-               ("Attiva un timer di cinque minuti.", "timer"))
-VOICE_SECRET = {"comprare", "latte", "lavare", "tende", "ritirare", "scarpe", "sveglia", "trenta", "cinque", "minuti"}
+               ("Attiva un timer di cinque minuti.", "timer"), ("Set an alarm for seven thirty.", "alarm-english"),
+               ("Svegliami alle 3.", "alarm-night"))
+VOICE_SECRET = {"comprare", "latte", "lavare", "tende", "ritirare", "scarpe", "sveglia", "svegliami", "trenta", "cinque", "minuti", "seven",
+                "thirty"}
 # Each word of a sentence takes this long: a look at the screen takes some three seconds, and a picture as much.
 WORD = 8000
 # Told in the place of an error, the ears of the friend say no more once the sound is over, as Whisper of a sentence that it writes as
@@ -12239,40 +12241,55 @@ def voice_brief():
 
 
 def voice_head():
-    """Four sentences of the head, as Whisper writes them, with the full stop: each comes in the field as typed, without it, and has its
-    card at once, as typed, and nothing starts by itself: the lamp of the veranda with Accendi, an alarm at 7:30 twice, of the hour in
-    numbers and in words, and a timer of five minutes, which the clock of the emulators sets."""
+    """Six sentences of the head, as Whisper writes them, with the full stop: each comes in the field as typed, without it, and has its
+    card at once, as typed, and nothing starts by itself: the lamp of the veranda with Accendi, an alarm at 7:30 three times, of the
+    hour in numbers, in words and in English, a timer of five minutes, which the clock of the emulators sets, and, with the clock of the
+    phone at 23, or at 22 near the end of an hour, an alarm at 3, the first to come: «Stanotte, alle 03:00», as in head-night. After that
+    one the Home, and the clock is that of Rome again."""
     said = []
     for sentence, kind in HEARD_CARDS:
         typed = sentence.rstrip(".")
-        home()
-        search_door(SPEAK)
-        ears_say(sentence, step=1000)
-        asked, gave = ears_said("are asked to listen"), ears_said("give the")
-        for _ in range(2):
-            tap(SPEAK)
-            if until(lambda: ears_said("are asked to listen") > asked, 10):
-                break
-        else:
-            raise Wrong(f"a touch on {SPEAK} did not ask the phone to listen. On the screen: {words()}")
-        if not until(lambda: ears_said("give the") > gave, len(sentence.split()) + 20):
-            raise Unseen(f"the ears of the friend were to say «{sentence}», and did not")
-        if not on_screen(lambda: find(typed) and find(CLEAR), 20) or find(sentence):
-            raise Wrong(f"the ears said «{sentence}», and the field does not have «{typed}», without the full stop. On the screen: {words()}")
-        if kind == "lamp":
-            card = lambda: find(f"Accendi, {LAMP}") and (LAMP, find(f"Accendi, {LAMP}"))
-        elif kind == "timer":
-            card = lambda: (clock_said(TIMER) or ("",))[0].startswith(f"{TIMER}: 5 minuti.") and clock_said(TIMER)
-        else:
-            card = lambda: " alle 07:30. " in (clock_said(ALARM) or ("",))[0] and clock_said(ALARM)
-        # What the card says, as the look that found it saw it: the next look may come while the caret blinks, and find nothing.
-        got = []
-        if not on_screen(lambda: got.append(card()) or got[-1], 20):
-            raise Wrong(f"«{typed}», as the ears said it, has no card of {kind}. On the screen: {words()}")
-        picture(f"voice-head-{kind}")
-        if front() != APP or ears_said("are asked to listen") > asked + 1:
-            raise Wrong(f"after «{typed}» something started by itself: in front {front()}, and the ears were asked {ears_said('are asked to listen') - asked} times")
-        said.append(f"«{typed}»: {got[-1][0]!r}")
+        try:
+            home()
+            clock = at_night() if kind == "alarm-night" else ""
+            search_door(SPEAK)
+            ears_say(sentence, step=1000)
+            asked, gave = ears_said("are asked to listen"), ears_said("give the")
+            for _ in range(2):
+                tap(SPEAK)
+                if until(lambda: ears_said("are asked to listen") > asked, 10):
+                    break
+            else:
+                raise Wrong(f"a touch on {SPEAK} did not ask the phone to listen. On the screen: {words()}")
+            if not until(lambda: ears_said("give the") > gave, len(sentence.split()) + 20):
+                raise Unseen(f"the ears of the friend were to say «{sentence}», and did not")
+            if not on_screen(lambda: find(typed) and find(CLEAR), 20) or find(sentence):
+                raise Wrong(f"the ears said «{sentence}», and the field does not have «{typed}», without the full stop. On the screen: {words()}")
+            if kind == "lamp":
+                card = lambda: find(f"Accendi, {LAMP}") and (LAMP, find(f"Accendi, {LAMP}"))
+            elif kind == "timer":
+                card = lambda: (clock_said(TIMER) or ("",))[0].startswith(f"{TIMER}: 5 minuti.") and clock_said(TIMER)
+            elif kind == "alarm-night":
+                card = lambda: (clock_said(ALARM) or ("",))[0].startswith(f"{ALARM}: stanotte, alle 03:00. ") and clock_said(ALARM)
+            else:
+                card = lambda: " alle 07:30. " in (clock_said(ALARM) or ("",))[0] and clock_said(ALARM)
+            # What the card says, as the look that found it saw it: the next look may come while the caret blinks, and find nothing.
+            got = []
+            if not on_screen(lambda: got.append(card()) or got[-1], 20):
+                raise Wrong(f"«{typed}», as the ears said it{f' at {clock}' if clock else ''}, has no card of {kind}. On the screen: {words()}")
+            picture(f"voice-head-{kind}")
+            if front() != APP or ears_said("are asked to listen") > asked + 1:
+                raise Wrong(f"after «{typed}» something started by itself: in front {front()}, and the ears were asked {ears_said('are asked to listen') - asked} times")
+            said.append(f"«{typed}»{f' at {clock}' if clock else ''}: {got[-1][0]!r}")
+        finally:
+            if kind == "alarm-night":
+                # As head-night does: the Home first, for the picture taken at the end of the check, and then the clock of Rome.
+                try:
+                    home()
+                except Unseen:
+                    pass
+                finally:
+                    adb("shell", "cmd", "alarm", "set-timezone", ROME)
     return "; ".join(said)
 
 
@@ -23868,7 +23885,7 @@ STEPS = [
     ("voice-listens", "a touch on the sign of the microphone, right before that of the page, and the phone listens: the sign in the accent says Smetti di ascoltare, the field Ti ascolto and then the words so far; those of the sentence are in the field as typed, with the row of a note, and nothing happens by itself until a touch on that row writes it", voice_listens),
     ("voice-typing", "letters typed while it listens stop it at the first one, and count: what the ears were still to say never comes", voice_typing),
     # Here and not in voice-more, which would take longer than a group is meant to with the 17.
-    ("voice-head", "four sentences of the head as Whisper writes them, with the full stop, come in the field without it and have their card: the lamp of the veranda with Accendi, an alarm at 7:30 in numbers and in words, a timer of five minutes; nothing starts by itself", voice_head),
+    ("voice-head", "six sentences of the head as Whisper writes them, with the full stop, come in the field without it and have their card: the lamp of the veranda with Accendi, an alarm at 7:30 in numbers, in words and in English, a timer of five minutes, and with the clock of the phone at 23 an alarm at 3, Stanotte; nothing starts by itself", voice_head),
     # Here too, for the same reason.
     ("voice-brief", "with letters twice as large, what the empty field says of a sentence that brought nothing is whole, in a few words, with no «…», 411 dp wide and 360 dp wide: Non va, Senza lingua, Riprova, Non sente where the friend has no microphone, and in English Try again; and the page says all of it under Voce beside Apri, of Non sente and Non va, and in English 360 dp wide of No answer", voice_brief),
     # The last one: it is about all that was heard before it.
