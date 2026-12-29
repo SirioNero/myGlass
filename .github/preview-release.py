@@ -11476,11 +11476,22 @@ VOICE_WITH = "Tocca il microfono nella ricerca, e parla. Ascolta con {}"
 VOICE_SOUND = "Il suono va solo a\u00a0{}, una frase alla volta, e\u00a0myGlass non lo tiene."
 VOICE_STUCK = "Se Android non te lo chiede più: nella pagina dell’app tocca “Autorizzazioni”, poi “Microfono”, e “Consenti solo mentre l’app è\u00a0in\u00a0uso”."
 UNHEARD, BUSY = "Non ho capito", "Occupato: riprova tra poco"
+# What asking again doesn't change: a few words in the field, and all of it under Voce, with Apri. Error 9 with the microphone allowed
+# is a recognition that doesn't see myGlass, and Apri opens Android's page of the voice input, in English on the emulators; 12 and 13,
+# a language that it lacks, and Apri opens the app that listens.
+UNSEEN, UNSEEN_SAID = "Non risponde a myGlass", "L’app che ascolta non risponde a myGlass: scegline un’altra nelle impostazioni del\u00a0telefono."
+NO_LANGUAGE, NO_LANGUAGE_SAID = "Manca questa lingua", "All’app che ascolta manca questa lingua: aprila e\u00a0scaricala."
+VOICE_INPUT, EARS_UNSEEN, EARS_NO_LANGUAGE = "Voice input", 9, 13
 # What the ears say: the words of a note (JOT, of the notes, further on); those that typing stops; those heard as soon as the search
 # opens; and the note as Whisper writes it, with a capital and the full stop, which the field does not keep (spoken in Hearing.kt). None
 # of them is to be in what myGlass writes in the log, nor in a file of it but that of the recent searches.
 CUT_SHORT, AT_ONCE_HEARD, AS_WHISPER = "lavare le tende", "ritirare le scarpe", "Comprare il latte."
-VOICE_SECRET = {"comprare", "latte", "lavare", "tende", "ritirare", "scarpe"}
+# Four sentences of the head as Whisper writes them, with the full stop (HeardPhrasesTest), and the card that each has: the lamp of the
+# veranda, which the house of the notes has too, with Accendi; an alarm at 7:30, twice; a timer of five minutes, which the clock of the
+# emulators sets.
+HEARD_CARDS = (("Accendi la luce della veranda.", "lamp"), ("Sveglia alle 7:30.", "alarm"), ("Sveglia alle sette e trenta.", "alarm-words"),
+               ("Attiva un timer di cinque minuti.", "timer"))
+VOICE_SECRET = {"comprare", "latte", "lavare", "tende", "ritirare", "scarpe", "sveglia", "trenta", "cinque", "minuti"}
 # Each word of a sentence takes this long: a look at the screen takes some three seconds, and a picture as much.
 WORD = 8000
 # Told in the place of an error, the ears of the friend say no more once the sound is over, as Whisper of a sentence that it writes as
@@ -11800,6 +11811,111 @@ def voice_unheard():
         raise Wrong(f"the sentence that the ears said no more of is over, and the phone was not told to stop")
     picture("voice-unheard-quiet")
     return f"{UNHEARD}; {BUSY}; nothing in the silence; {UNHEARD} {quiet:.0f} s after ears that said no more"
+
+
+def unheard_for(error):
+    """A sentence that the ears of the friend end with this [error], from a touch on the sign of the microphone in the empty field."""
+    home()
+    search_door(SPEAK)
+    ears_say(error=error, step=2000)
+    asked = ears_said("are asked to listen")
+    for _ in range(2):
+        tap(SPEAK)
+        if until(lambda: ears_said("are asked to listen") > asked, 10):
+            break
+    else:
+        raise Wrong(f"a touch on {SPEAK} did not ask the phone to listen. On the screen: {words()}")
+
+
+def voice_mend():
+    """Of a sentence that the ears end with error 9, though the microphone is allowed, as a recognition that doesn't see myGlass, the
+    empty field says Non risponde a myGlass, and the page says all of it under Voce, with Apri; once a sentence has brought words it
+    says nothing of it any more. Again, and Apri opens Android's page of the voice input, where another one is chosen; back, the page is
+    there, without it. Of a sentence in a language that the ears lack, 13, the field says Manca questa lingua, and Apri opens the app
+    that listens, the friend; back, the same."""
+    said = []
+    for error, few, all_of_it, opens, name in ((EARS_UNSEEN, UNSEEN, UNSEEN_SAID, "com.android.settings", "unseen"),
+                                               (EARS_NO_LANGUAGE, NO_LANGUAGE, NO_LANGUAGE_SAID, FRIENDLY, "no-language")):
+        unheard_for(error)
+        if not on_screen(lambda: find(few) and find(SPEAK), 20):
+            raise Wrong(f"the ears ended with error {error}, and the field does not say {few}. On the screen: {words()}")
+        picture(f"voice-mend-{name}")
+        voice_page()
+        if not wait(all_of_it, "Apri", within=10):
+            raise Wrong(f"after error {error} the page does not say {all_of_it!r} under {VOICE}, with Apri. On the screen: {words()}")
+        picture(f"voice-mend-{name}-page")
+        if error == EARS_UNSEEN:
+            # A sentence that brings words: what the one before said goes.
+            back_to_search()
+            ears_say(AS_WHISPER, step=1000)
+            asked = ears_said("are asked to listen")
+            for _ in range(2):
+                tap(SPEAK)
+                if until(lambda: ears_said("are asked to listen") > asked, 10):
+                    break
+            if not on_screen(lambda: find(AS_WHISPER.rstrip(".")) and find(CLEAR), 30):
+                raise Wrong(f"the ears said {AS_WHISPER!r}, and the field does not have it. On the screen: {words()}")
+            voice_page()
+            if not wait(VOICE, within=10) or find(all_of_it):
+                raise Wrong(f"after a sentence with words the page still says {all_of_it!r}. On the screen: {words()}")
+            back_to_search()
+            unheard_for(error)
+            if not on_screen(lambda: find(few) and find(SPEAK), 20):
+                raise Wrong(f"the ears ended with error {error} again, and the field does not say {few}. On the screen: {words()}")
+            voice_page()
+            if not wait(all_of_it, "Apri", within=10):
+                raise Wrong(f"after error {error} again the page does not say {all_of_it!r}. On the screen: {words()}")
+        for _ in range(2):
+            tap("Apri")
+            if until(lambda: front() == opens, 15):
+                break
+        else:
+            raise Wrong(f"Apri, after error {error}, did not open {opens}. In front: {front()}. On the screen: {words()}")
+        if error == EARS_UNSEEN and not wait(VOICE_INPUT, within=15):
+            raise Wrong(f"Apri, after error {error}, opened a page of Android without {VOICE_INPUT}. On the screen: {words()}")
+        picture(f"voice-mend-{name}-opened")
+        back_from(opens)
+        if not wait(VOICE, within=20) or find(all_of_it):
+            raise Wrong(f"back from {opens}, the page of the search is not there, or it still says {all_of_it!r}. On the screen: {words()}")
+        back_to_search()
+        said.append(f"{error}: {few}, and Apri opened {opens}")
+    return "; ".join(said)
+
+
+def voice_head():
+    """Four sentences of the head, as Whisper writes them, with the full stop: each comes in the field as typed, without it, and has its
+    card at once, as typed, and nothing starts by itself: the lamp of the veranda with Accendi, an alarm at 7:30 twice, of the hour in
+    numbers and in words, and a timer of five minutes, which the clock of the emulators sets."""
+    said = []
+    for sentence, kind in HEARD_CARDS:
+        typed = sentence.rstrip(".")
+        home()
+        search_door(SPEAK)
+        ears_say(sentence, step=1000)
+        asked, gave = ears_said("are asked to listen"), ears_said("give the")
+        for _ in range(2):
+            tap(SPEAK)
+            if until(lambda: ears_said("are asked to listen") > asked, 10):
+                break
+        else:
+            raise Wrong(f"a touch on {SPEAK} did not ask the phone to listen. On the screen: {words()}")
+        if not until(lambda: ears_said("give the") > gave, len(sentence.split()) + 20):
+            raise Unseen(f"the ears of the friend were to say «{sentence}», and did not")
+        if not on_screen(lambda: find(typed) and find(CLEAR), 20) or find(sentence):
+            raise Wrong(f"the ears said «{sentence}», and the field does not have «{typed}», without the full stop. On the screen: {words()}")
+        if kind == "lamp":
+            card = lambda: find(f"Accendi, {LAMP}") and (LAMP, find(f"Accendi, {LAMP}"))
+        elif kind == "timer":
+            card = lambda: (clock_said(TIMER) or ("",))[0].startswith(f"{TIMER}: 5 minuti.") and clock_said(TIMER)
+        else:
+            card = lambda: " alle 07:30. " in (clock_said(ALARM) or ("",))[0] and clock_said(ALARM)
+        if not on_screen(card, 20):
+            raise Wrong(f"«{typed}», as the ears said it, has no card of {kind}. On the screen: {words()}")
+        picture(f"voice-head-{kind}")
+        if front() != APP or ears_said("are asked to listen") > asked + 1:
+            raise Wrong(f"after «{typed}» something started by itself: in front {front()}, and the ears were asked {ears_said('are asked to listen') - asked} times")
+        said.append(f"«{typed}»: {card()[0]!r}")
+    return "; ".join(said)
 
 
 def voice_recent():
@@ -22653,7 +22769,9 @@ STEPS = [
     group("voice-more", OPENED, A_JOT, VOICE_ON),
     ("voice-leaving", "the page of the search opened over it, and the Home button, stop it while it listens, and nothing comes; from its button again it does not listen by itself", voice_leaving),
     ("voice-unheard", "of a sentence with no words the empty field says Non ho capito, or Occupato where the ears are busy; in the silence it stops and says nothing; where the ears say no more, as Whisper of a sentence that it writes as nothing, Non ho capito once they have been quiet for a minute", voice_unheard),
+    ("voice-mend", "of a sentence refused for a reason that asking again doesn't change the field says a few words, and the page all of it under Voce, with Apri, until a sentence brings words: error 9 with the microphone allowed, Non risponde a myGlass, and Apri opens Android's page of the voice input; 13, Manca questa lingua, and Apri opens the app that listens", voice_mend),
     ("voice-recent", "a recent search touched while it listens stops it, and its words count: what the ears were still to say never comes", voice_recent),
+    ("voice-head", "four sentences of the head as Whisper writes them, with the full stop, come in the field without it and have their card: the lamp of the veranda with Accendi, an alarm at 7:30 in numbers and in words, a timer of five minutes; nothing starts by itself", voice_head),
     ("voice-at-once", "Ascolta appena apro Cerca has the search listen as soon as it opens from its button, with no touch, and the words come in the field; not back from a page of Android under the page, nor from the page, nor with the list of the apps, nor under a finger that pulls the Home down and does not let it open; once it does, it listens", voice_at_once),
     ("voice-more-quiet", "nor is anything of them there after those sentences", voice_quiet),
     group("voice-seen", OPENED, A_JOT, VOICE_ON),

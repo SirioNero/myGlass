@@ -805,14 +805,22 @@
     capito», foto `voice-unheard-not-understood`; errore 8, «Occupato: riprova tra poco», foto `voice-unheard-busy`; nel silenzio
     il campo torna a dire «Cerca app e altro», senza altro; con l'amica che dopo il suono non dice più niente, `EARS_MUTE`, come
     Whisper di una frase scritta vuota, dopo mezzo minuto ascolta ancora, e passato il minuto di `QUIET` il campo dice «Non ho
-    capito» e all'amica arriva la cancellazione, foto `voice-unheard-quiet`), `voice-recent` (le ultime ricerche di `together`; mentre ascolta si
+    capito» e all'amica arriva la cancellazione, foto `voice-unheard-quiet`), `voice-mend` (errore 9 col microfono permesso: il campo
+    dice «Non risponde a myGlass», foto `voice-mend-unseen`, e la pagina sotto «Voce» tutta la frase con «Apri», foto
+    `voice-mend-unseen-page`; dopo una frase con parole, «Comprare il latte.», la pagina non la dice più; di nuovo il 9, e «Apri»
+    porta alla pagina di Android con «Voice input», foto `voice-mend-unseen-opened`; tornando con Indietro la pagina "Ricerca" c'è,
+    senza la frase; errore 13: «Manca questa lingua», foto `voice-mend-no-language` e `voice-mend-no-language-page`, e «Apri» apre
+    l'amica, foto `voice-mend-no-language-opened`; tornando, lo stesso), `voice-recent` (le ultime ricerche di `together`; mentre ascolta si
     tocca la più nuova: all'amica arriva la cancellazione, nel campo restano quelle parole, e passata tutta la frase le sue non
-    arrivano, foto `voice-recent-stopped`), `voice-at-once` («Ascolta appena apro Cerca» accesa, foto `voice-at-once-page`; dalla
+    arrivano, foto `voice-recent-stopped`), `voice-head` (quattro frasi della testa come le scrive Whisper, col punto, `HEARD_CARDS`:
+    nel campo senza il punto, e ognuna con la sua scheda, la luce della veranda con «Accendi», la sveglia alle 7:30 in cifre e in
+    lettere, il timer di cinque minuti con l'orologio dell'emulatore; foto `voice-head-<lamp|alarm|alarm-words|timer>`; niente parte
+    da solo), `voice-at-once` («Ascolta appena apro Cerca» accesa, foto `voice-at-once-page`; dalla
     pagina si accende File, che apre la pagina di Android, e tornando con Indietro la pagina "Ricerca" è lì e l'amica non è chiesta
     di ascoltare; tornando dalla pagina non ascolta; aperta dal suo tasto ascolta senza tocchi, foto `voice-at-once-listening`, e
     «ritirare le scarpe» arriva nel campo; con l'elenco delle app tirato su non ascolta; tirata giù la Home di 60 dp e lasciata, e
     tirata giù di 80 e riportata su, la ricerca non si apre e l'amica non è chiesta; tirata giù di 130 e lasciata, si apre e
-    ascolta), `voice-more-quiet` (come `voice-quiet`).
+    ascolta), `voice-more-quiet` (come `voice-quiet`, anche con le parole delle frasi della testa: `VOICE_SECRET`).
   - `voice-seen`: `voice-themes`, con le ultime ricerche di `together` e le quattro app della Home più usate (foto
     `voice-themes-<tema>-<cosa>`: `page` la cima della pagina con la voce accesa, `sign` il campo vuoto col segno, sopra «Più usate»
     e «Ultime ricerche», `listening` «Ti ascolto» col segno nell'accento, `words` le parole a metà, `heard` quelle della frase con
