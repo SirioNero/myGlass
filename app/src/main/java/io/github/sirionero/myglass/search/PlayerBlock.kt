@@ -145,7 +145,10 @@ internal fun ListenRow(
         rememberKnock(calm, "${app.app} $manner $words"),
         does = does,
         label = if (manner == Manner.Refuses) stringResource(R.string.find_player_refused_said, app.label) else null,
-        enabled = manner != Manner.Refuses,
+        // The row of a service of myCar with its answer under it takes no touch: one would ask nothing (asksDoor), and who has the
+        // screen read hears that it does nothing now, not an action that does nothing. While it is asked it takes one, as it always
+        // did, and that touch asks nothing again: the row still says that it is asked.
+        enabled = manner != Manner.Refuses && (car == null || heard == Heard.Asking || asksDoor(heard, car.answers)),
         run = {
             when (manner) {
                 // A service of myCar opens on the page of results that its door says at once.

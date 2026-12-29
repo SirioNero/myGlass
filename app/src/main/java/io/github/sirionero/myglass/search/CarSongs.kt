@@ -285,6 +285,27 @@ internal fun allShown(heard: Heard?, own: Boolean): Boolean = when (heard) {
 }
 
 /**
+ * Whether a touch on the row of a service of myCar asks its door, after what the row has [heard] for the words that are typed:
+ * before a touch it does, and after an error or nothing in time it asks again, once for each touch. Not while it is asked: asked
+ * again, the door would let go of the question and begin it anew, and the wait with it, for who touches again because nothing
+ * comes. Nor once the songs of a service that [answers] are under the row, or that it found none: that is its answer for these
+ * words, and asked again it would give it again, after a wait in which all under the row is gone. One that only gives the page of
+ * its results, which opens at once, asks for it at each touch.
+ */
+internal fun asksDoor(heard: Heard?, answers: Boolean): Boolean = when (heard) {
+    Heard.Asking -> false
+    is Heard.Songs -> !answers
+    is Heard.Trouble, Heard.Late, Heard.Refused, null -> true
+}
+
+/**
+ * Whether a touch on the row known by [key] asks the door of myCar for [words], by these answers: what the row has heard for other
+ * words is not for these, which are asked as before any touch ([asksDoor]).
+ */
+internal fun List<Reply>.asksDoor(key: String, words: String, answers: Boolean): Boolean =
+    asksDoor(firstOrNull { it.app == key && it.words == words }?.heard, answers)
+
+/**
  * What [ask] gives, asked again after each of [waits] while it gives nothing, or nothing: myCar fetches the icon of a service the first
  * time it is asked for it, and has it a few seconds later (CarMark in PlayerBlock).
  */

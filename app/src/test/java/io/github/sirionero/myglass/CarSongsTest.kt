@@ -29,6 +29,7 @@ import io.github.sirionero.myglass.search.Reply
 import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Track
 import io.github.sirionero.myglass.search.allShown
+import io.github.sirionero.myglass.search.asksDoor
 import io.github.sirionero.myglass.search.askedAgain
 import io.github.sirionero.myglass.search.carAnswer
 import io.github.sirionero.myglass.search.carAnswers
@@ -212,6 +213,32 @@ class CarSongsTest {
         // It is one of what is under the row, last, for Arrivals: from the touch, and under the songs once they come.
         assertEquals(listOf("results mycar spotify"), underRow("mycar spotify", emptyList(), all = false, results = allShown(Heard.Asking, own = true)))
         assertEquals(listOf("song mycar spotify a", "results mycar spotify"), underRow("mycar spotify", listOf(Track("a", "A", null, null)), all = false, results = true))
+    }
+
+    @Test
+    fun `a touch again while myCar is asked, or with its answer under the row, asks nothing; after an error or nothing in time it asks again`() {
+        val song = Track("a", "A", null, null, "https://open.spotify.com/track/a")
+        // Before a touch it asks.
+        assertTrue(asksDoor(null, answers = true))
+        // While it is asked it does not: the door would begin anew, and the wait with it.
+        assertFalse(asksDoor(Heard.Asking, answers = true))
+        assertFalse(asksDoor(Heard.Asking, answers = false))
+        // Its songs, or none, are its answer for these words.
+        assertFalse(asksDoor(Heard.Songs(listOf(song)), answers = true))
+        assertFalse(asksDoor(Heard.Songs(emptyList(), page = "https://open.spotify.com/search/a"), answers = true))
+        // One that only gives its page opens it at each touch.
+        assertTrue(asksDoor(Heard.Songs(emptyList()), answers = false))
+        // After an error, or nothing in time, it asks again.
+        for (trouble in CarTrouble.entries) assertTrue(trouble.name, asksDoor(Heard.Trouble(trouble, null), answers = true))
+        assertTrue(asksDoor(Heard.Late, answers = true))
+        // By the answers, for the row and the words of the touch: another row, and other words, ask as before any touch.
+        val asking = emptyList<Reply>().with("maestrale", "mycar spotify", Heard.Asking, 1)
+        assertFalse(asking.asksDoor("mycar spotify", "maestrale", answers = true))
+        assertTrue(asking.asksDoor("mycar soundcloud", "maestrale", answers = true))
+        assertTrue(asking.asksDoor("mycar spotify", "brezza", answers = true))
+        val found = asking.with("maestrale", "mycar spotify", Heard.Songs(listOf(song)), 1)
+        assertFalse(found.asksDoor("mycar spotify", "maestrale", answers = true))
+        assertTrue(found.with("maestrale", "mycar spotify", Heard.Trouble(CarTrouble.NoAnswer, null), 2).asksDoor("mycar spotify", "maestrale", answers = true))
     }
 
     @Test

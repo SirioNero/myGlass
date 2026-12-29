@@ -457,6 +457,12 @@
     alla porta, per non svegliare myCar), e la riga torna com'era. La ricerca che se ne va la ferma per la stessa strada delle app,
     quando nessun riquadro mostra più i risultati: `MusicApps.pause` se la ricerca si tiene, se no `drop` (`Keeping.shows`); con
     un'altra Home che li mostra la domanda resta sua. Si aspetta 15 s (`CAR_ANSWERS`), da un thread per domanda.
+    Un secondo tocco sulla stessa riga, per le stesse parole, non ricomincia (`asksDoor` in `CarSongs.kt`, con test): mentre myCar è
+    chiesto la domanda e l'attesa vanno avanti, e la riga dice ancora che chiede (prima ogni tocco fermava la domanda e la rifaceva da
+    capo, e chi toccava di nuovo perché non arrivava niente aspettava di più); con le canzoni sotto, o nessuna, non chiede niente e la
+    riga non prende tocchi (TalkBack la dice disattivata): sono la risposta per quelle parole, e chiesta di nuovo myCar ridava la stessa
+    dopo un'attesa in cui tutto quello che c'era sotto la riga se ne andava. Dopo un errore o «non ha risposto in tempo» ogni tocco
+    chiede di nuovo, una volta; con altre parole è un'altra domanda. Chi dà solo la pagina la chiede a ogni tocco.
     Quello che arriva è come quello di un'app di musica (tre, «Mostra altri», `Arrivals`), e per ultimo, sotto le canzoni o al
     loro posto, «Tutti i risultati in Spotify», solo parole col segno che si esce (`Glyph.Out`, 16 dp, dopo l'ultima parola e a metà
     della sua riga, anche quando va a capo: `WordsOut` in `PlayerBlock.kt`), che apre `page` (`allShown`: c'è se c'è la pagina, o

@@ -213,14 +213,17 @@ internal class MusicApps(
 
     /**
      * Asks the [service] of myCar for [words], with a touch on the row of [app]: a question at a time, as its door takes them, and
-     * one that is still asked is let go. Its songs come under the row, with their covers, which myCar gives; or the row says why
-     * not. myCar not ready, or without the service: it is asked again what it answers for, and the row is what that says. Stopped:
-     * nothing. One that opens on its results ([Manner.Opens]) opens the page that the door says, at once, with [opens].
+     * one that is still asked for another row is let go. The same row touched again while it is asked, or with its songs under it,
+     * for the same words, asks nothing ([asksDoor]): the wait goes on, and what came stays. Its songs come under the row, with their
+     * covers, which myCar gives; or the row says why not. myCar not ready, or without the service: it is asked again what it answers
+     * for, and the row is what that says. Stopped: nothing. One that opens on its results ([Manner.Opens]) opens the page that the
+     * door says, at once, with [opens].
      */
     private fun askCar(app: PlayerApp, service: CarService, words: String, opens: (page: String) -> Unit) {
         val family = Family.there ?: return
-        val asked = times.incrementAndGet()
         synchronized(answering) {
+            if (!said.value.asksDoor(app.key, words, service.answers)) return
+            val asked = times.incrementAndGet()
             // The one asked before, of another row, is stopped by this one at the door: its row is again as before its touch.
             carAsked?.let { (key, old) -> if (key != app.key) said.update { now -> now.filter { it.app != key || it.asked != old || it.heard != Heard.Asking } } }
             said.update { it.with(words, app.key, Heard.Asking, asked) }
