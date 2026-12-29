@@ -822,19 +822,21 @@
       Convegno a Milano, Seminario a Bologna Fiere, 2»: il seminario di 33 ore è martedì una voce delle 09:00 e mercoledì nella riga
       fino alle 18:00 (`fills`), mentre una cena che va nella notte resta della sua sera; poi la revisione del codice alle 10:00;
       foto `days-coming-closed`, `-open`, `-wednesday`),
-      `days-quiet` (nessuna parola di quegli impegni nel log o nei file di myGlass, fuori dalle parole scritte fra le ricerche
-      recenti).
-    - `days-seen`: `days-themes` (foto `days-<aspetto>-domani`, `-domani-open`, `-impegni`, `-impegni-open`, fino a DOMANI: Chiaro
-      sopra la foto scura, com'è il disegno, e Scuro, con le lettere al 100% e al 200%, poi Carta e Monokai, `DAYS_THEMES`; da
-      guardare la linea di colore della riga «Tutto il giorno» nella colonna di quelle della scheda e delle righe),
       `days-right-to-left` («impegni» della giornata piena con myGlass in ebraico, come `events_from_the_right`, con lo stesso
       `in_hebrew`: le parole sono inglesi, TODAY, «All day: Compleanno di Giulia, Convegno a Milano, 2»; Chiaro sopra la foto
       scura, chiusa e con la riga aperta, foto `events-themes-right-to-left-impegni` e `-impegni-open`, coi nomi delle altre da
       destra perché il revisore le cerca lì. TODAY dev'essere a destra, e la linea di colore della riga, della scheda, della
       voce sotto e, aperta, dei due sotto la riga, a destra nella stessa colonna: in mezzo allo spazio del segno, 36 dp dal bordo
       destro della riga, un punto per parte; la cercano i punti dello schermo (`pixel_rows`, `line_of_colour`: il più vivo fra
-      16 e 56 dp dal bordo, almeno 40 sopra il vetro). Da guardare a occhio «2 ⌄» a sinistra. Qui e non in `events-seen-more`,
-      dove il calendario è un altro e l'orologio quello vero: le giornate piene vogliono il loro, revisione del 29 dicembre 2026).
+      16 e 56 dp dal bordo, almeno 40 sopra il vetro; con Android 15 e 17 a 936-937, col mezzo a 938). Da guardare a occhio
+      «2 ⌄» a sinistra. Qui e non in `events-seen-more`, dove il calendario è un altro e l'orologio quello vero: le giornate
+      piene vogliono il loro (revisione del 29 dicembre 2026); e non in `days-seen`, che con lui con Android 17 durava 756 s,
+      oltre i 12 minuti di `ROOM`, corsa 52487982751),
+      `days-quiet` (nessuna parola di quegli impegni nel log o nei file di myGlass, fuori dalle parole scritte fra le ricerche
+      recenti; anche di quello che ha scritto in ebraico).
+    - `days-seen`: `days-themes` (foto `days-<aspetto>-domani`, `-domani-open`, `-impegni`, `-impegni-open`, fino a DOMANI: Chiaro
+      sopra la foto scura, com'è il disegno, e Scuro, con le lettere al 100% e al 200%, poi Carta e Monokai, `DAYS_THEMES`; da
+      guardare la linea di colore della riga «Tutto il giorno» nella colonna di quelle della scheda e delle righe).
     - `days-agenda` (`days_agendas`: il widget degli impegni in ogni misura, 4×4 sopra 4×2 sulla prima pagina, 2×2, 2×1 e 1×2 sulla
       seconda, e niente altro sulle due pagine): `days-agenda-photo` (in Chiaro sopra la foto scura, com'è il disegno, al 100% e al
       200%: ogni misura dice a TalkBack «Lunedì 28», la riga di oggi anche dove non si vede, tanti dei sei di oggi quanti il disegno
