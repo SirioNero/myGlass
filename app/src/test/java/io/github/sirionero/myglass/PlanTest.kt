@@ -203,6 +203,9 @@ class PlanTest {
         assertEquals("Sveglia Anna", written("sveglia Anna alle 7 grazie")!!.heading())
         assertEquals("Dentista", written("dentista martedì alle 15 per favore")!!.heading())
         assertEquals("Dinner with Sam", written("please dinner with Sam at 8")!!.heading())
+        // With the sign that ends their sentence: the title has its capital, and no sign before it.
+        assertEquals("Cena", written("per favore... cena alle 20")!!.heading())
+        assertEquals("Riunione", written("Per favore. Riunione alle 15")!!.heading())
     }
 
     @Test

@@ -367,7 +367,9 @@
   with Sam at 8» è «Dinner with Sam», «cena alle 20, grazie» è «Cena». In fondo solo se quello che dice quando, o un segno, le
   stacca dal resto: attaccate alla parola prima dicono altro, e restano («viaggio per piacere», «Santa Maria delle Grazie», «party
   to say thank you», «festa per dire grazie», «cena per favore alle 20»). In testa no dove cominciano un nome, la loro parola e la
-  dopo con la maiuscola o la stessa parola di nuovo («Please Like Me», «Please Please Me», «Per Favore Ristorante»). In mezzo
+  dopo con la maiuscola o la stessa parola di nuovo («Please Like Me», «Please Please Me», «Per Favore Ristorante»); con loro
+  vanno via i segni che chiudono la loro frase, come la scrive una voce: «Per favore. Riunione alle 15» è «Riunione», «Please!
+  Dinner at 8» «Dinner», «per favore... cena alle 20» «Cena» (prima il titolo cominciava col segno). In mezzo
   restano («festa per favore no»), e così da sole («grazie alle 20» è «Grazie»), e «Thank you party», «Grazie a tutti», che
   cominciano con parole gentili solo di fondo. Non si distingue un titolo che comincia con «Per favore,» e una virgola («Per favore,
   non mordermi sul collo», un film): perde le sue prime parole.

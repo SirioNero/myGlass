@@ -585,6 +585,9 @@ class WrittenTest {
             "per favore dentista alle 15 grazie" to "dentista", "domani per favore dentista alle 15" to "dentista", "cena alle 20, grazie" to "cena",
             "Dentista martedì alle 15, grazie." to "Dentista", "dentista alle 15 grazie mille" to "dentista", "dinner at 8 thank you" to "dinner",
             "lezione alle 15 please" to "lezione", "cena alle 20 thanks" to "cena", "Madonna delle Grazie alle 10 grazie" to "Madonna delle Grazie",
+            // The sign that ends their sentence goes with them, as a voice writes it: the title does not begin with it.
+            "Per favore. Riunione alle 15" to "Riunione", "Please. Dinner with Sam at 8." to "Dinner with Sam", "Please! Dinner at 8" to "Dinner",
+            "Per favore? Cena alle 20" to "Cena", "per favore... cena alle 20" to "cena", "per favore… cena alle 20" to "cena",
         )) assertEquals(typed, wanted, title(typed))
         // In the middle they stay; at the end next to the rest, where they say something: a name, what is said, how a trip is; at the
         // start where they begin a name, with their capitals; alone.

@@ -2289,6 +2289,9 @@ private val CLOSING = setOf(",", ".", ";", ":", "!", "?", ")", "]", "}", "…", 
 private val OPENING = setOf("(", "[", "{", "«", "“", "¿", "¡")
 private val BRACKETS = mapOf("(" to ")", "[" to "]", "{" to "}", "«" to "»", "“" to "”")
 
+/** The signs that end a sentence: after what is said for kindness at the start, they go with it, «Per favore. Riunione alle 15». */
+private val ENDS = setOf(".", "!", "?", "…")
+
 /** The words that a dot shortens, which keep it at the end of a title: «visita dal dott.». */
 private val SHORTENED = setOf("dott", "dr", "prof", "sig", "sigg", "ing", "avv", "arch", "geom", "rag", "ecc", "etc", "mr", "mrs", "ms", "st", "jr", "sr", "vs")
 
@@ -2352,7 +2355,7 @@ private fun title(text: String, t: List<Token>, taken: BooleanArray): String? {
     // grazie», «dentista martedì alle 15 per favore», «please dinner with Sam at 8». At the end only where what says when, or a sign,
     // keeps it apart from the rest: «viaggio per piacere», «Santa Maria delle Grazie», «party to say thank you» keep theirs. At the start
     // not where a name begins with it, its word and the next one with their capitals, or that word again: «Please Like Me», «Please
-    // Please Me».
+    // Please Me»; and with the separators after it, the signs that end its sentence, «Per favore. Riunione», «Please! Dinner».
     fun plain(from: Int, to: Int) = (from..to).map { t[kept[it]].plain }
     val tail = politeAtEnd(plain(first, last))
     if (tail in 1..last - first) {
@@ -2369,7 +2372,7 @@ private fun title(text: String, t: List<Token>, taken: BooleanArray): String? {
         fun capital(m: Int) = t[kept[m]].kind == Shape.Word && Character.isUpperCase(text.codePointAt(t[kept[m]].from))
         if (!(capital(first) && capital(next)) && politeAtStart(plain(next, last)) == 0) {
             var start = next
-            while (start <= last && separator(kept[start])) start++
+            while (start <= last && (separator(kept[start]) || t[kept[start]].plain in ENDS)) start++
             if (start <= last && worthy(start, last)) first = start
         }
     }
