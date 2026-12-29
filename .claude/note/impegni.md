@@ -151,7 +151,8 @@
   `inDays` e `byDays`). Uno con le ore lungo 24 ore o più è di ogni giorno che tocca (`fills`, `lastOfDays`), anche se i giorni
   del calendario sono due: il seminario da martedì 09:00 a mercoledì 18:00 è nella riga di mercoledì, «Fino alle 18:00», e
   martedì, cominciato, dice «Fino a domani» e non «Fino alle 18:00», che si leggeva come oggi (`saidInDay` col giorno sotto cui
-  sta). Il turno di notte di 8 ore resta della sua sera, e la mattina dopo, finché va, è fra quelli di oggi (`byDays`, con
+  sta). Così anche trovato per le parole, «seminario» martedì alle 10:00 (`said`: uno lungo, `long`, in corso che finisce dopo
+  oggi), che diceva «Adesso, fino alle 18:00» (revisione del 29 dicembre 2026, `FullDayTest`). Il turno di notte di 8 ore resta della sua sera, e la mattina dopo, finché va, è fra quelli di oggi (`byDays`, con
   `going`). La linea di colore della riga sta nella colonna di quelle della scheda e delle righe, da sinistra e da destra (`dayLine`
   misura dalla riga intera: dentro il suo margine era 16 dp più in là). Sta sopra la scheda o la prima riga del giorno: lo sceglie un punto solo, `LINE_OVER_CARD` in
   `search/Past.kt` (il design la vuole sopra, e l'utente ha detto sì il 29 dicembre 2026). Toccata apre sotto di sé quelli che ha, ognuno

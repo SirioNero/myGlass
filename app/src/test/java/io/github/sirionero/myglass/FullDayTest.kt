@@ -16,6 +16,7 @@ import io.github.sirionero.myglass.events.isOn
 import io.github.sirionero.myglass.events.long
 import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.ofDay
+import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.events.saidInDay
 import io.github.sirionero.myglass.events.timesOf
 import io.github.sirionero.myglass.events.wholeNames
@@ -189,6 +190,12 @@ class FullDayTest {
         val tuesday = at("2026-12-29T10:00")
         assertTrue(seminar in walks.full(tomorrow, at("2026-12-29T09:00")))
         assertEquals(Said.Until(DayWord.Tomorrow), seminar.saidInDay(tomorrow, tuesday, rome))
+        // Found by its words, as anywhere else: on Tuesday until tomorrow too, and not «Adesso, fino alle 18:00», which are those of
+        // Wednesday; on Wednesday until its hour. A shift of the night, shorter than a day, is still until its hour of tomorrow.
+        assertEquals(Said.Until(DayWord.Tomorrow), seminar.said(tuesday, rome))
+        assertEquals(Said.Now(seminar.end), seminar.said(at("2026-12-30T10:00"), rome))
+        val shift = timed("Turno di notte", "2026-12-29T22:00", "2026-12-30T06:00")
+        assertEquals(Said.Now(shift.end), shift.said(at("2026-12-29T23:00"), rome))
         // On Wednesday until 18:00 in its line, also for who looks from before, which says until when; then over.
         val wednesday = day("2026-12-30")
         assertTrue(seminar.fills(wednesday, rome))

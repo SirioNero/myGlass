@@ -304,7 +304,8 @@ sealed interface Said {
 /**
  * When it is, as it is said at [now] on the clock of the phone. On more days is what [onMoreDays] says: one that ends the day after
  * it begins is an evening that goes on into the night. Of one on more days that has begun, and ends further than six days away,
- * all of it is said.
+ * all of it is said. One with its hours that lasts a day or more ([long]) and goes on beyond today is said until its last day, as
+ * under the name of a day ([saidInDay]): on Tuesday at 10:00 the seminar until Wednesday at 18:00 said «Adesso, fino alle 18:00».
  */
 fun Event.said(now: Long, zone: ZoneId): Said {
     val today = dateIn(now, zone)
@@ -312,7 +313,7 @@ fun Event.said(now: Long, zone: ZoneId): Said {
     val last = lastDay(zone)
     val more = onMoreDays(zone)
     return when {
-        going(now, zone) && more && dayWord(last, today) !is DayWord.Date -> Said.Until(dayWord(last, today))
+        going(now, zone) && (more || last.isAfter(today) && long(zone)) && dayWord(last, today) !is DayWord.Date -> Said.Until(dayWord(last, today))
         going(now, zone) && !more && !allDay -> Said.Now(until(zone))
         allDay && !more -> Said.AllDay(dayWord(first, today))
         more -> Said.Days(dayWord(first, today), dayWord(last, today))
