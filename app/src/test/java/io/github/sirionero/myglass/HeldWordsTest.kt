@@ -1,0 +1,78 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.search.FindRow
+import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.StateWords
+import io.github.sirionero.myglass.search.Switched
+import io.github.sirionero.myglass.search.stateOf
+import io.github.sirionero.myglass.ui.besideWords
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.awt.Font
+import java.awt.font.FontRenderContext
+import java.awt.font.TextAttribute
+import java.awt.font.TextLayout
+import java.io.File
+
+/**
+ * Words held together on the page of the search (U+00A0): Android goes on to the next line before all of them or after, and a run
+ * of them wider than the line it breaks inside a word, where the line ends. Measured with the letters of myGlass, as large as the
+ * largest letters of the phone make them.
+ */
+class HeldWordsTest {
+    /** The letters of what a row says, kerned as Compose draws them: so wide is a text for each dp of how large. */
+    private val font = Font.createFont(Font.TRUETYPE_FONT, File("src/main/res/font/text_regular.otf"))
+        .deriveFont(mapOf(TextAttribute.SIZE to 1000f, TextAttribute.KERNING to TextAttribute.KERNING_ON, TextAttribute.LIGATURES to TextAttribute.LIGATURES_ON))
+    private val drawn = FontRenderContext(null, true, true)
+
+    /**
+     * How large the letters of a row's detail (13.5 sp) are with the largest letters of the phone: Android doesn't double what is
+     * already large, and makes them 25.5 dp. On the pictures of the emulator a line is a little narrower than measured so.
+     */
+    private val largest = 25.5f
+
+    private fun wide(text: String): Float = TextLayout(text, font, drawn).advance / 1000f * largest
+
+    private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())
+        .associate { it.groupValues[1] to it.groupValues[2].replace("\\u00A0", "\u00A0") }
+
+    /** What goes on to the next line all together: what is between two spaces that are not held. */
+    private fun runs(text: String) = text.split(' ')
+
+    @Test
+    fun `in what the page says of privacy, words held together fit on a line of the narrowest phone`() {
+        // As narrow as Android lets a phone be, 320 dp, less the 24 the page leaves at each side. All held, «“Show results from the
+        // web”» was 344 dp: on a phone 360 dp wide it went on as «“Show re / sults from the web”».
+        val line = 320f - 2 * 24f
+        for ((folder, halves) in listOf(
+            "values" to listOf("“Show\u00A0results", "from\u00A0the\u00A0web”"),
+            "values-it" to listOf("“Mostra\u00A0risultati", "dal\u00A0web”"),
+        )) {
+            val runs = runs(texts(folder).getValue("search_private"))
+            for (run in runs) assertTrue("$folder: «$run» is ${wide(run)} dp, the line $line", wide(run) <= line)
+            // The label of the web goes on between its halves, and nowhere else.
+            assertTrue("$folder: $runs", halves.joinToString(" ") in runs.joinToString(" "))
+        }
+    }
+
+    @Test
+    fun `in what a closed group says, words held together fit beside its arrow on a phone 360 dp wide`() {
+        // The words have the page's 24 dp at the start, and at the end 10 to the arrow, which grows with the letters. On a narrower
+        // phone «not timers and alarms», one thing, is wider than that. Of the music apps, which have their own names, only what
+        // myGlass calls the songs and the files.
+        val row = 360f - 2 * 24f - 10f - 22f * besideWords(2f)
+        fun short(group: Group) = "search_short_" + group.name.replace(Regex("(?<=.)([A-Z])"), "_$1").lowercase()
+        for (folder in listOf("values", "values-it")) {
+            val texts = texts(folder)
+            val words = listOf("all_on", "all_off", "some", "and", "nor").map { texts.getValue("search_finds_$it") }
+            val said = StateWords(words[0], words[1], words[2], words[3], words[4])
+            for (find in FindRow.entries.filter { it.groups.isNotEmpty() && it.groups.all { group -> short(group) in texts } }) {
+                val names = find.groups.map { texts.getValue(short(it)) }
+                for (on in 0 until (1 shl names.size)) {
+                    val state = stateOf(names.mapIndexed { i, name -> Switched(name, on and (1 shl i) != 0) }, said)!!
+                    for (run in runs(state)) assertTrue("$folder, $find: «$run» of «$state» is ${wide(run)} dp, the row $row", wide(run) <= row)
+                }
+            }
+        }
+    }
+}

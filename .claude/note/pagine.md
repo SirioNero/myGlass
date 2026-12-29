@@ -36,16 +36,28 @@
     ha dentro un tasto dice «sotto c'è un vetro» (`LocalUnder provides Under.Glass`), e `Field` ha `onGlass`, che dice
     chi lo chiama. Quello che si sceglie in un `Field` ha il colore del suo cursore, l'accento del tema: le maniglie piene, e
     sotto le lettere al 40% (`TextSelectionColors`): la ricerca riaperta ha tutte le sue parole scelte (`ricerca.md`).
-  - Nella pagina "Ricerca" «Tieni la ricerca» e «Ultime ricerche» sono come «Scrivi le note in»: un `Block`, le `Chips` coi
-    tempi, sotto una riga di `Small` nel grigio del testo; «Dimentica» delle ultime, quando ce n'è qualcuna, è un `Chip` sotto
-    quella riga, non accanto: i tempi sono già una riga piena.
+  - Nella pagina "Ricerca" «Tieni la ricerca» e «Ultime ricerche» sono un `Block`, le `Chips` coi tempi, sotto una riga di
+    `Small` nel grigio del testo; «Rimuovi tutte» delle ultime, come nel loro menu, quando ce n'è qualcuna, è un `Chip` sotto
+    quella riga, non accanto: i tempi sono già una riga piena. «Dimentica» resta solo delle "Più usate"; per TalkBack ognuno dice
+    di quale blocco è («Rimuovi tutte le ultime ricerche», «Dimentica le più usate»).
+  - Le `Chips` vanno a capo a righe pari (`EvenRows` in `ui/Even.kt`, con `EvenRowsTest`): quante righe servirebbero andando a capo
+    dove finisce la riga, r, e su quelle al più ⌈n/r⌉ per riga, o uno in più finché bastano r; con quel tanto la riga più vuota ne ha
+    più che può, e le prime sono le più piene: sette di cui tre stanno su una riga vanno 3 + 2 + 2, non 3 + 3 + 1. Così «1 ora» al
+    200% non resta sola, né un servizio di myCar sotto tre, né «Anno» sotto le altre misure dell'editor. Lo stesso `EvenRows` mette
+    i servizi della scheda «Ho trovato myCar», centrati.
+  - Le frecce che aprono o portano altrove (`FoldArrow`, quella di `WayLine`, quella di «Mostra altri N» in `PastRows.kt`) sono
+    `WordGlyph`: crescono con le lettere, come un segno accanto a parole (`besideWords`).
   - Un gruppo di una pagina è un `Block`: su un piano il titolo (`GroupTitle`, un'intestazione per TalkBack) e lo
     spazio, sullo sfondo la `Card` di sempre. Sopra un titolo ci sono 32 dp; 16 sopra quello del primo gruppo di una
     sezione (`opens`), o il titolo della sezione starebbe a metà tra quello che lo precede e quello che annuncia. Le
     righe di una lista sola stanno in `Rows`, con un `Hairline` tra due: lì si toccano, e ognuna tiene 8 dp sopra e
     sotto quello che dice. Quello che una riga dice sotto il titolo va a capo a righe pari (`Detail` in `ui/Kit.kt`,
     `LineBreak.Heading`, come `Told` della griglia): andando a capo dove finiva la riga, nella pagina Ricerca «subito» restava
-    solo sotto Friend, e al 200% «servizi» sotto myCar. Il tasto di una riga (`Line`) sta alla sua fine; chi la chiama lo può
+    solo sotto Friend, e al 200% «servizi» sotto myCar. Così anche il titolo di una riga (`Line`, e quindi di un
+    interruttore) e quello di una domanda (`Question`): al 200% «Impostazioni / di Android», non «Impostazioni di / Android».
+    Dove le due righe verrebbero lunghe uguali in tutti e due i modi (al 200% «Conti, azioni e / impostazioni» o «Conti, azioni /
+    e impostazioni») decide la larghezza delle lettere: lì l'ultima parola è legata a quella prima con `\u00A0` nella stringa,
+    come in `dots_allow`. Il tasto di una riga (`Line`) sta alla sua fine; chi la chiama lo può
     mettere sotto le parole, a 8 dp, a sinistra come loro (`under`), dove accanto a lui avrebbero troppo poco posto, con la regola
     e la funzione delle righe della casa nella ricerca (`narrowHouse`: uno schermo più stretto di 300 dp per la grandezza dei
     caratteri). Lo fanno solo le righe della scheda "Su tutto il telefono" (`Step`), e «Apri» di Licenze e «Rimetti» di «Sfondo»
@@ -76,13 +88,51 @@
     il centro del pallino, largo 24 dp, arriva a 12 dai suoi capi, sotto il dito come sotto gli occhi. Al minimo non si accende
     niente, o accanto al pallino resta un punto d'accento. A un capo l'ombra del pallino esce dalla linea della pagina: per
     questo un `Fold` taglia quello che ha dentro solo in alto e in basso.
+- La pagina "Ricerca" (`ui/SearchScreen.kt`, il disegno in `.claude/compiti/design-search-page.md`): sotto il titolo fisso, la
+  riga della famiglia (sotto), poi «Cosa trova» in sette righe di una lista sola (`FindRow` in `search/Finds.kt`, puro, con
+  `FindsTest`): sei gruppi da aprire (`Fold`) e Casa, che è un interruttore suo (la casa dipende da un'altra app). I gruppi sono
+  «Conti, azioni e impostazioni», «Persone e messaggi», «Calendario e orologio», «Musica, video e file», «Web e store» e «Scrivi
+  le note in», con Casa fra gli ultimi due; un gruppo senza niente da accendere non c'è, come prima la sua riga. Chiuso, sotto il titolo dice com'è
+  (`under` di `Fold`, in `Detail`, su quante righe servono): «Tutto acceso», «Tutto spento», o quelli accesi e poi gli altri, coi
+  nomi brevi uniti come li unisce la scheda (`stateOf`, `named` di `Kin.kt`: «Contatti e conversazioni, non SMS né notifiche»), in
+  minuscolo tranne il primo e i nomi delle app. «e», «né» e «non» vanno con la parola dopo (`\u00A0`, e in `named`), «timer e
+  sveglie» è unito, e così “text messages”, che al 200% andava a capo «…, text / messages or notifications»; e dove l'ultimo
+  nome ha già la sua «e» non se ne mette un'altra: su un telefono nuovo «Nuovi impegni, timer e
+  sveglie, non i tuoi impegni», e non «Nuovi impegni e timer e sveglie, non impegni» (`FindsTest`, con le stringhe); quello che Android non lascia è spento, come il suo interruttore. Nella musica
+  prima le app per nome, myCar per prima. Aperto, quello se ne va e sotto ci sono gli interruttori di oggi, ognuno col suo
+  titolo, il suo dettaglio e le sue righe `Stuck`, e dentro al gruppo quello che si sceglie con loro (lo store, il motore di
+  ricerca, "Dentro le app di musica e video"), senza i loro titoli di blocco. Nessun gruppo è aperto quando la pagina si apre,
+  tranne quello per cui la si apre (una riga dei risultati, `about`), la musica se la si apre per le app di musica, quello di
+  una fonte che Android non lascia più chiedere (`helped`), il calendario se non c'è nessun calendario da leggere, le note
+  dopo una copia o con un elenco scelto che la casa adesso non lascia scrivere (`notesWait`: chiuso diceva «Spesa», e dentro
+  «accendi Casa qui sopra») e la musica con un'app che era accesa nella copia (`opensItself`, `waiting`); e si apre da solo quando
+  lo diventa (`follows`), senza scorrere la pagina, che niente si sposta sotto il dito.
+  Poi «Cosa ricorda» (`search_remembers`): «Tieni la ricerca», «Ultime ricerche», "Più usate", e la frase sulla riservatezza
+  16 dp più giù dello spazio fra due blocchi, 32 in tutto, come fra due gruppi: non sembra più una riga delle "Più usate".
+  Ogni frase della pagina va a capo a righe pari (`Detail`), come nel disegno; di «Conti, azioni e impostazioni» e «Persone e
+  messaggi» (“People and messages”) l'ultima parola è legata a quella prima (`\u00A0`), e i controlli le cercano così.
+  Parole legate vanno a capo solo tutte insieme, e una fila più larga della riga Android la spezza dentro una parola, dove la
+  riga finisce: tutta legata, «“Show results from the web”» della frase sulla riservatezza (344 dp al 200%) su un telefono da
+  360 dp andava a capo «“Show re / sults…». Così quell'etichetta ha un posto solo dove andare a capo, fra le sue due metà
+  («“Mostra risultati / dal web”», “Show results / from the web”), e a 411 dp sta su una riga come prima. `HeldWordsTest` misura
+  ogni fila legata col carattere dell'app, a 25,5 dp: nella frase sulla riservatezza sta nella riga del telefono più stretto
+  (320 dp, 272 di riga), nello stato di un gruppo chiuso accanto alla freccia di uno da 360 (269): più stretto, «not timers and
+  alarms», 261 dp, si spezzerebbe.
+  «Come cerchi», la voce, è di `feature/voice-ears`, in un file suo, e va sopra «Cosa trova».
 - In cima alla pagina Ricerca (`FamilyRow` in `search/FamilyCard.kt`), finché un'app della famiglia (myCar, Plancia,
   Xonos) è trovata e non aggiunta: le loro icone da 32 dp, una sopra l'altra di 10, con un anello di 2 dp del colore della
   pagina, «Ho trovato myCar, Plancia e Xonos», sotto «Possono rispondere nella ricerca», e la freccia; un tocco riapre la
   stessa scheda sopra la pagina. Di una myCar senza porta dice solo che quella versione non risponde. La scheda copre la Home e non è una
-  pagina: è una lastra sola, e il suo tasto «Aggiungi alla ricerca» è l'accento pieno, la sola cosa da fare; «Non ora» è
-  alto 48 dp e senza fondo. Per TalkBack la scheda ha il suo titolo (`paneTitle`) e viene prima, le icone non si leggono,
-  la Home sotto è muta finché c'è un po' di scheda (`Quiet` di `Stage`), e Indietro è «Non ora».
+  pagina: è una lastra sola, del colore del tema e non della foto (in Chiaro su una foto scura è chiara, come ogni vetro sopra lo
+  sfondo, `sfondo-e-velo.md`), e il suo tasto «Aggiungi alla ricerca» è l'accento pieno, la sola cosa da fare; «Non ora» è
+  alto 48 dp e senza fondo. Le insegne (myGlass e le app trovate) stanno una sopra l'altra come nella riga della pagina, di 12 dp
+  con un'app sola e di 10 con più, ognuna con un anello di 3 dp tagliato in quella sotto, dove si vede il vetro (`Signs`,
+  `outline`); arrivano già così, una verso l'altra, e i servizi vanno a righe pari (`EvenRows`). Il sì e il no stanno sempre in
+  fondo, sotto quello che dice, che scorre e sfuma dove continua (`CardText`): con tre app e le lettere al 200% la scheda non va
+  più oltre lo schermo; un dito sul sì e sul no la tira giù come altrove. Dove le icone sono di vetro (come in Carta) quelle che
+  dà la porta di myCar sono grigie come le altre (`doorTint`), anche nelle righe dei servizi. Per TalkBack la scheda ha il suo
+  titolo (`paneTitle`) e viene prima, le icone non si leggono, la Home sotto è muta finché c'è un po' di scheda (`Quiet` di
+  `Stage`), e Indietro è «Non ora».
 - Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con un gruppo per ogni cosa
   che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Una scelta si fa guardando, non leggendo
   (0.8): sopra c'è com'è adesso, e sotto al più una riga di `Small` che dice solo quello che non si vede; frasi lunghe solo

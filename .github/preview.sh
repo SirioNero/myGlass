@@ -1394,11 +1394,18 @@ family() {
   card_away() { adb shell input keyevent KEYCODE_BACK; sleep 2; }
   for ms in 0 100 200 330 600; do show --es theme light --es found car --el found_at $ms; shot family-at-$ms 3; card_away; done
   for theme in dark paper; do show --es theme $theme --es found car --el found_at 600; shot family-$theme 3; card_away; done
+  # Two of them, as on a phone with myCar and Plancia, also on Carta: their icons over each other, and the title of the two.
+  for theme in light paper; do show --es theme $theme --es found car,house --el found_at 600; shot family-two-$theme 3; card_away; done
   show --es theme light --es found car,house,music --el found_at 600; shot family-three 3; card_away
   show --es theme light --es found car --el found_at 600 --es found_done 1; shot family-done 3; card_away
   adb shell "settings put system font_scale 2.0"; sleep 3
   show --es theme light --es found car --el found_at 600; shot family-200 4; card_away
-  show --es theme light --es found car,house,music --el found_at 600; shot family-three-200 4; card_away
+  show --es theme light --es found car,house,music --el found_at 600; shot family-three-200 4
+  # The three of them make it as long as it gets: what it says scrolls, and its yes and its no stay in sight under it, as it comes.
+  for said in "Aggiungi alla ricerca" "Non ora"; do
+    ui has "$said" >> $out/family.txt || echo "::warning title=family-three-200::$said is not in sight on the card of the three apps, with letters at 200%"
+  done
+  card_away
   adb shell "settings put system font_scale 1.0"; sleep 3
   # With Android's animations off it is there at once, as it ends: the time is not stopped here.
   adb shell settings put global animator_duration_scale 0
@@ -1409,7 +1416,8 @@ family() {
   show --es theme light --es found car,house,music --el found_at 600; sleep 3; card_away
   ui tap Cerca; sleep 3
   ui tap "Impostazioni della ricerca"; shot family-page 3
-  ui tap "Ho trovato myCar, Plancia e Xonos. Possono rispondere nella ricerca"; shot family-page-card 3
+  # «e» goes with the name after it, as the card says it: the space between them is U+00A0, here in its bytes.
+  ui tap "Ho trovato myCar, Plancia e"$'\xc2\xa0'"Xonos. Possono rispondere nella ricerca"; shot family-page-card 3
   card_away; card_away; adb shell input keyevent KEYCODE_HOME; sleep 2
   weigh "after the pictures of the card of the family"
 }

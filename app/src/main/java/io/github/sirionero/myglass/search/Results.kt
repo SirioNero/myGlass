@@ -71,7 +71,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -835,10 +837,10 @@ internal fun Touched(
                     }
                 } else {
                     // What acts on something has to say all of its name: in a house many begin with the same word. And what says what a
-                    // touch does says all of it, on as many lines as it takes.
-                    Say(title, if (large) Type.Section else Type.Body, lines = if (one.saysWhatItDoes) Int.MAX_VALUE else if (one is Found.OfHouse) 2 else 1)
+                    // touch does says all of it, on as many lines as it takes, about as long as each other.
+                    Say(title, (if (large) Type.Section else Type.Body).even(one.saysWhatItDoes), lines = if (one.saysWhatItDoes) Int.MAX_VALUE else if (one is Found.OfHouse) 2 else 1)
                 }
-                if (where != null) WhereAndHow(where, detail, soft, also) else if (detail.isNotEmpty()) Say(detail, Type.Small, soft, lines = if (one.saysWhatItDoes) Int.MAX_VALUE else lines)
+                if (where != null) WhereAndHow(where, detail, soft, also) else if (detail.isNotEmpty()) Say(detail, Type.Small.even(one.saysWhatItDoes), soft, lines = if (one.saysWhatItDoes) Int.MAX_VALUE else lines)
             }
             under()
         }
@@ -898,8 +900,8 @@ private fun OfferRow(mark: Mark, says: String, under: String?, ask: () -> Unit, 
     ) {
         MarkTile(mark)
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Say(says)
-            under?.let { Say(offerLines(it), Type.Small, theme.soft) }
+            Say(says, Type.Body.even())
+            under?.let { Say(offerLines(it), Type.Small.even(), theme.soft) }
         }
     }
     val no = stringResource(R.string.find_no_offer)
@@ -913,6 +915,12 @@ private fun OfferRow(mark: Mark, says: String, under: String?, ask: () -> Unit, 
  * says it in one line with what the source finds, and TalkBack reads the same words.
  */
 internal fun offerLines(under: String): String = under.replaceFirst(": ", ":\n")
+
+/**
+ * These letters in lines about as long as each other, where [even]: from 130% «Lo permetti nella pagina di / Android» left a word
+ * alone on the last line.
+ */
+private fun TextStyle.even(even: Boolean = true): TextStyle = if (even) copy(lineBreak = LineBreak.Heading) else this
 
 /**
  * Where notes go, offered to who has never chosen: a touch opens the page of the search where that is chosen, and [show]s it. The
