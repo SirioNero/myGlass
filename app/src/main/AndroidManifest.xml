@@ -72,7 +72,8 @@
             <action android:name="android.media.browse.MediaBrowserService" />
         </intent>
         <!-- The apps that listen for others, of which Android uses the one chosen in its settings, for the voice of the search: of
-             them only the name is read, and it is that one that hears, only after a touch on the sign (search/Ears.kt). -->
+             them only the name is read, and it is that one that hears, only after a touch on the sign, or with "Listen as soon as I
+             open Search" (search/Ears.kt). -->
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
