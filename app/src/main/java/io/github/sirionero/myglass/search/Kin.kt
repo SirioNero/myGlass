@@ -96,13 +96,21 @@ internal fun turns(about: List<KinApp>): List<Turn> = about.map {
 
 /**
  * The names of [about] as the title of the card and the row of the page say them: "myCar", "myCar and Xonos", "myCar, Plancia and
- * Xonos", with the word for [and] of the language.
+ * Xonos", with the word for [and] of the language, which goes with the name after it: at the end of a line it would seem to say that
+ * more is to come. Where the last name has that word in it already ("timers and alarms") it is not said twice: "new events, timers
+ * and alarms", not "new events and timers and alarms".
  */
 internal fun named(about: List<String>, and: String): String = when (about.size) {
     0 -> ""
     1 -> about[0]
-    else -> about.dropLast(1).joinToString(", ") + " $and " + about.last()
+    else -> {
+        val last = about.last()
+        about.dropLast(1).joinToString(", ") + (if (" $and " in last.replace(HARD, ' ')) ", " else " $and$HARD") + last
+    }
 }
+
+/** A space that is no place to go on to the next line. */
+private const val HARD = '\u00A0'
 
 /** The version of the pact with myCar that this myGlass speaks: a door that speaks an older one is as none. */
 internal const val CAR_PACT = 1

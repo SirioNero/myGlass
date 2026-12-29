@@ -464,7 +464,7 @@
     <string name="search_finds_web">Web and stores</string>
     <string name="search_finds_all_on">All on</string>
     <string name="search_finds_all_off">All off</string>
-    <string name="search_finds_some">%1$s, not %2$s</string>
+    <string name="search_finds_some">%1$s, not\u00A0%2$s</string>
     <string name="search_finds_and">and</string>
     <string name="search_finds_nor">or</string>
     <string name="search_short_sums">sums</string>
@@ -474,9 +474,9 @@
     <string name="search_short_chats">conversations</string>
     <string name="search_short_sms">text messages</string>
     <string name="search_short_notices">notifications</string>
-    <string name="search_short_events">events</string>
+    <string name="search_short_events">your events</string>
     <string name="search_short_plan">new events</string>
-    <string name="search_short_clock">timers and alarms</string>
+    <string name="search_short_clock">timers\u00A0and\u00A0alarms</string>
     <string name="search_short_music">music</string>
     <string name="search_short_files">files</string>
     <string name="search_short_downloads">apps to download</string>

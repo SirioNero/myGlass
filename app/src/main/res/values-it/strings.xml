@@ -470,7 +470,7 @@
     <string name="search_finds_web">Web e store</string>
     <string name="search_finds_all_on">Tutto acceso</string>
     <string name="search_finds_all_off">Tutto spento</string>
-    <string name="search_finds_some">%1$s, non %2$s</string>
+    <string name="search_finds_some">%1$s, non\u00A0%2$s</string>
     <string name="search_finds_and">e</string>
     <string name="search_finds_nor">né</string>
     <string name="search_short_sums">conti</string>
@@ -480,9 +480,9 @@
     <string name="search_short_chats">conversazioni</string>
     <string name="search_short_sms">SMS</string>
     <string name="search_short_notices">notifiche</string>
-    <string name="search_short_events">impegni</string>
+    <string name="search_short_events">i tuoi impegni</string>
     <string name="search_short_plan">nuovi impegni</string>
-    <string name="search_short_clock">timer e sveglie</string>
+    <string name="search_short_clock">timer\u00A0e\u00A0sveglie</string>
     <string name="search_short_music">musica</string>
     <string name="search_short_files">file</string>
     <string name="search_short_downloads">app da scaricare</string>

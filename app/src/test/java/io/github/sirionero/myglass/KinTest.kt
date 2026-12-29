@@ -115,9 +115,16 @@ class KinTest {
     fun `the names are said as a sentence says them`() {
         assertEquals("", named(emptyList(), "e"))
         assertEquals("myCar", named(listOf("myCar"), "e"))
-        assertEquals("myCar e Xonos", named(listOf("myCar", "Xonos"), "e"))
-        assertEquals("myCar, Plancia e Xonos", named(listOf("myCar", "Plancia", "Xonos"), "e"))
-        assertEquals("myCar, Plancia and Xonos", named(listOf("myCar", "Plancia", "Xonos"), "and"))
+        // The word before the last name goes with it: at the end of a line it would seem to say that more is to come.
+        assertEquals("myCar e\u00A0Xonos", named(listOf("myCar", "Xonos"), "e"))
+        assertEquals("myCar, Plancia e\u00A0Xonos", named(listOf("myCar", "Plancia", "Xonos"), "e"))
+        assertEquals("myCar, Plancia and\u00A0Xonos", named(listOf("myCar", "Plancia", "Xonos"), "and"))
+        // A last name with that word in it already, with spaces or with those that hold it to its words, does not have it twice.
+        assertEquals("nuovi impegni, timer e sveglie", named(listOf("nuovi impegni", "timer e sveglie"), "e"))
+        assertEquals("new events, timers\u00A0and\u00A0alarms", named(listOf("new events", "timers\u00A0and\u00A0alarms"), "and"))
+        assertEquals("nuovi impegni né\u00A0timer\u00A0e\u00A0sveglie", named(listOf("nuovi impegni", "timer\u00A0e\u00A0sveglie"), "né"))
+        // A word, and not its letters in another.
+        assertEquals("Spesa e\u00A0Lavatrice", named(listOf("Spesa", "Lavatrice"), "e"))
     }
 
     @Test

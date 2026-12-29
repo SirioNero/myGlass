@@ -1414,7 +1414,8 @@ family() {
   show --es theme light --es found car,house,music --el found_at 600; sleep 3; card_away
   ui tap Cerca; sleep 3
   ui tap "Impostazioni della ricerca"; shot family-page 3
-  ui tap "Ho trovato myCar, Plancia e Xonos. Possono rispondere nella ricerca"; shot family-page-card 3
+  # «e» goes with the name after it, as the card says it: the space between them is U+00A0, here in its bytes.
+  ui tap "Ho trovato myCar, Plancia e"$'\xc2\xa0'"Xonos. Possono rispondere nella ricerca"; shot family-page-card 3
   card_away; card_away; adb shell input keyevent KEYCODE_HOME; sleep 2
   weigh "after the pictures of the card of the family"
 }

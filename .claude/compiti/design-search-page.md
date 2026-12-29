@@ -46,10 +46,13 @@ toccano gli interruttori; chiudendo torna, aggiornato.
 **Le parole dello stato.** Tutte accese «Tutto acceso» / “All on”; tutte spente «Tutto spento» / “All off”; se no «%1$s, non %2$s»
 / “%1$s, not %2$s”: prima le accese, unite da «, » e l'ultima da «e» / “and”, poi le spente, l'ultima con «né» / “or”. Prima
 lettera maiuscola, se non è il nome di un'app. Nomi corti, nuove stringhe: conti / sums, azioni / actions, impostazioni /
-settings, contatti / contacts, conversazioni / conversations, SMS / text messages, notifiche / notifications, impegni / events,
-nuovi impegni / new events, timer e sveglie / timers and alarms, musica / music, file / files, app da scaricare / apps to
-download, web / web, store / stores, Wikipedia; le app di musica col loro nome. Esempio: «Contatti e conversazioni, non SMS né
+settings, contatti / contacts, conversazioni / conversations, SMS / text messages, notifiche / notifications, i tuoi impegni /
+your events, nuovi impegni / new events, timer e sveglie / timers and alarms, musica / music, file / files, app da scaricare / apps
+to download, web / web, store / stores, Wikipedia; le app di musica col loro nome. Esempio: «Contatti e conversazioni, non SMS né
 notifiche» / “Contacts and conversations, not text messages or notifications”. Conta l'interruttore: rifiutata da Android è spenta.
+«e», «né», “and”, “or” e «non» / “not” vanno con la parola dopo (U+00A0), «timer e sveglie» / “timers and alarms” è unito, e dove
+l'ultimo nome ha già la sua «e» non ce n'è un'altra: con le scelte di partenza «Nuovi impegni, timer e sveglie, non i tuoi impegni» /
+“New events, timers and alarms, not your events”, in una riga al 100%; al 200% «non» non resta in fondo a una riga.
 
 **Si apre da solo** (`opened = true`): il gruppo di `about`, con l'interruttore in vista come oggi; Musica per `players`, Note per
 `Group.Jot`, Web per `Group.Web` (il campo in vista); e ogni gruppo con una riga `Stuck` o col «Perché?» degli impegni senza
