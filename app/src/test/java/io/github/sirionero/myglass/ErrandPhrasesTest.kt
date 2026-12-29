@@ -100,6 +100,9 @@ class ErrandPhrasesTest {
             "set my timer for 10 minutes" to "timer 600", "mettimi un timer di 10 minuti" to "timer 600", "impostami un timer di 5 minuti" to "timer 300",
             "metti il mio timer di 10 minuti" to "timer 600", "avviami un timer di 3 minuti" to "timer 180", "attivami un timer di 20 minuti" to "timer 1200",
             "set me up a timer for 5 minutes" to "timer 300", "start me a 10 minute timer" to "timer 600", "Mettimi un timer di 10 minuti." to "timer 600",
+            // As it is asked, with kind words anywhere.
+            "Mi metti un timer di 10 minuti?" to "timer 600", "Can you set a timer for 10 minutes?" to "timer 600", "puoi mettere un timer di 5 minuti?" to "timer 300",
+            "metti per favore un timer di 10 minuti" to "timer 600",
             // As Whisper, myCar and Home Assistant wrote it.
             "Attiva un timer di 10 minuti." to "timer 600", "attiva un timer di 10 minuti" to "timer 600",
         ),
@@ -137,6 +140,10 @@ class ErrandPhrasesTest {
             // «for» after the words of an alarm, as a clock hears it; «per le» as always.
             "set an alarm for 7" to "alarm 2026-12-29 07:00", "Set an alarm for 6:45." to "alarm 2026-12-29 06:45", "wake me up for 7" to "alarm 2026-12-29 07:00",
             "set an alarm for seven thirty" to "alarm 2026-12-29 07:30", "sveglia per le 6 e mezza" to "alarm 2026-12-29 06:30",
+            // As it is asked, with kind words anywhere.
+            "Mi metti la sveglia alle 7?" to "alarm 2026-12-29 07:00", "Can you set an alarm at 7?" to "alarm 2026-12-29 07:00",
+            "Could you wake me up at 6:30?" to "alarm 2026-12-29 06:30", "Mi puoi mettere la sveglia alle sette?" to "alarm 2026-12-29 07:00",
+            "Ok, svegliami alle 7." to "alarm 2026-12-29 07:00", "Metti per favore la sveglia alle 6." to "alarm 2026-12-29 06:00",
             // As myCar wrote it; Whisper's «Mettilas Vialesete» is nothing.
             "Metti la sveglia alle sette." to "alarm 2026-12-29 07:00",
         ),
@@ -156,7 +163,7 @@ class ErrandPhrasesTest {
             // An alarm on another day, that repeats, something to do, who is to be woken, with a label.
             "sveglia giovedì alle 7" to "-", "sveglia ogni giorno alle 7" to "-", "comprare una sveglia domani alle 15" to "-", "sveglia Anna alle 7" to "-",
             "sveglia la nonna alle 7" to "-", "sveglia per la palestra alle 7" to "-", "sveglia Anna alle 7 grazie" to "-", "timer forno alle 8" to "-",
-            "sveglia per i miei alle 7" to "-",
+            "sveglia per i miei alle 7" to "-", "mi metti la sveglia per Anna alle 7?" to "-", "puoi comprare una sveglia alle 15?" to "-",
             // Two orders.
             "accendi la luce e spegni la tv" to "-", "dov'è Anna e accendi la luce" to "-",
             // What Whisper and espeak made of the words: nothing.

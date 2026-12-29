@@ -150,8 +150,11 @@ class PlanTest {
         for (typed in listOf("comprare una sveglia domani alle 15", "riparare il timer del forno domani alle 10", "dentista alle 7"))
             assertTrue(typed, written(typed)?.shown == true)
         // Who is to be woken is an event: the card of a clock could not say that name. A little word after the alarm is no name.
-        for (typed in listOf("sveglia Anna alle 7", "sveglia la nonna alle 7", "svegliami Luca alle 6", "set an alarm Anna at 7", "timer forno alle 8"))
+        for (typed in listOf("sveglia Anna alle 7", "sveglia la nonna alle 7", "svegliami Luca alle 6", "timer forno alle 8"))
             assertTrue(typed, written(typed)?.shown == true)
+        // Not where what sets it asks for an alarm: then nothing, as the clock could not say the name either.
+        for (typed in listOf("set an alarm Anna at 7", "metti la sveglia ad Anna alle 7"))
+            assertFalse(typed, written(typed)?.shown == true)
         for (typed in listOf("sveglia per la palestra alle 7", "metti la sveglia per le 7", "svegliami alle 7 per favore", "set an alarm for the gym at 7"))
             assertFalse(typed, written(typed)?.shown == true)
         // «presto» is nobody to wake: an alarm, with the card of the clock, and no new event.
@@ -174,6 +177,18 @@ class PlanTest {
         assertEquals("Sveglia Anna", written("sveglia Anna alle 7")!!.heading())
         for (title in listOf("comprare una sveglia", "riparare il timer", "wake for grandpa", "set up the meeting"))
             assertTrue(title, Written(title, day, by = Clue.Hour, begin = LocalTime.of(15, 0)).shown)
+        // A sentence that asks for an alarm is never an event, as it is asked, with what is said for kindness anywhere in it; and so
+        // where the clock can't be told it, wherever its words are. What is to be done with one is.
+        for (typed in listOf(
+            "mi metti la sveglia alle 7?", "can you set an alarm at 7", "could you wake me up at 7", "metti per favore la sveglia alle 7",
+            "ok svegliami alle 7", "grazie svegliami alle 7", "svegliami alle 7 ti prego", "would you set an alarm for 7am please",
+            "mi imposti la sveglia alle 7", "puoi mettere la sveglia alle 7?", "mi puoi svegliare alle 7?", "perfavore svegliami alle 7",
+            "metti subito la sveglia alle 7", "sveglia alle 7, me la metti?", "set the alarm clock at 7", "mi metti un timer alle 15?",
+        )) assertFalse(typed, written(typed)?.shown == true)
+        for (typed in listOf(
+            "ricordami di puntare la sveglia alle 22", "comprare una sveglia nuova alle 15", "can you come to the wake at 6", "svegliare Anna alle 7",
+            "funeral wake at 6", "set up meeting about alarm system at 3",
+        )) assertTrue(typed, written(typed)?.shown == true)
     }
 
     @Test

@@ -283,6 +283,36 @@ class ErrandTest {
     }
 
     @Test
+    fun `a question that asks for an alarm or a timer sets it, as an order does, with kind words anywhere`() {
+        check(
+            "mi metti la sveglia alle 7?" to "alarm 2026-12-29 07:00", "can you set an alarm at 7" to "alarm 2026-12-29 07:00",
+            "could you wake me up at 7" to "alarm 2026-12-29 07:00", "metti per favore la sveglia alle 7" to "alarm 2026-12-29 07:00",
+            "ok svegliami alle 7" to "alarm 2026-12-29 07:00", "grazie svegliami alle 7" to "alarm 2026-12-29 07:00",
+            "svegliami alle 7 ti prego" to "alarm 2026-12-29 07:00", "mi imposti la sveglia alle 7?" to "alarm 2026-12-29 07:00",
+            "mi punti la sveglia alle 6?" to "alarm 2026-12-29 06:00", "mi programmi la sveglia alle 7" to "alarm 2026-12-29 07:00",
+            "mi attivi la sveglia alle 7?" to "alarm 2026-12-29 07:00", "would you set an alarm for 7am please" to "alarm 2026-12-29 07:00",
+            "will you wake me up at 6:30?" to "alarm 2026-12-29 06:30", "can you please set an alarm at 6" to "alarm 2026-12-29 06:00",
+            "puoi mettere la sveglia alle 7?" to "alarm 2026-12-29 07:00", "mi puoi mettere la sveglia alle 6?" to "alarm 2026-12-29 06:00",
+            "potresti svegliarmi alle 7?" to "alarm 2026-12-29 07:00", "mi puoi svegliare alle 6?" to "alarm 2026-12-29 06:00",
+            "perfavore svegliami alle 7" to "alarm 2026-12-29 07:00", "svegliami per piacere alle 7" to "alarm 2026-12-29 07:00",
+            "Ok, metti la sveglia alle 7." to "alarm 2026-12-29 07:00", "can you set alarms at 6" to "alarm 2026-12-29 06:00",
+            "mi metti un timer di 10 minuti?" to "timer 600", "can you set a timer for 10 minutes" to "timer 600",
+            "mi imposti un timer di 5 minuti" to "timer 300", "mi fai partire un timer di 3 minuti?" to "timer 180",
+            "puoi mettere un timer di 10 minuti?" to "timer 600", "could you set a 5 minute timer please" to "timer 300",
+            "ti prego metti un timer di 10 minuti" to "timer 600", "ok timer di 10 minuti" to "timer 600",
+            "potresti far partire un timer di 15 minuti?" to "timer 900", "mi raccomando svegliami alle 7" to "alarm 2026-12-29 07:00",
+        )
+        // What is no alarm stays nothing, as it is asked too: somebody else to wake, another day, a label, something to do.
+        check(
+            "mi metti la sveglia per Anna alle 7?" to "-", "can you set an alarm on Thursday at 7" to "-", "mi metti un timer alle 15?" to "-",
+            "puoi comprare una sveglia alle 15?" to "-", "mi svegli Anna alle 7?" to "-", "can you wake Anna at 7" to "-",
+            "svegliare alle 7" to "-",
+        )
+        // Two orders, as they are asked too.
+        check("accendi la luce e mi metti la sveglia alle 7" to "-", "spegni la tv e mi imposti un timer di 10 minuti" to "-")
+    }
+
+    @Test
     fun `two orders ask nothing, nor a text longer than an event`() {
         check(
             "accendi la luce e spegni la tv" to "-", "accendi la luce, spegni la tv" to "-", "dov'è Anna? Accendi la luce" to "-",

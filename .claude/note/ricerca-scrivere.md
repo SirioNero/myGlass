@@ -157,7 +157,8 @@
   si scrive «10minuti»; e in fondo un numero attaccato alla lettera di prima, dell'unità dopo, perché resti mentre si scrive
   «1m30s»: «1m3» è un minuto e 3 secondi, «1m30» uno e mezzo, «2h15» due ore e un quarto), mai staccata («10 m» sono metri). Da 1 secondo a 24 ore, a secondi interi.
   «timer alle 15» (un'ora) e «timer di 10 minuti per la pasta» (l'etichetta, per dopo) non sono niente.
-- **Sveglia**: una parola che sveglia (sveglia, sveglie, svegliami, svegliarmi, svegliaci, alarm, alarms, wake) e quello che
+- **Sveglia**: una parola che sveglia (sveglia, sveglie, svegliami, svegliarmi, svegliaci, alarm, alarms, wake; «svegliare» solo
+  chiesto, «mi puoi svegliare alle 6?») e quello che
   `writtenIn` legge con un'ora (`Clue.Hour`, anche «tra 20 minuti»), senza ripetizione, fine o durata, di un giorno solo, col
   titolo fatto solo delle parole della sveglia, di `SETS` («metti», «punta», «imposta», «set»…), di «me», «up», «us» (`WOKEN`),
   di «my», «mia», «mie» (`MINE`), di `EARLY_ALARM` («presto», «molto», «prestissimo», «early», «very») e delle parolette, e che
@@ -217,14 +218,19 @@
 - Non capisce, e si sa: la X tiene
   quello che viene dopo («dov'è Anna adesso» cerca «Anna adesso»); «accendi la luce alle 8» è una frase di casa con X «luce alle
   8», che tra le cose non trova niente, e la scheda «Nuovo impegno» resta. Le parole gentili contano solo ai capi, come il disegno
-  dice (`polite` in `Errand.kt`, `Written.alarm`): in mezzo non c'è nessuna scheda («svegliami per favore alle 7», «svegliami, per
-  favore, alle 7», «sveglia per favore alle 7», «set an alarm please at 7», «wake me up please at 7»), e «metti per favore la
-  sveglia alle 7» è un «Nuovo impegno». Lo sono anche «svegliami alle 7 ti prego», «svegliami alle 7 perfavore», «ok svegliami alle
-  7» e «grazie svegliami alle 7»: «ti prego», «perfavore» attaccato e «ok» non sono parole gentili, e «grazie» lo è solo in fondo.
-  Se contarle dovunque nel titolo è da decidere col direttore artistico o con l'utente (dalla revisione del 29 dicembre 2026).
-  Così una domanda: «can you set an alarm at 7», «could you wake me up at 7», «mi metti la sveglia alle 7?» sono un «Nuovo
-  impegno» («Can you set an alarm»), perché «can you», «could you» e «mi metti» non sono né gentili né della sveglia; da decidere
-  con le parole gentili.
+  dice (`polite` in `Errand.kt`), per le frasi di casa e per dov'è. Per una sveglia e un timer dovunque, e come si chiedono
+  (revisione del 29 dicembre 2026: una frase che chiede una sveglia non dà mai un «Nuovo impegno»; `asked` in `Errand.kt`):
+  «per favore», «perfavore», «per piacere», «ti prego», «mi raccomando», «grazie», «please», «thanks», «thank you», «ok»
+  dovunque («metti per favore la sveglia alle 7», «ok svegliami alle 7», «svegliami alle 7 ti prego»); in testa «can you», «could
+  you», «would you», «will you», «puoi» e «potresti» (con quello che la mette: «puoi mettere la sveglia alle 7?», «mi puoi svegliare
+  alle 6?»), e «mi» davanti a quello che la mette, anche detto a chi lo chiede: «mi metti la sveglia alle 7?», «mi imposti»,
+  «mi punti», «mi programmi», «mi attivi» (in `SETS`), «mi fai partire un timer?». Danno la scheda della sveglia («Nuova sveglia /
+  Domani, alle 07:00»), del timer («mi metti un timer di 10 minuti?», «can you set a timer for 10 minutes»), o niente. E dove non
+  si capisce tutto, una parola che sveglia con una che la mette o la chiede non scrive mai un impegno (`asksForAlarm`): «metti
+  subito la sveglia alle 7», «set the alarm clock at 7», «set an alarm Anna at 7» non danno nessuna scheda; un impegno sì se una sua
+  parola lo è da sola (`ALWAYS`: «set up meeting about alarm system at 3»), e «ricordami di puntare la sveglia alle 22», «comprare
+  una sveglia», dove non la si mette. Non le capisce ancora: «mi svegli alle 7?» è un «Nuovo impegno» («Mi svegli?»), come «can you
+  wake Anna at 7»; «ci puoi svegliare alle 7?» niente.
 - Sull'APK la provano `head` (l'amica come orologio che non chiede permessi, e che dice tutto quello che le arriva; come uno che
   vuole un permesso suo, che myGlass non chiede mai, e si apre e basta; l'orologio dell'emulatore, che vuole `SET_ALARM` e avvia il
   timer), `head-house` (la casa dell'amica, l'accento, l'attesa, la riga della pagina),

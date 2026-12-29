@@ -392,7 +392,7 @@ const val LONGEST_TIMER = 86_400L
  * What leaves early: of these, an hour from 4 to 7 with nothing else is of the morning («volo alle 6», «aereo alle 6», «alarm at 5»),
  * and so it is with the words that wake somebody («svegliami alle 6»).
  */
-private val EARLY_WORDS = setOf("volo", "aereo", "treno", "partenza", "sveglia", "svegliami", "svegliarmi", "svegliaci", "flight", "train", "alarm")
+private val EARLY_WORDS = setOf("volo", "aereo", "treno", "partenza", "sveglia", "svegliami", "svegliarmi", "svegliaci", "svegliare", "flight", "train", "alarm")
 
 /**
  * «wake» leaves early only where it wakes somebody, as an alarm does: «wake me up at 6:30», «wake us at 5». A wake for somebody who has
@@ -2275,11 +2275,12 @@ private fun hint(t: List<Token>, taken: BooleanArray): Part? {
 /**
  * Whether the words of the title leave early: «volo», «treno», «sveglia», «flight»; «wake» where it wakes somebody ([WOKEN]), and
  * «sveglie», «alarms» where all the title is of an alarm ([ALARMS_EARLY]), with the words that say how early ([EARLY_ALARM]), for whom
- * and whose: «metti le sveglie molto presto alle 6», «set up alarms at 6», «set my alarms at 5».
+ * and whose, and as it is asked ([asked]): «metti le sveglie molto presto alle 6», «set up alarms at 6», «set my alarms at 5», «can you
+ * set alarms at 6».
  */
 private fun early(t: List<Token>, taken: BooleanArray): Boolean {
     val title = t.indices.filter { !taken[it] && t[it].kind == Shape.Word }.map { t[it].plain }
-    val alarmed = title.all { it in ALARMS_EARLY || it in SETS || it in LITTLE || it in EARLY_ALARM || it in WOKEN || it in MINE }
+    val alarmed = asked(title) { it }.all { it in ALARMS_EARLY || it in SETS || it in LITTLE || it in EARLY_ALARM || it in WOKEN || it in MINE }
     return title.indices.any { i ->
         val word = title[i]
         word in EARLY_WORDS || word == "wake" && title.getOrNull(i + 1) in WOKEN || word in ALARMS_EARLY && alarmed

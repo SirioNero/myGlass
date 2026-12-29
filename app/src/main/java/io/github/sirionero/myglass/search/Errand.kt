@@ -42,8 +42,9 @@ val Errand.clock: Boolean get() = this is Errand.Timer || this is Errand.Alarm
 /**
  * What [typed] asks, at [at] on the clock of the phone ([zone]); null where it is none of the four. [locale] says only in which order a
  * day and a month are written in numbers, as for an event. The sentence opens with its form: capitals, accents, apostrophes and the
- * signs at its end don't count, nor do «per favore», «grazie», «please» at its two ends. A text longer than an event is read
- * ([LONGEST_WRITTEN]), or with two orders in it («accendi la luce e spegni la tv»), asks nothing.
+ * signs at its end don't count, nor do «per favore», «grazie», «please» at its two ends; of a timer and an alarm anywhere, nor how it
+ * is asked, «mi metti la sveglia alle 7?» ([asked]). A text longer than an event is read ([LONGEST_WRITTEN]), or with two orders in
+ * it («accendi la luce e spegni la tv»), asks nothing.
  */
 fun errandIn(typed: String, at: Long, zone: ZoneId, locale: Locale): Errand? {
     if (typed.length > LONGEST_WRITTEN) return null
@@ -120,18 +121,94 @@ internal fun politeAtStart(words: List<String>): Int =
 internal fun politeAtEnd(words: List<String>): Int =
     POLITE_END.maxOfOrNull { one -> if (one.size <= words.size && one.indices.all { words[words.size - one.size + it] == one[it] }) one.size else 0 } ?: 0
 
+/** What is said for kindness anywhere in what asks for an alarm or a timer, and «ok»; the longest first. */
+private val KIND = listOf(
+    listOf("per", "favore"), listOf("per", "piacere"), listOf("ti", "prego"), listOf("mi", "raccomando"), listOf("grazie", "mille"), listOf("thank", "you"),
+    listOf("perfavore"), listOf("grazie"), listOf("please"), listOf("thanks"), listOf("ok"), listOf("okay"),
+)
+
+/** How a question that asks for it opens: «can you set an alarm at 7», «mi puoi mettere la sveglia alle 7?»; the longest first. */
+private val QUESTIONS = listOf(
+    listOf("can", "you"), listOf("could", "you"), listOf("would", "you"), listOf("will", "you"), listOf("mi", "puoi"), listOf("mi", "potresti"),
+    listOf("puoi"), listOf("potresti"),
+)
+
+/** What sets it after «puoi» and «potresti»: «puoi mettere la sveglia alle 7?», «potresti farmi partire un timer?»; the longest first. */
+private val TO_SET = listOf(listOf("far", "partire"), listOf("fare", "partire"), listOf("farmi", "partire")) + (
+    "mettere mettermi impostare impostarmi puntare puntarmi attivare attivarmi avviare avviarmi programmare programmarmi"
+    ).split(' ').map { listOf(it) }
+
+/**
+ * The [words] of what asks for an alarm or a timer, each as it is compared ([plain]), as an order says them: without what is said
+ * for kindness anywhere ([KIND]: «metti per favore la sveglia alle 7», «ok svegliami alle 7», «svegliami alle 7 ti prego»), the
+ * opening of a question ([QUESTIONS], «can you set an alarm at 7», «could you wake me up at 7»; «puoi mettere la sveglia alle 7?»,
+ * with what sets it, [TO_SET]) and «mi» before what sets it, as it is asked of somebody: «mi metti la sveglia alle 7?», «mi imposti un
+ * timer di 10 minuti?», «mi fai partire un timer?» ([SETS]).
+ */
+internal fun <T> asked(words: List<T>, plain: (T) -> String): List<T> {
+    fun longest(forms: List<List<String>>, i: Int) =
+        forms.firstOrNull { form -> i + form.size <= words.size && form.indices.all { plain(words[i + it]) == form[it] } }?.size ?: 0
+    val out = ArrayList<T>(words.size)
+    var i = 0
+    var question = false
+    while (i < words.size) {
+        val kind = longest(KIND, i)
+        if (kind > 0) {
+            i += kind
+            continue
+        }
+        if (question) {
+            question = false
+            val sets = longest(TO_SET, i)
+            if (sets > 0) {
+                i += sets
+                continue
+            }
+        }
+        val opens = if (out.isEmpty()) longest(QUESTIONS, i) else 0
+        if (opens > 0) {
+            question = plain(words[i + opens - 1]).let { it == "puoi" || it == "potresti" }
+            i += opens
+            continue
+        }
+        val next = words.getOrNull(i + 1)?.let(plain)
+        if (plain(words[i]) == "mi" && next != null && (next in SETS || next == "fai")) {
+            i++
+            continue
+        }
+        out += words[i++]
+    }
+    return out
+}
+
+/** What asks for something to be done before «you», to whom is asked: «can you», «could you»; in Italian, «puoi», «potresti». */
+private val CAN = setOf("can", "could", "would", "will")
+
+/**
+ * Whether [words] ask for an alarm, wherever their words are: one that wakes ([WAKING]; «wake» only where it wakes somebody, as for
+ * the hour, Written.kt), and one that sets it ([SETS]) or asks for it. «metti subito la sveglia alle 7», «sveglia alle 7, me la
+ * metti?», «puoi mettere la sveglia alle 7?» write no event (Plan.kt), even where the clock can't be told what they ask.
+ * «ricordami di puntare la sveglia alle 22» is something to do, and one.
+ */
+internal fun asksForAlarm(words: List<String>): Boolean =
+    words.indices.any { i -> words[i] in WAKING && (words[i] != "wake" || words.getOrNull(i + 1) in WOKEN) } &&
+        words.indices.any { i -> words[i] in SETS || words[i] == "puoi" || words[i] == "potresti" || words[i] == "you" && words.getOrNull(i - 1) in CAN }
+
 /** What joins two orders: «accendi la luce e spegni la tv», «then». */
 private val THEN = setOf("e", "ed", "and", "poi", "then")
 
-/** The words that begin an order: after [THEN], or after a sign that ends a part of the sentence, another one begins. */
+/**
+ * The words that begin an order: after [THEN], or after a sign that ends a part of the sentence, another one begins. What sets an
+ * alarm or a timer ([SETS]) too, also as it is asked, after «mi»: «accendi la luce e mi metti la sveglia alle 7».
+ */
 private val ORDERS = (
-    "accendi accendere spegni spegnere apri aprire chiudi chiudere turn switch open close metti imposta attiva avvia punta set start " +
-        "mettimi impostami attivami avviami svegliami svegliarmi wake dov dove where"
-    ).split(' ').toHashSet()
+    "accendi accendere spegni spegnere apri aprire chiudi chiudere turn switch open close svegliami svegliarmi wake dov dove where"
+    ).split(' ').toHashSet() + SETS
 
 /** Whether the [words] give two orders: then the sentence asks nothing, as nobody can tell which one is meant. */
-private fun twoOrders(words: List<Word>): Boolean = (1 until words.size).any { i ->
-    words[i].plain in ORDERS && (words[i].apart || words[i - 1].plain in THEN) && words[0].plain in ORDERS
+private fun twoOrders(words: List<Word>): Boolean {
+    fun order(i: Int) = words[i].plain in ORDERS || words[i].plain == "mi" && words.getOrNull(i + 1)?.plain in SETS
+    return order(0) && (1 until words.size).any { i -> order(i) && (words[i].apart || words[i - 1].plain in THEN) }
 }
 
 /** The articles before an X: «dov'è la nonna», «accendi le luci», «where is the dog». */
@@ -187,10 +264,10 @@ private fun turn(text: String, words: List<Word>): Errand.Turn? {
 
 // 3. A timer.
 
-/** What may set a timer, before it; and for whom, «mettimi», «set me», «set up». */
+/** What may set a timer, before it; and for whom, «mettimi», «set me», «set up»; and as it is asked, «mi imposti un timer?» ([asked]). */
 private val TIMER_VERBS = listOf(
     listOf("fai", "partire"), listOf("attiva"), listOf("imposta"), listOf("metti"), listOf("avvia"), listOf("attivami"), listOf("impostami"),
-    listOf("mettimi"), listOf("avviami"), listOf("set"), listOf("start"),
+    listOf("mettimi"), listOf("avviami"), listOf("attivi"), listOf("imposti"), listOf("avvii"), listOf("set"), listOf("start"),
 )
 
 /** What may be between «timer» and how long: «timer di 10 minuti», «timer da 5 min», «metti il timer a mezz'ora», «for 10 minutes». */
@@ -201,9 +278,12 @@ private val TIMER_LINKS = setOf("di", "da", "per", "a", "for", "of")
  * 20», «set a timer for 10 minutes», «set a 5 minute timer». As for an alarm, who it is for and whose may be between what sets it and
  * its word: «mettimi un timer di 10 minuti», «set me a timer», «set up a timer», «set my timer», «metti il mio timer» ([WOKEN],
  * [MINE]). How long is all the rest ([lengthOf]): «timer di 10 minuti per la pasta» has a label, which is for later, and «timer alle
- * 15» an hour, and no length.
+ * 15» an hour, and no length. As it is asked, as an order: «mi metti un timer di 10 minuti?», «can you set a timer for 10 minutes»
+ * ([asked]).
  */
-private fun timer(text: String, words: List<Word>): Errand.Timer? {
+private fun timer(text: String, all: List<Word>): Errand.Timer? {
+    val words = asked(all) { it.plain }
+    if (words.isEmpty()) return null
     var k = TIMER_VERBS.firstOrNull { opens(words, it) }?.size ?: 0
     if (k > 0) while (k < words.size && words[k].plain in WOKEN) k++
     if (k < words.size && words[k].plain in ARTICLES) k++
@@ -222,8 +302,11 @@ private fun timer(text: String, words: List<Word>): Errand.Timer? {
 
 // 4. An alarm.
 
-/** The words that wake: one of them makes an alarm, and after it the words are read as a clock hears them (Written.kt). */
-internal val WAKING = setOf("sveglia", "sveglie", "svegliami", "svegliarmi", "svegliaci", "alarm", "alarms", "wake")
+/**
+ * The words that wake: one of them makes an alarm, and after it the words are read as a clock hears them (Written.kt). «svegliare»
+ * only where it is asked, «mi puoi svegliare alle 7?» ([asksForAlarm]): «svegliare Anna» is somebody else's.
+ */
+internal val WAKING = setOf("sveglia", "sveglie", "svegliami", "svegliarmi", "svegliaci", "svegliare", "alarm", "alarms", "wake")
 
 /**
  * What may be in the title of an alarm, beside the words that wake, and the little ones: «metti la sveglia», «wake me up», «set me up an
@@ -248,7 +331,7 @@ private fun alarm(text: String, words: List<Word>, at: Long, zone: ZoneId, local
     val begin = written.begin ?: return null
     if (written.by != Clue.Hour || written.every != null || written.end != null || written.lasts != null || written.last != written.first) return null
     if (written.secondTime) return null
-    val title = wordsOf(written.title).split(' ').filter { it.isNotEmpty() }
+    val title = asked(wordsOf(written.title).split(' ').filter { it.isNotEmpty() }) { it }
     val wakes = title.indexOfFirst { it in WAKING }
     if (wakes < 0 || title.any { it !in WAKING && it !in OF_AN_ALARM && it !in LITTLE_WORDS } || !written.alarm) return null
     if (title.drop(wakes).any { it in MINE }) return null

@@ -13,7 +13,9 @@ Nomi inventati; quello vero dell'utente mai (`[nome]`). **Già nella 0.9.0**: ni
 - **Niente parte da solo**: lo fa un dito sulla sua riga, mai Vai, che con una tastiera che detta arriva senza che nessuno guardi. Prima
   del tocco non esce niente; dopo, all'orologio vanno solo numeri.
 - Si legge con `wordsOf`: maiuscole, accenti, apostrofi e segni in fondo («.», «?», «!») non contano, né «per favore», «grazie»,
-  «please» ai capi. La forma apre la frase; oltre 200 segni, o con due ordini, niente.
+  «please» ai capi. La forma apre la frase; oltre 200 segni, o con due ordini, niente. Per una sveglia e un timer le parole gentili
+  non contano dovunque, e una domanda vale l'ordine: «mi metti la sveglia alle 7?», «can you set a timer for 10 minutes» (`asked`);
+  una frase che chiede una sveglia non dà mai un «Nuovo impegno» (revisione del 29 dicembre 2026).
 - **La casa si aspetta.** Con una frase di Dove o di Casa, e Casa accesa, la casa fuori memoria va tra le fonti lente (`slow`, non
   `aside`) con la pazienza di un posto appena permesso (`ALLOWED`, 3 s): se no arriva sotto il web, e Vai aprirebbe il web. Le righe che
   spinge giù valgono un tocco mezzo secondo dopo (`Arrivals`); oltre i 3 s va in fondo, come oggi.
@@ -55,7 +57,7 @@ Non valgono: «timer» (le azioni dell'Orologio, come oggi) · «timer alle 15»
 «metti il mio timer alle 8», «set my timer at 8» (un'ora: niente, e nemmeno un «Nuovo impegno»).
 
 **4. Sveglia**: quello che `writtenIn` legge con un'ora (`Clue.Hour`, anche «tra 20 minuti»), senza ripetizione né fine, col titolo
-fatto solo di parole della sveglia (`SETS`, `ALARMS`, «wake», «me», «up», «us», «my», «mia», «mie», «presto», «molto», «prestissimo», «early», «very», e le parolette di `LITTLE`; anche tra chi la mette e la sua parola, «set me an alarm», «set up an alarm», «set my alarm», «metti la mia sveglia»; le parole gentili ai capi non sono un nome), e il cui momento è il primo a
+fatto solo di parole della sveglia (`SETS`, `ALARMS`, «wake», «me», «up», «us», «my», «mia», «mie», «presto», «molto», «prestissimo», «early», «very», e le parolette di `LITTLE`; anche tra chi la mette e la sua parola, «set me an alarm», «set up an alarm», «set my alarm», «metti la mia sveglia»; le parole gentili, dovunque, e come la si chiede non sono un nome), e il cui momento è il primo a
 venire con quell'ora e quei minuti: quando suonerà quella che l'orologio mette. «domani», «stasera», un giorno valgono solo se sono
 quello. L'ora come per un impegno, e le parole che svegliano qualcuno partono presto come «sveglia» (`EARLY_WORDS` + svegliami,
 svegliarmi, svegliaci; «wake» solo con me, us, up; «sveglie», «alarms» solo in un titolo tutto della sveglia, «set up alarms at 6»: «funeral wake at 6»
