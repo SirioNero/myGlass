@@ -79,25 +79,43 @@ nuovo finché lo fa. Tolto più tardi dalle Impostazioni: il segno se ne va, e l
 - Il campo vuoto dice «Ti ascolto», poi le parole capite fin lì al posto del suggerimento; dove non c'è posto (`brief`) le ultime
   tre, dopo «…». Mentre ascolta il campo non ha il cursore, e il suggerimento non è spostato di `FIELD_HINT` (`listening` di `Field`):
   le parole sono già dove verranno scritte, e a frase finita cambia solo il colore, col cursore che arriva in fondo. Prima la riga
-  faceva un passo di 3 dp a sinistra proprio mentre diventava scritta. Di una frase senza parole: «Non ho capito» (errore 7), «Occupato: riprova tra poco» (8 e 10), «Non ha ascoltato:
-  riprova» (gli altri); nel silenzio e col 9 senza microfono niente, e la pagina dice perché. La prima lettera lo toglie.
+  faceva un passo di 3 dp a sinistra proprio mentre diventava scritta. Di una frase senza parole: «Non ho capito» (errore 7; dove non c'è posto «Riprova»), «Occupato: riprova tra poco» (8 e 10),
+  «Non ha ascoltato: riprova» (gli altri); nel silenzio e col 9 senza microfono niente, e la pagina dice perché. La prima lettera
+  lo toglie.
 - Quello che riprovare non cambia (`Unheard.lasting`) ha nel campo poche parole, e la frase intera con «Apri» sotto «Voce» nella
-  pagina (`Stuck`, come dopo un no di Android): il 9 col microfono permesso è un riconoscimento che non vede myGlass (per sapere
-  se può ascoltare per un'app la deve vedere; così Parakeetype, a quanto si sa: non provato qui), «Non risponde a myGlass» (dove
-  non c'è posto «Non risponde»), e nella pagina «L’app che ascolta non risponde a myGlass: scegline un’altra nelle impostazioni
-  del telefono.», con «Apri» che porta alla pagina delle lingue di Android, dove si sceglie «Input vocale»: quella che risponde da
+  pagina (`Stuck`, come dopo un no di Android): il 9 col microfono permesso, dove l'app che ascolta ha il suo, è un
+  riconoscimento che non vede myGlass (per sapere se può ascoltare per un'app la deve vedere; così Parakeetype, a quanto si sa:
+  non provato qui), `Unheard.Unseen`, «Non risponde a myGlass» (dove non c'è posto «Non va»), e nella pagina «L’app che ascolta
+  non risponde a myGlass: scegline un’altra in “Input vocale”, nelle impostazioni del telefono.» (il nome come lo scrive Android
+  in italiano, dalle stringhe di AOSP: sul telefono da vedere), con «Apri» che porta alla pagina delle lingue di Android, dove si sceglie «Input vocale»: quella che risponde da
   sola a `android.settings.LANGUAGE_SETTINGS` (azione che l'SDK non ha tra le sue costanti; `oneFor`), che in Android 16 è Lingue
   e in Android 17 «Lingua e regione», dove «Input vocale» è un tocco più in là, in «Voce»; dove ne rispondono due, come in Android
   14 e 15, Lingue per nome (`Settings$LanguageSettingsActivity`), se no «Lingue e immissione» di Android 13; e solo dopo
   `ACTION_VOICE_INPUT_SETTINGS`, poi le Impostazioni. Quell'azione da sola non basta: da Android 13 apre la pagina dell'assistente
   digitale, che la riga non l'ha più (nel Preview: su Android 15 «Default digital assistant app» di Settings, su Android 17 quella
   del permission controller; nei sorgenti di AOSP 13, 14, 15 e 16 la riga è nella pagina delle lingue); e Android 17 non ha più
-  `Settings$LanguageSettingsActivity` (nel log: classe che non c'è). Il 12 e il 13 sono una lingua che gli manca, sua o da
-  scaricare, «Manca questa lingua» («Manca la lingua»), e nella pagina «All’app che ascolta manca questa lingua: aprila e
-  scaricala.», con «Apri» che apre quell'app (come dall'elenco; se non si apre, la sua pagina di Android). Le misure: col
-  carattere al 100% «Non risponde a myGlass» sta in un campo di 393 dp (216 dp di posto) e non in uno di 360 (183), come «Non ha
-  ascoltato: riprova»; «Manca questa lingua» sta anche a 360; al 200% (16 sp sono 28 dp) le brevi stanno a 393 e 411 dp, e «Non
-  risponde» anche a 360. La pagina lo dice finché non finisce la frase dopo (qualunque cosa dica), non ne ascolta un altro
+  `Settings$LanguageSettingsActivity` (nel log: classe che non c'è). Il 9 dove è l'app che ascolta a non avere il microfono è
+  `Unheard.Deaf`: Whisper lo dice così quando a lui l'hanno negato, dato solo quella volta o tolto (`checkRecordPermission`), e
+  Android stesso quando il riconoscimento non ce l'ha (`RecognitionService` controlla lui e myGlass insieme, appena dopo
+  `onStartListening`). Dopo un 9 col microfono permesso myGlass chiede al gestore dei pacchetti se ce l'ha quell'app
+  (`Ears.mayRecord`, `checkPermission`, fuori dal thread principale: intanto la frase continua; la vede per la stessa riga di
+  `<queries>`). Il campo dice «Non ha il microfono» («Non sente»), e la pagina «L’app che ascolta non ha il microfono: nella sua
+  pagina tocca “Autorizzazioni”, poi “Microfono”, e “Consenti solo mentre l’app è in uso”.», con «Apri» che apre la pagina di
+  Android di quell'app (`opensPage(app = …)`): «solo mentre l'app è in uso» e non «Chiedi ogni volta», perché a un riconoscimento,
+  che ascolta per un'altra app, Android non lo chiederebbe. Il 12 è una lingua che non conosce, né sua né da scaricare (Whisper
+  non lo dice mai: senza modello dice il 13), `Unheard.Foreign`: nel campo come il 13, e nella pagina «L’app che ascolta non
+  conosce questa lingua: scegline un’altra in “Input vocale”, nelle impostazioni del telefono.», con l'«Apri» del 9. Il 13 è una
+  lingua che ha ma non ancora scaricata, `Unheard.NoLanguage`, «Manca questa lingua» («Senza lingua»), e nella pagina «All’app
+  che ascolta manca questa lingua: aprila e scaricala.», con «Apri» che apre quell'app (come dall'elenco; se non si apre, la sua
+  pagina di Android). Le misure: col carattere al 100% «Non risponde a myGlass» sta in un campo di 393 dp (216 dp di posto) e non
+  in uno di 360 (183), come «Non ha ascoltato: riprova»; «Manca questa lingua» e «Non ha il microfono» stanno anche a 360. Al
+  200% (16 sp sono 28 dp) il posto è di 173,5 dp a 360, 206,5 a 393 e 224,5 a 411 (la lente cresce con le lettere,
+  `besideWords`): «Manca la lingua» (207 dp), «Non risponde» (179) e «Non ho capito» (185), che non aveva una breve sua, a 360
+  erano tagliate con «…», e «I didn’t understand» (248) anche a 411. Ora sono «Senza lingua» (169,5: la più stretta, 4 dp di
+  margine), «Non va» (94), «Riprova» (100), «Non sente» (135), e in inglese «No language», «No answer», «Try again», «Can’t hear»:
+  `HearingTest` misura ogni stringa di `Voice.brief` nelle due lingue col carattere di myGlass, con un 2% in più come sullo
+  schermo, e il Preview le fotografa al 200% a 411 e a 360 dp (`voice-brief`). Chi si fa leggere lo schermo sente la frase
+  intera. La pagina lo dice finché non finisce la frase dopo (qualunque cosa dica), non ne ascolta un altro
   (`Looks`), non si spegne la voce, o non si torna da quello che «Apri» ha aperto: lì si è fatto quello che si poteva, e la frase
   dopo dirà com'è.
 - «Voce» dice «Tocca il microfono nella ricerca, e parla. Ascolta con Friend», col nome dell'app del riconoscimento scelto; dove
@@ -127,7 +145,7 @@ Letto in `WhisperRecognitionService.java` (whisperIME, 29 dicembre 2026), non vi
 dice `beginningOfSpeech` e `rmsChanged(10)`, poi niente fino al silenzio, quando dice `rmsChanged(-20)` e scrive, con un suo avviso
 «Processing» in basso; a parole scritte dice `endOfSpeech` e subito dopo `results`, senza parole a metà. Così il segno resta grande
 (il volume al massimo) finché registra, e torna com'è mentre scrive; uno stato «Scrivo…» su `onEndOfSpeech` con Whisper non si
-vedrebbe mai, e non c'è. Senza il microfono dice l'errore 9, nel silenzio il 6, e la lingua è quella delle sue impostazioni:
+vedrebbe mai, e non c'è. Senza il microfono, suo o di myGlass, dice l'errore 9 (myGlass chiede ad Android quale dei due manca), nel silenzio il 6, e la lingua è quella delle sue impostazioni:
 myGlass non gliela dice (niente `EXTRA_LANGUAGE`). Il modello è `small` (307 MB) o `base` (108 MB), scelto lì.
 Di una frase che il suo VAD ha preso per voce e che scrive vuota (un rumore) non dice più niente, né `results` né un errore:
 `onResultReceived` risponde solo a un testo che non è vuoto, e il 6 viene solo se il VAD non ha mai sentito voce. Il suo

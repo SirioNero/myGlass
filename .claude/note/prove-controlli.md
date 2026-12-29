@@ -806,7 +806,13 @@
     `voice-more`, che con la 17 passerebbe i 720 s di `ROOM`: quattro frasi della testa come le scrive Whisper, col punto, `HEARD_CARDS`:
     nel campo senza il punto, e ognuna con la sua scheda, la luce della veranda con «Accendi», la sveglia alle 7:30 in cifre e in
     lettere, il timer di cinque minuti con l'orologio dell'emulatore; foto `voice-head-<lamp|alarm|alarm-words|timer>`; niente parte
-    da solo), `voice-quiet` (di
+    da solo), `voice-brief` (qui per lo stesso motivo: coi caratteri al 200% le poche parole del campo dopo una frase finita senza
+    parole sono intere, senza «…», larghe 411 dp come gli emulatori e 360 dp con `wm density 480`: «Non va» del 9, «Senza lingua»
+    del 13, «Riprova» del 7, «Non sente» del 9 con l'amica senza microfono (`pm revoke`, poi ridato), e in inglese «Try again» del
+    7; tagliato vuol dire che il testo finisce dove comincia il segno del microfono, perché è largo quanto il suo posto, mentre uno
+    intero finisce prima; la frase intera è quella che trova, perché chi si fa leggere lo schermo sente quella; foto
+    `voice-mend-unseen-200`, `voice-mend-no-language-200`, `voice-unheard-not-understood-200`, `voice-mend-deaf-200`,
+    `voice-unheard-not-understood-english-200`, e le stesse con `-360`), `voice-quiet` (di
     `VOICE_SECRET`, anche le parole delle frasi della testa, niente nel log di myGlass, né nei suoi file fuori da `recent.json`;
     nessun file di suono).
   - `voice-more`, con la voce già accesa e permessa per la via corta (`VOICE_ON`: `pm grant` e `search.json`): `voice-leaving`
@@ -819,9 +825,15 @@
     dice «Non risponde a myGlass», foto `voice-mend-unseen`, e la pagina sotto «Voce» tutta la frase con «Apri», foto
     `voice-mend-unseen-page`; dopo una frase con parole, «Comprare il latte.», la pagina non la dice più; di nuovo il 9, e «Apri»
     porta alla pagina Lingue di Android, quella con «Voice input» (non a quella dell'assistente digitale, che da Android 13 non ce
-    l'ha), foto `voice-mend-unseen-opened`; tornando con Indietro la pagina "Ricerca" c'è,
-    senza la frase; errore 13: «Manca questa lingua», foto `voice-mend-no-language` e `voice-mend-no-language-page`, e «Apri» apre
-    l'amica, foto `voice-mend-no-language-opened`; tornando, lo stesso), `voice-recent` (le ultime ricerche di `together`; mentre ascolta si
+    l'ha), foto `voice-mend-unseen-opened`; con Android 17 «Apri» apre «Language & region», che «Voice input» non ce l'ha: è nella
+    sua «Speech», e il controllo la tocca, foto `voice-mend-unseen-opened` della prima e `voice-mend-unseen-speech` della seconda,
+    poi Indietro a «Language & region»; tornando con Indietro la pagina "Ricerca" c'è, senza la frase; errore 12: «Manca questa
+    lingua», e la pagina dice di sceglierne un'altra in «Input vocale», foto `voice-mend-foreign` e `voice-mend-foreign-page`, e
+    «Apri» apre la stessa pagina delle lingue, foto `voice-mend-foreign-opened`; errore 9 con l'amica senza microfono (`pm revoke`,
+    e alla fine `pm grant`): Android finisce la frase appena l'amica è chiesta, il campo dice «Non ha il microfono», foto
+    `voice-mend-deaf` e `voice-mend-deaf-page`, e «Apri» apre la pagina di Android dell'amica, con «Friend», foto
+    `voice-mend-deaf-opened`; errore 13: «Manca questa lingua», foto `voice-mend-no-language` e `voice-mend-no-language-page`, e
+    «Apri» apre l'amica, foto `voice-mend-no-language-opened`; tornando, ogni volta lo stesso), `voice-recent` (le ultime ricerche di `together`; mentre ascolta si
     tocca la più nuova: all'amica arriva la cancellazione, nel campo restano quelle parole, e passata tutta la frase le sue non
     arrivano, foto `voice-recent-stopped`), `voice-at-once` («Ascolta appena apro Cerca» accesa, foto `voice-at-once-page`; dalla
     pagina si accende File, che apre la pagina di Android, e tornando con Indietro la pagina "Ricerca" è lì e l'amica non è chiesta

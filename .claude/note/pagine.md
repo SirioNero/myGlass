@@ -130,8 +130,8 @@
   (230: sotto 322), a 320 dp tutte e quattro. Le altre stanno.
   «Come cerchi», la voce (`ui/HowYouSearch.kt`, `ricerca-voce.md`), sta fra la riga della famiglia e «Cosa trova», come nel disegno.
   Sotto «Voce», dopo un no di Android, una riga di `Stuck` dice cosa fare, con «Apri»; così, con la voce accesa, dopo una frase che
-  il riconoscimento ha rifiutato per qualcosa che riprovare non cambia (non vede myGlass, gli manca la lingua): nel campo ne
-  restano poche parole, e qui c'è tutta la frase.
+  il riconoscimento ha rifiutato per qualcosa che riprovare non cambia (non vede myGlass, non ha il microfono, non conosce la lingua
+  o non l'ha scaricata): nel campo ne restano poche parole, e qui c'è tutta la frase.
 - In cima alla pagina Ricerca (`FamilyRow` in `search/FamilyCard.kt`), finché un'app della famiglia (myCar, Plancia,
   Xonos) è trovata e non aggiunta: le loro icone da 32 dp, una sopra l'altra di 10, con un anello di 2 dp del colore della
   pagina, «Ho trovato myCar, Plancia e Xonos», sotto «Possono rispondere nella ricerca», e la freccia; un tocco riapre la
