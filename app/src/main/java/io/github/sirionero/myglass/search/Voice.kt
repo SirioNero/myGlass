@@ -30,7 +30,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 
 /** How much larger than itself the sign of the microphone is drawn where the voice is loudest. */
 private const val BREATH = 0.22f
@@ -152,15 +151,7 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
                 val heard = Heard(sentence)
                 val stop = ears.listen(heard)
                 try {
-                    while (true) {
-                        val taken = withTimeoutOrNull(heard.said + QUIET - SystemClock.uptimeMillis()) { snapshotFlow { frees() }.first { !it } }
-                        if (taken != null) break
-                        // It may have said something meanwhile: then it waits again, for as long as is left from then.
-                        if (SystemClock.uptimeMillis() - heard.said >= QUIET) {
-                            hearing = hearing.quiet(sentence)
-                            return@LaunchedEffect
-                        }
-                    }
+                    snapshotFlow { frees() }.first { !it }
                 } finally {
                     stop()
                     loud.floatValue = 0f

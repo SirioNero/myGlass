@@ -274,10 +274,7 @@ fun Library(
         // their place. Not after a page of Android, which brings back what was written itself.
         val keeping = searching.search.keeping
         var was: Boolean? = null
-        // Whether the search alone is asked for: by its button, or by the finger that brought it down and let it go to open. Under
-        // that finger it is out from the first pixel, and may go back yet: only from here it listens by itself.
-        var asked = false
-        snapshotFlow { (if (sheet.out) sheet.focus else null) to (sheet.out && sheet.focus && sheet.wanted) }.collect { (now, alone) ->
+        snapshotFlow { if (sheet.out) sheet.focus else null }.collect { now ->
             if (now != was) voice.left()
             if (was == true && now != true) keeping.leave(searching.leave(query.text))
             if (now == null || was != null && now != was) query = TextFieldValue()
@@ -290,11 +287,10 @@ fun Library(
                     query = TextFieldValue(left.words, TextRange(0, left.words.length))
                 }
             }
-            if (now != null && now != was || alone && !asked) {
-                voice.opened(query.text, alone = alone, back = back.value)
+            if (now != null && now != was) {
+                voice.opened(query.text, alone = now, back = back.value)
                 back.value = false
             }
-            asked = alone
             was = now
             if (now == null) {
                 // Only asked for: a finger that is still scrolling them, when a key closes the list, would refuse
