@@ -7,7 +7,12 @@ import io.github.sirionero.myglass.events.Every
 import io.github.sirionero.myglass.events.Reading
 import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.events.ahead
+import io.github.sirionero.myglass.events.byTime
+import io.github.sirionero.myglass.events.fills
+import io.github.sirionero.myglass.events.firstByTime
+import io.github.sirionero.myglass.events.going
 import io.github.sirionero.myglass.events.monotonic
+import io.github.sirionero.myglass.events.ofDay
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Diary
@@ -599,5 +604,26 @@ class SearchEventsTest {
         // Some 2 ms here at the most, and a tenth of a millisecond for a day; ten times as long would be something else.
         val most = times.values.max()
         assertTrue("$most ms", most < 25)
+        // And in the same run, the short ways against the long ones that they stand for, which the search took before the line: a
+        // day by the moments of each first (ofDay), and of those to come only the first sixty put in order (firstByTime). Here a
+        // day eleven times as fast, the sixty twice and a half (0.06 against 0.69 ms, 0.10 against 0.24): with the long ways again
+        // they would be as fast as those.
+        fun fastest(work: () -> Any): Double {
+            repeat(20) { work() }
+            return List(15) {
+                val start = System.nanoTime()
+                work()
+                (System.nanoTime() - start) / 1e6
+            }.min()
+        }
+        val coming = year.filter { it.ahead(now, rome) }
+        val day = fastest { year.ofDay(today, now, rome) }
+        val dayLong = fastest { year.filter { it.fills(today, rome) || it.going(now, rome) } }
+        val sixty = fastest { coming.firstByTime(rome, MOST_EVENTS) }
+        val sixtyLong = fastest { coming.byTime(rome).take(MOST_EVENTS) }
+        println("search: the short ways: a day %.2f ms, the long way %.2f; the first sixty %.2f ms, the long way %.2f".format(java.util.Locale.ROOT, day, dayLong, sixty, sixtyLong))
+        assertEquals(year.filter { it.fills(today, rome) || it.going(now, rome) }, year.ofDay(today, now, rome))
+        assertTrue("a day $day ms, the long way $dayLong", day * 3 < dayLong)
+        assertTrue("the first sixty $sixty ms, the long way $sixtyLong", sixty * 1.2 < sixtyLong)
     }
 }
