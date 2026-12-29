@@ -47,7 +47,7 @@ private val ARTICLES = setOf("il", "lo", "la", "i", "gli", "le", "l", "un", "uno
  * «svegliami alle 7», «imposta un timer per le 8», «set an alarm for 7am». They have no card of an event: an alarm that the clock can
  * set has one of its own (Errand.kt).
  */
-private val ALARMS = "sveglia sveglie svegliami svegliarmi svegliaci timer timers alarm alarms countdown".split(' ').toHashSet()
+private val ALARMS = "sveglia sveglie svegliami svegliarmi svegliaci svegliarci timer timers alarm alarms countdown".split(' ').toHashSet()
 
 /**
  * What may be before those, with the articles: what sets an alarm or a timer, also as it is asked of somebody, «imposti la sveglia alle

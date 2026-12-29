@@ -184,10 +184,13 @@ class PlanTest {
             "ok svegliami alle 7", "grazie svegliami alle 7", "svegliami alle 7 ti prego", "would you set an alarm for 7am please",
             "mi imposti la sveglia alle 7", "puoi mettere la sveglia alle 7?", "mi puoi svegliare alle 7?", "perfavore svegliami alle 7",
             "metti subito la sveglia alle 7", "sveglia alle 7, me la metti?", "set the alarm clock at 7", "mi metti un timer alle 15?",
+            // Nor where it is asked who wakes, or whom: «svegliarci», «mi svegli», «ci svegli», «can you wake», «mi fai la sveglia».
+            "puoi svegliarci alle 7?", "potresti svegliarci alle 7?", "mi svegli alle 7?", "mi svegli tra 20 minuti?", "ci svegli alle 7?",
+            "can you wake Anna at 7", "could you wake the kids at 7?", "puoi svegliare Anna alle 7?", "mi fai la sveglia alle 7?", "can you wake at 6",
         )) assertFalse(typed, written(typed)?.shown == true)
         for (typed in listOf(
             "ricordami di puntare la sveglia alle 22", "comprare una sveglia nuova alle 15", "can you come to the wake at 6", "svegliare Anna alle 7",
-            "funeral wake at 6", "set up meeting about alarm system at 3",
+            "funeral wake at 6", "set up meeting about alarm system at 3", "svegliami Luca alle 6", "ti svegli alle 7?", "mi fai una torta alle 7?",
         )) assertTrue(typed, written(typed)?.shown == true)
     }
 

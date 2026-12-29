@@ -144,6 +144,7 @@ class ErrandPhrasesTest {
             "Mi metti la sveglia alle 7?" to "alarm 2026-12-29 07:00", "Can you set an alarm at 7?" to "alarm 2026-12-29 07:00",
             "Could you wake me up at 6:30?" to "alarm 2026-12-29 06:30", "Mi puoi mettere la sveglia alle sette?" to "alarm 2026-12-29 07:00",
             "Ok, svegliami alle 7." to "alarm 2026-12-29 07:00", "Metti per favore la sveglia alle 6." to "alarm 2026-12-29 06:00",
+            "Puoi svegliarci alle 7?" to "alarm 2026-12-29 07:00", "Potresti svegliarci alle 6?" to "alarm 2026-12-29 06:00",
             // As myCar wrote it; Whisper's «Mettilas Vialesete» is nothing.
             "Metti la sveglia alle sette." to "alarm 2026-12-29 07:00",
         ),
@@ -164,6 +165,7 @@ class ErrandPhrasesTest {
             "sveglia giovedì alle 7" to "-", "sveglia ogni giorno alle 7" to "-", "comprare una sveglia domani alle 15" to "-", "sveglia Anna alle 7" to "-",
             "sveglia la nonna alle 7" to "-", "sveglia per la palestra alle 7" to "-", "sveglia Anna alle 7 grazie" to "-", "timer forno alle 8" to "-",
             "sveglia per i miei alle 7" to "-", "mi metti la sveglia per Anna alle 7?" to "-", "puoi comprare una sveglia alle 15?" to "-",
+            "Mi svegli alle 7?" to "-", "Can you wake Anna at 7?" to "-", "Mi fai la sveglia alle 7?" to "-",
             // Two orders.
             "accendi la luce e spegni la tv" to "-", "dov'è Anna e accendi la luce" to "-",
             // What Whisper and espeak made of the words: nothing.
@@ -184,7 +186,7 @@ class ErrandPhrasesTest {
         for (typed in listOf(
             "sveglia molto presto domani alle 6", "svegliami prestissimo domani alle 6", "svegliami alle 7 grazie", "metti la sveglia alle 7 grazie",
             "svegliami alle 7, thank you", "set me an alarm for 7am", "set up an alarm at 7", "set me up an alarm at 7", "set my alarm at 7",
-            "metti la mia sveglia alle 7", "set up alarms at 6",
+            "metti la mia sveglia alle 7", "set up alarms at 6", "Puoi svegliarci alle 7?", "Mi svegli alle 7?", "Can you wake Anna at 7?",
             // A timer at an hour is no timer, nor an event called «Metti il mio timer».
             "metti il mio timer alle 8", "set my timer at 8", "mettimi un timer alle 8", "avviami un timer alle 8", "attivami un timer alle 8",
         )) assertFalse(typed, written(typed)?.shown == true)

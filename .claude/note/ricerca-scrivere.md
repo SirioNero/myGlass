@@ -160,7 +160,7 @@
   si scrive «10minuti»; e in fondo un numero attaccato alla lettera di prima, dell'unità dopo, perché resti mentre si scrive
   «1m30s»: «1m3» è un minuto e 3 secondi, «1m30» uno e mezzo, «2h15» due ore e un quarto), mai staccata («10 m» sono metri). Da 1 secondo a 24 ore, a secondi interi.
   «timer alle 15» (un'ora) e «timer di 10 minuti per la pasta» (l'etichetta, per dopo) non sono niente.
-- **Sveglia**: una parola che sveglia (sveglia, sveglie, svegliami, svegliarmi, svegliaci, alarm, alarms, wake; «svegliare» solo
+- **Sveglia**: una parola che sveglia (sveglia, sveglie, svegliami, svegliarmi, svegliaci, svegliarci, alarm, alarms, wake; «svegliare» solo
   chiesto, «mi puoi svegliare alle 6?») e quello che
   `writtenIn` legge con un'ora (`Clue.Hour`, anche «tra 20 minuti»), senza ripetizione, fine o durata, di un giorno solo, col
   titolo fatto solo delle parole della sveglia, di `SETS` («metti», «punta», «imposta», «set»…), di «me», «up», «us» (`WOKEN`),
@@ -234,10 +234,15 @@
   «mi punti», «mi programmi», «mi attivi» (in `SETS`), «mi fai partire un timer?». Danno la scheda della sveglia («Nuova sveglia /
   Domani, alle 07:00»), del timer («mi metti un timer di 10 minuti?», «can you set a timer for 10 minutes»), o niente. E dove non
   si capisce tutto, una parola che sveglia con una che la mette o la chiede non scrive mai un impegno (`asksForAlarm`): «metti
-  subito la sveglia alle 7», «set the alarm clock at 7», «set an alarm Anna at 7» non danno nessuna scheda; un impegno sì se una sua
-  parola lo è da sola (`ALWAYS`: «set up meeting about alarm system at 3»), e «ricordami di puntare la sveglia alle 22», «comprare
-  una sveglia», dove non la si mette. Non le capisce ancora: «mi svegli alle 7?» è un «Nuovo impegno» («Mi svegli?»), come «can you
-  wake Anna at 7»; «ci puoi svegliare alle 7?» niente.
+  subito la sveglia alle 7», «set the alarm clock at 7», «set an alarm Anna at 7» non danno nessuna scheda, e così quello che chiede
+  a chi lo sveglia: «svegli» dopo «mi» e «ci» («mi svegli alle 7?», «ci svegli tra 20 minuti?»), «wake» dopo «can you», «could
+  you», «would you», «will you» («can you wake Anna at 7», «could you wake the kids at 7?»), «fai» dopo «mi» («mi fai la sveglia
+  alle 7?»). Un impegno sì se una sua parola lo è da sola (`ALWAYS`: «set up meeting about alarm system at 3»), e «ricordami di
+  puntare la sveglia alle 22», «comprare una sveglia», dove non la si mette; «ti svegli alle 7?» e «mi fai una torta alle 7?» non
+  la chiedono. «svegliarci» è come «svegliarmi»: «puoi svegliarci alle 7?», «potresti svegliarci alle 6?» sono la sveglia. Un «wake»
+  che non sveglia nessuno non la fa nemmeno chiesto, che le sue 6 sono del pomeriggio: «can you wake at 6» non dà niente (in
+  `alarm` di `Errand.kt` conta la prima parola che sveglia qualcuno). Non le capisce ancora: «mi svegli alle 7?» non dà nessuna
+  scheda, e se debba essere una sveglia lo decide l'utente; «ci puoi svegliare alle 7?» niente, mentre «puoi svegliarci» sì.
 - Sull'APK la provano `head` (l'amica come orologio che non chiede permessi, e che dice tutto quello che le arriva; come uno che
   vuole un permesso suo, che myGlass non chiede mai, e si apre e basta; l'orologio dell'emulatore, che vuole `SET_ALARM` e avvia il
   timer), `head-house` (la casa dell'amica, l'accento, l'attesa, la riga della pagina),
@@ -294,7 +299,7 @@
   davanti («06:45»), un'ora dopo le 12, «pm», «di sera», «del mattino». Da 5 a 11 la dice anche il titolo: «cena», «aperitivo»,
   «cinema», «festa», «pizza», «serata», «dinner», «movie», «party», «date night» la sera, «colazione», «breakfast» la mattina; da 4
   a 7, «volo», «aereo», «treno», «partenza», le parole che svegliano qualcuno («sveglia», «svegliami», «svegliarmi»,
-  «svegliaci», «alarm»), «flight», «train» la mattina («volo domani alle 6», «aereo per Napoli alle 6:50»); «wake» solo se
+  «svegliaci», «svegliarci», «alarm»), «flight», «train» la mattina («volo domani alle 6», «aereo per Napoli alle 6:50»); «wake» solo se
   sveglia qualcuno («wake me up at 6:30», «wake us at 5», `WOKEN`), «sveglie» e «alarms» solo se il titolo è tutto della sveglia,
   con quello che la mette, quanto presto, per chi e di chi (`SETS`, `EARLY_ALARM`, `WOKEN`, `MINE`: «metti le sveglie alle 6»,
   «alarms at 5», «metti le sveglie molto presto alle 6», «set alarms early at 5», «set up alarms at 6», «set my alarms at 5»,

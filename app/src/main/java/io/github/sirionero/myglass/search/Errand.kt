@@ -186,13 +186,19 @@ private val CAN = setOf("can", "could", "would", "will")
 
 /**
  * Whether [words] ask for an alarm, wherever their words are: one that wakes ([WAKING]; «wake» only where it wakes somebody, as for
- * the hour, Written.kt), and one that sets it ([SETS]) or asks for it. «metti subito la sveglia alle 7», «sveglia alle 7, me la
- * metti?», «puoi mettere la sveglia alle 7?» write no event (Plan.kt), even where the clock can't be told what they ask.
- * «ricordami di puntare la sveglia alle 22» is something to do, and one.
+ * the hour, Written.kt, or where it is asked, «can you wake Anna at 7»), and one that sets it ([SETS]) or asks for it; «svegli» after
+ * «mi» and «ci» does both, «mi svegli alle 7?», and «fai» after «mi» asks, «mi fai la sveglia alle 7?». «metti subito la sveglia alle
+ * 7», «sveglia alle 7, me la metti?», «puoi mettere la sveglia alle 7?» write no event (Plan.kt), even where the clock can't be told
+ * what they ask. «ricordami di puntare la sveglia alle 22» is something to do, and one; «ti svegli alle 7?» asks nothing.
  */
-internal fun asksForAlarm(words: List<String>): Boolean =
-    words.indices.any { i -> words[i] in WAKING && (words[i] != "wake" || words.getOrNull(i + 1) in WOKEN) } &&
-        words.indices.any { i -> words[i] in SETS || words[i] == "puoi" || words[i] == "potresti" || words[i] == "you" && words.getOrNull(i - 1) in CAN }
+internal fun asksForAlarm(words: List<String>): Boolean {
+    fun you(i: Int) = words.getOrNull(i) == "you" && words.getOrNull(i - 1) in CAN
+    fun wakesUs(i: Int) = words[i] == "svegli" && words.getOrNull(i - 1).let { it == "mi" || it == "ci" }
+    return words.indices.any { i -> words[i] in WAKING && (words[i] != "wake" || words.getOrNull(i + 1) in WOKEN || you(i - 1)) || wakesUs(i) } &&
+        words.indices.any { i ->
+            words[i] in SETS || words[i] == "puoi" || words[i] == "potresti" || you(i) || wakesUs(i) || words[i] == "fai" && words.getOrNull(i - 1) == "mi"
+        }
+}
 
 /** What joins two orders: «accendi la luce e spegni la tv», «then». */
 private val THEN = setOf("e", "ed", "and", "poi", "then")
@@ -304,9 +310,10 @@ private fun timer(text: String, all: List<Word>): Errand.Timer? {
 
 /**
  * The words that wake: one of them makes an alarm, and after it the words are read as a clock hears them (Written.kt). «svegliare»
- * only where it is asked, «mi puoi svegliare alle 7?» ([asksForAlarm]): «svegliare Anna» is somebody else's.
+ * only where it is asked, «mi puoi svegliare alle 7?» ([asksForAlarm]): «svegliare Anna» is somebody else's. «svegliarci» as
+ * «svegliarmi»: «puoi svegliarci alle 7?».
  */
-internal val WAKING = setOf("sveglia", "sveglie", "svegliami", "svegliarmi", "svegliaci", "svegliare", "alarm", "alarms", "wake")
+internal val WAKING = setOf("sveglia", "sveglie", "svegliami", "svegliarmi", "svegliaci", "svegliarci", "svegliare", "alarm", "alarms", "wake")
 
 /**
  * What may be in the title of an alarm, beside the words that wake, and the little ones: «metti la sveglia», «wake me up», «set me up an
@@ -332,8 +339,10 @@ private fun alarm(text: String, words: List<Word>, at: Long, zone: ZoneId, local
     if (written.by != Clue.Hour || written.every != null || written.end != null || written.lasts != null || written.last != written.first) return null
     if (written.secondTime) return null
     val title = asked(wordsOf(written.title).split(' ').filter { it.isNotEmpty() }) { it }
-    val wakes = title.indexOfFirst { it in WAKING }
-    if (wakes < 0 || title.any { it !in WAKING && it !in OF_AN_ALARM && it !in LITTLE_WORDS } || !written.alarm) return null
+    // The first word that wakes somebody: «wake» alone wakes nobody, «can you wake at 7», and with it «at 6» is of the afternoon
+    // (Written.kt).
+    val wakes = title.indices.firstOrNull { title[it] in WAKING && (title[it] != "wake" || title.getOrNull(it + 1) in WOKEN) } ?: return null
+    if (title.any { it !in WAKING && it !in OF_AN_ALARM && it !in LITTLE_WORDS } || !written.alarm) return null
     if (title.drop(wakes).any { it in MINE }) return null
     val time = LocalTime.of(begin.hour, begin.minute)
     return Errand.Alarm(written.first, time).takeIf { it.day == ringsOn(time, at, zone) }

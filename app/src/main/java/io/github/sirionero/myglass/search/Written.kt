@@ -392,7 +392,7 @@ const val LONGEST_TIMER = 86_400L
  * What leaves early: of these, an hour from 4 to 7 with nothing else is of the morning («volo alle 6», «aereo alle 6», «alarm at 5»),
  * and so it is with the words that wake somebody («svegliami alle 6»).
  */
-private val EARLY_WORDS = setOf("volo", "aereo", "treno", "partenza", "sveglia", "svegliami", "svegliarmi", "svegliaci", "svegliare", "flight", "train", "alarm")
+private val EARLY_WORDS = setOf("volo", "aereo", "treno", "partenza", "sveglia", "svegliami", "svegliarmi", "svegliaci", "svegliarci", "svegliare", "flight", "train", "alarm")
 
 /**
  * «wake» leaves early only where it wakes somebody, as an alarm does: «wake me up at 6:30», «wake us at 5». A wake for somebody who has

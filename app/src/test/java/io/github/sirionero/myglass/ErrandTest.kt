@@ -304,12 +304,18 @@ class ErrandTest {
             "puoi mettere un timer di 10 minuti?" to "timer 600", "could you set a 5 minute timer please" to "timer 300",
             "ti prego metti un timer di 10 minuti" to "timer 600", "ok timer di 10 minuti" to "timer 600",
             "potresti far partire un timer di 15 minuti?" to "timer 900", "mi raccomando svegliami alle 7" to "alarm 2026-12-29 07:00",
+            "puoi svegliarci alle 7?" to "alarm 2026-12-29 07:00", "potresti svegliarci alle 6?" to "alarm 2026-12-29 06:00",
         )
         // What is no alarm stays nothing, as it is asked too: somebody else to wake, another day, a label, something to do.
         check(
             "mi metti la sveglia per Anna alle 7?" to "-", "can you set an alarm on Thursday at 7" to "-", "mi metti un timer alle 15?" to "-",
             "puoi comprare una sveglia alle 15?" to "-", "mi svegli Anna alle 7?" to "-", "can you wake Anna at 7" to "-",
             "svegliare alle 7" to "-",
+        )
+        // Who is asked to wake: what it asks is not sure, and nothing; nor where «wake» wakes nobody, whose 6 is of the afternoon.
+        check(
+            "mi svegli alle 7?" to "-", "mi svegli tra 20 minuti?" to "-", "ci svegli alle 7?" to "-", "could you wake the kids at 7?" to "-",
+            "mi fai la sveglia alle 7?" to "-", "can you wake at 6" to "-", "can you wake at 7" to "-",
         )
         // Two orders, as they are asked too.
         check("accendi la luce e mi metti la sveglia alle 7" to "-", "spegni la tv e mi imposti un timer di 10 minuti" to "-")
