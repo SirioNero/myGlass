@@ -5844,12 +5844,28 @@ PERSON, NUMBER = "Calogero Prova", "055 123456"
 TEXT, INSIDE, PHOTO_FILE = "Calcolo bolletta.txt", "Acqua e luce di gennaio", "Calendario scuola.png"
 
 
+# The little words after which what a row says back is not cut (NEVER_LAST in search/Results.kt).
+NEVER_LAST = {"il", "lo", "la", "i", "gli", "le", "un", "uno", "una", "di", "a", "da", "in", "con", "su", "per", "tra", "fra", "e", "ed",
+                "o", "del", "dello", "della", "dei", "degli", "delle", "al", "allo", "alla", "ai", "agli", "alle", "dal", "dalla", "nel",
+                "nella", "sul", "sulla", "the", "an", "of", "for", "to", "on", "at", "by", "with", "from", "and", "or"}
+
+
 def quoted(typed):
     """What was typed, between the quotes of a row that says it back (quoted in search/Results.kt): 24 signs at the most, cut where a
-    word ends but before a very long one, with only the «…» of the cut at its end, and a number held to the word of letters after it, never to another number."""
+    word ends but before a very long one, and not after a little word while 12 signs are left; with only the «…» of the cut at its end,
+    and a number held to the word of letters after it, never to another number."""
     if len(typed) > 24:
         end = typed[:24].rfind(" ")
-        typed = re.sub(r"[\s….,;:]+$", "", typed[:end] if end >= 12 else typed[:23]) + "…"
+        if end < 12:
+            end = 23
+        else:
+            while True:
+                kept = typed[:end].rstrip()
+                space = kept.rfind(" ")
+                if space < 0 or kept[space + 1:].lower() not in NEVER_LAST or len(kept[:space].rstrip()) < 12:
+                    break
+                end = space
+        typed = re.sub(r"[\s….,;:]+$", "", typed[:end]) + "…"
     return re.sub(r"(?<=[0-9]) (?=[^\W\d_])", "\u00a0", typed)
 
 
@@ -6450,9 +6466,9 @@ def web_heard(tongue, sentence, pill, name):
 def web_themes(tongue):
     """Pictures, to be looked at, with letters twice as large: the field, and the rows of the web, of a store and the one that asks the
     web, under words that end with a number and its unit, held together, and under a sentence longer than the field, where the words fade
-    at its start and are not cut, and than what the rows say back, cut where a word ends; «web» not alone on its line. Under the light
-    theme over a dark photo and under the dark one, in Italian or in English ([tongue]), where the pill of the search is touched where it
-    is in Italian: «Search» is also the name of Android's own search app, on the Home."""
+    at its start and are not cut, and than what the rows say back, cut where a word ends and not after a little word; «web» not alone on
+    its line. Under the light theme over a dark photo and under the dark one, in Italian or in English ([tongue]), where the pill of the
+    search is touched where it is in Italian: «Search» is also the name of Android's own search app, on the Home."""
     language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
     put_photos()
     first, larger, said = settings(), "settings put system font_scale {}", []
@@ -23741,7 +23757,7 @@ STEPS = [
     # With letters twice as large, the rows that say back what was said, and the field: pictures, which take the time of a group, and
     # with Android 17 near ten minutes in two languages (29 December 2026); so one for each.
     group("web-seen", OPENED, A_STORE, VOICE_ON),
-    ("web-themes", "with letters twice as large, light over a dark photo and dark: the field and the rows of the web, of a store and the one that asks the web, of «timer 10 minuti» and of a sentence longer than the field, as the voice gives them, say them back with the number held to its unit, cut where a word ends", lambda: web_themes("")),
+    ("web-themes", "with letters twice as large, light over a dark photo and dark: the field and the rows of the web, of a store and the one that asks the web, of «timer 10 minuti» and of a sentence longer than the field, as the voice gives them, say them back with the number held to its unit, cut where a word ends and not after a little word", lambda: web_themes("")),
     ("web-lens", "with letters twice as large, two touches on the lens of the field, where a sentence longer than it goes on before it, leave its words where they are", web_lens),
     group("web-seen-more", OPENED, A_STORE, VOICE_ON),
     ("web-themes-english", "the same in English, of «timer for 10 minutes» and of a sentence longer than the field", lambda: web_themes("english")),

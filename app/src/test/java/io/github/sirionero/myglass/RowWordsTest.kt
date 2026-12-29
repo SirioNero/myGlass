@@ -58,8 +58,7 @@ class RowWordsTest {
         // As the voice brings them: whole sentences, longer than the room between the quotes. Cut where the room ended, «set me a
         // timer for 10 m…» read as metres.
         assertEquals("set me a timer for 10…", "set me a timer for 10 minutes".short())
-        assertEquals("Mettimi un timer di un…", "Mettimi un timer di un quarto d'ora".short())
-        assertEquals("accendi la luce della…", "accendi la luce della veranda".short())
+        assertEquals("lavare bene il tappeto…", "lavare bene il tappeto del salotto".short())
         // One word longer than the room, or after a short one, is cut where the room ends: by its spaces nothing would be left.
         assertEquals("supercalifragilistiches…", "supercalifragilistichespiralidoso".short())
         assertEquals("canta supercalifragilis…", "canta supercalifragilistichespiralidoso".short())
@@ -68,6 +67,22 @@ class RowWordsTest {
         for (said in listOf("set me a timer for 10 minutes", "accendi la luce della veranda", "lavare bene il tappeto del salotto").map { it.short() }) {
             assertTrue(said, said.length <= 24 && said.endsWith("…") && !said.dropLast(1).last().isWhitespace())
         }
+    }
+
+    @Test
+    fun `nor is it cut after a little word, while enough is left`() {
+        // «Accendi la luce della…», «Mettimi un timer di un…», «Attiva un timer di…», «Sveglia alle sette e…»: sentences left halfway,
+        // and at 100% «Cerca “Accendi la / luce della…” sul web» went on to a second line.
+        assertEquals("Accendi la luce…", "Accendi la luce della veranda".short())
+        assertEquals("Mettimi un timer…", "Mettimi un timer di un quarto d'ora".short())
+        assertEquals("Attiva un timer…", "Attiva un timer di cinque minuti".short())
+        assertEquals("Sveglia alle sette…", "Sveglia alle sette e trenta".short())
+        assertEquals("Turn on the light…", "Turn on the light of the porch".short())
+        // A number stays: «alle 15» would lose its hour.
+        assertEquals("set me a timer for 10…", "set me a timer for 10 minutes".short())
+        assertEquals("sveglia alle 7 e 30…", "sveglia alle 7 e 30 domani mattina".short())
+        // Where less than 12 signs would be left, it is cut as it was.
+        assertEquals("Apri la tv del…", "Apri la tv del soggiorno grande".short())
     }
 
     @Test

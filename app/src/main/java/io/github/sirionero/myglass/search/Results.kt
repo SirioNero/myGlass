@@ -697,9 +697,11 @@ private val NoTile = { 0f }
 /**
  * What was written, as a row says it back between its quotes: so that the name of who looks for it is still seen after it, it has
  * [SAID_MOST] signs at the most. It is cut where a word ends, with the «…» on the last one, which takes it along to the next line:
- * cut where the room ended, «set me a timer for 10 m…» read as metres. Where that would leave less than [SAID_LEAST], as before a
- * very long word, it is cut where the room ends, never between the two halves of a sign that is two, as an emoji is. What ends with
- * a stop of its own has only the «…»: «aspetta… aspetta……».
+ * cut where the room ended, «set me a timer for 10 m…» read as metres. Not after a little word ([NEVER_LAST]), which goes too as
+ * long as [SAID_LEAST] signs are left: «Accendi la luce della…» and «Mettimi un timer di un…» read as sentences left halfway, and
+ * made the row longer. A number stays, or «alle 15» would lose its hour. Where a cut between two words would leave less than
+ * [SAID_LEAST], as before a very long word, it is cut where the room ends, never between the two halves of a sign that is two, as
+ * an emoji is. What ends with a stop of its own has only the «…»: «aspetta… aspetta……».
  */
 internal fun String.short(): String {
     if (length <= SAID_MOST) return this
@@ -708,6 +710,13 @@ internal fun String.short(): String {
     if (end < SAID_LEAST) {
         end = SAID_MOST - 1
         if (this[end - 1].isHighSurrogate()) end--
+    } else {
+        while (true) {
+            val kept = take(end).trimEnd()
+            val space = kept.lastIndexOf(' ')
+            if (space < 0 || kept.substring(space + 1).lowercase() !in NEVER_LAST || kept.take(space).trimEnd().length < SAID_LEAST) break
+            end = space
+        }
     }
     return take(end).trimEnd { it.isWhitespace() || it in STOPS } + "…"
 }
@@ -715,6 +724,17 @@ internal fun String.short(): String {
 /** How many signs of what was written a row says back at the most, its «…» with them; and how many it says at the least where it cuts. */
 private const val SAID_MOST = 24
 private const val SAID_LEAST = 12
+
+/**
+ * The little words after which what a row says back is not cut: articles, prepositions, «e» and «o» (29 December 2026). Not the
+ * LITTLE_WORDS of Written.kt, which are more: those are for who reads a title.
+ */
+private val NEVER_LAST = setOf(
+    "il", "lo", "la", "i", "gli", "le", "un", "uno", "una",
+    "di", "a", "da", "in", "con", "su", "per", "tra", "fra", "e", "ed", "o",
+    "del", "dello", "della", "dei", "degli", "delle", "al", "allo", "alla", "ai", "agli", "alle", "dal", "dalla", "nel", "nella", "sul", "sulla",
+    "the", "a", "an", "of", "for", "to", "in", "on", "at", "by", "with", "from", "and", "or",
+)
 
 /** What a cut leaves out before its «…»: «luce,…» and «aspetta……» had two stops. */
 private val STOPS = setOf('…', '.', ',', ';', ':')
