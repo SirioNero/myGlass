@@ -93,7 +93,7 @@ Home Assistant.
 
 <p align="center">
   <img src="docs/screenshots/house-it.webp" width="400" alt="La parola cucina porta la stanza: una barra per le luci, una per la musica che suona, una tessera per ogni cosa, e la lampada dell'isola, tenuta premuta, con una barra sua al 20%"><br>
-  <img src="docs/screenshots/people-it.webp" width="400" alt="dove si trova Ginevra la porta dalla casa: in palestra da 2 ore, con una freccia per la strada">
+  <img src="docs/screenshots/people-it.webp" width="400" alt="La domanda dove si trova Ginevra, e la risposta della casa: in palestra da 2 ore, con una freccia per la strada">
 </p>
 
 <p align="center"><i>La cucina, con una luce che si abbassa; e dove si trova Ginevra. La casa è inventata.</i></p>

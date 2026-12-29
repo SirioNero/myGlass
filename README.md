@@ -93,7 +93,7 @@ knows your Home Assistant.
 
 <p align="center">
   <img src="docs/screenshots/house-en.webp" width="400" alt="The word kitchen brings the room: a bar for its lights, one for its music playing, a tile for each thing, and the island lamp, held, with its own bar at 20%"><br>
-  <img src="docs/screenshots/people-en.webp" width="400" alt="where is Ginevra brings her from the house: at the gym for 2 hours, with an arrow for the way there">
+  <img src="docs/screenshots/people-en.webp" width="400" alt="The question where is Ginevra, and the house's answer: at the gym for 2 hours, with an arrow for the way there">
 </p>
 
 <p align="center"><i>The kitchen, with a light going down; and where Ginevra is. The house is invented.</i></p>
