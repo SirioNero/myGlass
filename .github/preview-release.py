@@ -11391,6 +11391,16 @@ def accented(box):
     return sum(all(abs(row[x + i] - accent[i]) <= 40 for i in range(3)) for row in inside for x in range(0, len(row), 4))
 
 
+def tinted(box):
+    """How many points of the middle half of this box, where the drawing of a sign is, are of a colour and not grey, and that colour on
+    average: the accent on any glass, also where over a dark photo it is lighter than the one of the theme ([accented]); not the ink."""
+    left, top, right, bottom = box
+    wide, high = (right - left) // 4, (bottom - top) // 4
+    inside = pixels((left + wide, top + high, right - wide, bottom - high))
+    points = [row[x:x + 3] for row in inside for x in range(0, len(row), 4) if max(row[x:x + 3]) - min(row[x:x + 3]) > 60]
+    return len(points), tuple(sum(point[i] for point in points) // len(points) for i in range(3)) if points else None
+
+
 def listens():
     """A touch on the sign of the microphone, and the phone listens: the friend is asked, and the field says so. Once more if that
     touch was lost, never if it was only slow: a second one would stop it."""
@@ -11828,6 +11838,7 @@ def voice_themes(looks=VOICE_LOOKS):
             picture(f"voice-themes-{name}-sign")
             ears_say(AS_WHISPER)
             listens()
+            searched = tinted(find(STOP_LISTENING))
             picture(f"voice-themes-{name}-listening")
             if not on_screen(lambda: not find(LISTENING) and find(STOP_LISTENING), WORD // 1000 + 15):
                 raise Wrong(f"under {name} the words so far are not in the empty field. On the screen: {words()}")
@@ -11846,13 +11857,14 @@ def voice_themes(looks=VOICE_LOOKS):
                     raise Wrong(f"under {name} the empty field of the list of the apps has no sign of the microphone. On the screen: {words()}")
                 picture(f"voice-themes-{name}-list")
                 ears_say(AS_WHISPER)
-                quiet = accented(find(SPEAK))
+                quiet, _ = tinted(find(SPEAK))
                 listens()
-                lit = accented(find(STOP_LISTENING))
+                lit, colour = tinted(find(STOP_LISTENING))
                 picture(f"voice-themes-{name}-list-listening")
-                if quiet > 10 or lit < 40:
-                    raise Wrong(f"under {name}, in the list of the apps, the sign has {quiet} points of the accent before it listens, and {lit} while it listens")
-                said.append(f"{name}, the list: {quiet} points of the accent before, {lit} while it listened")
+                # In the accent while it listens, the same as the search alone has over the same photo, and grey before.
+                if quiet > 10 or lit < 40 or not searched[1] or any(abs(a - b) > 60 for a, b in zip(colour, searched[1])):
+                    raise Wrong(f"under {name}, in the list of the apps, the sign has {quiet} points of a colour before it listens, and {lit} while it listens, {colour} on average; that of the search alone, {searched[0]}, {searched[1]}")
+                said.append(f"{name}, the list: {quiet} points of a colour before, {lit} while it listened, {colour}; the search alone {searched[1]}")
                 go(on(STOP_LISTENING), SPEAK, fault=Wrong)
         for letters, kind in ((2.0, "english-200"), (1.0, "english")):
             if letters != scale:
