@@ -11180,7 +11180,7 @@ def head_off():
 HEAD_LOOKS = (("light", "light", None, 1.0, ("timer", "alarm", "asks", "house", "where", "english")),
               ("light-on-a-dark-photo", "light", "night.png", 1.0, ("timer", "house")),
               ("dark", "dark", None, 1.0, ("alarm", "house", "plug")),
-              ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house", "page")),
+              ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house", "plug", "page")),
               (PAPER, PAPER, None, 1.0, ("house", "plug", "timer")))
 HEAD_KINDS = {
     "timer": ("timer 1 ora e 30", lambda: clock_said(TIMER)),
@@ -11253,8 +11253,8 @@ def head_english(name):
 
 
 def head_confirm(name):
-    """A touch on Spegni of the plug, which asks for another one: the picture as it says Conferma, and none comes; then it says Spegni
-    again, and nothing was turned off."""
+    """A touch on Spegni of the plug, which asks for another one: the picture as it says Conferma, with Tocca ancora under the name,
+    and none comes; then it says Spegni again, and nothing was turned off."""
     done = told_to_do()
     touch("tap", *centre(need_push(PLUG, "Spegni")))
     as_it_comes(f"head-themes-{name}-plug-confirm", 1.2)
@@ -22291,7 +22291,7 @@ STEPS = [
     group("head-seen", OPENED, A_HOUSE, CLOCK_FRIEND),
     ("head-themes", "pictures of the card of a timer with the keyboard and without, of an alarm, of one that only opens, of the lamp with Accendi in the accent and of who lives in the house: light, and light over a dark photo; in English the card of a timer and the page of the search", lambda: head_themes(HEAD_LOOKS[:2])),
     group("head-seen-more", OPENED, A_HOUSE, CLOCK_FRIEND),
-    ("head-themes-more", "the same pictures: dark, with letters twice as large, and on Carta; the plug with Spegni and Conferma, dark and on Carta, and the page of the search with letters twice as large", lambda: head_themes(HEAD_LOOKS[2:])),
+    ("head-themes-more", "the same pictures: dark, with letters twice as large, and on Carta; the plug with Spegni and Conferma, dark, with letters twice as large and on Carta, and the page of the search with letters twice as large", lambda: head_themes(HEAD_LOOKS[2:])),
     # The ears of the voice: the friend is the recognition of the phone, which hears nothing and says what it was told. What there is
     # without one, how the voice is turned on and Android asked, a sentence heard into the field, and what stops it.
     group("voice", OPENED, A_JOT),

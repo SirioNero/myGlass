@@ -25,7 +25,11 @@
     contatto di chi ne ha uno: mai il nome, la stanza, lo stato o l'id.
   - Quale tasto ha una cosa lo dice myGlass, qualunque verbo offra la fonte (`ThingKind.verbs`): una porta, un cancello, un
     garage, una serratura, un allarme, un sensore, e quello che non si conosce, mai. Prese, clima, scene, script e pulsanti
-    vogliono due tocchi (`twice`): cosa fanno non lo sa nessuno. Un interruttore può essere anche una presa (`ThingKind.Switch`
+    vogliono due tocchi (`twice`): cosa fanno non lo sa nessuno. Finché il tasto aspetta il secondo e dice «Conferma», sotto il
+    nome c'è «Tocca ancora» al posto di come sta la cosa (`house_again`), nelle stesse righe (`WhereAndHow` le misura tutte e
+    due, anche col tasto sotto il nome): con la frase di un verbo «Spegni» è già nell'accento, e «Conferma» nello stesso accento
+    era solo un'altra parola (foto `head-themes-<tema>-plug-confirm`, anche coi caratteri al 200%, `house-act-asks`). Senza il
+    posto della cosa, subito dopo un tocco la riga può essere di due righe, o niente: lì non c'è. Un interruttore può essere anche una presa (`ThingKind.Switch`
     li mette insieme), e il suo stato non ha genere: «Con corrente», «Senza corrente» (in inglese On e Off), nella riga, nella
     tessera e per chi si fa leggere lo schermo (`ThingKind.says`).
   - Un tocco non vale (`Press`) se il tasto è arrivato, ha cambiato parola o si è spostato da meno di mezzo secondo: era
@@ -110,7 +114,7 @@
     un'altra, nemmeno a una che arriva prima di lei (`accentOf` e `Accent` in `Errand.kt`, che `HouseRow` segna in un
     `SideEffect` quando lo disegna). Toccato, il tasto dice l'altro verbo, e l'accento se ne va. Una luce già accesa ha
     «Spegni» grigio; una stanza dà la sua plancia, senza accento; un cancello si vede, senza tasto. Prese e clima: «Accendi»
-    nell'accento, poi «Conferma». Il tasto lo preme solo un dito. Con la frase di un verbo Vai non apre una cosa né una stanza
+    nell'accento, poi «Conferma», con «Tocca ancora» sotto il nome. Il tasto lo preme solo un dito. Con la frase di un verbo Vai non apre una cosa né una stanza
     della casa, e non le segna (`byGo(errand)` in `Found.kt`, `SearchGoTest`): con il segno di Vai sulla riga del tasto
     nell'accento, Vai sembrava il verbo, e apriva la pagina della cosa nell'app con una tastiera che detta e nessuno che guarda. Con
     una di loro in cima Vai abbassa la tastiera e basta, come il disegno dice e come sotto la scheda di un timer; non scende a

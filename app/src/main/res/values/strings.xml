@@ -258,6 +258,7 @@
     <string name="find_also_house">Search the house too</string>
     <string name="find_allow_app">Allow it in %1$s</string>
     <string name="house_confirm">Confirm</string>
+    <string name="house_again">Tap again</string>
     <string name="house_button">%1$s, %2$s</string>
     <string name="house_at">As it was at %1$s</string>
     <string name="house_on_day">As it was on %1$s</string>

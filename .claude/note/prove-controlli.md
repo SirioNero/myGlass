@@ -415,7 +415,8 @@
   - `car-songs-seen`: `car-seen` (foto `car-seen-<look>-rows` e `-found` sotto Chiaro sopra la foto scura, Scuro, Carta e coi
     caratteri al 200%; sopra la foto anche `-error` e `-page`, e `-error` anche al 200%, dove la frase dell'accesso vuole tre righe).
   - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
-    «Conferma», la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta). E in `house-seen-more`, perché
+    «Conferma», con «Tocca ancora» sotto il nome, la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta). E in
+    `house-seen-more`, perché
     tutto in un gruppo passava i 12 minuti (771 s con Android 15, il 27 dicembre 2026), `house-themes-photo`: lo stesso sotto
     Chiaro sopra una foto scura, lì anche coi caratteri al 200% (`HOUSE_OVER`). Le foto si chiamano come prima.
   - `house-board`, con la casa già accesa: `house-rooms` (la cucina scritta per nome è la sua plancia: la riga che dice le
@@ -742,11 +743,12 @@
   - `head-seen` e `head-seen-more`: `head-themes` e `head-themes-more` (foto `head-themes-<tema>-<cosa>`: `timer` «timer 1 ora e
     30», con la tastiera sotto Chiaro, `alarm` «sveglia alle 6:45», `asks` la scheda di un orologio che si apre e basta, `house`
     la luce con «Accendi» nell'accento, `plug` «spegni presa acquario», con «Spegni» nell'accento e, dopo un tocco solo,
-    `plug-confirm` con «Conferma» (che resta senza il secondo: l'amica non riceve azioni), `where` Ginevra, `page` la pagina della
+    `plug-confirm` con «Conferma» e «Tocca ancora» sotto il nome (che restano senza il secondo tocco, poi tornano «Spegni» e «Con
+    corrente»: l'amica non riceve azioni), `where` Ginevra, `page` la pagina della
     ricerca alle righe «Nuovi impegni» e «Timer e sveglie», `page-1`, `page-2`… finché quello che dicono è stato tutto intero in
     una, `english` in inglese la scheda di «10 minute timer» e la stessa pagina, `english-timer` e `english-page-1`…; sotto Chiaro
     tutte con l'inglese, sopra una foto scura timer e casa; sotto Scuro sveglia, casa e presa, coi caratteri al 200% timer,
-    sveglia, casa e pagina; sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve leggersi come la
+    sveglia, casa, presa (col tasto sotto il nome) e pagina; sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve leggersi come la
     «Conferma» della 0.9.0). Le schede dicono «Avvialo con Friend», «Mettila con Friend».
   - `voice`, le orecchie della voce (`ricerca-voce.md`): l'amica è il riconoscimento del telefono (`.Hears`, spenta finché
     `ears_on` non la accende con `pm enable` e la sceglie con `settings put secure voice_recognition_service`), che non sente
