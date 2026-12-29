@@ -792,7 +792,8 @@
   - `voice-seen`: `voice-themes`, con le ultime ricerche di `together` e le quattro app della Home più usate (foto
     `voice-themes-<tema>-<cosa>`: `page` la cima della pagina con la voce accesa, `sign` il campo vuoto col segno, sopra «Più usate»
     e «Ultime ricerche», `listening` «Ti ascolto» col segno nell'accento, `words` le parole a metà, `heard` quelle della frase con
-    la riga della nota; sopra una foto scura sotto Chiaro, sotto Scuro, sotto Carta, e coi caratteri al 200%). L'amica dice la nota
+    la riga della nota; sopra una foto scura sotto Chiaro, sotto Scuro, sotto Carta, e coi caratteri al 200%; sopra la foto scura e al
+    200% anche l'elenco delle app tirato su, col segno nel suo campo vuoto, `list`, e mentre ascolta lì, `list-listening`). L'amica dice la nota
     come la scrive Whisper, «Comprare il latte.»: nel campo e nella riga il punto non c'è. Poi la pagina in inglese dalla cima,
     sotto Chiaro sopra la foto scura, coi caratteri al 200% e come sono (`voice-themes-english-200-page`, `voice-themes-english-page`).
   - `together`, tutto insieme nella ricerca: l'amica è una casa che scrive nell'elenco Note e un'app di musica, lo straniero

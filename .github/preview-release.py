@@ -11771,9 +11771,11 @@ def voice_on():
         raise Unseen(f"the voice could not be turned on by hand: {chosen()}, the microphone {microphone()}")
 
 
-# The pictures of the voice, as head-themes: light over a dark photo, dark, Carta, and light with letters twice as large.
+# The pictures of the voice, as head-themes: light over a dark photo, dark, Carta, and light with letters twice as large. Under the
+# first and the last, also the field of the list of the apps, which has the sign too.
 VOICE_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0),
                ("letters-200", "light", None, 2.0))
+VOICE_LIST_LOOKS = ("light-on-a-dark-photo", "letters-200")
 
 
 def voice_english(name):
@@ -11802,8 +11804,8 @@ def voice_themes(looks=VOICE_LOOKS):
     """Pictures, to be looked at: the top of the page of the search with Come cerchi and the voice on, the empty field with the sign of
     the microphone over the apps opened more and the recent searches, the search while it listens, with Ti ascolto and the sign in the
     accent, the words so far, and those of the sentence in the field with the row of a note, as Whisper writes them, with a capital and a
-    full stop that the field does not keep; under each of the [looks]. Then the page in English from its top, with letters twice as large
-    and as they are."""
+    full stop that the field does not keep; under each of the [looks]. Under some, the list of the apps pulled up, with the sign in its
+    empty field, and while it listens there. Then the page in English from its top, with letters twice as large and as they are."""
     put_photos()
     # Under the empty field what there is on a phone that has been used.
     recents_are(TOGETHER_RECENT)
@@ -11837,6 +11839,20 @@ def voice_themes(looks=VOICE_LOOKS):
                 raise Wrong(f"under {name} the field, or the row of a note, keeps the full stop of {AS_WHISPER!r}. On the screen: {words()}")
             said.append(f"{name}: {'with' if find(jot_row(JOT)) else 'without'} the row of a note")
             tap(CLEAR)
+            if name in VOICE_LIST_LOOKS:
+                app_list()
+                if not wait(SPEAK, within=10):
+                    raise Wrong(f"under {name} the empty field of the list of the apps has no sign of the microphone. On the screen: {words()}")
+                picture(f"voice-themes-{name}-list")
+                ears_say(AS_WHISPER)
+                quiet = accented(find(SPEAK))
+                listens()
+                lit = accented(find(STOP_LISTENING))
+                picture(f"voice-themes-{name}-list-listening")
+                if quiet > 10 or lit < 40:
+                    raise Wrong(f"under {name}, in the list of the apps, the sign has {quiet} points of the accent before it listens, and {lit} while it listens")
+                said.append(f"{name}, the list: {quiet} points of the accent before, {lit} while it listened")
+                go(on(STOP_LISTENING), SPEAK, fault=Wrong)
         for letters, kind in ((2.0, "english-200"), (1.0, "english")):
             if letters != scale:
                 adb("shell", larger.format(letters))
@@ -22346,7 +22362,7 @@ STEPS = [
     ("voice-at-once", "Ascolta appena apro Cerca has the search listen as soon as it opens from its button, with no touch, and the words come in the field; not back from a page of Android under the page, nor from the page, nor with the list of the apps, nor under a finger that pulls the Home down and does not let it open; once it does, it listens", voice_at_once),
     ("voice-more-quiet", "nor is anything of them there after those sentences", voice_quiet),
     group("voice-seen", OPENED, A_JOT, VOICE_ON),
-    ("voice-themes", "pictures of the top of the page of the search with the voice on, of the empty field with the sign of the microphone over the apps opened more and the recent searches, of the search while it listens, of the words so far and of those of the sentence, as Whisper writes them, with the row of a note: light over a dark photo, dark, Carta, and with letters twice as large; the page in English from its top", voice_themes),
+    ("voice-themes", "pictures of the top of the page of the search with the voice on, of the empty field with the sign of the microphone over the apps opened more and the recent searches, of the search while it listens, of the words so far and of those of the sentence, as Whisper writes them, with the row of a note: light over a dark photo, dark, Carta, and with letters twice as large; over the dark photo and with letters twice as large also the list of the apps pulled up, with the sign in its empty field and while it listens there; the page in English from its top", voice_themes),
     # Everything together: the same words reach the music apps, the notes, a new event and the web, and the calendar has what they
     # find. The pictures are in more groups: in one they would take longer than a group is meant to.
     group("together", OPENED, PAST_EVENTS, TOGETHER_READY),
