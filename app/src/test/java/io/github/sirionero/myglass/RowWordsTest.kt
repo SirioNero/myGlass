@@ -71,6 +71,16 @@ class RowWordsTest {
     }
 
     @Test
+    fun `a cut never leaves half of a sign, nor two stops`() {
+        // An emoji is two of the signs of a string: cut between them, what was left of the last one was a broken sign.
+        assertEquals("ciao${"😀".repeat(9)}…", "ciao${"😀".repeat(10)} mondo".short())
+        // What ends with its own «…», or with a stop, has only the one of the cut.
+        assertEquals("aspetta… aspetta…", "aspetta… aspetta… aspetta… sì".short())
+        assertEquals("aspetta... aspetta…", "aspetta... aspetta... aspetta... sì".short())
+        assertEquals("Accendi la luce rossa…", "Accendi la luce rossa, poi la tv".short())
+    }
+
+    @Test
     fun `between the quotes a number goes on to the next line with the word after it`() {
         // At 200% «Cerca “timer 10 / minuti” sul web» and «“timer 1 / ora e 30”».
         assertEquals("timer 10\u00A0minuti", "timer 10 minuti".quoted())

@@ -698,18 +698,26 @@ private val NoTile = { 0f }
  * What was written, as a row says it back between its quotes: so that the name of who looks for it is still seen after it, it has
  * [SAID_MOST] signs at the most. It is cut where a word ends, with the «…» on the last one, which takes it along to the next line:
  * cut where the room ended, «set me a timer for 10 m…» read as metres. Where that would leave less than [SAID_LEAST], as before a
- * very long word, it is cut where the room ends.
+ * very long word, it is cut where the room ends, never between the two halves of a sign that is two, as an emoji is. What ends with
+ * a stop of its own has only the «…»: «aspetta… aspetta……».
  */
 internal fun String.short(): String {
     if (length <= SAID_MOST) return this
     // The last sign of the room may be the space that ends a word.
-    val end = take(SAID_MOST).lastIndexOf(' ')
-    return (if (end >= SAID_LEAST) take(end) else take(SAID_MOST - 1)).trimEnd() + "…"
+    var end = take(SAID_MOST).lastIndexOf(' ')
+    if (end < SAID_LEAST) {
+        end = SAID_MOST - 1
+        if (this[end - 1].isHighSurrogate()) end--
+    }
+    return take(end).trimEnd { it.isWhitespace() || it in STOPS } + "…"
 }
 
 /** How many signs of what was written a row says back at the most, its «…» with them; and how many it says at the least where it cuts. */
 private const val SAID_MOST = 24
 private const val SAID_LEAST = 12
+
+/** What a cut leaves out before its «…»: «luce,…» and «aspetta……» had two stops. */
+private val STOPS = setOf('…', '.', ',', ';', ':')
 
 /**
  * What was written, between the quotes of a row that says it back: [short], and with a number held to the word after it

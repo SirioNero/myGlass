@@ -5846,10 +5846,10 @@ TEXT, INSIDE, PHOTO_FILE = "Calcolo bolletta.txt", "Acqua e luce di gennaio", "C
 
 def quoted(typed):
     """What was typed, between the quotes of a row that says it back (quoted in search/Results.kt): 24 signs at the most, cut where a
-    word ends but before a very long one, and a number held to the word of letters after it, never to another number."""
+    word ends but before a very long one, with only the «…» of the cut at its end, and a number held to the word of letters after it, never to another number."""
     if len(typed) > 24:
         end = typed[:24].rfind(" ")
-        typed = (typed[:end] if end >= 12 else typed[:23]).rstrip() + "…"
+        typed = re.sub(r"[\s….,;:]+$", "", typed[:end] if end >= 12 else typed[:23]) + "…"
     return re.sub(r"(?<=[0-9]) (?=[^\W\d_])", "\u00a0", typed)
 
 

@@ -184,7 +184,9 @@
   Quello che si è scritto, fra le virgolette delle righe che lo ripetono (il web, uno store, «Da ascoltare», una nota, «Manda “…” a
   Wikipedia»), ha 24 segni al più (`short` in `Results.kt`, con `RowWordsTest`): si taglia dove finisce una parola, coi «…» attaccati
   all'ultima, che li porta con sé a capo. Tagliato dove finiva il posto, «set me a timer for 10 m…» si leggeva come metri. Dove ne
-  resterebbero meno di 12 segni, come prima di una parola lunghissima, si taglia dove finisce il posto.
+  resterebbero meno di 12 segni, come prima di una parola lunghissima, si taglia dove finisce il posto, mai fra le due metà di un
+  segno che ne è due, come un'emoji (restava un segno rotto). Quello che finisce già con «…», un punto, una virgola, un punto e
+  virgola o i due punti ha solo i «…» del taglio: «aspetta… aspetta……».
   E un numero va a capo con la parola di lettere dopo, come nelle schede degli impegni (`quoted`, con `numbersHeld`, che fa anche la
   riga sotto «Scritta in Note»): al 200% «Cerca “timer 10 / minuti” sul web». Mai con un altro numero (`numbersKept` di `Plan.kt` lo
   fa, per le schede): legato, «“055 123 4567”» era 206 dp al 200%, più dei 200 della colonna del telefono più stretto, e Android lo
