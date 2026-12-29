@@ -797,8 +797,13 @@
     `voice-listens-words`; finita la frase «comprare il latte» è nel campo con la X, e sotto la riga della nota, foto
     `voice-listens-heard`; niente è partito da solo: nessuna nota chiesta alla casa, myGlass davanti; un tocco sulla riga la
     scrive), `voice-typing` (mentre ascolta si scrive «qwz»: all'amica arriva la cancellazione, nel campo c'è quello che si è
-    scritto con il web, e passata tutta la frase le sue parole non arrivano, foto `voice-typing-stopped`), `voice-quiet` (di
-    `VOICE_SECRET` niente nel log di myGlass, né nei suoi file fuori da `recent.json`; nessun file di suono).
+    scritto con il web, e passata tutta la frase le sue parole non arrivano, foto `voice-typing-stopped`), `voice-head` (qui e non in
+    `voice-more`, che con la 17 passerebbe i 720 s di `ROOM`: quattro frasi della testa come le scrive Whisper, col punto, `HEARD_CARDS`:
+    nel campo senza il punto, e ognuna con la sua scheda, la luce della veranda con «Accendi», la sveglia alle 7:30 in cifre e in
+    lettere, il timer di cinque minuti con l'orologio dell'emulatore; foto `voice-head-<lamp|alarm|alarm-words|timer>`; niente parte
+    da solo), `voice-quiet` (di
+    `VOICE_SECRET`, anche le parole delle frasi della testa, niente nel log di myGlass, né nei suoi file fuori da `recent.json`;
+    nessun file di suono).
   - `voice-more`, con la voce già accesa e permessa per la via corta (`VOICE_ON`: `pm grant` e `search.json`): `voice-leaving`
     (la pagina "Ricerca" aperta dal segno mentre ascolta, e il tasto Home: l'amica è cancellata tutte e due le volte, niente
     arriva nel campo, e tornando la ricerca non ascolta da sola; foto `voice-leaving-again`), `voice-unheard` (errore 7, «Non ho
@@ -813,15 +818,12 @@
     senza la frase; errore 13: «Manca questa lingua», foto `voice-mend-no-language` e `voice-mend-no-language-page`, e «Apri» apre
     l'amica, foto `voice-mend-no-language-opened`; tornando, lo stesso), `voice-recent` (le ultime ricerche di `together`; mentre ascolta si
     tocca la più nuova: all'amica arriva la cancellazione, nel campo restano quelle parole, e passata tutta la frase le sue non
-    arrivano, foto `voice-recent-stopped`), `voice-head` (quattro frasi della testa come le scrive Whisper, col punto, `HEARD_CARDS`:
-    nel campo senza il punto, e ognuna con la sua scheda, la luce della veranda con «Accendi», la sveglia alle 7:30 in cifre e in
-    lettere, il timer di cinque minuti con l'orologio dell'emulatore; foto `voice-head-<lamp|alarm|alarm-words|timer>`; niente parte
-    da solo), `voice-at-once` («Ascolta appena apro Cerca» accesa, foto `voice-at-once-page`; dalla
+    arrivano, foto `voice-recent-stopped`), `voice-at-once` («Ascolta appena apro Cerca» accesa, foto `voice-at-once-page`; dalla
     pagina si accende File, che apre la pagina di Android, e tornando con Indietro la pagina "Ricerca" è lì e l'amica non è chiesta
     di ascoltare; tornando dalla pagina non ascolta; aperta dal suo tasto ascolta senza tocchi, foto `voice-at-once-listening`, e
     «ritirare le scarpe» arriva nel campo; con l'elenco delle app tirato su non ascolta; tirata giù la Home di 60 dp e lasciata, e
     tirata giù di 80 e riportata su, la ricerca non si apre e l'amica non è chiesta; tirata giù di 130 e lasciata, si apre e
-    ascolta), `voice-more-quiet` (come `voice-quiet`, anche con le parole delle frasi della testa: `VOICE_SECRET`).
+    ascolta), `voice-more-quiet` (come `voice-quiet`).
   - `voice-seen`: `voice-themes`, con le ultime ricerche di `together` e le quattro app della Home più usate (foto
     `voice-themes-<tema>-<cosa>`: `page` la cima della pagina con la voce accesa, `sign` il campo vuoto col segno, sopra «Più usate»
     e «Ultime ricerche», `listening` «Ti ascolto» col segno nell'accento, `words` le parole a metà, `heard` quelle della frase con

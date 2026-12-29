@@ -22767,6 +22767,8 @@ STEPS = [
     ("voice-asked", "Voce turned on, Android asks for the microphone; after a no the page says so, with what can be done and Apri, which opens Android's page for myGlass; after a yes it is on, with Ascolta appena apro Cerca under it, off", voice_asked),
     ("voice-listens", "a touch on the sign of the microphone, right before that of the page, and the phone listens: the sign in the accent says Smetti di ascoltare, the field Ti ascolto and then the words so far; those of the sentence are in the field as typed, with the row of a note, and nothing happens by itself until a touch on that row writes it", voice_listens),
     ("voice-typing", "letters typed while it listens stop it at the first one, and count: what the ears were still to say never comes", voice_typing),
+    # Here and not in voice-more, which would take longer than a group is meant to with the 17.
+    ("voice-head", "four sentences of the head as Whisper writes them, with the full stop, come in the field without it and have their card: the lamp of the veranda with Accendi, an alarm at 7:30 in numbers and in words, a timer of five minutes; nothing starts by itself", voice_head),
     # The last one: it is about all that was heard before it.
     ("voice-quiet", "nothing of what the ears said is in what myGlass wrote in the log, nor in its files but in that of the recent searches, and of the sound nothing anywhere", voice_quiet),
     group("voice-more", OPENED, A_JOT, VOICE_ON),
@@ -22774,7 +22776,6 @@ STEPS = [
     ("voice-unheard", "of a sentence with no words the empty field says Non ho capito, or Occupato where the ears are busy; in the silence it stops and says nothing; where the ears say no more, as Whisper of a sentence that it writes as nothing, Non ho capito once they have been quiet for a minute", voice_unheard),
     ("voice-mend", "of a sentence refused for a reason that asking again doesn't change the field says a few words, and the page all of it under Voce, with Apri, until a sentence brings words: error 9 with the microphone allowed, Non risponde a myGlass, and Apri opens Android's page of the languages, with Voice input; 13, Manca questa lingua, and Apri opens the app that listens", voice_mend),
     ("voice-recent", "a recent search touched while it listens stops it, and its words count: what the ears were still to say never comes", voice_recent),
-    ("voice-head", "four sentences of the head as Whisper writes them, with the full stop, come in the field without it and have their card: the lamp of the veranda with Accendi, an alarm at 7:30 in numbers and in words, a timer of five minutes; nothing starts by itself", voice_head),
     ("voice-at-once", "Ascolta appena apro Cerca has the search listen as soon as it opens from its button, with no touch, and the words come in the field; not back from a page of Android under the page, nor from the page, nor with the list of the apps, nor under a finger that pulls the Home down and does not let it open; once it does, it listens", voice_at_once),
     ("voice-more-quiet", "nor is anything of them there after those sentences", voice_quiet),
     group("voice-seen", OPENED, A_JOT, VOICE_ON),
