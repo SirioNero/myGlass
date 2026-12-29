@@ -747,7 +747,9 @@
     niente e dice di ogni frase quello che il controllo le ha detto col `Writer` (`ears_say`: le parole, una in più ogni `WORD`,
     8 s, perché uno sguardo allo schermo ne costa tre e una foto altrettanti; o l'errore con cui finire; senza niente, il
     silenzio). Nel suo log solo quante parole e come è finita (`ears_said`). Pronta con `A_JOT`, perché le parole sono quelle di
-    una nota. `voice-none` (l'emulatore `default` non ha riconoscimenti, e se ne ha è `not seen`: la pagina ha «Come cerchi»
+    una nota. Cancellata è anche quando Android la lascia andare: dopo il `destroy` di myGlass la slega subito dopo il `cancel`, e
+    su un emulatore lento a volte prima che il `cancel` arrivi (29 dicembre 2026, con il 17 e con il 15), e allora lo dice in
+    `onDestroy`; le cancellazioni si contano solo dopo che ascolta, appena prima di quello che la ferma. `voice-none` (l'emulatore `default` non ha riconoscimenti, e se ne ha è `not seen`: la pagina ha «Come cerchi»
     sopra «Cosa trova», «Voce» dice «Serve un’app che scrive quello che dici: nel telefono non c’è.» senza interruttore, niente
     «Il suono va solo…», nessun segno nel campo, Android non ha chiesto niente; foto `voice-none-page`), `voice-off` (con
     l'amica scelta «Voce» è spenta e dice «… Ascolta con Friend. Prima te lo chiede Android.», con dove va il suono, foto

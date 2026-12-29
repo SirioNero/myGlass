@@ -41,6 +41,9 @@ class Hears : RecognitionService() {
     private val later = Handler(Looper.getMainLooper())
     private var said = emptyList<String>()
 
+    /** Whether a sentence is on, between the start and its end, an error or a cancel. */
+    private var listening = false
+
     override fun onStartListening(intent: Intent, listener: Callback) {
         later.removeCallbacksAndMessages(null)
         val told = getSharedPreferences(HEARS, MODE_PRIVATE)
@@ -52,6 +55,7 @@ class Hears : RecognitionService() {
         said = emptyList()
         // Who is busy says so at once.
         if (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) return end(listener, error)
+        listening = true
         tell { listener.readyForSpeech(Bundle()) }
         if (words.isNotEmpty()) tell { listener.beginningOfSpeech() }
         for (count in 1..words.size) {
@@ -78,21 +82,32 @@ class Hears : RecognitionService() {
 
     override fun onCancel(listener: Callback) {
         later.removeCallbacksAndMessages(null)
+        listening = false
         Log.i("Friend", "The ears are cancelled, after ${said.size} words")
     }
 
+    /**
+     * Once the app that asked has done with its SpeechRecognizer (destroy), Android cancels the sentence and lets the ears go: it unbinds
+     * them right after the cancel, and on a slow phone that comes first, sometimes, with the cancel then lost. The sentence is cancelled
+     * all the same, and so it is said (voice-typing with Android 17 and voice-leaving with 15, 29 December 2026: no onCancel and no word
+     * more; with 17 Android froze the friend soon after, as an app with nothing on).
+     */
     override fun onDestroy() {
         later.removeCallbacksAndMessages(null)
+        if (listening) Log.i("Friend", "The ears are cancelled, after ${said.size} words, as Android lets them go")
+        listening = false
         super.onDestroy()
     }
 
     private fun ended(listener: Callback, words: List<String>) {
+        listening = false
         Log.i("Friend", "The ears give the ${words.size} words of the sentence")
         tell { listener.results(results(words)) }
     }
 
     private fun end(listener: Callback, error: Int) {
         later.removeCallbacksAndMessages(null)
+        listening = false
         Log.i("Friend", "The ears end with error $error")
         tell { listener.error(error) }
     }

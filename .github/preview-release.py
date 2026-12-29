@@ -11264,8 +11264,8 @@ def ears_say(words="", step=WORD, error=0):
 
 
 def ears_said(what):
-    """How many times the ears of the friend have said this of a sentence in the log: "are asked to listen", "are cancelled", "give the",
-    "end with error"."""
+    """How many times the ears of the friend have said this of a sentence in the log: "are asked to listen", "are cancelled" (by a
+    cancel, or as Android lets them go once myGlass has done with them: Hears.kt), "give the", "end with error"."""
     return adb("shell", "logcat", "-d", "-s", "Friend").count(f"The ears {what}")
 
 
@@ -11460,8 +11460,10 @@ def voice_typing():
     ears_say(CUT_SHORT)
     home()
     search_door(SPEAK)
-    cancelled, gave = ears_said("are cancelled"), ears_said("give the")
+    gave = ears_said("give the")
     listens()
+    # Counted once it listens: a sentence that ended before the letters would not count.
+    cancelled = ears_said("are cancelled")
     type_in(NOTHING)
     if not until(lambda: ears_said("are cancelled") > cancelled, 15):
         raise Wrong(f"letters were typed while it listened, and the phone was not told to stop: the ears gave {ears_said('give the') - gave} sentences meanwhile. On the screen: {words()}")
@@ -11481,8 +11483,9 @@ def voice_leaving():
     ears_say(CUT_SHORT)
     home()
     search_door(SPEAK)
-    cancelled, gave = ears_said("are cancelled"), ears_said("give the")
+    gave = ears_said("give the")
     listens()
+    cancelled = ears_said("are cancelled")
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
     if not until(lambda: ears_said("are cancelled") > cancelled, 15):
         raise Wrong(f"the page of the search was opened over it while it listened, and the phone was not told to stop: the ears gave {ears_said('give the') - gave} sentences meanwhile")
@@ -11490,8 +11493,9 @@ def voice_leaving():
     if find(LISTENING) or find(STOP_LISTENING) or not find(SPEAK):
         raise Wrong(f"back from the page the search listens again by itself. On the screen: {words()}")
     listens()
+    cancelled = ears_said("are cancelled")
     go(lambda: touch("keyevent", "KEYCODE_HOME"), "Cerca", fault=Wrong, within=20)
-    if not until(lambda: ears_said("are cancelled") > cancelled + 1, 15):
+    if not until(lambda: ears_said("are cancelled") > cancelled, 15):
         raise Wrong(f"the Home button closed the search while it listened, and the phone was not told to stop: the ears gave {ears_said('give the') - gave} sentences meanwhile")
     time.sleep(4 * WORD // 1000 + 4)
     search_door(SPEAK)
