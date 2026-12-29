@@ -187,7 +187,8 @@ internal fun ListenRow(
     }
     // Last, after the songs of a service of myCar or in their place: all its results, where its door said them, or else in its app;
     // in its app also from the touch, while myCar is asked. When the songs come it goes down under them, and as any row that moved
-    // it takes a touch again only a moment later ([Knock]).
+    // it takes a touch again only a moment later ([Knock]). Let go for another row of myCar, it stays: what is under it, that row
+    // too, does not come up under the finger (allShown).
     if (car != null && manner == Manner.Answers && allShown(heard, app.search(words) != null)) {
         Hair()
         val page = heard?.doorPage
@@ -199,8 +200,8 @@ internal fun ListenRow(
 
 /**
  * What the row of an app says under its name, once it has [heard] something: that it is asked, that it found nothing or did not
- * answer in time, and for a service of myCar ([car]) the error that myCar said in a sentence of its own; else [here]. While a service
- * of myCar is asked, who is asked is myCar ([via]), which looks in the page of the service: the row says so.
+ * answer in time, and for a service of myCar ([car]) the error that myCar said in a sentence of its own; else [here], as after a
+ * stop. While a service of myCar is asked, who is asked is myCar ([via]), which looks in the page of the service: the row says so.
  */
 @Composable
 private fun said(heard: Heard?, label: String, via: String, here: String, car: Boolean): String = when (heard) {

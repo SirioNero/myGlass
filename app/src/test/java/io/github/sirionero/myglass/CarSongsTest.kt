@@ -29,6 +29,7 @@ import io.github.sirionero.myglass.search.Reply
 import io.github.sirionero.myglass.search.Signed
 import io.github.sirionero.myglass.search.Track
 import io.github.sirionero.myglass.search.allShown
+import io.github.sirionero.myglass.search.answered
 import io.github.sirionero.myglass.search.asksDoor
 import io.github.sirionero.myglass.search.askedAgain
 import io.github.sirionero.myglass.search.carAnswer
@@ -55,6 +56,8 @@ import io.github.sirionero.myglass.search.manner
 import io.github.sirionero.myglass.search.paused
 import io.github.sirionero.myglass.search.says
 import io.github.sirionero.myglass.search.services
+import io.github.sirionero.myglass.search.stillAsked
+import io.github.sirionero.myglass.search.stopped
 import io.github.sirionero.myglass.search.underRow
 import io.github.sirionero.myglass.search.with
 import kotlinx.coroutines.runBlocking
@@ -194,7 +197,7 @@ class CarSongsTest {
     }
 
     @Test
-    fun `all the results are under the songs or in their place, from the touch where the app has its own, and never after a stop or an off`() {
+    fun `all the results are under the songs or in their place, from the touch where the app has its own, and after a stop or an off only there`() {
         val page = "https://open.spotify.com/search/a"
         assertTrue(allShown(Heard.Songs(emptyList(), page = page), own = false))
         assertTrue(allShown(Heard.Songs(listOf(Track("a", "A", null, null, "a")), page = null), own = true))
@@ -202,7 +205,12 @@ class CarSongsTest {
         assertTrue(allShown(Heard.Trouble(CarTrouble.SignIn, page), own = false))
         assertTrue(allShown(Heard.Trouble(CarTrouble.Offline, null), own = true))
         assertFalse(allShown(Heard.Trouble(CarTrouble.Driving, null), own = false))
-        for (none in listOf(CarTrouble.Off, CarTrouble.Unknown, CarTrouble.Stopped)) assertFalse(allShown(Heard.Trouble(none, page), own = true))
+        // A stop, or myCar off or not knowing the service, says nothing: the row is as before its touch, with what came under it from
+        // the touch, in its app where it has its own; not the page that the door gave with it, which was not there before.
+        for (none in listOf(CarTrouble.Off, CarTrouble.Unknown, CarTrouble.Stopped)) {
+            assertTrue(none.name, allShown(Heard.Trouble(none, null), own = true))
+            assertFalse(none.name, allShown(Heard.Trouble(none, page), own = false))
+        }
         // Nothing in time: in its app, where it has its own.
         assertTrue(allShown(Heard.Late, own = true))
         assertFalse(allShown(Heard.Late, own = false))
@@ -243,6 +251,35 @@ class CarSongsTest {
         val found = asking.with("maestrale", "mycar spotify", Heard.Songs(listOf(song)), 1)
         assertFalse(found.asksDoor("mycar spotify", "maestrale", answers = true))
         assertTrue(found.with("maestrale", "mycar spotify", Heard.Trouble(CarTrouble.NoAnswer, null), 2).asksDoor("mycar spotify", "maestrale", answers = true))
+    }
+
+    @Test
+    fun `a row let go for another row of myCar is as before its touch, and what came under it from the touch stays`() {
+        val friend = "com.spotify.music"
+        val sound = "${CAR_ROW}soundcloud"
+        // Spotify, whose app has its own search, is asked; then SoundCloud, the row under it: the door stops the first.
+        val asked = emptyList<Reply>().with("maestrale", friend, Heard.Asking, 1)
+        val both = asked.stopped(friend, 1).with("maestrale", sound, Heard.Asking, 2)
+        val left = both.first { it.app == friend }.heard as Heard.Trouble
+        // As after a stop: it says again what it said before its touch, and a touch asks again.
+        assertEquals(CarTrouble.Stopped, left.trouble)
+        assertNull(left.trouble.says)
+        assertTrue(both.asksDoor(friend, "maestrale", answers = true))
+        // «Tutti i risultati», under it from the touch, stays: nothing under it comes up, the row of SoundCloud just touched neither.
+        fun under(heard: Heard?) = underRow(friend, emptyList(), all = false, results = allShown(heard, own = true))
+        assertEquals(listOf("results $friend"), under(left))
+        assertEquals(under(Heard.Asking), under(left))
+        // What its door says after it was let go is not read: it is not asked any more, and SoundCloud is.
+        assertTrue(asked.stillAsked(friend, 1))
+        assertFalse(both.stillAsked(friend, 1))
+        assertTrue(both.stillAsked(sound, 2))
+        assertFalse(both.stillAsked(sound, 1))
+        // One that has answered keeps its answer; another row, or another time it was asked, is as it was.
+        val found = asked.answered(friend, 1, Heard.Songs(listOf(Track("a", "A", null, null, "https://open.spotify.com/track/a"))))
+        assertEquals(found.map { it.heard }, found.stopped(friend, 1).map { it.heard })
+        assertFalse(found.stillAsked(friend, 1))
+        assertEquals(Heard.Asking, asked.stopped(sound, 1).single().heard)
+        assertEquals(Heard.Asking, asked.stopped(friend, 2).single().heard)
     }
 
     @Test
