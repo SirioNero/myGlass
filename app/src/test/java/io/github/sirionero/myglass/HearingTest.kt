@@ -140,14 +140,19 @@ class HearingTest {
         assertEquals("Set a timer for five minutes", spoken(listOf("Set a timer for five minutes. Thanks for watching!")))
         assertEquals("Dov'è Ada?", spoken(listOf("Dov'è Ada? Sottotitoli e revisione a cura di QTSS")))
         assertEquals("Comprare il latte", still.touched(1).ended(1, listOf("Comprare il latte. Thank you for watching.")).words)
-        // What could be said stays: a thanks, what only begins so or has more after it, a word that only ends so.
+        // What could be said stays: a thanks;
         assertEquals("Grazie", spoken(listOf("Grazie.")))
         assertEquals("Thank you", spoken(listOf("Thank you.")))
         assertEquals("you", spoken(listOf("you")))
+        // what has more after it, words, letters of its last word, or a sign that doesn't end a line;
         assertEquals("Grazie per la visione del dentista", spoken(listOf("Grazie per la visione del dentista.")))
         assertEquals("Thanks for watching the kids", spoken(listOf("Thanks for watching the kids.")))
         assertEquals("Sottotitoli a cura di QTSSX", spoken(listOf("Sottotitoli a cura di QTSSX")))
         assertEquals("Grazie per la visione?", spoken(listOf("Grazie per la visione?")))
+        // and a word that only ends so, with a letter right before the line: «grazie» of «disgrazie» is no thanks.
+        assertEquals("Le disgrazie per la visione", spoken(listOf("Le disgrazie per la visione.")))
+        assertEquals("Ringrazie per la visione", spoken(listOf("Ringrazie per la visione.")))
+        assertEquals("Comprare il latte, disgrazie per la visione", spoken(listOf("Comprare il latte, disgrazie per la visione.")))
     }
 
     @Test
