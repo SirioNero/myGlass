@@ -36,6 +36,11 @@
     ha dentro un tasto dice «sotto c'è un vetro» (`LocalUnder provides Under.Glass`), e `Field` ha `onGlass`, che dice
     chi lo chiama. Quello che si sceglie in un `Field` ha il colore del suo cursore, l'accento del tema: le maniglie piene, e
     sotto le lettere al 40% (`TextSelectionColors`): la ricerca riaperta ha tutte le sue parole scelte (`ricerca.md`).
+    Le parole di un `Field` su una riga, più lunghe di lui, vanno tanto in là che il cursore si vede sempre, come nel campo di
+    Compose; ma le sposta `OneLine`, che sa quanto ne resta nascosto: al capo dove continuano sfumano (`WordsLine`, con
+    `FieldWordsTest`), quanto ne è nascosto e al più tre quarti di una lettera, mai sopra il cursore. Tagliata lì, al 200% la prima
+    lettera era mezza: «ıccendi luce veranda». Al campo di Compose si dà tutto il posto che le parole vogliono, e lui non le sposta:
+    col dito non si trascinano più di lato; il cursore portato a un capo si porta dietro le parole, come prima.
   - Nella pagina "Ricerca" «Tieni la ricerca» e «Ultime ricerche» sono un `Block`, le `Chips` coi tempi, sotto una riga di
     `Small` nel grigio del testo; «Rimuovi tutte» delle ultime, come nel loro menu, quando ce n'è qualcuna, è un `Chip` sotto
     quella riga, non accanto: i tempi sono già una riga piena. «Dimentica» resta solo delle "Più usate"; per TalkBack ognuno dice
