@@ -474,7 +474,7 @@
     <string name="search_voice_stuck">If Android no longer asks you: on the page of the app tap “Permissions”, then “Microphone”, and “Allow only while using the\u00A0app”.</string>
     <string name="search_listen_at_once">Listen as soon as I open Search</string>
     <string name="search_listen_at_once_detail">Without tapping the microphone</string>
-    <string name="search_voice_sound">The sound goes only to %1$s, one sentence at a time, and myGlass doesn’t keep it.</string>
+    <string name="search_voice_sound">The sound goes only to\u00A0%1$s, one sentence at a time, and myGlass doesn’t keep it.</string>
     <string name="search_voice_sound_any">The sound goes only to the voice recognition chosen on the phone, one sentence at a time, and myGlass doesn’t keep it.</string>
     <string name="search_finds">What it finds</string>
     <string name="search_finds_detail">Your apps are always there. The rest, if you want.</string>

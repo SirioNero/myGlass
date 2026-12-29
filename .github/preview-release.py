@@ -11467,7 +11467,7 @@ HOW, VOICE, AT_ONCE, AT_ONCE_SAID = "Come cerchi", "Voce", "Ascolta appena apro 
 HOW_EN, VOICE_EN = "How you search", "Voice"
 VOICE_NONE = "Serve un’app che scrive quello che dici: nel telefono non c’è."
 VOICE_WITH = "Tocca il microfono nella ricerca, e parla. Ascolta con {}"
-VOICE_SOUND = "Il suono va solo a {}, una frase alla volta, e myGlass non lo tiene."
+VOICE_SOUND = "Il suono va solo a\u00a0{}, una frase alla volta, e\u00a0myGlass non lo tiene."
 VOICE_STUCK = "Se Android non te lo chiede più: nella pagina dell’app tocca “Autorizzazioni”, poi “Microfono”, e “Consenti solo mentre l’app è\u00a0in\u00a0uso”."
 UNHEARD, BUSY = "Non ho capito", "Occupato: riprova tra poco"
 # What the ears say: the words of a note (JOT, of the notes, further on); those that typing stops; those heard as soon as the search

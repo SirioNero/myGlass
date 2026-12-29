@@ -480,8 +480,8 @@
     <string name="search_voice_stuck">Se Android non te lo chiede più: nella pagina dell’app tocca “Autorizzazioni”, poi “Microfono”, e “Consenti solo mentre l’app è\u00A0in\u00A0uso”.</string>
     <string name="search_listen_at_once">Ascolta appena apro Cerca</string>
     <string name="search_listen_at_once_detail">Senza toccare il microfono</string>
-    <string name="search_voice_sound">Il suono va solo a %1$s, una frase alla volta, e myGlass non lo tiene.</string>
-    <string name="search_voice_sound_any">Il suono va solo al riconoscimento vocale scelto nel telefono, una frase alla volta, e myGlass non lo tiene.</string>
+    <string name="search_voice_sound">Il suono va solo a\u00A0%1$s, una frase alla volta, e\u00A0myGlass non lo tiene.</string>
+    <string name="search_voice_sound_any">Il suono va solo al riconoscimento vocale scelto nel telefono, una frase alla volta, e\u00A0myGlass non lo tiene.</string>
     <string name="search_finds">Cosa trova</string>
     <string name="search_finds_detail">Le app ci sono sempre. Il resto, se vuoi.</string>
     <string name="search_finds_basics">Conti, azioni e\u00A0impostazioni</string>
