@@ -11241,6 +11241,9 @@ def head_english(name):
             raise Unseen(f"in English the Home did not come back. On the screen: {words()}")
         search_door(touch_it=lambda: touch("swipe", *centre(pill) * 2, 60), field=FIELD_EN, clear=CLEAR_EN)
         type_in(HEAD_TIMER_EN)
+        # With letters twice as large, the first look under them, the screen was read again later than field_of waits for: twice
+        # with Android 17, with the field and its X there at the look right after (29 December 2026).
+        on_screen(lambda: find(HEAD_TIMER_EN) or find(CLEAR_EN), 40)
         begin_to_scroll(field_of(HEAD_TIMER_EN, CLEAR_EN))
         if not on_screen(lambda: clock_said(TIMER_EN), 20):
             raise Wrong(f"in English {HEAD_TIMER_EN} has no card of a timer. On the screen: {words()}")
