@@ -220,7 +220,7 @@ class CarSongsTest {
     }
 
     @Test
-    fun `a touch again while myCar is asked, or with its answer under the row, asks nothing; after an error or nothing in time it asks again`() {
+    fun `a touch again while myCar is asked, or with its answer under the row, asks nothing, and after an error or nothing in time it asks again`() {
         val song = Track("a", "A", null, null, "https://open.spotify.com/track/a")
         // Before a touch it asks.
         assertTrue(asksDoor(null, answers = true))
