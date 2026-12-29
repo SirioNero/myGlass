@@ -275,13 +275,17 @@ internal fun Voice.hint(usually: String): String = when (val now = hearing) {
     }
 }
 
-/** The same, where large letters leave no room for it: of what it has heard, the last words. */
+/**
+ * The same, where large letters leave no room for it: of what it has heard, the last words; of why it heard nothing, a word or two that
+ * fit whole between the lens and the signs of a phone 360 dp wide with the largest letters (HearingTest). Not understood, it says to
+ * try again. Whoever has the screen read hears all of it.
+ */
 @Composable
 internal fun Voice.brief(usually: String): String = when (val now = hearing) {
     is Hearing.Listening -> if (now.heard.isEmpty()) stringResource(R.string.voice_listening) else lastWords(now.heard)
     is Hearing.Still -> when (now.said) {
         null -> usually
-        Unheard.NotUnderstood -> stringResource(R.string.voice_unheard)
+        Unheard.NotUnderstood -> stringResource(R.string.voice_failed_brief)
         Unheard.Busy -> stringResource(R.string.voice_busy_brief)
         Unheard.Failed -> stringResource(R.string.voice_failed_brief)
         Unheard.Unseen -> stringResource(R.string.voice_unseen_brief)

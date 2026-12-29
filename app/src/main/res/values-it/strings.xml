@@ -16,11 +16,11 @@
     <string name="voice_failed">Non ha ascoltato: riprova</string>
     <string name="voice_failed_brief">Riprova</string>
     <string name="voice_unseen">Non risponde a myGlass</string>
-    <string name="voice_unseen_brief">Non risponde</string>
+    <string name="voice_unseen_brief">Non va</string>
     <string name="voice_deaf">Non ha il microfono</string>
     <string name="voice_deaf_brief">Non sente</string>
     <string name="voice_no_language">Manca questa lingua</string>
-    <string name="voice_no_language_brief">Manca la lingua</string>
+    <string name="voice_no_language_brief">Senza lingua</string>
     <string name="close">Chiudi</string>
     <string name="cancel">Annulla</string>
     <string name="save">Salva</string>

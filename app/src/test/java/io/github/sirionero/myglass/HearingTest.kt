@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import android.speech.SpeechRecognizer
+import io.github.sirionero.myglass.home.FIELD_SIDE
 import io.github.sirionero.myglass.search.Hearing
 import io.github.sirionero.myglass.search.INSUFFICIENT_PERMISSIONS
 import io.github.sirionero.myglass.search.LANGUAGE_NOT_SUPPORTED
@@ -29,11 +30,21 @@ import io.github.sirionero.myglass.search.touched
 import io.github.sirionero.myglass.search.trouble
 import io.github.sirionero.myglass.search.unheard
 import io.github.sirionero.myglass.search.wrote
+import io.github.sirionero.myglass.ui.FIELD_END
+import io.github.sirionero.myglass.ui.FIELD_GAP
+import io.github.sirionero.myglass.ui.FIELD_HINT
+import io.github.sirionero.myglass.ui.FIELD_ROUND
+import io.github.sirionero.myglass.ui.FIELD_SIGN
+import io.github.sirionero.myglass.ui.besideWords
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.awt.Font
+import java.awt.font.FontRenderContext
+import java.awt.font.TextAttribute
+import java.awt.font.TextLayout
 import java.io.File
 
 /**
@@ -303,6 +314,34 @@ class HearingTest {
         assertEquals("comprare latte", lastWords("comprare latte"))
         assertEquals("comprare latte e", lastWords("comprare latte e"))
         assertEquals("…latte e pane", lastWords("comprare latte e pane"))
+    }
+
+    /** The letters of the field, kerned as Compose draws them: so wide is a text for each dp of how large (HeldWordsTest). */
+    private val font = Font.createFont(Font.TRUETYPE_FONT, File("src/main/res/font/text_regular.otf"))
+        .deriveFont(mapOf(TextAttribute.SIZE to 1000f, TextAttribute.KERNING to TextAttribute.KERNING_ON, TextAttribute.LIGATURES to TextAttribute.LIGATURES_ON))
+
+    private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())
+        .associate { it.groupValues[1] to it.groupValues[2].replace("\\u00A0", "\u00A0") }
+
+    @Test
+    fun `where large letters leave no room in the field, what it says of the voice fits whole on a phone 360 dp wide`() {
+        // The letters of the field (Body, 16 sp) are 28 dp with the largest letters of the phone. The hint has what is left between the lens,
+        // which grows with them, and the signs of the microphone and of the page, a finger each; on the screen a line may be up to 2% wider
+        // than measured here. Cut with «…», «Manca la lingua», «Non risponde» and «Non ho capito» said nothing at 360 dp, nor «I didn’t
+        // understand» at 411. Whoever has the screen read hears all of it.
+        val room = 360f - 2 * FIELD_SIDE.value - FIELD_END.value - 2 * FIELD_ROUND.value - FIELD_SIGN.value * besideWords(2f) - FIELD_GAP.value - 2 * 48f - FIELD_HINT.value
+        val wide = { text: String -> TextLayout(text, font, FontRenderContext(null, true, true)).advance / 1000f * 28f }
+        // What the field says in brief: the strings of Voice.brief.
+        val brief = File("src/main/java/io/github/sirionero/myglass/search/Voice.kt").readText().substringAfter("internal fun Voice.brief(").substringBefore("\n}\n")
+        val names = Regex("""R\.string\.(\w+)""").findAll(brief).map { it.groupValues[1] }.toSet()
+        assertTrue("$names", "voice_unseen_brief" in names && "voice_no_language_brief" in names && "voice_deaf_brief" in names && "voice_unheard" !in names)
+        for (folder in listOf("values", "values-it")) {
+            val texts = texts(folder)
+            for (name in names) {
+                val said = texts.getValue(name)
+                assertTrue("$folder: $name «$said» is ${wide(said)} dp, the room ${room / 1.02f}", wide(said) * 1.02f <= room)
+            }
+        }
     }
 
     @Test
