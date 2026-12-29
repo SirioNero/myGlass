@@ -1,7 +1,7 @@
 """readme-photos.py run [--sheet sheet.png]: makes every picture of the two pages of the README again, all of docs/screenshots.
 
 [run] is a folder with what a run of the Preview leaves on its branch, with variant release and the six groups of the pictures
-of the page, on a branch that has them (try/page-shots for 0.8.0), with Android 17:
+of the page, on a branch that has them (try/page-shots for 0.8.0, feature/page-1.0 for 1.0.0), with Android 17:
   only=readme-search-en readme-search-it readme-house-en readme-house-it readme-home-en readme-home-it, api=37.0
 To have it, where git does not look for files to commit:
   mkdir -p previews/release && git fetch origin ci/preview-<branch> && git archive FETCH_HEAD | tar -x -C previews/release
@@ -32,9 +32,12 @@ AT_ONCE = {5}
 # What is cut out of the screen for it: all its width, from 22 dp over the field to under the two files that cal finds (the keyboard
 # of the emulator is not on the screen), and over the apps to download that come under the board of the kitchen.
 SEARCH_BOX = 0, 110, 1080, 1410
-# The board of the room from the same height, down to so far under its last tiles; who is out, from the title of the contacts to the
-# end of her row, with so much over and under it.
+# The board of the room from the same height, down to so far under its last tiles; who is out, from the same height to so far under
+# the end of her row: the field with what was asked, and she alone under it.
 UNDER_TILES, AROUND_ROW = 16, 18
+# The voice, three moments of one search: the field with nothing in it and the microphone, for so long; the field that listens; the
+# sentence that was heard, with its card. All from the same height, down to so far under the board of the results of the last.
+VOICE, UNDER_BOARD = (1000, 1600, 3200), 24
 # The other seven themes, four and three, each as large as this, with so much between them.
 THEMES = "monokai", "amber", "dune", "lagoon", "paper", "sunrise", "velvet"
 SMALL, BETWEEN = (300, 667), 16
@@ -45,7 +48,8 @@ SMALL, BETWEEN = (300, 667), 16
 ROUND, ROUND_CUT, THREAD, GREY = 97, 28, 2, (128, 128, 128, 90)
 
 # How much one may weigh, in KB, for the page to be there at once.
-MOST = {"search": 700, "search-still": 90, "house": 90, "people": 40, "home-light": 90, "home-dark": 90, "themes": 200}
+MOST = {"search": 700, "search-still": 90, "voice": 250, "voice-still": 90, "house": 90, "people": 40, "home-light": 90, "home-dark": 90,
+        "themes": 200}
 
 # The whole screens are at 09:41 with the status bar of System UI's demo mode. This is how it is written there: where, and how much
 # of it is in each part (the mean of the nine themes in the two languages).
@@ -108,14 +112,29 @@ def house_box(said):
 
 
 def people_box(said):
-    """From the title of the contacts down to the end of the row of the one who is out, as wide as the screen."""
+    """From over the field down to the end of the row of the one who is out, as wide as the screen; with the title of the contacts
+    over her, and nothing else between."""
     title = [box for names, box in said if names & {"Contacts", "Contatti"}]
     where = [box for names, box in said if any(name.startswith(("Gym · ", "Palestra · ")) for name in names)]
     if not title or not where:
         return None
     middle = (where[0][1] + where[0][3]) // 2
     row = [box for _, box in said if box[1] <= middle <= box[3] and box[3] - box[1] < 300]
-    return 0, title[0][1] - round(AROUND_ROW * DP), SCREEN[0], max(box[3] for box in row) + round(AROUND_ROW * DP)
+    return SEARCH_BOX[0], SEARCH_BOX[1], SEARCH_BOX[2], max(box[3] for box in row) + round(AROUND_ROW * DP)
+
+
+def board_end(screen, said):
+    """Where the board of the results ends on the [screen], under the row of the web, which is its last: the first line under that
+    row which is not of the colour of the board any more, but of the wallpaper or of its shadow. None where it has no such row."""
+    web = [box for names, box in said if any(name.startswith(("Show results from the web", "Mostra risultati dal web")) for name in names)]
+    if not web:
+        return None
+    picture, x, y = screen.convert("L"), (web[0][0] + web[0][2]) // 2, web[0][3]
+    board = picture.getpixel((x, y))
+    for under in range(y, min(y + round(40 * DP), SCREEN[1])):
+        if abs(picture.getpixel((x, under)) - board) > 12:
+            return under
+    return None
 
 
 def sheet(made):
@@ -163,6 +182,13 @@ def main():
 
     pictures, frames = {}, {}
     for language in LANGUAGES:
+        # The voice: the three moments in one box, which goes down to under the board of the last.
+        voice = f"readme-voice-{language}"
+        moments = [screen(f"{voice}-{at}") for at in (1, 2, 3)]
+        end = told(f"{voice}-3", lambda said: board_end(moments[2], said))
+        box = (*SEARCH_BOX[:3], end + round(UNDER_BOARD * DP)) if isinstance(end, int) else SEARCH_BOX
+        frames[f"voice-{language}"] = [(cut(moment, box), time) for moment, time in zip(moments, VOICE)]
+        pictures[f"voice-{language}-still"] = cut(moments[2], box)
         search = f"readme-search-{language}"
         # Each search after two or three letters, and all of it; the field with nothing in it is the same for all of them.
         moments = [[cut(screen(f"{search}-{at}-{step}"), SEARCH_BOX) for step in (2, 3)] for at in range(1, SEARCHES + 1)]

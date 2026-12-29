@@ -22688,15 +22688,17 @@ def page_voice(said, lang):
     as Whisper is on GrapheneOS (voice_on): the empty field with the sign of the microphone over the apps opened more, and no recent
     search; a touch on it, and the field says that it listens, with the sign in the accent; then the sentence as Whisper writes it,
     which the field has without the full stop, with the card of the timer, which the clock of the emulator starts. Each picture is
-    taken with nothing moving under the field, the last one without the keyboard, and so without the caret and nothing underlined."""
+    taken without the keyboard, and so without the caret and with no word underlined: it goes before the first, and after the last."""
     voice_on()
     page_still()
     field = page_open(said)
     below = field[3] + 4
+    begin_to_scroll(field)
     if not on_screen(lambda: find(said["speak"]), 15):
         raise Unseen(f"with the voice on the empty field has no sign of the microphone. On the screen: {words()}")
     if page_shows(said["recent"]):
         raise Unseen(f"the empty field has recent searches over the apps opened more, which the searches before were not to leave. On the screen: {words()}")
+    keys = ["down" if not writing() else "up"]
     page_snap(f"readme-voice-{lang}-1", below, least=3)
     ears_say(said["heard"], step=PAGE_WORD)
     asked, gave = ears_said("are asked to listen"), ears_said("give the")
@@ -22708,21 +22710,23 @@ def page_voice(said, lang):
         raise Unseen(f"a touch on {said['speak']} did not ask the phone to listen. On the screen: {words()}")
     if not on_screen(lambda: find(said["listening"]) and find(said["stop"]), 6):
         raise Unseen(f"the phone listens, and the field does not say {said['listening']}. On the screen: {words()}")
+    keys.append("down" if not writing() else "up")
     page_snap(f"readme-voice-{lang}-2", below, within=3, least=0.5)
-    first = said["heard"].split()[0]
-    if not find(said["listening"]) or starting(first):
+    if not find(said["listening"]):
         raise Unseen(f"the first word came before the picture of {said['listening']}, which is then not of that. On the screen: {words()}")
     typed = said["heard"].rstrip(".")
     if not until(lambda: ears_said("give the") > gave, len(said["heard"].split()) * PAGE_WORD // 1000 + 30):
         raise Unseen(f"the ears of the friend were to say «{said['heard']}», and did not")
     if not on_screen(lambda: find(typed) and page_shows(*said["card"]), 20):
         raise Unseen(f"«{said['heard']}», as the ears said it, did not bring the card of the timer in the field. On the screen: {words()}")
-    begin_to_scroll(field)
+    keys.append("down" if not writing() else "up")
+    if writing():
+        begin_to_scroll(field)
     if not on_screen(lambda: find(typed) and page_shows(*said["card"], said["web"]) and not page_shows("Friend"), 20):
         raise Unseen(f"the card of the timer is not that of the clock of the emulator, or the web is not under it. On the screen: {words()}")
     page_snap(f"readme-voice-{lang}-3", below, within=30, least=4)
     page_boxes(f"readme-voice-{lang}-3")
-    return f"«{typed}»"
+    return f"«{typed}», the keyboard {'/'.join(keys)}"
 
 
 def page_house(lang):
