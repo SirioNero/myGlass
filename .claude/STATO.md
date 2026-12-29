@@ -39,8 +39,11 @@ Poi le foto della pagina su GitHub (n. 4), dal codice della 1.0 finito, e la 1.0
 - **Xonos 0.1.60**, unita dall'utente alle 18:07 UTC (`main` 151a5f63): la pubblica la corsa 52354623794. Se è riuscita: la Release v0.1.60 ha `Xonos.apk`, certificato
   `18ef3fc3…c836`. Le canzoni al primo tocco, e l'attesa di Spotify quando Music Assistant è appena partito.
 - **Plancia 0.1.68** (081e7966, 17:15 UTC): il codice della 0.1.65 (la porta che scrive negli elenchi), con la licenza AGPL-3.0 e l'APK consigliato.
-- **myCar**: l'ultima uscita è la 0.8.4-alpha. La porta per le canzoni dentro myGlass è nella 0.8.5-alpha2 (`release/v0.8.5-alpha2`), che prepara **un altro coordinatore**, quello
-  di myCar: detto dall'utente alle 16:40 UTC, da qui non se ne prepara un'altra e si parte da quel ramo.
+- **myCar 0.8.5-alpha**, pubblicata dall'utente come pre-release (detto il 29 dicembre alle 06:10 UTC): tag `v0.8.5-alpha` = a49b86ef = `release/v0.8.5-alpha2`,
+  che contiene la porta per myGlass di `release/v0.8.5-alpha` (a5fbab94), con anteprime, Roger, microfono e la nuova Home. La prepara **un altro coordinatore**,
+  quello di myCar. Guardato da qui l'APK della pagina (`myCar-release.apk`, SHA-256 `59ba8587…3ed1`): 0.8.5-alpha, versionCode 61, il certificato di myGlass
+  (`e477a479…cc31`), la porta `GlassDoor` con l'azione `io.github.sirionero.myglass.MEDIA` e il patto 1, quello di `CAR_PACT`: myGlass 0.9.0 la vede. Con le
+  due sul telefono si prova per davvero la scheda «Ho trovato myCar» e i brani sotto «Cerca “…” in Spotify».
 
 ### La 0.9.0 è chiusa (28 dicembre, 18:55 UTC)
 
@@ -130,7 +133,7 @@ minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
   l'utente, dal link `compare/main...claude/myglass-ricerca`, e la versione si alza prima a mano. Da chiedergli allora: se chiude Xonos
   o myCar e sale in auto molto più tardi, il menu aspetta che il server si fermi e riparta.
 - **myCar** (`SirioNero/MyCar`, pubblico, AGPL-3.0; il suo `CLAUDE.md` si legge per primo): le modifiche le scrive solo **Fable 5.2**, regola dell'utente per quel progetto; si lavora su un ramo `claude/…`, e a unire è l'utente.
-  La porta per la ricerca di myGlass è in `release/v0.8.5-alpha2`, preparata dal coordinatore di myCar.
+  La porta per la ricerca di myGlass è uscita con myCar 0.8.5-alpha (pre-release del 29 dicembre, `release/v0.8.5-alpha2`).
 
 ## Da chiedere all'utente, quando capita (niente ferma i lavori)
 
