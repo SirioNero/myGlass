@@ -105,8 +105,8 @@ ascolta. Si fa dopo la voce nella ricerca.
    `ui/HowYouSearch.kt`; com'è adesso in `.claude/note/ricerca-voce.md`.
 3. **Le prove**: nella Preview un riconoscitore finto (come `TryRecognizer`) scelto con `adb`, che dà parole a metà e finali
    senza sentire niente; il microfono vero solo nell'emulatore con la finestra (quello senza non sente). Fatto: sono le orecchie
-   dell'amica (`tools/friend`, `Hears.kt`), nei gruppi `voice`, `voice-more` e `voice-seen` (`prove-controlli.md`). Il microfono
-   vero e Whisper su un telefono restano da provare.
+   dell'amica (`tools/friend`, `Hears.kt`), nei gruppi `voice`, `voice-more` e `voice-seen` (`prove-controlli.md`), verdi con
+   Android 15 e 17 il 29 dicembre 2026. Il microfono vero e Whisper su un telefono restano da provare.
 4. **myCar**, nel suo ramo: le sue orecchie come `RecognitionService`.
 
 Fuori: la parola per svegliarlo («Ehi…», solo app di sistema), l'ascolto fuori dalla ricerca, le risposte a voce, le frasi a

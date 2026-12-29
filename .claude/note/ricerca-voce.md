@@ -71,5 +71,10 @@ arrivano a qualcosa): mai nel log (`voice-quiet` nella Preview), né in un file,
 (la riga della nota dal primo fotogramma). Nella Preview l'amica è il riconoscimento del telefono (`tools/friend`, `Hears.kt`):
 non sente niente e dice di ogni frase quello che il controllo le ha detto col `Writer` (`hears`: le parole, quanto dura ognuna,
 l'errore con cui finire), una parola in più a ogni passo e poi tutte; si accende con `pm enable` e si sceglie con
-`settings put secure voice_recognition_service`. I gruppi `voice`, `voice-more` e `voice-seen` (`prove-controlli.md`). Non
-provati: un telefono vero con Whisper, il microfono vero.
+`settings put secure voice_recognition_service`. I gruppi `voice`, `voice-more` e `voice-seen` (`prove-controlli.md`), verdi con
+Android 15 e 17 il 29 dicembre 2026. Lì si è visto anche quello che fa Android: la sua domanda per il microfono ha tre risposte
+(sugli emulatori, in inglese: «While using the app», «Only this time», «Don't allow»); mentre il riconoscimento ascolta per
+myGlass, in alto c'è il segno verde del microfono, di Android; il riconoscimento scelto si legge da `voice_recognition_service`
+(con quello dello straniero la pagina dice Stranger); e dopo il `destroy` di una frase Android lascia andare il riconoscimento
+subito dopo il `cancel`, a volte prima che il `cancel` gli arrivi (`Hears.kt`). Non provati: un telefono vero con Whisper, il
+microfono vero.
