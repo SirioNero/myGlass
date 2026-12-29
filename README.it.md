@@ -187,8 +187,7 @@ scrivi resta qui. Un impegno nuovo passa all'app calendario, e una nota all'app 
 Un timer o una sveglia passa all'app dell'orologio, solo quanto o a che ora, quando tocchi la sua scheda. La freccia
 di una persona o di un impegno passa quel luogo all'app delle mappe. Con la voce accesa, il suono va solo all'app che
 ascolta, scelta nelle impostazioni di Android, che scrive le parole nella ricerca: myGlass non tiene niente del suono,
-e quello che ne fa quell'app lo decide lei. Whisper, una di queste app, scrive nel log di Android la frase che ha
-sentito: lo fa da sé, fuori da myGlass. Nient'altro esce dal telefono.
+e quello che ne fa quell'app lo decide lei. Nient'altro esce dal telefono.
 
 Sei permessi restano spenti finché non accendi tu quello che li vuole:
 

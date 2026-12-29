@@ -188,8 +188,7 @@ the rest of what you type stays here. A new event goes to your calendar app, and
 tap its row. A timer or an alarm goes to your clock app, only how long or what time, when you tap its card. The arrow
 of a person or of an event hands that place to your maps app. With the voice on, the sound goes only to the app that
 listens, chosen in Android's settings, which writes the words in the search: myGlass keeps nothing of the sound, and
-what happens to it there is up to that app. Whisper, one of those apps, writes the sentence it heard in Android's log:
-it does so on its own, outside myGlass. Nothing else leaves the phone.
+what happens to it there is up to that app. Nothing else leaves the phone.
 
 Six permissions stay off until you turn on what needs them:
 
