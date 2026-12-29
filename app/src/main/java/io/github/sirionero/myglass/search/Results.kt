@@ -712,11 +712,20 @@ private const val SAID_MOST = 24
 private const val SAID_LEAST = 12
 
 /**
- * What was written, between the quotes of a row that says it back: [short], and with a number held to the word after it, as on the
- * card of an event ([numbersKept]). At 200% «Cerca “timer 10 / minuti” sul web» and «“timer 1 / ora e 30”» went on to the next line
- * between the two. Only how it goes on to the next line: what is looked for, or sent, is what was written.
+ * What was written, between the quotes of a row that says it back: [short], and with a number held to the word after it
+ * ([numbersHeld]). At 200% «Cerca “timer 10 / minuti” sul web» and «“timer 1 / ora e 30”» went on to the next line between the two.
+ * Only how it goes on to the next line: what is looked for, or sent, is what was written.
  */
-internal fun String.quoted(): String = short().numbersKept()
+internal fun String.quoted(): String = short().numbersHeld()
+
+/**
+ * What was written with a number held to the word of letters after it, as on the card of an event ([numbersKept]), and never to
+ * another number: held together, «“055 123 4567”» was 206 dp at 200%, wider than a row of the narrowest phone, and Android broke it
+ * inside a number; «IT60 X054 2811 1010…» on every phone. So the row of a note says what was written under «Scritta in Note».
+ */
+internal fun String.numbersHeld(): String = replace(NUMBER_AND_WORD, "\u00A0")
+
+private val NUMBER_AND_WORD = Regex("(?<=\\d) (?=\\p{L})")
 
 private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/") || song != null
 

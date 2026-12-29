@@ -222,7 +222,7 @@ private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.
     val line = when (look.line) {
         JotLine.Where -> stringResource(R.string.jot_home_list, source)
         JotLine.Writing -> stringResource(R.string.jot_writing)
-        JotLine.Text -> text.numbersKept()
+        JotLine.Text -> text.numbersHeld()
         JotLine.Undoing -> stringResource(R.string.jot_undoing)
         JotLine.TakenOut -> stringResource(R.string.jot_taken_out)
         JotLine.CheckList -> stringResource(R.string.jot_check_list)

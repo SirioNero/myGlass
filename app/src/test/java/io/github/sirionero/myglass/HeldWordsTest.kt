@@ -4,6 +4,8 @@ import io.github.sirionero.myglass.search.FindRow
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.StateWords
 import io.github.sirionero.myglass.search.Switched
+import io.github.sirionero.myglass.search.numbersHeld
+import io.github.sirionero.myglass.search.quoted
 import io.github.sirionero.myglass.search.stateOf
 import io.github.sirionero.myglass.ui.besideWords
 import org.junit.Assert.assertTrue
@@ -71,6 +73,18 @@ class HeldWordsTest {
             val runs = runs(texts(folder).getValue("find_web_ask"))
             assertTrue("$folder: $runs", runs.last() == end)
             for (run in runs) assertTrue("$folder: «$run» is ${wide(run, largestTitle)} dp, the column $column", wide(run, largestTitle) <= column)
+        }
+    }
+
+    @Test
+    fun `what a row says back of what was written holds a number to a word, and what it holds fits in it on the narrowest phone`() {
+        // Held to the numbers after it too, «“055 123 4567”» was one piece of 206 dp at 200%, and Android broke it inside a number. The
+        // column of a row as above; under «Scritta in Note» what was written, all of it, with its letters smaller.
+        val column = 320f - 2 * 12f - 2 * 6f - 2 * 16f - 40f - 12f
+        val typed = listOf("timer 10 minuti", "sveglia alle 7 e 30 domani", "055 123 4567", "chiama 055 123 4567 domani", "IT60 X054 2811 1010 0000 0123 456")
+        for (said in typed) {
+            for (run in runs("“${said.quoted()}”")) assertTrue("«$run» of «$said» is ${wide(run, largestTitle)} dp, the column $column", wide(run, largestTitle) <= column)
+            for (run in runs(said.numbersHeld())) assertTrue("«$run» of «$said» is ${wide(run)} dp, the column $column", wide(run) <= column)
         }
     }
 

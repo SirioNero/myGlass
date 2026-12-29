@@ -12,6 +12,7 @@ import io.github.sirionero.myglass.search.Tags
 import io.github.sirionero.myglass.search.Thing
 import io.github.sirionero.myglass.search.ThingKind
 import io.github.sirionero.myglass.search.WebSearch
+import io.github.sirionero.myglass.search.numbersHeld
 import io.github.sirionero.myglass.search.offerLines
 import io.github.sirionero.myglass.search.quoted
 import io.github.sirionero.myglass.search.saysWhatItDoes
@@ -80,6 +81,9 @@ class RowWordsTest {
         assertEquals("set me a timer for 10…", "set me a timer for 10 minutes".quoted())
         assertEquals("dentista domani alle 15", "dentista domani alle 15".quoted())
         assertEquals("monte bianco", "monte bianco".quoted())
+        // Never to another number: «“055 123 4567”», held, was wider than a row at 200%, and Android broke it inside a number.
+        assertEquals("055 123 4567", "055 123 4567".quoted())
+        assertEquals("chiama 055 123 4567\u00A0domani", "chiama 055 123 4567 domani".numbersHeld())
     }
 
     private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())
