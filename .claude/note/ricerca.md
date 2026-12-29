@@ -184,7 +184,10 @@
   Quello che si è scritto, fra le virgolette delle righe che lo ripetono (il web, uno store, «Da ascoltare», una nota, «Manda “…” a
   Wikipedia»), ha 24 segni al più (`short` in `Results.kt`, con `RowWordsTest`): si taglia dove finisce una parola, coi «…» attaccati
   all'ultima, che li porta con sé a capo. Tagliato dove finiva il posto, «set me a timer for 10 m…» si leggeva come metri. Dove ne
-  resterebbero meno di 12 segni, come prima di una parola lunghissima, si taglia dove finisce il posto.
+  resterebbero meno di 12 segni, come prima di una parola lunghissima, si taglia dove finisce il posto. E un numero va a capo con la
+  parola dopo, come nelle schede degli impegni (`quoted`, con `numbersKept` di `Plan.kt`; anche la riga sotto «Scritta in Note»): al
+  200% «Cerca “timer 10 / minuti” sul web». Cambia solo dove si va a capo: si cerca, e si manda, quello che si è scritto. I controlli
+  fanno lo stesso in `quoted` di `preview-release.py`.
 - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Sono
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
   vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, i tasti di

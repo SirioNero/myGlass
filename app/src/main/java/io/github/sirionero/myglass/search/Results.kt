@@ -660,7 +660,7 @@ private fun FoundRow(
             val web = one.with ?: search.web
             val chosen by search.choices.now.collectAsStateWithLifecycle()
             val engine = remember(chosen.engine) { SearchEngine.read(chosen.engine) }?.takeIf { web?.browses == true }
-            val title = if (one.with == null) stringResource(R.string.find_on_web, one.typed.short()) else stringResource(R.string.find_search_with, one.with.name)
+            val title = if (one.with == null) stringResource(R.string.find_on_web, one.typed.quoted()) else stringResource(R.string.find_search_with, one.with.name)
             if (web == null || engine == null && !web.asks) {
                 Touched(searching, one, best, title, stringResource(R.string.find_web_pick_engine), stringResource(R.string.find_web_pick_engine_does)) {
                     if (web == null) MarkTile(Mark.Globe, bare) else BrowserMark(web.app, apps, bare)
@@ -681,7 +681,7 @@ private fun FoundRow(
         is Found.Listen -> ListenRow(searching, one, sight.calm, extent, apps, unfolded, unfold)
         is Found.InStore -> {
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
-            Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
+            Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.quoted(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
         }
         // Under the apps opened more, and never here.
         is Found.Again -> {}
@@ -710,6 +710,13 @@ internal fun String.short(): String {
 /** How many signs of what was written a row says back at the most, its «…» with them; and how many it says at the least where it cuts. */
 private const val SAID_MOST = 24
 private const val SAID_LEAST = 12
+
+/**
+ * What was written, between the quotes of a row that says it back: [short], and with a number held to the word after it, as on the
+ * card of an event ([numbersKept]). At 200% «Cerca “timer 10 / minuti” sul web» and «“timer 1 / ora e 30”» went on to the next line
+ * between the two. Only how it goes on to the next line: what is looked for, or sent, is what was written.
+ */
+internal fun String.quoted(): String = short().numbersKept()
 
 private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/") || song != null
 

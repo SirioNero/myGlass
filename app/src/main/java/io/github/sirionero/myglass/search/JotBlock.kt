@@ -138,7 +138,7 @@ private fun AppJot(searching: Searching, kept: Jotting, app: NotesApp, calm: Cal
     val context = LocalContext.current
     val text = kept.text
     val knock = rememberKnock(calm, "$text\n${app.app}")
-    val title = stringResource(R.string.jot_write_in, text.short(), app.label)
+    val title = stringResource(R.string.jot_write_in, text.quoted(), app.label)
     val detail = stringResource(R.string.jot_opens_app, app.label)
     JotBox(knock, opens = true, does = stringResource(R.string.jot_write), said = "$title. $detail", run = {
         val note = searching.search.notes.open(app, text)
@@ -213,7 +213,7 @@ private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.
         }
     }
     val title = when (look.title) {
-        JotTitle.Write -> stringResource(R.string.jot_write_in, text.short(), to.name)
+        JotTitle.Write -> stringResource(R.string.jot_write_in, text.quoted(), to.name)
         JotTitle.Written -> stringResource(R.string.jot_written_in, to.name)
         JotTitle.MaybeWritten -> stringResource(R.string.jot_maybe_written, to.name)
         JotTitle.MaybeTakenOut -> stringResource(R.string.jot_maybe_taken_out, to.name)
@@ -222,7 +222,7 @@ private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.
     val line = when (look.line) {
         JotLine.Where -> stringResource(R.string.jot_home_list, source)
         JotLine.Writing -> stringResource(R.string.jot_writing)
-        JotLine.Text -> text
+        JotLine.Text -> text.numbersKept()
         JotLine.Undoing -> stringResource(R.string.jot_undoing)
         JotLine.TakenOut -> stringResource(R.string.jot_taken_out)
         JotLine.CheckList -> stringResource(R.string.jot_check_list)
@@ -262,7 +262,7 @@ private fun ListJot(searching: Searching, kept: Jotting, row: JotRow, to: Place.
     val lineLine = remember(measurer, density) { with(density) { measurer.measure("Ag", Type.Small, maxLines = 1).size.height.toDp() } }
     // With the largest letters it is as high as with Annulla under its title from the start: Annulla does not make it grow.
     val atNarrow = if (narrow) 16.dp + titleLine + 8.dp + ButtonHeight else 0.dp
-    val annulSaid = stringResource(R.string.jot_annul_said, text.short(), to.name)
+    val annulSaid = stringResource(R.string.jot_annul_said, text.quoted(), to.name)
     // What it says is what a touch is for: one that comes less than half a second after it changed was on its way to something else.
     val says = "$text\n${to.list.id}\n$look"
     JotBox(

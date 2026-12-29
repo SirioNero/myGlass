@@ -5844,10 +5844,19 @@ PERSON, NUMBER = "Calogero Prova", "055 123456"
 TEXT, INSIDE, PHOTO_FILE = "Calcolo bolletta.txt", "Acqua e luce di gennaio", "Calendario scuola.png"
 
 
+def quoted(typed):
+    """What was typed, between the quotes of a row that says it back (quoted in search/Results.kt): 24 signs at the most, cut where a
+    word ends but before a very long one, and a number held to the word after it."""
+    if len(typed) > 24:
+        end = typed[:24].rfind(" ")
+        typed = (typed[:end] if end >= 12 else typed[:23]).rstrip() + "…"
+    return re.sub(r"(?<=[0-9]) ", "\u00a0", typed)
+
+
 def on_web(typed):
     """The row that looks for these words on the web: there is one. Its title is over it only where it is not the first. «web» is
     never alone on its last line."""
-    return f"Cerca “{typed}” sul\u00a0web"
+    return f"Cerca “{quoted(typed)}” sul\u00a0web"
 
 
 # What no app, no page and no file is called: only the web can have it.
@@ -14691,12 +14700,12 @@ NOTE_LIST = {"list": "todo.note", "title": "Note", "name": "Note", "longest": 30
 
 def jot_row(text=JOT, line="Elenco di casa, con Friend", to="Note"):
     """The row that writes these words in that place, as who has the screen read hears it: where they go, and what is under it."""
-    return f"Scrivi “{text}” in\u00a0{to}. {line}"
+    return f"Scrivi “{quoted(text)}” in\u00a0{to}. {line}"
 
 
 def undo_of(text):
     """Annulla on the row that has written these words, as who has the screen read hears it."""
-    return f"Annulla: togli “{text}” da Note"
+    return f"Annulla: togli “{quoted(text)}” da Note"
 
 
 def notes_asked():
@@ -15429,7 +15438,7 @@ BAD_WINDS = {"player-wrong": "scirocco", "player-silent": "tramontana", "player-
 def send_to(typed):
     """The row of the friend under the results, that looks for these words inside it, by what it says; and what a touch on it is
     for, which is the same: each music app that is on has a row of its own, under «Da ascoltare»."""
-    row = f"Cerca “{typed}” in\u00a0{PLAYER_NAME}"
+    row = f"Cerca “{quoted(typed)}” in\u00a0{PLAYER_NAME}"
     return row, row
 
 
@@ -16112,7 +16121,7 @@ BROWSER_ROLE = "android.app.role.BROWSER"
 
 def car_row(name, typed=WIND):
     """The row of a service of myCar, or of the app that is it, for these words: as the row of a music app."""
-    return f"Cerca “{typed}” in\u00a0{name}"
+    return f"Cerca “{quoted(typed)}” in\u00a0{name}"
 
 
 def car_all(name):
@@ -16883,7 +16892,7 @@ def car_wait_seen():
     first, larger, missing, late, pills, scale = settings(), "settings put system font_scale {}", [], [], {}, 1.0
     language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
     italian = "", send_to(GIVES_UP)[0], car_asking(PLAYER_NAME), car_no_answer(PLAYER_NAME), car_all(PLAYER_NAME)
-    english = "-english", f"Search “{GIVES_UP}” in\u00a0{PLAYER_NAME}", CAR_ASKING_EN, CAR_NO_ANSWER_EN, CAR_ALL_EN
+    english = "-english", f"Search “{quoted(GIVES_UP)}” in\u00a0{PLAYER_NAME}", CAR_ASKING_EN, CAR_NO_ANSWER_EN, CAR_ALL_EN
     put_photos()
     try:
         for tongue, row, asking, gone, results in (italian, english):
@@ -22900,7 +22909,7 @@ def together_order():
     new event. Go on the keyboard sends the words to nobody: no music app is asked, no line is written, nothing opens. A touch on the row of the friend asks the friend alone, and its songs come under it; one on the note writes it once, asks
     no music app and opens nothing."""
     opens_empty("With two music apps, the notes and the calendar on")
-    rows = [f"Cerca “{TOGETHER}” in\u00a0{PLAYER_NAME}", f"Cerca “{TOGETHER}” in\u00a0{STRANGER_NAME}"]
+    rows = [f"Cerca “{quoted(TOGETHER)}” in\u00a0{PLAYER_NAME}", f"Cerca “{quoted(TOGETHER)}” in\u00a0{STRANGER_NAME}"]
     note, written = jot_row(TOGETHER), f"Scritta in Note. {TOGETHER}"
     from_recent(TOGETHER)
     keyboard_up(TOGETHER)
@@ -22956,7 +22965,7 @@ def together_kept():
     from_recent(TOGETHER_FOUND)
     field = field_of(TOGETHER_FOUND)
     begin_to_scroll(field)
-    over, opened, row = past_row(4), past_row(4, open=True), f"Cerca “{TOGETHER_FOUND}” in\u00a0{STRANGER_NAME}"
+    over, opened, row = past_row(4), past_row(4, open=True), f"Cerca “{quoted(TOGETHER_FOUND)}” in\u00a0{STRANGER_NAME}"
     if not wait(over, within=20):
         raise Wrong(f"«{TOGETHER_FOUND}» has not the row of the four events over. On the screen: {words()}")
     time.sleep(1)
@@ -23222,7 +23231,7 @@ def together_new_note():
     from_recent(typed)
     begin_to_scroll(field_of(typed))
     over = past_row(2)
-    note = lambda: next((box for names, box in screen() if len(box) == 4 and any(n.startswith(f"Scrivi “{typed}”") for n in names)), None)
+    note = lambda: next((box for names, box in screen() if len(box) == 4 and any(n.startswith(f"Scrivi “{quoted(typed)}”") for n in names)), None)
     if not on_screen(lambda: find(IN_EVENTS) and find(over) and note(), 20):
         if not find(IN_EVENTS) or not find(over):
             raise Unseen(f"«cena sabato» has not the events with the row of those over, or the screen could not be read. On the screen: {words()}")

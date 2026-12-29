@@ -13,6 +13,7 @@ import io.github.sirionero.myglass.search.Thing
 import io.github.sirionero.myglass.search.ThingKind
 import io.github.sirionero.myglass.search.WebSearch
 import io.github.sirionero.myglass.search.offerLines
+import io.github.sirionero.myglass.search.quoted
 import io.github.sirionero.myglass.search.saysWhatItDoes
 import io.github.sirionero.myglass.search.short
 import java.io.File
@@ -66,6 +67,19 @@ class RowWordsTest {
         for (said in listOf("set me a timer for 10 minutes", "accendi la luce della veranda", "lavare bene il tappeto del salotto").map { it.short() }) {
             assertTrue(said, said.length <= 24 && said.endsWith("…") && !said.dropLast(1).last().isWhitespace())
         }
+    }
+
+    @Test
+    fun `between the quotes a number goes on to the next line with the word after it`() {
+        // At 200% «Cerca “timer 10 / minuti” sul web» and «“timer 1 / ora e 30”».
+        assertEquals("timer 10\u00A0minuti", "timer 10 minuti".quoted())
+        assertEquals("timer 1\u00A0ora e 30", "timer 1 ora e 30".quoted())
+        assertEquals("set a timer for 5\u00A0minutes", "set a timer for 5 minutes".quoted())
+        // Cut first, where a word ends: what is held is what is said.
+        assertEquals("sveglia alle 7\u00A0e 30…", "sveglia alle 7 e 30 domani mattina".quoted())
+        assertEquals("set me a timer for 10…", "set me a timer for 10 minutes".quoted())
+        assertEquals("dentista domani alle 15", "dentista domani alle 15".quoted())
+        assertEquals("monte bianco", "monte bianco".quoted())
     }
 
     private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())
