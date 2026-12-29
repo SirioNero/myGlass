@@ -15303,6 +15303,11 @@ def car_no_answer(name):
     return f"myCar non ha trovato risposta in\u00a0{name}"
 
 
+# What the row of a service says where nothing came from the door of myCar in time, or nothing at all, as when myCar died while it
+# was asked: who did not answer is myCar, which myGlass asked, and not the service.
+CAR_LATE = "myCar non ha risposto in tempo"
+
+
 def sha(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
@@ -15711,8 +15716,8 @@ def car_fails():
 
 def car_stop():
     """A question that waits is stopped at the door by a letter more, and by the search that goes: its row is again as before the
-    touch. One that never comes back is said not to have come in time after 15 s, and is stopped; myCar that dies while it is asked
-    is said not to have answered, and myGlass is there all the time."""
+    touch. Where one never comes back the row says after 15 s that myCar did not answer in time, and it is stopped; myCar that dies
+    while it is asked is said so too, and myGlass is there all the time. Not the service: myGlass asked myCar."""
     row = car_row("SoundCloud", "tramontana")
     look_for("tramontana", row)
     before = door_heard()
@@ -15741,14 +15746,14 @@ def car_stop():
     look_for("scirocco", row)
     before = door_heard()
     car_touch(row, car_asking("SoundCloud"))
-    if not wait("SoundCloud non ha risposto in tempo", within=25):
-        raise Wrong(f"myCar never answered, and the row does not say that it did not in time. On the screen: {words()}")
+    if not wait(CAR_LATE, within=25) or find("SoundCloud non ha risposto in tempo"):
+        raise Wrong(f"myCar never answered, and the row does not say «{CAR_LATE}». On the screen: {words()}")
     if not until(lambda: door_since(before)["stop"], 10):
         raise Wrong(f"myCar never answered, and once that was said it was not stopped: {door_since(before)}")
     row = car_row("SoundCloud", "libeccio")
     look_for("libeccio", row)
     old = running()
-    car_touch(row, "SoundCloud non ha risposto in tempo", within=25)
+    car_touch(row, CAR_LATE, within=25)
     if running() != old:
         raise Wrong(f"myCar died while it was asked, and myGlass with it: {old} then {running()}")
     home()
@@ -15886,31 +15891,83 @@ def car_seen():
 
 def car_wait():
     """The row of the friend, the app of the Spotify of myCar, which has a search of its own: from the touch it says that myCar is
-    asked, and «Tutti i risultati in Friend» is right under it, where it was not before; a second touch then neither asks again nor
-    stops the question. The songs come under the row, with «Tutti i risultati» last, and a touch on the row then asks nothing, and
-    they stay. Where the door found no answer the row says so, over «Tutti i risultati», and a touch asks again, once."""
-    row, asking, results = send_to("tramontana")[0], car_asking(PLAYER_NAME), car_all(PLAYER_NAME)
-    look_for("tramontana", row)
+    asked, and «Tutti i risultati in Friend» is right under it, where it was not before; touched then, that opens the search of the
+    friend with the words, and the question is stopped as the search goes. SoundCloud, the row under it, touched while the friend is
+    asked, stops its question and nothing moves: the row of the friend says again what it said before, «Tutti i risultati» stays,
+    and that of SoundCloud is where it was. The friend touched again asks again; two touches more then neither ask again nor stop the
+    question. The songs come under the row, with «Tutti i risultati» last, and the row then takes no touch: it is off for who has the
+    screen read, two touches ask nothing, and they stay. Where the door found no answer the row says so, over «Tutti i risultati», and
+    a touch asks again, once."""
+    asking, results, sound = car_asking(PLAYER_NAME), car_all(PLAYER_NAME), "SoundCloud"
+    said = lambda: adb("shell", "logcat", "-d", "-s", "Friend")
+    # How many times the door gave its songs, or found no answer: the friend gives them 13 s after the question, and gives up after 12.
+    gave = lambda: len(re.findall(r"The door gives \d+ answers", said()))
+    gave_up = lambda: len(re.findall(r"The door says no_answer to", said()))
+    # «Tutti i risultati» touched while myCar is asked: who does not want to wait goes to the search of the app, with the words.
+    row = send_to(GIVES_UP)[0]
+    look_for(GIVES_UP, row)
     up_the_screen(row)
     if find(results):
         raise Wrong(f"before a touch «{results}» is under the row. On the screen: {words()}")
-    # How many times the door gave its songs: the friend gives them 13 s after the question, and the second touch is before that.
-    gave = lambda: len(re.findall(r"The door gives \d+ answers", adb("shell", "logcat", "-d", "-s", "Friend")))
+    before, given = door_heard(), gave_up()
+    car_touch(row, asking, results)
+    in_order(f"while myCar is asked, «{results}» is not under the row that says «{asking}»", row, asking, results)
+    time.sleep(1)
+    if gave_up() > given:
+        raise Unseen(f"the emulator was so slow that myCar gave up before «{results}» was touched: {door_since(before)}")
+    go(on(results), f"Searched: {GIVES_UP}", fault=Wrong, within=20)
+    if front() != FRIENDLY:
+        raise Wrong(f"«{results}» touched while myCar was asked did not open the search of the friend: in front {front()}")
+    if not until(lambda: door_since(before)["stop"], 10):
+        if gave_up() > given:
+            raise Unseen(f"the emulator was so slow that myCar gave up before the search went: {door_since(before)}")
+        raise Wrong(f"«{results}» opened the friend while myCar was asked, and the question was not stopped as the search went: {door_since(before)}")
+    if door_since(before)["search"] != [("spotify", sha(GIVES_UP))]:
+        raise Wrong(f"«{results}» touched while myCar was asked, and myCar was asked {door_since(before)['search']}")
+    # The songs: and SoundCloud, under the friend, touched while it is asked.
+    row, other = send_to("tramontana")[0], car_row(sound, "tramontana")
+    look_for("tramontana", row)
+    up_the_screen(row)
     before, given = door_heard(), gave()
     car_touch(row, asking, results)
-    boxes = [find(text) for text in (row, asking, results)]
-    if not all(boxes) or any(a[3] > b[1] for a, b in zip(boxes, boxes[1:])):
-        raise Wrong(f"while myCar is asked, «{results}» is not under the row that says «{asking}»: {boxes}")
+    boxes = in_order(f"while myCar is asked, «{results}» is not under the row that says «{asking}»", row, asking, results)
     between = [name for names, box in screen() if len(box) == 4 and boxes[1][3] < centre(box)[1] < boxes[2][1] for name in names]
     if between:
         raise Wrong(f"while myCar is asked, between the row and «{results}» there is {between}")
+    if off_row(row):
+        raise Wrong(f"while myCar is asked the row of the friend is off for who has the screen read")
+    there = find(other)
+    if not there:
+        raise Unseen(f"the row of {sound} is not on the screen under «{results}»: {words()}")
+    time.sleep(1)
+    go(on(other), car_asking(sound), fault=Wrong, within=10)
+    # Where its name is: a row comes up by 49 dp, and what it says under its name, of the same length, moves it by nothing.
+    moved = lambda one: not one or abs(one[1] - there[1]) > dp(6)
+    now = find(other)
+    if moved(now):
+        raise Wrong(f"{sound} touched while myCar was asked for the friend, and its row went from {there} to {now}")
+    if not wait(CAR_HERE, results, within=5) or find(asking):
+        raise Wrong(f"{sound} touched while myCar was asked for the friend, and its row does not say again «{CAR_HERE}» over «{results}». On the screen: {words()}")
+    in_order(f"{sound} touched while myCar was asked for the friend, and its row is not «{CAR_HERE}» over «{results}», over {sound}", row, CAR_HERE, results, other)
+    picture("car-wait-other")
     if gave() > given:
-        raise Unseen(f"the emulator was so slow that myCar answered before the second touch: {door_since(before)}")
-    on(row)()
-    time.sleep(2)
-    asked = door_since(before)
-    if asked["search"] != [("spotify", sha("tramontana"))] or asked["stop"]:
-        raise Wrong(f"a second touch while myCar was asked, and the question was {len(asked['stop'])} times stopped and asked {asked['search']}")
+        raise Unseen(f"the emulator was so slow that myCar answered for the friend before {sound} was touched: {door_since(before)}")
+    # Touched again, the friend asks again, and SoundCloud is let go in its turn.
+    time.sleep(1)
+    go(on(row), asking, fault=Wrong, within=10)
+    if not on_screen(lambda: find(CAR_HERE) and not find(car_asking(sound)), 5) or moved(find(other)):
+        raise Wrong(f"the friend asked again, and the row of {sound} is not as before its touch, where it was. On the screen: {words()}")
+    # Two touches more while it is asked, a second apart, as one may be lost: neither asks again nor stops.
+    box = find(row)
+    for _ in range(2):
+        touch("swipe", *centre(box) * 2, 60)
+        time.sleep(1)
+    if gave() > given:
+        raise Unseen(f"the emulator was so slow that myCar answered before the touches while it was asked: {door_since(before)}")
+    time.sleep(1)
+    asked, once = door_since(before), [("spotify", sha("tramontana")), ("soundcloud", sha("tramontana")), ("spotify", sha("tramontana"))]
+    if asked["search"] != once or asked["stop"]:
+        raise Wrong(f"two touches while myCar was asked, and the question was {len(asked['stop'])} times stopped and asked {asked['search']}")
     if not wait(*CAR_TITLES[:3], SHOW_MORE, within=25):
         raise Wrong(f"the songs did not come under the row. On the screen: {words()}")
     if not find(results):
@@ -15921,18 +15978,21 @@ def car_wait():
     picture("car-wait-songs")
     if not find(row):
         bring(row)
-    time.sleep(1)
-    on(row)()
-    time.sleep(4)
-    if door_since(before)["search"] != [("spotify", sha("tramontana"))] or not wait(CAR_TITLES[0], within=3):
-        raise Wrong(f"a touch on the row with its songs under it, and myCar was asked {door_since(before)['search']}. On the screen: {words()}")
+    # With its songs under it the row takes no touch: who has the screen read hears that it is off, and two touches ask nothing.
+    if not off_row(row):
+        raise Wrong(f"with its songs under it the row of the friend is not off for who has the screen read")
+    box = find(row)
+    for _ in range(2):
+        touch("swipe", *centre(box) * 2, 60)
+        time.sleep(1)
+    time.sleep(3)
+    if door_since(before)["search"] != once or not wait(CAR_TITLES[0], within=3):
+        raise Wrong(f"touches on the row with its songs under it, and myCar was asked {door_since(before)['search']}. On the screen: {words()}")
     row, gone = send_to("nessuna")[0], car_no_answer(PLAYER_NAME)
     look_for("nessuna", row)
     up_the_screen(row)
     car_touch(row, gone, results)
-    boxes = [find(text) for text in (row, gone, results)]
-    if not all(boxes) or any(a[3] > b[1] for a, b in zip(boxes, boxes[1:])):
-        raise Wrong(f"where the door found no answer the row does not say «{gone}» over «{results}»: {boxes}")
+    in_order(f"where the door found no answer the row does not say «{gone}» over «{results}»", row, gone, results)
     before = door_heard()
     time.sleep(1)
     on(row)()
@@ -15941,7 +16001,21 @@ def car_wait():
     if door_since(before)["search"] != [("spotify", sha("nessuna"))] or not wait(gone, results, within=10):
         raise Wrong(f"a touch after no answer, and myCar was asked {door_since(before)['search']}. On the screen: {words()}")
     home()
-    return "asked once for two touches, «Tutti i risultati» under the row from the first; the songs stay at a touch; asked again after no answer"
+    return f"«{results}» touched while asked opened the friend, and stopped the question; {sound} touched meanwhile did not move; asked once for three touches; the songs stay at two, off for who has the screen read; asked again after no answer"
+
+
+def in_order(fault, *texts):
+    """The boxes of these texts, which must be on the screen each under the one before it; else what is wrong is [fault]."""
+    boxes = [find(text) for text in texts]
+    if not all(boxes) or any(a[3] > b[1] for a, b in zip(boxes, boxes[1:])):
+        raise Wrong(f"{fault}: {boxes}")
+    return boxes
+
+
+def off_row(text):
+    """Whether the row that this text is in is off for who has the screen read: Android says that it is not enabled."""
+    x, y = centre(find(text))
+    return any(box[0] <= x <= box[2] and box[1] <= y <= box[3] and box[2] - box[0] > 700 for box in views(enabled="false"))
 
 
 def up_the_screen(text, most=1300):
@@ -22663,7 +22737,7 @@ STEPS = [
     # Apart, as with the others it would take longer than a group is meant to.
     group("car-songs-bad", OPENED, A_CAR, A_PLAYER, CAR_YES),
     ("car-fails", "each error of myCar has the row say what is true for those words: to sign in in myCar, that the phone is offline, that myCar found no answer in the service, that myCar is in the car; and under it, always, «Tutti i risultati»", car_fails),
-    ("car-stop", "a question that waits is stopped at the door by a letter more and by the search that goes; one that never comes back is said late after 15 s, and stopped; myCar dying while it is asked is said late, and myGlass is there all the time", car_stop),
+    ("car-stop", "a question that waits is stopped at the door by a letter more and by the search that goes; where one never comes back the row says after 15 s «myCar non ha risposto in tempo», and it is stopped; so for myCar dying while it is asked, and myGlass is there all the time", car_stop),
     ("car-odd", "a song or a page at another host is as nothing; titles of 200 letters are cut; of ten songs three are under the row and «Mostra altri» shows the ten; with none the row says so, over «Tutti i risultati»", car_odd),
     ("car-off", "myCar off, or not knowing the service, is asked again what it has, and the rows are what it says then: the friend, whose Spotify is gone, has none", car_off),
     ("car-bad-quiet", "nor is anything of that in the log, nor in the files", car_quiet),
@@ -22675,7 +22749,7 @@ STEPS = [
     ("car-page-english", "in English the page says under the friend «Answers through myCar; on, you can also play at once», in the group of the music; a picture of it", car_page_english),
     # The wait for myCar, and what comes after it, for the row of an app with a search of its own: as Spotify is on a phone.
     group("car-songs-wait", OPENED, A_CAR, A_PLAYER, CAR_YES),
-    ("car-wait", "the row of the friend, the app of a service of myCar, says from the touch that myCar is asked, with «Tutti i risultati» right under it, which was not there before; a second touch then neither asks again nor stops the question; the songs come over «Tutti i risultati», and a touch on the row then asks nothing and they stay; where the door found no answer the row says so, over «Tutti i risultati», and a touch asks again, once", car_wait),
+    ("car-wait", "the row of the friend, the app of a service of myCar, says from the touch that myCar is asked, with «Tutti i risultati» right under it, which was not there before, and which then opens the search of the friend with the words, the question stopped as the search goes; SoundCloud under it touched meanwhile stops the question and does not move, the friend as before over «Tutti i risultati»; touches while it is asked neither ask again nor stop the question; the songs come over «Tutti i risultati», and the row then is off for who has the screen read, touches ask nothing and they stay; where the door found no answer the row says so, over «Tutti i risultati», and a touch asks again, once", car_wait),
     ("car-wait-seen", "pictures, in Italian and in English, of the row of the friend while myCar is asked, with «Tutti i risultati» under it, and then where the door found no answer: light over a dark photo, dark, and over the photo with letters twice as large", car_wait_seen),
     ("car-wait-quiet", "nor is anything of that in the log, nor in the files", car_quiet),
     group("phone", OPENED, A_GUEST),
