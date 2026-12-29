@@ -119,7 +119,8 @@
   - `family`: «Ho trovato myCar», di una famiglia inventata (`--es found car,house,music`: nel debug myCar non è mai fidata, e
     negli emulatori Plancia e Xonos non ci sono). myCar sola sopra la foto della Preview con Chiaro (la Home è girata), ferma a 0, 100, 200, 330 e 600
     ms (`--el found_at`: `family-at-*`), sotto Scuro e Carta, le tre app (`family-three`), il sì detto (`family-done`, con
-    `--es found_done 1`), i caratteri al 200% (`family-200`, `family-three-200`), le animazioni di Android spente
+    `--es found_done 1`), i caratteri al 200% (`family-200`, `family-three-200`: lì `family.txt` dice se il sì e il no sono in
+    vista, e se no un avviso della corsa lo dice), le animazioni di Android spente
     (`family-still`), e la riga in cima alla pagina Ricerca con la scheda che riapre (`family-page`, `family-page-card`).
 - Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
   sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se ogni gruppo è arrivato in fondo

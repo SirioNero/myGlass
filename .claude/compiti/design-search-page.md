@@ -122,3 +122,13 @@ Il 28 dicembre, alle 19:35 UTC, visto il foglio di oggi accanto alla pagina nuov
    accesi o spenti (B)? **A**: si legge in una schermata e dentro restano gli esempi; B fa diciassette bottoni scuri e accorcia
    i nomi.
 2. La voce in cima alla pagina, prima di «Cosa trova»? **Sì**: è una riga sola, spenta all'inizio, e dice subito dove va il suono.
+
+## 7. Com'è adesso (`feature/search-page`, 29 dicembre)
+
+Fatto come sopra, §1-§4, tranne «Come cerchi», che fa `feature/voice-ears` in un file suo, con una riga sopra «Cosa trova»: la
+pagina la aspetta lì, fra `FamilyRow` e «Cosa trova». Quello che è vero lo dicono `.claude/note/pagine.md` (la pagina, la
+scheda), `vetro.md` (gli angoli), `ricerca.md` (le righe pari dei risultati, «Tutti i risultati» col segno) e
+`prove-controlli.md` (le prove). Il gruppo di una fonte bloccata si apre per quella che ha la riga `Stuck`, che è una sola:
+quella per cui si è aperta la pagina, o la prima. La scheda con tre app esiste solo nel debug (nelle prove di `release` non ci
+sono né Plancia con la porta né Xonos): la sua foto al 200% è `family-three-200` del gruppo `family` delle foto, con
+`family.txt` che dice se il sì e il no sono in vista; con myCar sola lo controlla `family-seen`.
