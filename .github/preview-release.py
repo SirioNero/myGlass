@@ -11220,6 +11220,411 @@ def head_themes(looks):
     return "; ".join(said)
 
 
+# The ears of the voice (search/Ears.kt, Voice.kt, ui/HowYouSearch.kt; ricerca-voce.md). The friend is the recognition of the phone
+# (tools/friend, Hears.kt), as Whisper is on GrapheneOS: off until it is turned on with pm enable, and chosen in Android's settings. It
+# hears nothing, and says of each sentence what it was told through the Writer, a word more each step and then all of them, or an
+# error at the end; in its log only how it went. The sign of the microphone is at the end of the empty field where the voice is on and
+# allowed, beside that of the page: who has the screen read hears it as Parla, and as Smetti di ascoltare while it listens.
+EARS, CHOSEN_EARS = f"{FRIENDLY}/.Hears", "voice_recognition_service"
+SPEAK, STOP_LISTENING, LISTENING = "Parla", "Smetti di ascoltare", "Ti ascolto"
+HOW, VOICE, AT_ONCE, AT_ONCE_SAID = "Come cerchi", "Voce", "Ascolta appena apro Cerca", "Senza toccare il microfono"
+VOICE_NONE = "Serve un’app che scrive quello che dici: nel telefono non c’è."
+VOICE_WITH = "Tocca il microfono nella ricerca, e parla. Ascolta con {}"
+VOICE_SOUND = "Il suono va solo a {}, una frase alla volta, e myGlass non lo tiene."
+VOICE_STUCK = "Se Android non te lo chiede più: nella pagina dell’app tocca “Autorizzazioni”, poi “Microfono”, e “Consenti solo mentre l’app è\u00a0in\u00a0uso”."
+UNHEARD, BUSY = "Non ho capito", "Occupato: riprova tra poco"
+# What the ears say: the words of a note (JOT, of the notes, further on); those that typing stops; those heard as soon as the search
+# opens. None of them is to be in what myGlass writes in the log, nor in a file of it but that of the recent searches.
+CUT_SHORT, AT_ONCE_HEARD = "lavare le tende", "ritirare le scarpe"
+VOICE_SECRET = {"comprare", "latte", "lavare", "tende", "ritirare", "scarpe"}
+# Each word of a sentence takes this long: a look at the screen takes some three seconds, and a picture as much.
+WORD = 8000
+ANDROID_ASKS = "com.android.permissioncontroller:id/"
+
+
+def recognitions():
+    """The apps that Android has as recognitions now, which write what is said: by their packages."""
+    said = adb("shell", "cmd", "package", "query-services", "--brief", "-a", "android.speech.RecognitionService")
+    return {found[1] for found in re.finditer(r"^\s*([\w.]+)/", said, re.M)}
+
+
+def ears_on(ears=EARS):
+    """These ears are the recognition of the phone: turned on, and chosen in Android's settings as a person chooses Whisper there."""
+    adb("shell", "pm", "enable", ears)
+    adb("shell", "settings", "put", "secure", CHOSEN_EARS, ears)
+    if not until(lambda: ears.partition("/")[0] in recognitions(), 20):
+        raise Unseen(f"Android does not have {ears} among the recognitions: {sorted(recognitions()) or 'none'}")
+
+
+def ears_say(words="", step=WORD, error=0):
+    """What the ears of the friend are to say of the next sentences: these [words], one more each [step] ms and then all of them; or at
+    the end the [error]. With neither, the silence. What is on the screen stays as it is."""
+    told = ["--es", "words", shlex.quote(words)] if words else []
+    adb("shell", "am", "broadcast", "-f", "32", "-n", f"{FRIENDLY}/.Writer", "--es", "writes", "hears", *told, "--el", "step", str(step), "--ei", "error", str(error))
+
+
+def ears_said(what):
+    """How many times the ears of the friend have said this of a sentence in the log: "are asked to listen", "are cancelled", "give the",
+    "end with error"."""
+    return adb("shell", "logcat", "-d", "-s", "Friend").count(f"The ears {what}")
+
+
+def microphone():
+    """What Android says of the microphone for myGlass: whether it is allowed, and whether the person was ever asked."""
+    said = re.search(r"android\.permission\.RECORD_AUDIO: granted=(\w+)(?:, flags=\[([^\]]*)\])?", adb("shell", "dumpsys", "package", APP))
+    return (said[1] == "true", "USER_SET" in (said[2] or "")) if said else (False, False)
+
+
+def accented(box):
+    """How many points of this box are of the accent of the theme now, or near it."""
+    accent = bytes.fromhex(themed("accent")[1:])
+    return sum(all(abs(row[x + i] - accent[i]) <= 40 for i in range(3)) for row in pixels(box) for x in range(0, len(row), 4))
+
+
+def listens():
+    """A touch on the sign of the microphone, and the phone listens: the friend is asked, and the field says so. Once more if that
+    touch was lost, never if it was only slow: a second one would stop it."""
+    asked = ears_said("are asked to listen")
+    for _ in range(2):
+        tap(SPEAK)
+        if until(lambda: ears_said("are asked to listen") > asked, 10):
+            break
+    else:
+        raise Wrong(f"a touch on {SPEAK} did not ask the phone to listen. On the screen: {words()}")
+    if not on_screen(lambda: find(LISTENING) and find(STOP_LISTENING), 15):
+        raise Wrong(f"the phone listens, and the field does not say {LISTENING}, with the sign as {STOP_LISTENING}. On the screen: {words()}")
+
+
+def voice_page():
+    """The page of the search, from the sign at the end of the empty field, with Come cerchi in sight at its top."""
+    if not find(OPTIONS) and not find(CLEAR):
+        home()
+        search_door()
+    where_to_look()
+    if not wait(HOW, VOICE, within=15):
+        raise Wrong(f"the page of the search has no {HOW} with {VOICE}. On the screen: {words()}")
+
+
+def voice_none():
+    """With no recognition on the phone the page of the search has Come cerchi at its top, over Cosa trova, and in it Voce says what is
+    missing, with no switch, and nothing of where the sound goes; the field has no sign of the microphone, and Android has asked
+    nothing."""
+    if recognitions():
+        raise Unseen(f"this emulator has recognitions of its own: {sorted(recognitions())}")
+    home()
+    search_door()
+    if find(SPEAK):
+        raise Wrong(f"with nothing that listens on the phone the field has the sign of the microphone. On the screen: {words()}")
+    voice_page()
+    if not wait(VOICE_NONE, "Cosa trova", within=10):
+        raise Wrong(f"with nothing that listens on the phone {VOICE} does not say {VOICE_NONE!r} over Cosa trova. On the screen: {words()}")
+    if centre(find(HOW))[1] > centre(find("Cosa trova"))[1]:
+        raise Wrong(f"{HOW}, at {find(HOW)}, is under Cosa trova, at {find('Cosa trova')}")
+    if read_aloud(VOICE) or find(AT_ONCE) or starting("Il suono va solo"):
+        raise Wrong(f"with nothing that listens {VOICE} is a switch, or the page has more of the voice. On the screen: {words()}")
+    picture("voice-none-page")
+    if microphone() != (False, False):
+        raise Wrong(f"Android has the microphone for myGlass as (allowed, asked) {microphone()}")
+    back_to_search()
+    return f"{VOICE}: {VOICE_NONE}"
+
+
+def voice_off():
+    """With the ears of the friend on the phone and chosen in Android's settings, Voce is off, as at the start, says that it listens
+    with Friend and that Android asks first, and the page says where the sound goes; the field has no sign. With the stranger's chosen
+    in its place, the page says Stranger once it is in front again; and Friend again after that."""
+    put_app(STRANGER, "the stranger")
+    strange = f"{STRANGE}/{FRIENDLY}.Hears"
+    ears_on()
+    voice_page()
+    off = f"{VOICE_WITH.format('Friend')}. Prima te lo chiede Android."
+    if not wait(off, VOICE_SOUND.format("Friend"), within=15):
+        raise Wrong(f"with the friend chosen {VOICE} does not say {off!r}, and where the sound goes. On the screen: {words()}")
+    if read_aloud(VOICE) != "off" or find(AT_ONCE) or chosen().get("voice"):
+        raise Wrong(f"at the start the voice is off, with nothing under it: {read_aloud(VOICE)}, {chosen()}. On the screen: {words()}")
+    picture("voice-off-page")
+    back_to_search()
+    if find(SPEAK):
+        raise Wrong(f"with the voice off the field has the sign of the microphone. On the screen: {words()}")
+    ears_on(strange)
+    try:
+        voice_page()
+        if not wait(f"{VOICE_WITH.format('Stranger')}. Prima te lo chiede Android.", VOICE_SOUND.format("Stranger"), within=15):
+            raise Wrong(f"with the stranger chosen in Android's settings the page does not say its name. On the screen: {words()}")
+        back_to_search()
+    finally:
+        ears_on()
+        adb("shell", "pm", "disable", strange)
+    voice_page()
+    if not wait(off, within=15):
+        raise Wrong(f"with the friend chosen again the page does not say its name. On the screen: {words()}")
+    if microphone() != (False, False):
+        raise Wrong(f"nobody turned the voice on, and Android has the microphone for myGlass as (allowed, asked) {microphone()}")
+    return f"{VOICE}: {off}; then Stranger, and Friend again"
+
+
+def voice_asked():
+    """Voce turned on, Android asks for the microphone. After a no the page says so, as of a place, with what can be done and Apri,
+    which opens Android's page of myGlass; the voice is saved as on, and the field has no sign. Turned on again, Android asks again;
+    after a yes the voice is on, with Ascolta appena apro Cerca under it, off."""
+    no = lambda: next((box for id in ("permission_deny_button", "permission_deny_and_dont_ask_again_button") for box in views(resource_id=f"{ANDROID_ASKS}{id}")), None)
+    yes = lambda: next((box for id in ("permission_allow_foreground_only_button", "permission_allow_button") for box in views(resource_id=f"{ANDROID_ASKS}{id}")), None)
+    if not find(VOICE):
+        voice_page()
+    for _ in range(2):
+        tap(VOICE)
+        if until(no, 20):
+            break
+    else:
+        raise Wrong(f"the voice was turned on, and Android did not ask. In front: {front()}. On the screen: {words()}")
+    picture("voice-asked-question")
+    touch("swipe", *centre(no()) * 2, 60)
+    if not on_screen(lambda: VOICE in refused() and find(VOICE_STUCK) and find("Apri"), 25):
+        raise Wrong(f"Android was told no, and the page does not say so of {VOICE}, with what can be done. On the screen: {words()}")
+    picture("voice-asked-refused")
+    if chosen().get("voice") is not True or microphone() != (False, True):
+        raise Wrong(f"after a no the voice is saved as {chosen().get('voice')}, and Android has the microphone as (allowed, asked) {microphone()}")
+    go(on("Apri"), "App info", fault=Wrong)
+    if front() != "com.android.settings":
+        raise Wrong(f"Apri opened {front()}, and not Android's page for myGlass")
+    for _ in range(3):
+        if front() == APP and find(VOICE):
+            break
+        back()
+        time.sleep(3)
+    if not wait(VOICE, VOICE_STUCK, within=20):
+        raise Wrong(f"back from Android's page, the page of the search is not there as it was. In front: {front()}. On the screen: {words()}")
+    back_to_search()
+    if find(SPEAK):
+        raise Wrong(f"after a no the field has the sign of the microphone. On the screen: {words()}")
+    voice_page()
+    for _ in range(2):
+        tap(VOICE)
+        if until(yes, 20):
+            break
+    else:
+        raise Wrong(f"the voice was turned on again, and Android did not ask again. In front: {front()}. On the screen: {words()}")
+    touch("swipe", *centre(yes()) * 2, 60)
+    if not on_screen(lambda: find(VOICE_WITH.format("Friend")) and find(AT_ONCE) and not find(VOICE_STUCK), 25):
+        raise Wrong(f"after a yes the page does not have the voice on, with {AT_ONCE} under it. On the screen: {words()}")
+    if read_aloud(VOICE) != "on" or read_aloud(AT_ONCE) != "off" or microphone() != (True, True) or chosen().get("listenAtOnce"):
+        raise Wrong(f"after a yes {VOICE} is {read_aloud(VOICE)}, {AT_ONCE} {read_aloud(AT_ONCE)}, the microphone (allowed, asked) {microphone()}, and saved {chosen()}")
+    picture("voice-asked-on")
+    back_to_search()
+    return "Android asked twice: after the no the page said so, with Apri; after the yes the voice is on"
+
+
+def voice_listens():
+    """With the voice on and allowed the empty field has the sign of the microphone, beside that of the page. A touch, and the phone
+    listens to one sentence: the sign says Smetti di ascoltare and is in the accent, and the empty field says Ti ascolto, then the words
+    so far. Once the sentence is over its words are in the field as typed, and the search answers at once, with the row of a note
+    under them, and nothing else happens by itself: a touch on that row writes it, as when the words are typed."""
+    ears_say(JOT)
+    home()
+    search_door(SPEAK)
+    sign, options = find(SPEAK), find(OPTIONS)
+    if not options or sign[2] > options[0] + 4 or abs(centre(sign)[1] - centre(options)[1]) > 4:
+        raise Wrong(f"the sign of the microphone, at {sign}, is not right before that of the page, at {options}")
+    picture("voice-listens-sign")
+    quiet, notes, gave = accented(sign), notes_asked(), ears_said("give the")
+    listens()
+    lit = accented(find(STOP_LISTENING))
+    picture("voice-listens-listening")
+    if quiet > 10 or lit < 40:
+        raise Wrong(f"the sign has {quiet} points of the accent before it listens, and {lit} while it listens")
+    if not on_screen(lambda: find("comprare") and find(STOP_LISTENING), WORD // 1000 + 15):
+        raise Wrong(f"the ears said «comprare», and the empty field does not show it. On the screen: {words()}")
+    picture("voice-listens-words")
+    if not on_screen(lambda: find(JOT) and find(CLEAR) and not find(STOP_LISTENING), 4 * WORD // 1000 + 20):
+        raise Wrong(f"the sentence is over, and its words are not in the field. The ears gave {ears_said('give the') - gave}. On the screen: {words()}")
+    if not find(jot_row(JOT)):
+        begin_to_scroll(find(JOT))
+    if not wait(jot_row(JOT), within=10):
+        raise Wrong(f"the words that were heard have not the row of a note under them. On the screen: {words()}")
+    picture("voice-listens-heard")
+    if notes_asked() != notes or front() != APP or ears_said("give the") != gave + 1 or find(LISTENING):
+        raise Wrong(f"after the sentence something happened by itself: the friend was asked for {asked_house()[-4:]}, in front there is {front()}")
+    go(on(jot_row(JOT)), JOT_WRITTEN, fault=Wrong, within=20)
+    if notes_asked() != (notes[0] + 1, notes[1]):
+        raise Wrong(f"one touch on the row was to write one line, and the friend was asked for {asked_house()[-4:]}")
+    return f"the sign {sign}, before that of the page {options}; {quiet} points of the accent before, {lit} while it listened"
+
+
+def voice_typing():
+    """Who types while it listens stops it, and what is typed counts: the phone is told so at the first letter, the sign is the one of a
+    field with something in it, the search answers what was typed, and what the ears were still to say never comes."""
+    ears_say(CUT_SHORT, step=4000)
+    home()
+    search_door(SPEAK)
+    cancelled, gave = ears_said("are cancelled"), ears_said("give the")
+    listens()
+    type_in(NOTHING)
+    if not until(lambda: ears_said("are cancelled") > cancelled, 15):
+        raise Wrong("letters were typed while it listened, and the phone was not told to stop")
+    if not wait(NOTHING, ON_WEB, within=20):
+        raise Wrong(f"what was typed while it listened is not in the field, with what it finds. On the screen: {words()}")
+    # The whole sentence, and more.
+    time.sleep(4 * 4 + 6)
+    if find(STOP_LISTENING) or find(LISTENING) or starting("lavare") or ears_said("give the") != gave or not find(NOTHING):
+        raise Wrong(f"after letters typed the ears still said something in the field, or it listens. On the screen: {words()}")
+    picture("voice-typing-stopped")
+    return f"stopped at the first letter of {NOTHING}"
+
+
+def voice_leaving():
+    """Leaving the search stops it. With the page of the search opened over it while it listens, and with the Home button: each time
+    the phone is told so, and nothing comes in the field; from its button again the search does not listen by itself."""
+    ears_say(CUT_SHORT, step=4000)
+    home()
+    search_door(SPEAK)
+    cancelled, gave = ears_said("are cancelled"), ears_said("give the")
+    listens()
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    if not until(lambda: ears_said("are cancelled") > cancelled, 15):
+        raise Wrong("the page of the search was opened over it while it listened, and the phone was not told to stop")
+    back_to_search()
+    if find(LISTENING) or find(STOP_LISTENING) or not find(SPEAK):
+        raise Wrong(f"back from the page the search listens again by itself. On the screen: {words()}")
+    listens()
+    go(lambda: touch("keyevent", "KEYCODE_HOME"), "Cerca", fault=Wrong, within=20)
+    if not until(lambda: ears_said("are cancelled") > cancelled + 1, 15):
+        raise Wrong("the Home button closed the search while it listened, and the phone was not told to stop")
+    time.sleep(4 * 4 + 6)
+    search_door(SPEAK)
+    if find(LISTENING) or find(STOP_LISTENING) or starting("lavare") or ears_said("give the") != gave:
+        raise Wrong(f"the search, closed while it listened, has something of that sentence, or listens again. On the screen: {words()}")
+    picture("voice-leaving-again")
+    return "stopped by the page over it and by the Home button, and nothing came"
+
+
+def voice_unheard():
+    """What the empty field says of a sentence that brought no words: Non ho capito, and Occupato when the ears are busy; in the silence
+    it stops and says nothing; and the sign is there again each time."""
+    home()
+    search_door(SPEAK)
+    for error, said, name in ((7, UNHEARD, "not-understood"), (8, BUSY, "busy")):
+        ears_say(error=error, step=3000)
+        asked = ears_said("are asked to listen")
+        for _ in range(2):
+            tap(SPEAK)
+            if until(lambda: ears_said("are asked to listen") > asked, 10):
+                break
+        if not on_screen(lambda: find(said) and find(SPEAK), 20):
+            raise Wrong(f"the ears ended with error {error}, and the field does not say {said}. On the screen: {words()}")
+        picture(f"voice-unheard-{name}")
+    ears_say(step=3000)
+    listens()
+    if not on_screen(lambda: find(FIELD) and find(SPEAK) and not find(STOP_LISTENING), 20):
+        raise Wrong(f"in the silence it did not stop, or the field does not say what it says when nothing is written. On the screen: {words()}")
+    if find(UNHEARD) or find(BUSY):
+        raise Wrong(f"in the silence the field says something. On the screen: {words()}")
+    return f"{UNHEARD}; {BUSY}; nothing in the silence"
+
+
+def voice_at_once():
+    """Ascolta appena apro Cerca, turned on in the page, has the search listen as soon as it opens from its button, with no touch on the
+    sign, and the words come in the field as ever; not back from the page, nor where the list of the apps is pulled up."""
+    voice_page()
+    for _ in range(2):
+        tap(AT_ONCE)
+        if until(lambda: chosen().get("listenAtOnce") is True, 8):
+            break
+    else:
+        raise Wrong(f"{AT_ONCE} was turned on, and what is saved is {chosen()}")
+    picture("voice-at-once-page")
+    asked = ears_said("are asked to listen")
+    back_to_search()
+    time.sleep(3)
+    if ears_said("are asked to listen") != asked or find(LISTENING):
+        raise Wrong(f"back from the page, which did not open it, the search listens by itself. On the screen: {words()}")
+    ears_say(AT_ONCE_HEARD, step=5000)
+    home()
+    tap("Cerca")
+    if not on_screen(lambda: find(LISTENING) and find(STOP_LISTENING), 20) or ears_said("are asked to listen") != asked + 1:
+        raise Wrong(f"opened from its button the search does not listen by itself. On the screen: {words()}")
+    picture("voice-at-once-listening")
+    if not on_screen(lambda: find(AT_ONCE_HEARD) and find(CLEAR), 4 * 5 + 20):
+        raise Wrong(f"the sentence is over, and its words are not in the field. On the screen: {words()}")
+    app_list()
+    time.sleep(5)
+    if ears_said("are asked to listen") != asked + 1 or find(LISTENING):
+        raise Wrong(f"with the list of the apps pulled up the search listens by itself. On the screen: {words()}")
+    home()
+    return f"«{AT_ONCE_HEARD}» heard with no touch"
+
+
+def voice_quiet():
+    """Nothing of what the ears said is in what myGlass wrote in the log, nor in its files but in that of the recent searches, as with
+    what is typed; and of the sound there is nothing anywhere."""
+    said, files = nothing_told(VOICE_SECRET), kept_by(APP)
+    if f"data/user/0/{APP}/files/settings.json" not in files:
+        raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
+    ways = [word.encode(way) for word in VOICE_SECRET for way in ("utf-8", "utf-16-le")]
+    kept = [name for name, inside in files.items() if name != RECENT_FILE.lstrip("/") and any(word in inside.lower() for word in ways)]
+    if kept:
+        raise Wrong(f"there is something of what the ears said in {kept}")
+    sounds = [name for name in files if name.lower().endswith((".wav", ".pcm", ".amr", ".3gp", ".ogg", ".opus", ".m4a", ".aac", ".flac"))]
+    if sounds:
+        raise Wrong(f"myGlass keeps sound: {sounds}")
+    return f"{said}; nor any of {len(VOICE_SECRET)} of them in its {len(files)} files, of which none is of sound"
+
+
+def voice_on():
+    """The ears of the friend are the recognition of the phone, and the voice of the search is on and allowed, all by the short way: how
+    a person turns it on is for voice-asked."""
+    ears_on()
+    adb("shell", "pm", "grant", APP, "android.permission.RECORD_AUDIO")
+    old, folder, saved = running(), os.path.dirname(LOOKS), shlex.quote(json.dumps({**chosen(), "voice": True}))
+    restart(lambda: adb("shell", f"kill -STOP {old}; echo {saved} > {LOOKS}; chown $(stat -c %U:%G {folder}) {LOOKS}; chcon $(stat -c %C {folder}) {LOOKS}; kill -9 {old}"))
+    if chosen().get("voice") is not True or not microphone()[0]:
+        raise Unseen(f"the voice could not be turned on by hand: {chosen()}, the microphone {microphone()}")
+
+
+# The pictures of the voice, as head-themes: light over a dark photo, dark, Carta, and light with letters twice as large.
+VOICE_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0),
+               ("letters-200", "light", None, 2.0))
+
+
+def voice_themes(looks=VOICE_LOOKS):
+    """Pictures, to be looked at: the top of the page of the search with Come cerchi and the voice on, the empty field with the sign of
+    the microphone, the search while it listens, with Ti ascolto and the sign in the accent, the words so far, and those of the sentence
+    in the field with the row of a note; under each of the [looks]."""
+    put_photos()
+    first, larger, said = settings(), "settings put system font_scale {}", []
+    try:
+        scale = 1.0
+        for name, id, behind, letters in looks:
+            if letters != scale:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+                scale = letters
+            start_with({**first, "theme": id, "photo": behind})
+            voice_page()
+            picture(f"voice-themes-{name}-page")
+            back_to_search()
+            if not wait(SPEAK, within=10):
+                raise Wrong(f"under {name} the empty field has no sign of the microphone. On the screen: {words()}")
+            picture(f"voice-themes-{name}-sign")
+            ears_say(JOT)
+            listens()
+            picture(f"voice-themes-{name}-listening")
+            if not on_screen(lambda: not find(LISTENING) and find(STOP_LISTENING), WORD // 1000 + 15):
+                raise Wrong(f"under {name} the words so far are not in the empty field. On the screen: {words()}")
+            picture(f"voice-themes-{name}-words")
+            if not on_screen(lambda: find(JOT) and find(CLEAR) and not find(STOP_LISTENING), 4 * WORD // 1000 + 20):
+                raise Wrong(f"under {name} the words of the sentence are not in the field. On the screen: {words()}")
+            on_screen(lambda: find(jot_row(JOT)), 10)
+            picture(f"voice-themes-{name}-heard")
+            said.append(f"{name}: {'with' if find(jot_row(JOT)) else 'without'} the row of a note")
+            tap(CLEAR)
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    return "; ".join(said)
+
+
 # The real calendar apps that open the page of a new event: that of the emulators (AOSP), and Etar and Fossify Calendar of F-Droid
 # (real_apps.py, where Fossify Calendar is in NAMED, brought for this group alone), each the only one in turn.
 REAL_CALENDARS = (("emulator", CALENDAR[1]), ("etar", "ws.xsoh.etar"), ("fossify", "org.fossify.calendar"))
@@ -21259,6 +21664,7 @@ A_HOUSE = "the friend is installed with a house, which is on", a_house
 A_CAR = "the friend is installed as myCar, with its door", lambda: a_car()
 A_JOT_HOUSE = "the friend is installed with a house that writes notes, which is on", a_jot_house
 A_JOT = "the friend is installed with a house that writes notes, which is on, and notes go to its list Note", a_jot
+VOICE_ON = "the friend's ears are the recognition of the phone, and the voice of the search is on and allowed, by the short way", voice_on
 REAL_NOTES_IN = "the real apps of notes are installed", notes_real_in
 TO_PLAY = "the friend is installed, to play something", lambda: put_app(FRIEND, "the friend")
 A_PLAYER = "the friend is installed, and opened to be a music app", a_player
@@ -21696,6 +22102,23 @@ STEPS = [
     ("head-themes", "pictures of the card of a timer with the keyboard and without, of an alarm, of one that only opens, of the lamp with Accendi in the accent and of who lives in the house: light, and light over a dark photo", lambda: head_themes(HEAD_LOOKS[:2])),
     group("head-seen-more", OPENED, A_HOUSE, CLOCK_FRIEND),
     ("head-themes-more", "the same pictures: dark, with letters twice as large, and on Carta", lambda: head_themes(HEAD_LOOKS[2:])),
+    # The ears of the voice: the friend is the recognition of the phone, which hears nothing and says what it was told. What there is
+    # without one, how the voice is turned on and Android asked, a sentence heard into the field, and what stops it.
+    group("voice", OPENED, A_JOT),
+    ("voice-none", "with no recognition on the phone the page of the search has Come cerchi at its top, over Cosa trova, with Voce that says what is missing and no switch; the field has no sign of the microphone, and Android has asked nothing", voice_none),
+    ("voice-off", "with the ears of the friend chosen in Android's settings Voce is off, says that it listens with Friend and where the sound goes, and the field has no sign; with the stranger's chosen the page says Stranger", voice_off),
+    ("voice-asked", "Voce turned on, Android asks for the microphone; after a no the page says so, with what can be done and Apri, which opens Android's page for myGlass; after a yes it is on, with Ascolta appena apro Cerca under it, off", voice_asked),
+    ("voice-listens", "a touch on the sign of the microphone, right before that of the page, and the phone listens: the sign in the accent says Smetti di ascoltare, the field Ti ascolto and then the words so far; those of the sentence are in the field as typed, with the row of a note, and nothing happens by itself until a touch on that row writes it", voice_listens),
+    ("voice-typing", "letters typed while it listens stop it at the first one, and count: what the ears were still to say never comes", voice_typing),
+    # The last one: it is about all that was heard before it.
+    ("voice-quiet", "nothing of what the ears said is in what myGlass wrote in the log, nor in its files but in that of the recent searches, and of the sound nothing anywhere", voice_quiet),
+    group("voice-more", OPENED, A_JOT, VOICE_ON),
+    ("voice-leaving", "the page of the search opened over it, and the Home button, stop it while it listens, and nothing comes; from its button again it does not listen by itself", voice_leaving),
+    ("voice-unheard", "of a sentence with no words the empty field says Non ho capito, or Occupato where the ears are busy; in the silence it stops and says nothing", voice_unheard),
+    ("voice-at-once", "Ascolta appena apro Cerca has the search listen as soon as it opens from its button, with no touch, and the words come in the field; not back from the page, nor with the list of the apps", voice_at_once),
+    ("voice-more-quiet", "nor is anything of them there after those sentences", voice_quiet),
+    group("voice-seen", OPENED, A_JOT, VOICE_ON),
+    ("voice-themes", "pictures of the top of the page of the search with the voice on, of the empty field with the sign of the microphone, of the search while it listens, of the words so far and of those of the sentence with the row of a note: light over a dark photo, dark, Carta, and with letters twice as large", voice_themes),
     # Everything together: the same words reach the music apps, the notes, a new event and the web, and the calendar has what they
     # find. The pictures are in more groups: in one they would take longer than a group is meant to.
     group("together", OPENED, PAST_EVENTS, TOGETHER_READY),
