@@ -53,8 +53,12 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
 
     val listening: Boolean get() = hearing is Hearing.Listening
 
-    /** Who listens is asked of Android where the voice is on, as the search opens and each time it is in front again: it may have changed. */
+    /**
+     * Who listens is asked of Android where the voice is on, as the search opens and each time it is in front again, and whether the
+     * microphone is allowed: either may have changed in Android's settings.
+     */
     fun look() {
+        sources.lookAtMicrophone()
         recognition = if (sources.choices.voice) ears.recognition() else null
     }
 
