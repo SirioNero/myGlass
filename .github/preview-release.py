@@ -11888,21 +11888,22 @@ def voice_unheard():
     return f"{UNHEARD}; {BUSY}; nothing in the silence; {UNHEARD} {quiet:.0f} s after ears that said no more"
 
 
-def unheard_for(error):
+def unheard_for(error, came=None):
     """A sentence that the ears of the friend end with this [error], from a touch on the sign of the microphone in the empty field."""
     home()
     search_door(SPEAK)
-    ended_with(error)
+    ended_with(error, came=came)
 
 
-def ended_with(error, speak=SPEAK):
+def ended_with(error, speak=SPEAK, came=None):
     """The same in the search that is open, from a touch on the sign of the microphone, named [speak]. Without the microphone the friend
-    is asked too, and Android ends the sentence as soon as it is (RecognitionService)."""
+    is asked too, and Android ends the sentence as soon as it is (RecognitionService); where an Android does that before, what [came] in
+    the field says that the touch was not lost."""
     ears_say(error=error, step=2000)
     asked = ears_said("are asked to listen")
     for _ in range(2):
         tap(speak)
-        if until(lambda: ears_said("are asked to listen") > asked, 10):
+        if until(lambda: ears_said("are asked to listen") > asked, 10) or came and find(came):
             break
     else:
         raise Wrong(f"a touch on {speak} did not ask the phone to listen. On the screen: {words()}")
@@ -11945,7 +11946,7 @@ def voice_mend():
 
 def mended(error, few, all_of_it, opens, name):
     """One of voice_mend: what the field and the page say after a sentence that ends with this [error], and where Apri goes, [opens]."""
-    unheard_for(error)
+    unheard_for(error, came=few if name == "deaf" else None)
     if not on_screen(lambda: find(few) and find(SPEAK), 20):
         raise Wrong(f"the ears ended with error {error}, and the field does not say {few}. On the screen: {words()}")
     picture(f"voice-mend-{name}")
@@ -12024,7 +12025,10 @@ def voice_brief():
     def whole(full, name, speak=SPEAK):
         if not on_screen(lambda: find(full) and find(speak), 20):
             raise Wrong(f"the ears ended the sentence, and the field does not say {full!r}, in brief or all of it. On the screen: {words()}")
-        box, sign = find(full), find(speak)
+        # The one on the line of the field: who has the screen read hears all of it there, and that is in place of the few words.
+        sign = find(speak)
+        box = min((box for names, box in screen() if len(box) == 4 and box[2] > box[0] and any(full.lower() == n.lower() for n in names)),
+                  key=lambda box: abs(centre(box)[1] - centre(sign)[1]))
         picture(name)
         if box[2] >= sign[0]:
             cut.append(f"{name}: {full!r} is cut, it ends at {box[2]} and the sign begins at {sign[0]}")
@@ -12043,7 +12047,7 @@ def voice_brief():
                 if full == DEAF:
                     adb("shell", "pm", "revoke", FRIENDLY, MICROPHONE)
                 try:
-                    ended_with(error)
+                    ended_with(error, came=full if full == DEAF else None)
                     whole(full, f"{name}-200{wide}")
                 finally:
                     if full == DEAF:
