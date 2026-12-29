@@ -121,6 +121,9 @@ class ErrandPhrasesTest {
             "set an alarm early tomorrow at 6" to "alarm 2026-12-29 06:00", "sveglia molto presto domani alle 6" to "alarm 2026-12-29 06:00",
             "svegliami prestissimo domani alle 6" to "alarm 2026-12-29 06:00", "wake me up very early tomorrow at 6" to "alarm 2026-12-29 06:00",
             "metti la sveglia alle 7 grazie" to "alarm 2026-12-29 07:00", "svegliami alle 7, thank you" to "alarm 2026-12-29 07:00",
+            // Who it is for and whose, between what sets it and its word.
+            "set me an alarm for 7am" to "alarm 2026-12-29 07:00", "set up an alarm at 7" to "alarm 2026-12-29 07:00", "set me up an alarm at 7" to "alarm 2026-12-29 07:00",
+            "set my alarm at 7" to "alarm 2026-12-29 07:00", "metti la mia sveglia alle 7" to "alarm 2026-12-29 07:00", "set up alarms at 6" to "alarm 2026-12-29 06:00",
             // As myCar wrote it; Whisper's «Mettilas Vialesete» is nothing.
             "Metti la sveglia alle sette." to "alarm 2026-12-29 07:00",
         ),
@@ -158,7 +161,8 @@ class ErrandPhrasesTest {
         // Where «Timer e sveglie» is off, or there is no clock, these have no card at all: neither of them makes an event.
         for (typed in listOf(
             "sveglia molto presto domani alle 6", "svegliami prestissimo domani alle 6", "svegliami alle 7 grazie", "metti la sveglia alle 7 grazie",
-            "svegliami alle 7, thank you",
+            "svegliami alle 7, thank you", "set me an alarm for 7am", "set up an alarm at 7", "set me up an alarm at 7", "set my alarm at 7",
+            "metti la mia sveglia alle 7", "set up alarms at 6",
         )) assertFalse(typed, written(typed)?.shown == true)
         for (typed in listOf(
             "sveglia Anna alle 7", "sveglia la nonna alle 7", "comprare una sveglia domani alle 15", "accendi la luce alle 8", "Dentista martedì alle 15.",

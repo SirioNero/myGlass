@@ -71,15 +71,16 @@ val Written.shown: Boolean
     }
 
 /**
- * Whether the title is an alarm or a timer to be set ([ALARMS]), and no event: «wake me up» too. Not where a name follows the word of
- * the alarm, once the articles are left out: who is to be woken, «sveglia Anna alle 7», «sveglia la nonna», is an event, as the card
+ * Whether the title is an alarm or a timer to be set ([ALARMS]), and no event: «wake me up» too, and with who it is for and whose before
+ * it, «set me an alarm», «set up an alarm», «set my alarm», «metti la mia sveglia» ([WOKEN], [MINE]). Not where a name follows the word
+ * of the alarm, once the articles are left out: who is to be woken, «sveglia Anna alle 7», «sveglia la nonna», is an event, as the card
  * of the clock could not say that name. A little word after it, «sveglia per la palestra», «presto» ([EARLY_ALARM]), or nothing, is an
  * alarm. What is said for kindness at the two ends is nobody either, as for the head of the voice ([polite]): «svegliami alle 7
  * grazie», «please set an alarm at 7».
  */
 internal val Written.alarm: Boolean
     get() {
-        val words = polite(wordsOf(title).split(' ').filter { it.isNotEmpty() }) { it }.dropWhile { it in ARTICLES || it in SETS }
+        val words = polite(wordsOf(title).split(' ').filter { it.isNotEmpty() }) { it }.dropWhile { it in ARTICLES || it in SETS || it in WOKEN || it in MINE }
         val first = words.firstOrNull() ?: return false
         if (first == "wake") return words.getOrNull(1).let { it == "me" || it == "us" || it == "up" }
         if (first !in ALARMS) return false
