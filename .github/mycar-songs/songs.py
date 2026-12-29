@@ -236,18 +236,23 @@ def online():
 
 def to_search(words):
     """The search from its button on the Home, these words typed in its field (or touched among the recent searches, where they
-    are), and the keyboard put away."""
-    pr.home()
-    pr.search_door()
-    field = pr.find(pr.FIELD)
-    if pr.find(pr.RECENT) and pr.find(words):
-        pr.tap(words)
-        note(f"«{words}» touched among the recent searches")
-        time.sleep(2)
-    else:
-        pr.type_in(words)
-    if not pr.wait(words, within=12):
-        raise Unseen(f"{words} is not in the field. On the screen: {pr.words()}")
+    are), and the keyboard put away. A busy emulator shows the last letters late, or loses them, or has nothing to say of its
+    screen for a while: the words are waited for 20 s, and all of it is done once more from the Home."""
+    for again in (False, True):
+        pr.home()
+        pr.search_door()
+        field = pr.find(pr.FIELD)
+        if pr.find(pr.RECENT) and pr.find(words):
+            pr.tap(words)
+            note(f"«{words}» touched among the recent searches")
+            time.sleep(2)
+        else:
+            pr.type_in(words)
+        if pr.wait(words, within=20):
+            break
+        if again:
+            raise Unseen(f"{words} is not in the field, twice. On the screen: {pr.words()}")
+        note(f"{words} not in the field after 20 s, once more from the Home. On the screen: {pr.words()}")
     pr.begin_to_scroll(field)
 
 
@@ -505,23 +510,25 @@ LOOK = f"{BROWSER}/browser.Look"
 
 def links(name, tag):
     """Spotify's page as a web engine of this phone gets it in [tag], out of sight as myCar's door has it: the browser of the
-    test in that language (Android's setting of an app's language, as for myCar), the search page without words, the words
-    told to its router, and the address with them (browser.Look). Only the shape of what it showed: where it was, its
-    language, how many rows of songs, and how the links in them begin. The words go to it as hex: no command has them."""
+    test in that language (Android's setting of an app's language, as for myCar), the search page without words, the
+    Italian words told to its router, then the English ones once the rows of those before are gone, and the address with the
+    Italian ones (browser.Look). Only the shape of what it showed: where it was, its language, how many rows of songs, how
+    the links in them begin, and which signs of a question whether a person is there myCar's reader would find. The words go
+    to it as hex: no command has them."""
     adb("shell", f"am force-stop {BROWSER}")
     language = locales_of(BROWSER, tag)
     before = len(page_looked())
-    adb("shell", f"am start -n {LOOK} --es lang {tag} --es hex {IT_WORDS.encode().hex()}")
-    pr.until(lambda: any(line.endswith(": done") for line in page_looked()[before:]), 75)
+    adb("shell", f"am start -n {LOOK} --es lang {tag} --es hex {IT_WORDS.encode().hex()},{EN_WORDS.encode().hex()}")
+    pr.until(lambda: any(line.endswith(": done") for line in page_looked()[before:]), 110)
     said = page_looked()[before:]
     pr.picture(name)
     adb("shell", f"am force-stop {BROWSER}")
     for line in said:
         note(line)
     if not said:
-        raise Unseen(f"the browser of the test said nothing of Spotify's page in 75 s. In front: {pr.front()}")
+        raise Unseen(f"the browser of the test said nothing of Spotify's page in 110 s. In front: {pr.front()}")
     if not any(line.endswith(": done") for line in said):
-        raise Unseen(f"the browser of the test did not end its look at Spotify's page in 75 s: {said[-1]}")
+        raise Unseen(f"the browser of the test did not end its look at Spotify's page in 110 s: {said[-1]}")
     shapes = [re.sub(r"^spotify \S+: ", "", line) for line in said if '"rows"' in line and "without words" not in line]
     return f"the browser of the test, {language} for Android: " + "; ".join(shapes)
 
@@ -875,8 +882,12 @@ def quiet():
     """Nothing of the words, or of what was found, in the log, nor in the files of myGlass (but the words among the recent
     searches) and of myCar."""
     problems, says = [], []
+    # Android writes words of its own in the log of every app that starts (GraphicsEnvironment: «Neither updatable production
+    # driver nor prerelease driver is supported»): one of them in what was found («Production», of a channel of YouTube) would
+    # be taken for myGlass's.
     titled = {word.lower() for line in all_lines for word in re.findall(r"[A-Za-zÀ-ÿ]{5,}", line)} - {
-        "bohemian", "rhapsody", "dancing", "vasco", "rossi", "spotify", "youtube", "deezer", "raiplay", "twitch"}
+        "bohemian", "rhapsody", "dancing", "vasco", "rossi", "spotify", "youtube", "deezer", "raiplay", "twitch",
+        "neither", "updatable", "production", "driver", "prerelease", "supported"}
     secret = {"bohemian", "rhapsody", "dancing", "queen", "vasco", "rossi", *sorted(titled)[:30]}
     note(f"what is looked for: {len(secret)} words, those typed and those of {len(all_lines)} lines that were found")
     try:
