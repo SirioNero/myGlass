@@ -11174,25 +11174,101 @@ def head_off():
 
 # Where the pictures of the head of the voice are taken, as for a new event: Chiaro, Chiaro over a dark photo, Scuro, over that photo
 # with letters twice as large, and Carta, whose accent is red: there Accendi is not to read as the Conferma of the 0.9.0. What each
-# kind types, and what is to be on the screen then.
-HEAD_LOOKS = (("light", "light", None, 1.0, ("timer", "alarm", "asks", "house", "where")),
+# kind types, and what is to be on the screen then. The plug, which is on, is turned off with two touches: the picture after the
+# first has its Conferma, which is to read as a step of its own after Spegni, both in the accent. The page is that of the search, at
+# its rows of a new event and of a clock, with letters twice as large; in English, the card of a timer and that page.
+HEAD_LOOKS = (("light", "light", None, 1.0, ("timer", "alarm", "asks", "house", "where", "english")),
               ("light-on-a-dark-photo", "light", "night.png", 1.0, ("timer", "house")),
-              ("dark", "dark", None, 1.0, ("alarm", "house")),
-              ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house")),
-              (PAPER, PAPER, None, 1.0, ("house", "timer")))
+              ("dark", "dark", None, 1.0, ("alarm", "house", "plug")),
+              ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house", "page")),
+              (PAPER, PAPER, None, 1.0, ("house", "plug", "timer")))
 HEAD_KINDS = {
     "timer": ("timer 1 ora e 30", lambda: clock_said(TIMER)),
     "alarm": ("sveglia alle 6:45", lambda: clock_said(ALARM)),
     "asks": ("timer 10 minuti", lambda: (clock_said(TIMER) or ("",))[0].endswith("lì lo avvii tu")),
     "house": ("accendi luce veranda", lambda: find(f"Accendi, {LAMP}")),
+    "plug": ("spegni presa acquario", lambda: find(f"Spegni, {PLUG}")),
     "where": ("dove ginevra", lambda: find(AT_GYM)),
 }
+# The rows of the page of the search that the pictures are of, and how what they say begins, whatever app opens a new event; the
+# same in English, with what is typed there for the card of a timer, and the names of the page.
+HEAD_PAGE = (PLAN_ROW, CLOCK_ROW), ("Come “dentista martedì\u00a0alle\u00a015”: si\u00a0apre ", "Come “timer di 10\u00a0minuti”: ")
+HEAD_PAGE_EN = ("New events", "Timers and alarms"), ("Like “dentist on Tuesday at\u00a03pm”: opens in\u00a0", "Like “10 minute timer”: ")
+HEAD_TIMER_EN, TIMER_EN, OPTIONS_EN, FINDS_EN, CLOSE_EN = "10 minute timer", "New timer", "Search settings", "What it finds", "Close"
+
+
+def head_page(name, rows, said, page=where_to_look, closed=back_to_search):
+    """The page of the search, from the first of these [rows] down, a picture a swipe apart, until what each of them says, which
+    begins as in [said], has been in one whole: to be looked at, as only a picture shows that no word is alone on a line. How many
+    pictures it took."""
+    page()
+    bring(rows[0])
+    seen, whole, at = set(), set(), 0
+    for at in range(1, 5):
+        seen |= {row for row in rows if find(row)}
+        whole |= {begins for begins in said if starting(begins) and 400 < starting(begins)[1] and starting(begins)[3] < 2150}
+        picture(f"{name}-{at}")
+        if len(whole) == len(said):
+            break
+        before = screen()
+        touch("swipe", 540, 1700, 540, 900, 1500)
+        time.sleep(1)
+        if screen() == before:
+            break
+    if len(seen) < len(rows) or len(whole) < len(said):
+        raise Wrong(f"the page of the search has not {[row for row in rows if row not in seen]}, nor, whole, what begins as "
+                    f"{[begins for begins in said if begins not in whole]}. At its end: {words()}")
+    closed()
+    return at
+
+
+def head_english(name):
+    """In English, the card of a timer and the page of the search: pictures, to be looked at, as there too the words of a line that
+    go together are bound. The pill is touched where it is in Italian, as «Search» is also the name of Android's own search app.
+    What the card says to who has the screen read."""
+    language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+    home()
+    pill = find("Cerca")
+    if not pill:
+        raise Unseen(f"the Home has no pill of the search. On the screen: {words()}")
+    language("en-US")
+    try:
+        if not wait(SEARCH_EN, within=40):
+            raise Unseen(f"in English the Home did not come back. On the screen: {words()}")
+        search_door(touch_it=lambda: touch("swipe", *centre(pill) * 2, 60), field=FIELD_EN, clear=CLEAR_EN)
+        type_in(HEAD_TIMER_EN)
+        begin_to_scroll(field_of(HEAD_TIMER_EN, CLEAR_EN))
+        if not on_screen(lambda: clock_said(TIMER_EN), 20):
+            raise Wrong(f"in English {HEAD_TIMER_EN} has no card of a timer. On the screen: {words()}")
+        card = clock_said(TIMER_EN)[0]
+        picture(f"head-themes-{name}-english-timer")
+        head_page(f"head-themes-{name}-english-page", *HEAD_PAGE_EN,
+                  page=lambda: (find(CLEAR_EN) and go(on(CLEAR_EN), FIELD_EN, OPTIONS_EN), go(on(OPTIONS_EN), FINDS_EN)),
+                  closed=lambda: go(lambda: find(CLOSE_EN) and tap(CLOSE_EN), FIELD_EN, fault=Wrong))
+    finally:
+        language("it-IT")
+    if not wait("Cerca", within=40):
+        home()
+    return card
+
+
+def head_confirm(name):
+    """A touch on Spegni of the plug, which asks for another one: the picture as it says Conferma, and none comes; then it says Spegni
+    again, and nothing was turned off."""
+    done = told_to_do()
+    touch("tap", *centre(need_push(PLUG, "Spegni")))
+    as_it_comes(f"head-themes-{name}-plug-confirm", 1.2)
+    time.sleep(3.5)
+    need_push(PLUG, "Spegni")
+    if told_to_do() != done:
+        raise Wrong(f"one touch has turned {PLUG} off: the friend was told {told_to_do() - done} times")
 
 
 def head_themes(looks):
     """Pictures, to be looked at: the card of a timer of an hour and a half, with the keyboard under Chiaro and else without, of an
-    alarm, of one that only opens the clock, the lamp of the veranda with Accendi in the accent, and Ginevra, who lives in the house;
-    under the [looks] of HEAD_LOOKS. What the cards say to who has the screen read goes beside them."""
+    alarm, of one that only opens the clock, the lamp of the veranda with Accendi in the accent, the plug of the aquarium with Spegni
+    and then Conferma, Ginevra, who lives in the house, and the page of the search, also in English with the card of a timer; under
+    the [looks] of HEAD_LOOKS. What the cards say to who has the screen read goes beside them."""
     put_photos()
     first, larger, said = settings(), "settings put system font_scale {}", []
     try:
@@ -11205,6 +11281,12 @@ def head_themes(looks):
                 scale = letters
             start_with({**first, "theme": id, "photo": behind})
             for kind in kinds:
+                if kind == "page":
+                    head_page(f"head-themes-{name}-page", *HEAD_PAGE)
+                    continue
+                if kind == "english":
+                    said.append(f"{name} english: {head_english(name)!r}")
+                    continue
                 typed, there = HEAD_KINDS[kind]
                 if kind == "asks":
                     adb("shell", "pm", "disable", FRIEND_CLOCK)
@@ -11221,6 +11303,8 @@ def head_themes(looks):
                     if not on_screen(there, 20):
                         raise Wrong(f"under {name}, {typed} has not what it is to have. On the screen: {words()}")
                     picture(f"head-themes-{name}-{kind}")
+                    if kind == "plug":
+                        head_confirm(name)
                     card = clock_said(TIMER) or clock_said(ALARM)
                     if card:
                         said.append(f"{name} {kind}: {card[0]!r}")
@@ -21710,9 +21794,9 @@ STEPS = [
     ("head-off", "Timer e sveglie on the page of the search says who starts a timer; off, no card, and on again the card; with no clock, neither", head_off),
     ("head-house-quiet", "nothing of what was typed is in what myGlass wrote in the log, nor of a timer or an alarm in its files", head_quiet),
     group("head-seen", OPENED, A_HOUSE, CLOCK_FRIEND),
-    ("head-themes", "pictures of the card of a timer with the keyboard and without, of an alarm, of one that only opens, of the lamp with Accendi in the accent and of who lives in the house: light, and light over a dark photo", lambda: head_themes(HEAD_LOOKS[:2])),
+    ("head-themes", "pictures of the card of a timer with the keyboard and without, of an alarm, of one that only opens, of the lamp with Accendi in the accent and of who lives in the house: light, and light over a dark photo; in English the card of a timer and the page of the search", lambda: head_themes(HEAD_LOOKS[:2])),
     group("head-seen-more", OPENED, A_HOUSE, CLOCK_FRIEND),
-    ("head-themes-more", "the same pictures: dark, with letters twice as large, and on Carta", lambda: head_themes(HEAD_LOOKS[2:])),
+    ("head-themes-more", "the same pictures: dark, with letters twice as large, and on Carta; the plug with Spegni and Conferma, dark and on Carta, and the page of the search with letters twice as large", lambda: head_themes(HEAD_LOOKS[2:])),
     # Everything together: the same words reach the music apps, the notes, a new event and the web, and the calendar has what they
     # find. The pictures are in more groups: in one they would take longer than a group is meant to.
     group("together", OPENED, PAST_EVENTS, TOGETHER_READY),

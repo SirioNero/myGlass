@@ -741,9 +741,13 @@
     sì; senza orologi, né la scheda né la riga), `head-house-quiet` (come `head-quiet`).
   - `head-seen` e `head-seen-more`: `head-themes` e `head-themes-more` (foto `head-themes-<tema>-<cosa>`: `timer` «timer 1 ora e
     30», con la tastiera sotto Chiaro, `alarm` «sveglia alle 6:45», `asks` la scheda di un orologio che si apre e basta, `house`
-    la luce con «Accendi» nell'accento, `where` Ginevra; sotto Chiaro tutte, sopra una foto scura timer e casa; sotto Scuro
-    sveglia e casa, coi caratteri al 200% timer, sveglia e casa; sotto Carta, il cui accento è rosso, casa e timer: lì «Accendi»
-    non deve leggersi come la «Conferma» della 0.9.0). Le schede dicono «Avvialo con Friend», «Mettila con Friend».
+    la luce con «Accendi» nell'accento, `plug` «spegni presa acquario», con «Spegni» nell'accento e, dopo un tocco solo,
+    `plug-confirm` con «Conferma» (che resta senza il secondo: l'amica non riceve azioni), `where` Ginevra, `page` la pagina della
+    ricerca alle righe «Nuovi impegni» e «Timer e sveglie», `page-1`, `page-2`… finché quello che dicono è stato tutto intero in
+    una, `english` in inglese la scheda di «10 minute timer» e la stessa pagina, `english-timer` e `english-page-1`…; sotto Chiaro
+    tutte con l'inglese, sopra una foto scura timer e casa; sotto Scuro sveglia, casa e presa, coi caratteri al 200% timer,
+    sveglia, casa e pagina; sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve leggersi come la
+    «Conferma» della 0.9.0). Le schede dicono «Avvialo con Friend», «Mettila con Friend».
   - `together`, tutto insieme nella ricerca: l'amica è una casa che scrive nell'elenco Note e un'app di musica, lo straniero
     (`stranger`, che la build fa anche per questi gruppi) un'altra app di musica che trova cinque canzoni, tutte e due accese per
     la via corta; il calendario ha il dentista di domani e quattro passati (`PAST_EVENTS`); le quattro app della Home sono le più
