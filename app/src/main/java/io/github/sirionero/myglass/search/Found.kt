@@ -180,6 +180,14 @@ internal val Found.saysWhatItDoes: Boolean
         this is Found.FromWeb || this == Found.Space || this is Found.NoCalendar || this is Found.Listen
 
 /**
+ * Whether it may be the first of its group, which "Go" opens ([firstOf]): not one in the line «Tutto il giorno» of a day, which is
+ * over the card, hidden or open. The card is the first of the events, wherever it is (design-full-days.md, 3): with the line first
+ * "Go" opened what the line hides, the birthday of somebody, and marked it once it was open.
+ */
+internal val Found.leads: Boolean
+    get() = this !is Found.Event || !lined
+
+/**
  * Whether "Go" on the keyboard may open it, and so mark it before. Not what plays, a song or a recording: who types a word and
  * goes on wants to see something, and not to be heard by everybody around. And of the things of a house it only opens those
  * that their app shows, and never does anything with them: that takes a finger on the button. With one of the others at the top

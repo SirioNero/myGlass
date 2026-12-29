@@ -259,8 +259,12 @@ internal fun androidx.compose.ui.graphics.drawscope.DrawScope.dayLine(colour: Co
 @Composable
 internal fun dayLineLong(): androidx.compose.ui.unit.Dp = DAY_LINE * minOf(LocalDensity.current.fontScale, LETTERS_MOST)
 
-/** The calendar of the phone on a day, as Android asks for it: `content://com.android.calendar/time/` and a moment of that day. */
-internal fun calendarOn(at: Long): Intent = Intent(Intent.ACTION_VIEW, Uri.parse("content://com.android.calendar/time/$at"))
+/**
+ * The calendar of the phone on a day, as Android asks for it: `content://com.android.calendar/time/` and a moment of that day, with
+ * the type that the calendar apps open, `time/epoch`, which is what the calendar of Android says of that address. Said here, it is
+ * not asked of it each time somebody wants to know who opens it.
+ */
+internal fun calendarOn(at: Long): Intent = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://com.android.calendar/time/$at"), "time/epoch")
 
 /** A moment of the day that a calendar opens on to show those [after] this one: noon of its day, which no hour of the clocks changes. */
 internal fun Found.Event.dayAt(zone: ZoneId): Long {

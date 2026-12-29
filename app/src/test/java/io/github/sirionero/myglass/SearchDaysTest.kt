@@ -7,15 +7,20 @@ import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.search.Diary
 import io.github.sirionero.myglass.search.EventsPiece
 import io.github.sirionero.myglass.search.Found
+import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.InDiary
 import io.github.sirionero.myglass.search.LINE_OVER_CARD
 import io.github.sirionero.myglass.search.MOST_EVENTS
 import io.github.sirionero.myglass.search.PAST_FEW
+import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.arrivals
+import io.github.sirionero.myglass.search.byGo
 import io.github.sirionero.myglass.search.eventsPieces
 import io.github.sirionero.myglass.search.finding
+import io.github.sirionero.myglass.search.firstOf
 import io.github.sirionero.myglass.search.key
+import io.github.sirionero.myglass.search.leads
 import io.github.sirionero.myglass.search.ofWritten
 import io.github.sirionero.myglass.search.writtenIn
 import org.junit.Assert.assertEquals
@@ -121,6 +126,18 @@ class SearchDaysTest {
         // Each the same row only once, but in a line on each day: three times the convention, each with a key of its own.
         val ids = rows("impegni", null).map { it.id }
         assertEquals(ids.size, ids.distinct().size)
+    }
+
+    @Test
+    fun `Go opens the card, and not what the line has over it, hidden or open`() {
+        for ((typed, asked) in listOf("domani" to tomorrow, "impegni" to null, "oggi" to today)) {
+            val rows = rows(typed, asked)
+            assertTrue(typed, rows.first().lined)
+            assertEquals(typed, rows.first { it.card }, firstOf(listOf(Section<Found>(Group.Events, rows)), emptyList(), all = true, leads = { it.leads }) { it.byGo })
+        }
+        // A day with no line is as it was: its first.
+        val thursday = rows("giovedì", day("2026-12-31"))
+        assertEquals(thursday.first(), firstOf(listOf(Section<Found>(Group.Events, thursday)), emptyList(), all = true, leads = { it.leads }) { it.byGo })
     }
 
     @Test

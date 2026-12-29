@@ -180,10 +180,10 @@ fun playersOffered(typed: String, offered: List<Group>, may: Boolean): Boolean =
  * and not by who came first. What is there [now] comes before what came [later], and when there is none it is not known until
  * [all] have answered: somebody of the address book may still be on the way, and the row of the web is there already. When
  * it is a row that ["Go" may not open][may] there is no best: whoever sees that one at the top is after it, and not after
- * what is under it.
+ * what is under it. Of a group, the first that [leads] it: not what is in the line «Tutto il giorno» of a day, over its card.
  */
-fun <T : Any> firstOf(now: List<Section<T>>, later: List<Section<T>>, all: Boolean, may: (T) -> Boolean): T? {
-    fun List<Section<T>>.first() = firstNotNullOfOrNull { it.rows.firstOrNull() }
+fun <T : Any> firstOf(now: List<Section<T>>, later: List<Section<T>>, all: Boolean, leads: (T) -> Boolean = { true }, may: (T) -> Boolean): T? {
+    fun List<Section<T>>.first() = firstNotNullOfOrNull { section -> section.rows.firstOrNull(leads) }
     return (now.first() ?: if (all) later.sortedBy { it.group }.first() else null)?.takeIf(may)
 }
 
