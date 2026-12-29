@@ -6,6 +6,8 @@ coordinatore: quello che c'è è sui rami, e nessuno ci scrive più. Il testo in
 
 ## 1. La voce, primo pezzo: «la testa» (per la 1.0.0) — `feature/voice-words`
 
+**In `main` dal 29 dicembre 2026** (8aef702d). Dopo, sul ramo `feature/voice-clock`: timer e sveglie come si dicono (`STATO.md`).
+
 La ricerca capisce «dov'è [nome]», «accendi la luce in cucina», «timer di 10 minuti», «sveglia alle 7», scritti o detti. Disegno in
 `design-1.0-head.md` (su quel ramo), regole nella nota `ricerca-scrivere.md` (lì sopra pure). **Scritto tutto**: codice, test (Build verde a
 09efed29, corsa 52354081546), quattro gruppi di controlli, note (d50a8d8f). Nasce da `release/v0.9.0`: per prima cosa ci si unisce `main`.

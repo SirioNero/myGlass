@@ -196,6 +196,9 @@ internal enum class NotesSays {
     /** That there is no row more. */
     Nowhere,
 
+    /** That the house has no list yet, where its lists are allowed, and that one is made there. */
+    NoLists,
+
     /** Where the house is to allow its lists, and the chip that opens it. */
     Shut,
 
@@ -206,9 +209,10 @@ internal enum class NotesSays {
 /**
  * What the page says under the chips, where notes go to [place], as the [house] is and whether a copy brought a choice ([copied]): what
  * the copy had, and one sentence for where notes go. Of a list that the house does not let them be written in it says where that
- * changes, and not what a touch would do there.
+ * changes, and not what a touch would do there. Where they go nowhere, and the house gave its lists and has none ([listless]), that
+ * there is none yet: no list among the chips, and "No extra row" said nothing of why.
  */
-internal fun notesSays(place: Place?, house: NoteHouse, copied: Boolean): List<NotesSays> {
+internal fun notesSays(place: Place?, house: NoteHouse, copied: Boolean, listless: Boolean = false): List<NotesSays> {
     val lists = when (house) {
         NoteHouse.Shut -> NotesSays.Shut
         NoteHouse.Update -> NotesSays.Update
@@ -224,10 +228,19 @@ internal fun notesSays(place: Place?, house: NoteHouse, copied: Boolean): List<N
                 NoteHouse.None, NoteHouse.Lists -> NotesSays.List
             }
             is Place.App -> NotesSays.App
-            null -> NotesSays.Nowhere.takeIf { lists == null && !copied }
+            null -> (if (listless && house == NoteHouse.Lists) NotesSays.NoLists else NotesSays.Nowhere).takeIf { lists == null && !copied }
         },
         lists.takeIf { place !is Place.Listed },
     )
+}
+
+/**
+ * Whether where notes go waits for a finger, which the row of their group on the page does not say while it is closed: a choice that
+ * a copy brought ([copied]), or a list chosen ([place]) that the [house] does not let them be written in now. Not where nothing is
+ * chosen: there a house that does not allow its lists is as it is for who writes in none.
+ */
+internal fun notesWait(place: Place?, house: NoteHouse, copied: Boolean): Boolean = notesSays(place, house, copied).any {
+    it == NotesSays.Copied || it == NotesSays.ListShut || it == NotesSays.ListUpdate || it == NotesSays.ListClosed
 }
 
 /** The names that the page shows for [lists], in their order: as they are called, and one called as one before it with a number. */

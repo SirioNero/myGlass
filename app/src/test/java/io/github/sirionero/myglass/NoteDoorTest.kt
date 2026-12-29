@@ -26,6 +26,7 @@ import io.github.sirionero.myglass.search.namesOf
 import io.github.sirionero.myglass.search.noteHouse
 import io.github.sirionero.myglass.search.notesApps
 import io.github.sirionero.myglass.search.notesSays
+import io.github.sirionero.myglass.search.notesWait
 import io.github.sirionero.myglass.search.opensHouse
 import io.github.sirionero.myglass.search.placeOf
 import kotlinx.serialization.json.Json
@@ -189,6 +190,11 @@ class NoteDoorTest {
         assertEquals(listOf(NotesSays.Shut), notesSays(null, NoteHouse.Shut, copied = false))
         assertEquals(listOf(NotesSays.Update), notesSays(null, NoteHouse.Update, copied = false))
         assertEquals(listOf(NotesSays.Nowhere), notesSays(null, NoteHouse.Lists, copied = false))
+        // The house gave its lists, and has none: that one is made there, where nothing chosen was to say why there is none.
+        assertEquals(listOf(NotesSays.NoLists), notesSays(null, NoteHouse.Lists, copied = false, listless = true))
+        assertEquals(listOf(NotesSays.App), notesSays(app, NoteHouse.Lists, copied = false, listless = true))
+        assertEquals(listOf(NotesSays.Copied), notesSays(null, NoteHouse.Lists, copied = true, listless = true))
+        assertEquals(listOf(NotesSays.Nowhere), notesSays(null, NoteHouse.None, copied = false, listless = true))
         assertEquals(listOf(NotesSays.Copied, NotesSays.Shut), notesSays(null, NoteHouse.Shut, copied = true))
         assertEquals(listOf(NotesSays.Copied), notesSays(null, NoteHouse.Lists, copied = true))
         // The house does not let myGlass in, or is not ready: nothing of a switch for notes, which is not what is to change first.
@@ -196,6 +202,21 @@ class NoteDoorTest {
         assertEquals(listOf(NotesSays.App), notesSays(app, NoteHouse.Closed, copied = false))
         assertEquals(listOf(NotesSays.Nowhere), notesSays(null, NoteHouse.Closed, copied = false))
         assertEquals(listOf(NotesSays.Copied, NotesSays.App), notesSays(app, NoteHouse.Closed, copied = true))
+    }
+
+    @Test
+    fun `where notes go waits for a finger after a copy, and where the list chosen can't be written in now, not where nothing is chosen`() {
+        val spesa = Place.Listed(HomeList("todo.spesa", "Spesa"), "Spesa", 30)
+        val app = Place.App(NotesApp(Signed("org.notes", "b0"), "Notes", "org.notes.New", CREATE_NOTE))
+        // Casa off or shut, the switch of notes off in the house, a house to be updated: «Spesa» under the title, and it is not so.
+        for (house in listOf(NoteHouse.Closed, NoteHouse.Shut, NoteHouse.Update)) assertTrue("$house", notesWait(spesa, house, copied = false))
+        for (house in listOf(NoteHouse.Lists, NoteHouse.None)) assertFalse("$house", notesWait(spesa, house, copied = false))
+        for (house in NoteHouse.entries) {
+            // For who writes in no list, a house that does not allow them is as it is.
+            assertFalse("$house", notesWait(null, house, copied = false))
+            assertFalse("$house", notesWait(app, house, copied = false))
+            assertTrue("$house", notesWait(null, house, copied = true))
+        }
     }
 
     @Test

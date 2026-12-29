@@ -3,18 +3,20 @@ package io.github.sirionero.myglass.search
 import android.animation.ValueAnimator
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
+import android.view.RoundedCorner
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -48,15 +50,23 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -82,6 +92,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
@@ -92,6 +103,8 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
+import io.github.sirionero.myglass.apps.IconShape
+import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.Pane
@@ -100,6 +113,8 @@ import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.home.HomeState
 import io.github.sirionero.myglass.home.Veil
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.theme.IconLook
+import io.github.sirionero.myglass.ui.EvenRows
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.Keeps
@@ -112,9 +127,11 @@ import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.Under
 import io.github.sirionero.myglass.ui.along
+import io.github.sirionero.myglass.ui.fadingOut
 import io.github.sirionero.myglass.ui.press
-import io.github.sirionero.myglass.ui.readable
 import io.github.sirionero.myglass.ui.reaches
+import io.github.sirionero.myglass.ui.readable
+import io.github.sirionero.myglass.ui.squircle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -133,7 +150,14 @@ private val PAD_SIDE = 24.dp
 private val PAD_BOTTOM = 12.dp
 private val SIGN_ONE = 72.dp
 private val SIGN_MORE = 56.dp
-private val SIGN_GAP = 6.dp
+
+// Each sign over the one before it by so much, as the row at the top of the page has them, with a ring of nothing between them.
+private val SIGN_OVER_ONE = 12.dp
+private val SIGN_OVER_MORE = 10.dp
+private val SIGN_RING = 3.dp
+
+/** Where there is more to read under what is in sight, it fades into the yes and the no over this much. */
+private val FADE = 24.dp
 private val CHIP_HIGH = 32.dp
 private val CHIP_ICON = 20.dp
 private val CHIP_ROUND = 5.dp
@@ -339,7 +363,9 @@ private fun FamilyCard(family: Family, kin: KinCard, state: HomeState, about: Li
             }
         },
     ) { OnHome { Veil { kin.open } } }
-    OverHome { CardGlass(kin) }
+    // How round it is, once: the glass and what is cut of what scrolls in it have the same corners.
+    val round = rememberCardRound()
+    OverHome { CardGlass(kin, round) }
     val density = LocalDensity.current
     val flick = with(density) { Motion.Flick.toPx() }
     val far = with(density) { Motion.FoundFrom.toPx() }
@@ -368,7 +394,7 @@ private fun FamilyCard(family: Family, kin: KinCard, state: HomeState, about: Li
     }
     CardPlace(kin) {
         OnCard(way) {
-            CardContent(family, kin, about, apps, Modifier.nestedScroll(pull), done = family.added, add = { if (!leaving && !family.added) family.yes() }) { leave(0f) }
+            CardContent(family, kin, about, apps, Modifier.nestedScroll(pull), round, done = family.added, add = { if (!leaving && !family.added) family.yes() }) { leave(0f) }
         }
     }
 }
@@ -380,24 +406,38 @@ private fun OnCard(way: LayoutDirection, content: @Composable () -> Unit) = Over
 }
 
 /**
- * The glass of the card: drawn where the card is at each frame, in the same way as the field of the search, and only while there
- * is some of it. No pane of its own is laid out, nor moved, nor made.
+ * How round the corners of the card are ([cardRound]): as those of the screen, by its corner at the bottom left, looked at once.
+ * The pane of the results stays as round as it is ([ROUND]), and less than the card never is.
  */
 @Composable
-private fun CardGlass(kin: KinCard) {
+private fun rememberCardRound(): Dp {
+    val view = LocalView.current
+    val density = LocalDensity.current
+    return remember(view, density) {
+        val corner = view.rootWindowInsets?.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT) ?: view.display?.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)
+        cardRound(corner?.radius?.let { with(density) { it.toDp().value } }, SIDE.value, ROUND.value).dp
+    }
+}
+
+/**
+ * The glass of the card: drawn where the card is at each frame, in the same way as the field of the search, and only while there
+ * is some of it, with corners so [round]. No pane of its own is laid out, nor moved, nor made.
+ */
+@Composable
+private fun CardGlass(kin: KinCard, round: Dp) {
     val backdrop = LocalBackdrop.current
     val light = LocalLight.current
     val painter = rememberPanePainter()
     val theme = LocalTheme.current
     val glass = theme.look.glass
-    val pane = readable(Pane.Card.copy(radius = ROUND))
+    val pane = readable(Pane.Card.copy(radius = round))
     val ground = theme.floating
     Canvas(Modifier.fillMaxSize()) {
         val at = kin.at
         if (kin.open <= 0f || at.width < 1f) return@Canvas
         val top = Offset(at.left, at.top + kin.down)
         if (backdrop == null) {
-            drawRoundRect(ground, top, at.size, CornerRadius(ROUND.toPx()))
+            drawRoundRect(ground, top, at.size, CornerRadius(round.toPx()))
         } else {
             drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, glass, light.value, pane, top, top, at.size) }
         }
@@ -424,28 +464,51 @@ private fun CardPlace(kin: KinCard, content: @Composable () -> Unit) {
     }
 }
 
-/** What is in the card, from the top: the signs, the title, what it does, the services or the apps, whose the sign-ins are, the yes and the no. */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * What is in the card, from the top: the signs, the title, what it does, the services or the apps, whose the sign-ins are, and the yes
+ * and the no. All but those two scrolls, where it is higher than the screen, as with three apps and the letters at 200%: the yes and
+ * the no stay in sight at the bottom, and what scrolls fades into them while there is more of it under them. What scrolls is cut by
+ * the corners of the card, which are so [round].
+ */
 @Composable
-private fun CardContent(family: Family, kin: KinCard?, about: List<KinApp>, apps: List<AppEntry>, modifier: Modifier, done: Boolean, add: () -> Unit, no: () -> Unit) {
+private fun CardContent(family: Family, kin: KinCard?, about: List<KinApp>, apps: List<AppEntry>, modifier: Modifier, round: Dp, done: Boolean, add: () -> Unit, no: () -> Unit) {
     val theme = LocalTheme.current
     val context = LocalContext.current
-    val one = about.singleOrNull()
     val title = title(about)
     val scroll = rememberScrollState()
+    val fade = with(LocalDensity.current) { FADE.toPx() }
     Column(
         modifier
             .fillMaxWidth()
+            .clip(squircle(round))
             .semantics {
                 paneTitle = title
                 isTraversalGroup = true
                 traversalIndex = -1f
-            }
-            .verticalScroll(scroll)
-            .padding(start = PAD_SIDE, top = PAD_TOP, end = PAD_SIDE, bottom = PAD_BOTTOM),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            },
     ) {
-        Signs(kin, about, apps, context.packageName)
+        CardText(family, kin, about, apps, context.packageName, title, Modifier.weight(1f, fill = false).drawWithContent { fadingOut(0f, if (scroll.canScrollForward) fade else 0f) }.verticalScroll(scroll))
+        // Where they are, whatever scrolls over them. Nothing in them scrolls, but a finger that pulls them down pulls the card, as
+        // it does on the rest of it.
+        Column(Modifier.fillMaxWidth().scrollable(rememberScrollableState { 0f }, Orientation.Vertical).padding(start = PAD_SIDE, end = PAD_SIDE, bottom = PAD_BOTTOM)) {
+            Spacer(Modifier.height(20.dp))
+            AddButton(done, add)
+            Spacer(Modifier.height(4.dp))
+            Box(
+                Modifier.fillMaxWidth().height(BUTTON_HIGH).press(onClick = no),
+                Alignment.Center,
+            ) { Say(stringResource(R.string.not_now), Type.Body.copy(fontWeight = FontWeight.Medium), theme.ink, lines = 1) }
+        }
+    }
+}
+
+/** What there is to read on the card, over its yes and its no, with its [title]: what [CardContent] says. */
+@Composable
+private fun CardText(family: Family, kin: KinCard?, about: List<KinApp>, apps: List<AppEntry>, self: String, title: String, modifier: Modifier) {
+    val theme = LocalTheme.current
+    val one = about.singleOrNull()
+    Column(modifier.fillMaxWidth().padding(start = PAD_SIDE, top = PAD_TOP, end = PAD_SIDE), horizontalAlignment = Alignment.CenterHorizontally) {
+        Signs(kin, about, apps, self)
         Spacer(Modifier.height(20.dp))
         Say(title, Type.Section, theme.ink, Modifier.semantics { heading() }, align = TextAlign.Center)
         if (one != null) {
@@ -453,11 +516,8 @@ private fun CardContent(family: Family, kin: KinCard?, about: List<KinApp>, apps
             Say(said(one), Even.Body, theme.soft, align = TextAlign.Center)
             if (one.kin == Kin.Car && family.services.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))
-                FlowRow(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) { for (service in family.services) Service(family, service, apps) }
+                // In rows as full as each other: two and two, and not three and one alone.
+                EvenRows(Modifier.fillMaxWidth(), centre = true) { for (service in family.services) Service(family, service, apps) }
             }
         } else {
             Spacer(Modifier.height(14.dp))
@@ -473,13 +533,6 @@ private fun CardContent(family: Family, kin: KinCard?, about: List<KinApp>, apps
             else -> stringResource(R.string.found_private_more)
         }
         Say(stays, Even.Small, theme.soft, align = TextAlign.Center)
-        Spacer(Modifier.height(20.dp))
-        AddButton(done, add)
-        Spacer(Modifier.height(4.dp))
-        Box(
-            Modifier.fillMaxWidth().height(BUTTON_HIGH).press(onClick = no),
-            Alignment.Center,
-        ) { Say(stringResource(R.string.not_now), Type.Body.copy(fontWeight = FontWeight.Medium), theme.ink, lines = 1) }
     }
 }
 
@@ -513,18 +566,64 @@ private fun saidShort(app: KinApp): String = when (app.kin) {
 }
 
 /**
- * myGlass and the apps found, side by side, set off from far apart and meeting in the middle: two large ones for one app, and
- * smaller ones in a row for more. Only a picture: a screen reader has the title.
+ * myGlass and the apps found, each app over the one before it, as the row at the top of the page has them: two large ones for one
+ * app, and smaller ones in a row for more. They set off from far apart, myGlass from the start and the apps from the end, and meet
+ * where they are, one over the other already. Between one and the one over it there is a ring of nothing: the one under is cut by
+ * the shape of the one over, [SIGN_RING] larger, and there the glass of the card is seen, and not a colour. Only a picture: a screen
+ * reader has the title.
  */
 @Composable
 private fun Signs(kin: KinCard?, about: List<KinApp>, apps: List<AppEntry>, self: String) {
     val size = if (about.size == 1) SIGN_ONE else SIGN_MORE
-    val apart = with(LocalDensity.current) { Motion.FoundApart.toPx() }
-    Row(Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(SIGN_GAP)) {
-        Sign(apps.own(self), "myGlass", size, Modifier.graphicsLayer { translationX = -(1f - (kin?.signs ?: 1f)) * apart })
-        for (app in about) Sign(apps.own(app.kin.app), app.label, size, Modifier.graphicsLayer { translationX = (1f - (kin?.signs ?: 1f)) * apart })
+    val step = size - if (about.size == 1) SIGN_OVER_ONE else SIGN_OVER_MORE
+    val density = LocalDensity.current
+    val apart = with(density) { Motion.FoundApart.toPx() }
+    val way = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+    val shape = Shaped.shape(LocalContext.current, LocalTheme.current.look.icons)
+    val signs = listOf(apps.own(self) to "myGlass") + about.map { apps.own(it.kin.app) to it.label }
+    // What cuts each one where the next one is over it: an icon as the theme cuts it, a letter as its tile; the last, nothing.
+    val letters = signs.map { it.first == null }
+    val cuts = remember(letters, shape, size, density) {
+        with(density) { List(letters.size) { at -> letters.getOrNull(at + 1)?.let { letter -> outline(if (letter) null else shape, size.toPx(), SIGN_RING.toPx()) } } }
+    }
+
+    // How far from where it ends the one at [at] is at this moment, towards the end of the line: myGlass towards its start.
+    fun away(at: Int): Float = (1f - (kin?.signs ?: 1f)) * apart * if (at == 0) -1f else 1f
+    Box(Modifier.clearAndSetSemantics { }.width(size + step * (signs.size - 1)).height(size)) {
+        for ((at, sign) in signs.withIndex()) {
+            val cut = cuts[at]
+            Sign(
+                sign.first,
+                sign.second,
+                size,
+                Modifier
+                    .graphicsLayer {
+                        translationX = way * (step.toPx() * at + away(at))
+                        if (cut != null) compositingStrategy = CompositingStrategy.Offscreen
+                    }
+                    .drawWithContent {
+                        drawContent()
+                        if (cut != null) translate(way * (step.toPx() + away(at + 1) - away(at))) { drawPath(cut, Color.Black, blendMode = BlendMode.Clear) }
+                    },
+            )
+        }
     }
 }
+
+/** The outline of a sign [side] wide, [ring] larger all round: of an icon as the theme cuts it ([shape]), or else of the tile of a letter. */
+private fun outline(shape: IconShape?, side: Float, ring: Float): Path = Path().apply {
+    if (shape == null) {
+        addRoundRect(RoundRect(-ring, -ring, side + ring, side + ring, CornerRadius(side * LETTER_ROUND + ring)))
+    } else {
+        val points = shape.points(side, -ring)
+        moveTo(points[0], points[1])
+        for (i in 2 until points.size step 2) lineTo(points[i], points[i + 1])
+        close()
+    }
+}
+
+/** How round the tile of a letter is, in parts of its side. */
+private const val LETTER_ROUND = 0.24f
 
 /** The app of this profile with that package, as the list of the apps has it. */
 private fun List<AppEntry>.own(app: String): AppEntry? = firstOrNull { it.component.packageName == app && it.user == android.os.Process.myUserHandle() && !it.secret }
@@ -534,7 +633,7 @@ private fun List<AppEntry>.own(app: String): AppEntry? = firstOrNull { it.compon
 private fun Sign(app: AppEntry?, label: String, size: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
     if (app != null) return AppIcon(app, size, modifier, flat = true)
     val theme = LocalTheme.current
-    Box(modifier.size(size).clip(RoundedCornerShape(size * 0.24f)).background(theme.hint), Alignment.Center) {
+    Box(modifier.size(size).clip(RoundedCornerShape(size * LETTER_ROUND)).background(theme.hint), Alignment.Center) {
         Say(label.take(1).uppercase(), Type.Section, theme.ink, lines = 1)
     }
 }
@@ -551,8 +650,10 @@ private fun Service(family: Family, service: CarService, apps: List<AppEntry>) {
     val icon by produceState<ImageBitmap?>(null, service, side, own == null) {
         value = if (own != null) null else withContext(Dispatchers.IO) { family.icon(service, side)?.held(Keeps.Icons)?.asImageBitmap() }
     }
+    val tint = doorTint()
+    // As high as it has to be for its name, and 32 dp at the least: at 200% it has room.
     Row(
-        Modifier.height(CHIP_HIGH).clip(CircleShape).background(theme.hint).padding(start = 6.dp, end = 12.dp),
+        Modifier.heightIn(min = CHIP_HIGH).clip(CircleShape).background(theme.hint).padding(start = 6.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
         Arrangement.spacedBy(8.dp),
         Alignment.CenterVertically,
     ) {
@@ -562,13 +663,24 @@ private fun Service(family: Family, service: CarService, apps: List<AppEntry>) {
         Box(Modifier.size(CHIP_ICON).clip(shape).background(if (mark == ServiceMark.Letter) theme.hint else Color.Transparent).clearAndSetSemantics { }, Alignment.Center) {
             when (mark) {
                 ServiceMark.App -> own?.let { AppIcon(it, CHIP_ICON, flat = true) }
-                ServiceMark.Door -> drawn?.let { Canvas(Modifier.fillMaxSize()) { drawImage(it, dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium) } }
+                ServiceMark.Door -> drawn?.let {
+                    Canvas(Modifier.fillMaxSize()) { drawImage(it, dstSize = IntSize(size.width.toInt(), size.height.toInt()), colorFilter = tint, filterQuality = FilterQuality.Medium) }
+                }
                 ServiceMark.Letter -> Say(service.name.take(1).uppercase(), Type.Label.copy(fontSize = letter), theme.ink, lines = 1)
             }
         }
         Say(service.name, Type.Small.copy(fontWeight = FontWeight.Medium), theme.ink, lines = 1)
     }
 }
+
+/**
+ * Where the icons are of glass, as with Carta, what the door of myCar gives of a service in grey, as the drawings of the theme are
+ * beside it, and not in colour; elsewhere as it is.
+ */
+@Composable
+internal fun doorTint(): ColorFilter? = if (LocalTheme.current.look.icons == IconLook.Glass) Grey else null
+
+private val Grey by lazy { ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) }
 
 /** One of more apps found: its icon, its name and what it gives. */
 @Composable
@@ -578,7 +690,7 @@ private fun KinRow(app: KinApp, apps: List<AppEntry>) {
         Box(Modifier.clearAndSetSemantics { }) { Sign(apps.own(app.kin.app), app.label, ROW_ICON) }
         Column(Modifier.weight(1f)) {
             Say(app.label, Type.Body.copy(fontWeight = FontWeight.Medium), theme.ink)
-            Say(saidShort(app), Type.Small, theme.soft)
+            Say(saidShort(app), Even.Small, theme.soft)
         }
     }
 }

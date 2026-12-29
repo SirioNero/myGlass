@@ -116,9 +116,10 @@ private fun Context.crowd() = notifications.run {
 /**
  * One whose messages are something that only the friend has: whoever else reads them falls, if nothing holds it. Android's own
  * shade would too, again and again, but of a group it gets no more than nine ready: behind the crowd nobody looks at this one there.
+ * Who writes has a name of seven letters: one of three is found by chance in the bytes that ART writes for myGlass (messages_quiet).
  */
 private fun Context.poison() {
-    val one = one(POISON, "Poison").setGroup("crowd").setSortKey("last").setStyle(chat("Ugo Prova", "Il molo è avvelenato")).build()
+    val one = one(POISON, "Poison").setGroup("crowd").setSortKey("last").setStyle(chat("Ugolino Prova", "Il molo è avvelenato")).build()
     one.extras.putParcelableArray(Notification.EXTRA_MESSAGES, arrayOf(OnlyHere()))
     notifications.notify(POISON, one)
 }

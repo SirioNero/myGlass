@@ -363,13 +363,9 @@ fun ChipsRow(content: @Composable () -> Unit) = BoxWithConstraints(Modifier.fill
     ) { content() }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Choices, or small things to do, one beside the other: on more rows where they have no room, and those as full as each other. */
 @Composable
-fun Chips(modifier: Modifier = Modifier, content: @Composable () -> Unit) = FlowRow(
-    modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
-) { content() }
+fun Chips(modifier: Modifier = Modifier, content: @Composable () -> Unit) = EvenRows(modifier.fillMaxWidth(), content = content)
 
 @Composable
 fun Card(modifier: Modifier = Modifier, pane: Pane = readable(Pane.Card.copy(radius = 28.dp)), content: @Composable ColumnScope.() -> Unit) =
@@ -514,14 +510,18 @@ private val Named = Type.Small.copy(fontWeight = FontWeight.Medium)
 private val Picked = Type.Small.copy(fontWeight = FontWeight.SemiBold)
 
 /** What a row says under its title: its lines are about as long as each other, and no word is alone on the last. */
-private val Detail = Type.Small.copy(lineBreak = LineBreak.Heading)
+internal val Detail = Type.Small.copy(lineBreak = LineBreak.Heading)
+
+/** What a question is about, on as many lines as the letters need: as long as each other, as those of what is said under it. */
+private val Asks = Named.copy(lineBreak = LineBreak.Heading)
 
 /** One of the questions of a group that has more than one: what it is about right over its answers, and well under the one before. */
 @Composable
-fun Question(title: String, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Say(title, Named)
-    content()
-}
+fun Question(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
+    Column(modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Say(title, Asks)
+        content()
+    }
 
 /**
  * A row with its title, what is said under it if anything, and at its end what is touched for it; [beside] the title what is
@@ -548,11 +548,14 @@ fun Line(
     horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        // A title that needs two lines, with large letters, has them about as long as each other, as the detail: "Impostazioni /
+        // di Android", not "Impostazioni di / Android".
+        val titled = style.copy(lineBreak = LineBreak.Heading)
         if (beside == null) {
-            Say(title, style)
+            Say(title, titled)
         } else {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Say(title, style)
+                Say(title, titled)
                 Box(Modifier.align(Alignment.CenterVertically)) { beside() }
             }
         }
@@ -567,9 +570,10 @@ fun Line(
 @Composable
 fun WayLine(title: String, detail: String? = null, go: () -> Unit) =
     Line(title, detail, Modifier.clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = go)) {
-        // The sign of what opens, turned to the side where the line ends; it ends where the lines of the page do, and not the square it is drawn in.
+        // The sign of what opens, turned to the side where the line ends; it ends where the lines of the page do, and not the square it
+        // is drawn in. It grows with the letters, as the one of a Fold.
         val turn = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 90f else -90f
-        GlyphIcon(Glyph.Fold, LocalTheme.current.soft, Modifier.offset(x = 8.dp).graphicsLayer { rotationZ = turn })
+        WordGlyph(Glyph.Fold, LocalTheme.current.soft, 22.dp, modifier = Modifier.offset(x = 8.dp * besideWords()).graphicsLayer { rotationZ = turn })
     }
 
 /** Whether the rows written here touch, with only a line between two: then one that says much keeps some room over and under it. */
@@ -662,10 +666,12 @@ fun SwitchLine(title: String, detail: String?, on: Boolean, heard: String? = nul
                 },
             )
         }
-        // 8 dp under the row, and as wide as the words over it: the switch and the 12 dp before it are not over it. Where the rows touch
-        // it keeps the 8 dp under it that they keep.
+        // As wide as the words over it: the switch and the 12 dp before it are not over it. Where the rows touch it is right under the
+        // 8 dp that the row keeps under it, and keeps as much under itself: with 8 more it was as far from its switch as from the row
+        // after. Elsewhere 8 dp under the row. Its lines even, as those of the detail.
         if (more != null) {
-            Say(more, Type.Small, theme.soft, Modifier.padding(top = 8.dp, end = 52.dp + 12.dp, bottom = if (LocalTouching.current) 8.dp else 0.dp))
+            val touching = LocalTouching.current
+            Say(more, Detail, theme.soft, Modifier.padding(top = if (touching) 0.dp else 8.dp, end = 52.dp + 12.dp, bottom = if (touching) 8.dp else 0.dp))
         }
     }
 }
