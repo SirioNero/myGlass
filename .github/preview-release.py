@@ -11194,7 +11194,7 @@ HEAD_KINDS = {
 # The rows of the page of the search that the pictures are of, and how what they say begins, whatever app opens a new event; the
 # same in English, with what is typed there for the card of a timer, and the names of the page.
 HEAD_PAGE = (PLAN_ROW, CLOCK_ROW), ("Come “dentista martedì\u00a0alle\u00a015”: si\u00a0apre ", "Come “timer di\u00a010\u00a0minuti”: ")
-HEAD_PAGE_EN = ("New events", "Timers and alarms"), ("Like “dentist on Tuesday at\u00a03pm”: opens in\u00a0", "Like “10\u00a0minute\u00a0timer”: ")
+HEAD_PAGE_EN = ("New events", "Timers and alarms"), ("Like “dentist on\u00a0Tuesday at\u00a03pm”: opens in\u00a0", "Like “10\u00a0minute\u00a0timer”: ")
 HEAD_TIMER_EN, TIMER_EN, OPTIONS_EN, FINDS_EN, CLOSE_EN = "10 minute timer", "New timer", "Search settings", "What it finds", "Close"
 
 
