@@ -1,0 +1,12 @@
+family
+     86 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the friend is installed as myCar, with its door
+     27 s  family-welcome
+     61 s  family-once
+     40 s  family-search
+     56 s  family-seen
+     46 s  family-yes
+      9 s  the logs, at the end
+    308 s  all of family: 892 s before the 1200 s after which no other check starts
