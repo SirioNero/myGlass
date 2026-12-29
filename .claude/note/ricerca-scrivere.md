@@ -241,8 +241,9 @@
   «cinema», «festa», «pizza», «serata», «dinner», «movie», «party», «date night» la sera, «colazione», «breakfast» la mattina; da 4
   a 7, «volo», «aereo», «treno», «partenza», le parole che svegliano qualcuno («sveglia», «svegliami», «svegliarmi»,
   «svegliaci», «alarm»), «flight», «train» la mattina («volo domani alle 6», «aereo per Napoli alle 6:50»); «wake» solo se
-  sveglia qualcuno («wake me up at 6:30», «wake us at 5», `WOKEN`), «sveglie» e «alarms» solo se il titolo è tutto della sveglia
-  («metti le sveglie alle 6», «alarms at 5», `ALARMS_EARLY`). «funeral wake at 6» è alle 18, «wake for grandpa at 5», «check
+  sveglia qualcuno («wake me up at 6:30», «wake us at 5», `WOKEN`), «sveglie» e «alarms» solo se il titolo è tutto della sveglia,
+  con quello che la mette e quanto presto (`SETS`, `EARLY_ALARM`: «metti le sveglie alle 6», «alarms at 5», «metti le sveglie molto
+  presto alle 6», «set alarms early at 5», `ALARMS_EARLY`). «funeral wake at 6» è alle 18, «wake for grandpa at 5», «check
   alarms at 5», «comprare sveglie alle 5» alle 17. «aeroporto» no, perché all'aeroporto si va anche a prendere qualcuno («taxi
   aeroporto alle 5» è alle 17).
 - «oggi alle 9» alle 19 è alle 21: con «oggi», da 7 a 11 è anche di sera, e vale la prima che deve venire. Passate tutte e due, la
