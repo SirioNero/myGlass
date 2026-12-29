@@ -565,6 +565,13 @@ class WrittenTest {
         assertEquals("Dentista | 2027-01-15 15:00", writtenLine("Dentista, domani alle 15."))
         assertEquals("Dentista | 2027-01-15 15:00", writtenLine("Dentista domani alle 15;"))
         assertEquals("Dentista | 2027-01-15 15:00", writtenLine("Dentista domani alle 15,"))
+        // What says when first, as a voice writes it: the sign that ends its sentence goes with it, and the title does not begin with
+        // it; not where the sign begins a name.
+        assertEquals("Dentista | 2027-01-15 15:00", writtenLine("Domani alle 15. Dentista."))
+        assertEquals("Cena con Anna | 2027-01-14 20:00", writtenLine("Stasera alle 20! Cena con Anna."))
+        assertEquals("Dentist | 2027-01-15 15:00", writtenLine("Tomorrow at 3pm. Dentist."))
+        assertEquals("dentista | 2027-01-15 15:00", writtenLine("Domani alle 15... dentista"))
+        assertEquals(".NET meetup | 2027-01-15 18:00", writtenLine("domani alle 18 .NET meetup"))
         // A word shortened, an initial, the dots.
         assertEquals("visita dal dott. | 2027-01-15 15:00", writtenLine("domani alle 15 visita dal dott."))
         assertEquals("visita dal dott. | 2027-01-15 15:00", writtenLine("visita dal dott. domani alle 15"))
@@ -574,6 +581,44 @@ class WrittenTest {
         assertEquals("cena… | 2027-01-15 20:00", writtenLine("cena domani alle 20…"))
         // And in the middle a full stop is what was typed.
         assertEquals("Cena. Poi cinema | 2027-01-15 20:00", writtenLine("Cena. Poi cinema domani alle 20"))
+    }
+
+    @Test
+    fun `what is said for kindness at the two ends is not of the title, where it is kindness and something is left`() {
+        fun title(typed: String) = writtenLine(typed).substringBefore(" | ")
+        for ((typed, wanted) in listOf(
+            "sveglia Anna alle 7 grazie" to "sveglia Anna", "dentista martedì alle 15 per favore" to "dentista", "please dinner with Sam at 8" to "dinner with Sam",
+            "Please dinner with Sam at 8" to "dinner with Sam", "Per favore cena con Sam alle 8" to "cena con Sam", "per favore, cena alle 8" to "cena",
+            "per favore dentista alle 15 grazie" to "dentista", "domani per favore dentista alle 15" to "dentista", "cena alle 20, grazie" to "cena",
+            "Dentista martedì alle 15, grazie." to "Dentista", "dentista alle 15 grazie mille" to "dentista", "dinner at 8 thank you" to "dinner",
+            "lezione alle 15 please" to "lezione", "cena alle 20 thanks" to "cena", "Madonna delle Grazie alle 10 grazie" to "Madonna delle Grazie",
+            // The sign that ends their sentence goes with them, as a voice writes it: the title does not begin with it.
+            "Per favore. Riunione alle 15" to "Riunione", "Please. Dinner with Sam at 8." to "Dinner with Sam", "Please! Dinner at 8" to "Dinner",
+            "Per favore? Cena alle 20" to "Cena", "per favore... cena alle 20" to "cena", "per favore… cena alle 20" to "cena",
+            // At the end, with the sign that ends them, and after one that ends the sentence before them.
+            "cena alle 20, grazie!" to "cena", "riunione alle 15 per favore!" to "riunione", "dinner at 8, thanks!" to "dinner",
+            "Dentista domani alle 15. Grazie." to "Dentista", "dinner at 8. Thank you!" to "dinner", "cena alle 20, grazie mille!!" to "cena",
+            "dentista alle 15 per favore?" to "dentista", "Cena alle 20! Grazie" to "Cena!", "cena alle 20, grazie…" to "cena",
+            // With a capital that a sentence gives them, or all of them in capitals, or not each word with its capital.
+            "Cena alle 20. Grazie" to "Cena", "CENA ALLE 20 GRAZIE" to "CENA", "cinema alle 21 Thank you" to "cinema",
+        )) assertEquals(typed, wanted, title(typed))
+        // In the middle they stay; at the end next to the rest, where they say something: a name, what is said, how a trip is; at the
+        // start where they begin a name, with their capitals; alone.
+        for ((typed, wanted) in listOf(
+            "Thank you party at 8" to "Thank you party", "Grazie a tutti alle 20" to "Grazie a tutti", "festa per favore no alle 20" to "festa per favore no",
+            "cena per favore alle 20" to "cena per favore", "visita a Santa Maria delle Grazie sabato alle 10" to "visita a Santa Maria delle Grazie",
+            "sabato alle 10 visita a Santa Maria delle Grazie" to "visita a Santa Maria delle Grazie", "viaggio per piacere domani alle 9" to "viaggio per piacere",
+            "party to say thank you at 8" to "party to say thank you", "dinner to give thanks at 8" to "dinner to give thanks",
+            "festa per dire grazie alle 20" to "festa per dire grazie", "Please Please Me alle 21" to "Please Please Me", "Please Like Me alle 21" to "Please Like Me",
+            "Per Favore Ristorante alle 20" to "Per Favore Ristorante", "please please dinner at 8" to "please please dinner", "grazie alle 20" to "grazie",
+            "per favore alle 20" to "per favore", "thank you at 8" to "thank you",
+            // A sign of their own stays where they stay, and where there are none.
+            "festa alle 20!" to "festa!", "festa per dire grazie alle 20!" to "festa per dire grazie!", "grazie! alle 20" to "grazie!",
+            "visita dal dott. Grazie alle 10" to "visita dal dott. Grazie",
+            // At the end too where each of their words has its capital, as in a name, and no sentence ends before them.
+            "cinema alle 21 Thank You" to "cinema Thank You", "spettacolo alle 21 Grazie" to "spettacolo Grazie", "film alle 21: Thank You" to "film: Thank You",
+            "messa domenica alle 10 Grazie" to "messa Grazie",
+        )) assertEquals(typed, wanted, title(typed))
     }
 
     @Test

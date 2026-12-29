@@ -132,6 +132,8 @@
     <string name="find_plan_spoken">New event: %1$s, %2$s. %3$s</string>
     <string name="find_clock_timer">New timer</string>
     <string name="find_clock_alarm">New alarm</string>
+    <!-- The day of an alarm that rings from midnight to 05:00, read from noon the day before: "Tonight, at 3:00 AM". -->
+    <string name="find_clock_tonight">tonight</string>
     <plurals name="find_clock_hours">
         <item quantity="one">%1$d hour</item>
         <item quantity="other">%1$d hours</item>
@@ -147,8 +149,8 @@
     <string name="find_clock_then">and %1$s</string>
     <string name="find_clock_starts">Start it with %1$s</string>
     <string name="find_clock_sets">Set it with %1$s</string>
-    <string name="find_clock_opens_timer">Opens %1$s: start it there</string>
-    <string name="find_clock_opens_alarm">Opens %1$s: set it there</string>
+    <string name="find_clock_opens_timer">Opens %1$s: start\u00A0it\u00A0there</string>
+    <string name="find_clock_opens_alarm">Opens %1$s: set\u00A0it\u00A0there</string>
     <string name="find_clock_start_in">Start in %1$s</string>
     <string name="find_clock_set_in">Set in %1$s</string>
     <string name="find_clock_spoken">%1$s: %2$s. %3$s</string>
@@ -554,7 +556,7 @@
     <string name="search_new_events_detail_any">Like “dentist on\u00A0Tuesday at\u00A03pm”: opens in\u00A0the\u00A0calendar, filled\u00A0in, only\u00A0if\u00A0you\u00A0tap the row</string>
     <string name="search_clocks">Timers and alarms</string>
     <string name="search_clocks_detail">Like “10\u00A0minute\u00A0timer”: %1$s\u00A0starts\u00A0it, only\u00A0if\u00A0you\u00A0tap the row</string>
-    <string name="search_clocks_detail_opens">Like “10\u00A0minute\u00A0timer”: opens\u00A0%1$s, and you start it there</string>
+    <string name="search_clocks_detail_opens">Like “10\u00A0minute\u00A0timer”: opens\u00A0%1$s, and\u00A0you start it there</string>
     <string name="search_web_detail">Your browser opens only if you pick that result</string>
     <string name="search_stores_detail">A row for each store that can search</string>
     <string name="search_from_web">Results from the web</string>

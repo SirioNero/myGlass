@@ -769,9 +769,17 @@
     titolo e sopra il web, letta in una frase, «Nuovo timer: 10 minuti. Avvialo con Friend»; Vai non apre niente e abbassa la
     tastiera; un tocco dà all'amica 600 secondi, `SKIP_UI` falso, e nient'altro), `head-alarm` («sveglia alle 7» e «svegliami
     alle 6:45»: «Nuova sveglia: oggi | domani, alle 07:00. Mettila con Friend», nessun «Nuovo impegno»; all'amica l'ora e i minuti e
-    nient'altro), `head-nothing` («timer alle 15» e una sveglia di tre giorni dopo non hanno la scheda; «sveglia Ottavio alle 7» è
+    nient'altro), `head-night` (l'orologio del telefono alle 23, o alle 22 verso la fine di un'ora, con una zona di ore intere da
+    UTC e senza ora legale, `Etc/GMT-N` è N ore a est, `at_night`: «svegliami alle 3» ha «Nuova sveglia: stanotte, alle 03:00.
+    Mettila con Friend», foto `head-night-alarm`, nessun «Nuovo impegno», e all'amica 3 e 0; «dentista alle 3» è un impegno nuovo
+    di domani alle 15:00, senza sveglia, foto `head-night-event`; poi la Home, come in `head-opens`, che la foto `head-night` dopo il
+    controllo sia la Home e non la ricerca col dentista «domani» alle 12:41, che si leggeva come uno sbaglio, e l'orologio è di nuovo
+    quello di Roma), `head-for` («set me a timer for 10
+    minutes»: «Nuovo timer: 10 minuti. Avvialo con Friend», foto `head-for-timer`, e all'amica 600 secondi; «set an alarm for 7»:
+    «Nuova sveglia: oggi | domani, alle 07:00», nessun impegno nuovo, foto `head-for-alarm`), `head-nothing` («timer alle 15» e una sveglia di tre giorni dopo non hanno la scheda; «sveglia Ottavio alle 7» è
     un impegno nuovo, «Sveglia Ottavio»), `head-asks` (`.ClockAsks`, che vuole un permesso suo, `<pacchetto>.CLOCK`, che myGlass
-    non chiede mai, da sola: la scheda dice «Si apre Friend: lì lo avvii tu», e il tocco la apre come l'elenco delle app, `MAIN` e
+    non chiede mai, da sola: la scheda dice «Si apre Friend: lì lo avvii tu», con «lì lo avvii tu» unito (U+00A0), e il tocco la
+    apre come l'elenco delle app, `MAIN` e
     `LAUNCHER`, senza niente; poi l'orologio dell'emulatore da solo, foto della scheda `head-asks-clock-card`: «Avvialo con Orologio», e
     il tocco gli chiede il timer, `SET_TIMER` nel log di Android, e lui lo avvia e si apre lì, foto `head-asks-clock`; Android tiene
     il suo `TIMER_EXPIRED` fra 8 e 10 minuti, `dumpsys alarm`. Alla fine l'orologio è fermato con `force-stop`, che gli toglie il
@@ -788,18 +796,29 @@
     scrive le parole tutte insieme, aspetta la casa, e la luce arriva sopra il web), `head-off` («Timer e sveglie» nella pagina
     della ricerca dice «Come “timer di 10 minuti”: lo avvia Friend, solo se tocchi la riga», con «di 10 minuti», «lo avvia» e «solo
     se tocchi» uniti da spazi che non vanno a capo, foto `head-off-page`; spento non c'è la scheda, riacceso
-    sì; senza orologi, né la scheda né la riga), `head-house-quiet` (come `head-quiet`).
+    sì; senza orologi, né la scheda né la riga), `head-opens` (in inglese coi caratteri al 200%, con il solo `.ClockAsks`: la
+    scheda di «10 minute timer» dice «Opens Friend: start it there», con «start it there» unito, foto `head-opens-english-timer`
+    (senza, «there» restava solo sulla seconda riga), e la riga «Timers and alarms»
+    tutta intera, «Like “10 minute timer”: opens Friend, and you start it there», con «and you» unito, foto
+    `head-opens-english-page-1`…: senza, «and» restava in fondo a una riga), `head-house-quiet` (come `head-quiet`).
   - `head-seen` e `head-seen-more`: `head-themes` e `head-themes-more` (foto `head-themes-<tema>-<cosa>`: `timer` «timer 1 ora e
-    30», con la tastiera sotto Chiaro, `alarm` «sveglia alle 6:45», `asks` la scheda di un orologio che si apre e basta, `house`
+    30», con la tastiera sotto Chiaro, `alarm` «sveglia alle 6:45», `night` «svegliami alle 3» con l'orologio alle 23 (`at_night`),
+    la scheda di domani alle 03:00, «Stanotte, alle 03:00», `asks` la scheda di un orologio che si apre e basta, `house`
     la luce con «Accendi» nell'accento, `plug` «spegni presa acquario», con «Spegni» nell'accento e, dopo un tocco solo,
     `plug-confirm` con «Conferma» e «Tocca ancora» sotto il nome (che restano senza il secondo tocco, poi tornano «Spegni» e «Con
     corrente»: l'amica non riceve azioni), `where` Ginevra, `page` la pagina della
     ricerca alle righe «Nuovi impegni» e «Timer e sveglie», `page-1`, `page-2`… finché quello che dicono è stato tutto intero in
     una, `english` in inglese la scheda di «10 minute timer» e la stessa pagina, `english-timer` e `english-page-1`…; in
-    `head-seen` sotto Chiaro tutte con l'inglese, sopra una foto scura timer e casa, e lì coi caratteri al 200% l'inglese
+    `head-seen` sotto Chiaro tutte con l'inglese, tranne la sveglia della notte, sopra una foto scura timer e casa, e lì coi
+    caratteri al 200% l'inglese e poi la sveglia della notte (dopo l'inglese: prima, la prima volta coi caratteri grandi, con
+    Android 17 il campo si è letto dopo i 12 s che aspetta `found_for`, e il controllo era `not seen`; la sua scheda è quella di
+    ogni sveglia, che c'è sotto Chiaro, e `head-night` l'ha sotto Scuro: anche sotto Chiaro `head-seen` ha messo 735 s con
+    Android 17, e `head` 775 s con tutte e due in `head-night`, che per loro deve ingrandire i caratteri e far ripartire myGlass,
+    29 dicembre 2026)
     (`letters-200-english-timer`, `letters-200-english-page-1`…: nessuna parolina da sola in fondo a una riga, «Clock starts it»
-    e «on Tuesday» insieme); in `head-seen-more` sotto Scuro sveglia, casa e presa, coi caratteri al 200% timer, sveglia, casa,
-    presa (col tasto sotto il nome) e pagina, sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve
+    e «on Tuesday» insieme); in `head-seen-more` sotto Scuro sveglia, casa e presa, coi caratteri al 200% timer, sveglia, la
+    scheda che si apre e basta in italiano (`letters-200-asks`: «lì lo avvii tu» tutto sulla seconda riga, dove prima «tu»
+    restava solo), casa, presa (col tasto sotto il nome) e pagina, sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve
     leggersi come la «Conferma» della 0.9.0). L'inglese al 200% è in `head-seen` perché lì c'era posto: con lui `head-seen-more`
     ha messo 790 s e 976 s con Android 15 (29 dicembre 2026). Le schede dicono «Avvialo con Friend», «Mettila con Friend».
   - `voice`, le orecchie della voce (`ricerca-voce.md`): l'amica è il riconoscimento del telefono (`.Hears`, spenta finché
@@ -826,10 +845,12 @@
     `voice-listens-heard`; niente è partito da solo: nessuna nota chiesta alla casa, myGlass davanti; un tocco sulla riga la
     scrive), `voice-typing` (mentre ascolta si scrive «qwz»: all'amica arriva la cancellazione, nel campo c'è quello che si è
     scritto con il web, e passata tutta la frase le sue parole non arrivano, foto `voice-typing-stopped`), `voice-head` (qui e non in
-    `voice-more`, che con la 17 passerebbe i 720 s di `ROOM`: quattro frasi della testa come le scrive Whisper, col punto, `HEARD_CARDS`:
-    nel campo senza il punto, e ognuna con la sua scheda, la luce della veranda con «Accendi», la sveglia alle 7:30 in cifre e in
-    lettere, il timer di cinque minuti con l'orologio dell'emulatore; foto `voice-head-<lamp|alarm|alarm-words|timer>`; niente parte
-    da solo), `voice-brief` (qui per lo stesso motivo: coi caratteri al 200% le poche parole del campo dopo una frase finita senza
+    `voice-more`, che con la 17 passerebbe i 720 s di `ROOM`: sei frasi della testa come le scrive Whisper, col punto, `HEARD_CARDS`:
+    nel campo senza il punto, e ognuna con la sua scheda, la luce della veranda con «Accendi», la sveglia alle 7:30 in cifre, in
+    lettere e in inglese («Set an alarm for seven thirty.»), il timer di cinque minuti con l'orologio dell'emulatore, e per ultima,
+    con l'orologio del telefono alle 23 come in `head-night`, «Svegliami alle 3.», «Stanotte, alle 03:00», poi la Home e l'orologio
+    di Roma; foto `voice-head-<lamp|alarm|alarm-words|timer|alarm-english|alarm-night>`; niente parte da solo), `voice-brief` (qui per
+    lo stesso motivo: coi caratteri al 200% le poche parole del campo dopo una frase finita senza
     parole sono intere, senza «…», larghe 411 dp come gli emulatori e 360 dp con `wm density 480`: «Non va» del 9, «Senza lingua»
     del 13, «Riprova» del 7, «Non sente» del 9 con l'amica senza microfono (`pm revoke`, poi ridato), e in inglese «Try again» del
     7; tagliato vuol dire che il testo finisce dove comincia il segno del microfono, perché è largo quanto il suo posto, mentre uno
