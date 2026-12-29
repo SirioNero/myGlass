@@ -12,7 +12,8 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
 2. **Quello che l'utente dice della 0.9.0** appena la usa: viene prima di tutto. Un guasto esce con una 0.9.1, da `release/v0.9.0`.
    **Detto il 29 dicembre, 06:20 UTC**, con myGlass 0.9.0 e myCar 0.8.5-alpha sul telefono: «la ricerca non funziona bene passando per myCar, va come in
    timeout, non è veloce. È istantanea senza passare per myCar, e poi non è come la immaginavo, pensavo che passando per myCar venissero i risultati
-   direttamente sotto»; e della voce: «per l'inglese non ci sono problemi penso, ma con l'italiano su myCar non va bene». Si capisce prima (Workflow
+   direttamente sotto»; alla domanda «dopo il tocco su “Cerca in Spotify” i brani arrivano tardi o non arriva niente?», «Non arriva nulla». E della voce:
+   «per l'inglese non ci sono problemi penso, ma con l'italiano su myCar non va bene». Si capisce prima (Workflow
    wf_1cbef062-574: tre letture senza scrivere, ognuna riletta da chi prova a smentirla), poi una 0.9.1 se il rimedio è in myGlass, un testo per il
    coordinatore di myCar se è lì.
 3. **I lavori che aspettano**: `compiti/next-1.0.md`, cinque, in ordine (la voce per prima). Quello che è rimasto di piccolo è in `compiti/after-0.9.md`.
