@@ -53,7 +53,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
@@ -893,7 +892,7 @@ private fun Hint(hint: String, brief: String, modifier: Modifier) {
 @Composable
 private fun OneLine(selection: TextRange, line: WordsLine, inner: @Composable () -> Unit) {
     val most = with(LocalDensity.current) { Type.Body.fontSize.toPx() } * FIELD_FADE
-    Layout(inner, Modifier.clipToBounds().drawWithCache {
+    Layout(inner, Modifier.drawWithCache {
         val layer = Paint()
         onDrawWithContent {
             val ltr = layoutDirection == LayoutDirection.Ltr
