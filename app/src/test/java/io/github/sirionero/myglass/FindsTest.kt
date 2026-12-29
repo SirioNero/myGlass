@@ -79,7 +79,7 @@ class FindsTest {
     }
 
     @Test
-    fun `text messages are one thing, as timers and alarms are: a line does not end between their words`() {
+    fun `text messages are one thing, as timers and alarms are, and a line does not end between their words`() {
         // With the largest letters the English pictures had «Conversations, / not contacts, text / messages or notifications».
         val texts = texts("values")
         val words = listOf("all_on", "all_off", "some", "and", "nor").map { texts.getValue("search_finds_$it") }
