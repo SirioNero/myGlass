@@ -48,11 +48,13 @@ class Writer : BroadcastReceiver() {
             // One of them was read, or what is bad goes, before what keeps it out of sight.
             "less" -> context.notifications.cancel(ELIA)
             "cure" -> for (one in listOf(POISON) + CROWD) context.notifications.cancel(one)
+            // What its ears are to say of the next sentences (Hears.kt): nobody writes anything.
+            "hears" -> context.hears(intent)
         }
     }
 }
 
-/** What it is told to have written to it, or `less`, `cure`, `undots` and `none` for what goes. */
+/** What it is told to have written to it, or `less`, `cure`, `undots` and `none` for what goes; or `hears`, what its ears are to say. */
 internal const val WRITES = "writes"
 
 private val Context.notifications: NotificationManager
