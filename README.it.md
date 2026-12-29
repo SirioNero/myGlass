@@ -216,8 +216,8 @@ schermo, e il passaggio tra modalità chiara e scura lo puoi fare solo tu.
 
 ## A che punto è
 
-Una delle prime versioni: ognuna si prova su telefoni virtuali con Android 15 e 17, poi si usa su un telefono vero con
-GrapheneOS. Fatto con l'aiuto di Claude.
+Ogni versione si prova su telefoni virtuali con Android 15 e 17, poi si usa su un telefono vero con GrapheneOS. Fatto
+con l'aiuto di Claude.
 
 ## Fallo tuo
 

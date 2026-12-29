@@ -216,8 +216,8 @@ screen goes off, and only you can switch the phone between light and dark mode.
 
 ## Status
 
-An early version: every one is tried on emulators with Android 15 and 17, and then used on a real phone with
-GrapheneOS. Made with the help of Claude.
+Every version is tried on emulators with Android 15 and 17, and then used on a real phone with GrapheneOS. Made with
+the help of Claude.
 
 ## Make it yours
 
