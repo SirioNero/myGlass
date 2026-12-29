@@ -9989,13 +9989,12 @@ EVENTS_TOO = {"light": ("tennis", "oggi"), "dark": ("ferie",), "monokai": ("tenn
 SEARCH_EN, FIELD_EN, WAY_EN, CLEAR_EN = "Search", "Search apps and more", "Directions to", "Clear"
 
 
-def events_from_the_right(saved):
-    """The card of the dentist, with the keyboard and without, and the events of tomorrow, with myGlass in Hebrew, which Android lays
-    out from the right, as folder-mirrored does: there the line of the calendar is on the right of the text, and the arrow of the
-    card on its left. myGlass has no words of that language: they are the English ones, with the days. Android's own «Forza layout
-    da destra a sinistra» (debug.force_rtl) would keep them Italian, but the emulator did not lay myGlass out so (27 December 2026).
-    myGlass starts with [saved]. Where Android doesn't give it the language nothing is seen; where it does, and the arrow is on the
-    right, the card did not turn around."""
+def in_hebrew(saved, look):
+    """What [look] finds with myGlass in Hebrew, which Android lays out from the right, as folder-mirrored does, started with
+    [saved]: [look] is given how to search there for some words, which gives back the field of the search. myGlass has no words of
+    that language: they are the English ones, with the days. Android's own «Forza layout da destra a sinistra» (debug.force_rtl)
+    would keep them Italian, but the emulator did not lay myGlass out so (27 December 2026). Where Android doesn't give it the
+    language nothing is seen. Italian again after it, whatever happened."""
     language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
     # The pill of the search is touched where it is in Italian, across from the other side: «Search» is also the name of Android's
     # own search app, on the Home, and a touch on the first «Search» opened that.
@@ -10013,12 +10012,24 @@ def events_from_the_right(saved):
         type_in(typed)
         return field
 
-    arrow = lambda: next(((said, box) for names, box in screen() for said in names if said.startswith(f"{WAY_EN} {DENTIST_AT}") and len(box) == 4), None)
     try:
         language("he-IL")
         if not wait(SEARCH_EN, within=40):
             raise Unseen(f"in Hebrew the Home did not come back, in English. On the screen: {words()}")
         start_with(saved)
+        return look(search)
+    finally:
+        language("it-IT")
+        wait("Cerca", within=40)
+
+
+def events_from_the_right(saved):
+    """The card of the dentist, with the keyboard and without, and the events of tomorrow, with myGlass in Hebrew (in_hebrew),
+    started with [saved]: there the line of the calendar is on the right of the text, and the arrow of the card on its left. Where
+    the arrow is on the right, the card did not turn around."""
+    arrow = lambda: next(((said, box) for names, box in screen() for said in names if said.startswith(f"{WAY_EN} {DENTIST_AT}") and len(box) == 4), None)
+
+    def look(search):
         field = search("dentista")
         if not on_screen(lambda: event_said(DENTIST), 30):
             raise Unseen(f"in Hebrew the dentist is not found. On the screen: {words()}")
@@ -10031,9 +10042,9 @@ def events_from_the_right(saved):
         on_screen(lambda: said_as(r"Tomorrow\s· .+"), 30)
         begin_to_scroll(field)
         picture(f"events-themes-{FROM_THE_RIGHT}-domani")
-    finally:
-        language("it-IT")
-        wait("Cerca", within=40)
+        return card, way
+
+    card, way = in_hebrew(saved, look)
     if not card or not way:
         raise Unseen(f"in Hebrew the card of the dentist, or its arrow, is not there: {card}, {way}")
     if centre(way[1])[0] > centre(card[1])[0]:
@@ -11625,6 +11636,95 @@ def days_themes():
         start_with(first)
         home()
     return f"{len(DAYS_THEMES) * 4} pictures: days-<look>-domani, -domani-open, -impegni, -impegni-open"
+
+
+def pixel_rows(*heights):
+    """The rows of points of the screen at these [heights], from one picture of it: four bytes for each point."""
+    raw = adb("exec-out", "screencap", binary=True)
+    if len(raw) < 1000:
+        raise Unseen("the emulator gives no picture")
+    wide, high = struct.unpack("<II", raw[:8])
+    start = len(raw) - wide * high * 4
+    return [raw[start + y * wide * 4:start + (y + 1) * wide * 4] for y in heights]
+
+
+def line_of_colour(row, left, right):
+    """Where a line of the colour of a calendar crosses this [row] of points between [left] and [right], and how much more vivid
+    it is than the least vivid point there, the glass: the middle of the most vivid points, as the line is some points wide."""
+    vivid = [max(row[x * 4:x * 4 + 3]) - min(row[x * 4:x * 4 + 3]) for x in range(left, right)]
+    most = max(range(len(vivid)), key=vivid.__getitem__)
+    first = last = most
+    while first > 0 and vivid[first - 1] >= vivid[most] - 12:
+        first -= 1
+    while last < len(vivid) - 1 and vivid[last + 1] >= vivid[most] - 12:
+        last += 1
+    return left + (first + last) // 2, vivid[most] - min(vivid)
+
+
+def days_from_the_right():
+    """«impegni» of the full day with myGlass in Hebrew (in_hebrew), light over the dark photo as the drawings, closed and with its
+    line open, in English, the words that myGlass has: TODAY on the right, over the line «All day» with the two names, whose line of
+    colour is on the right too, in the column of those of the card and of the rows with their hours under it; opened, the two
+    under it, in their order. The points of the screen say where the lines of colour are: in the middle of the room of the sign,
+    as many dp from the right edge of the row as they are from the left in Italian (dayLine and stroke in the app). The pictures
+    are to be looked at for the rest: «2 ⌄» on the left, nothing cut."""
+    put_photos()
+    first = settings()
+    line = f"All day: {', '.join(TODAY_LINE)}, {len(TODAY_LINE)}"
+    dp = int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1]) / 160
+    wide = int(re.findall(r"(\d+)x\d+", adb("shell", "wm", "size"))[-1])
+
+    def lines(row_box, *boxes):
+        """Of each of these [boxes], where its line of colour is and how vivid, in the room of the sign of the row of the line, at
+        its right: from ROW_SIDE to ROW_SIDE + MARK, 16 to 56 dp from its right edge."""
+        room = (row_box[2] - round(56 * dp), row_box[2] - round(16 * dp))
+        return [line_of_colour(row, *room) for row in pixel_rows(*(centre(box)[1] for box in boxes))]
+
+    def look(search):
+        days_clock()
+        field = search("impegni")
+        if not on_screen(lambda: find("TODAY") and find(line) and event_said(ANALYSIS) and event_said(MARKET), 30):
+            raise Unseen(f"in Hebrew «impegni» has not TODAY with «{line}» and the card of {ANALYSIS}. On the screen: {words()}")
+        begin_to_scroll(field)
+        on_screen(lambda: find("TODAY") and find(line) and event_said(MARKET), 15)
+        picture(f"events-themes-{FROM_THE_RIGHT}-impegni")
+        closed = find("TODAY"), find(line), event_said(ANALYSIS), event_said(MARKET)
+        if not all(closed):
+            raise Unseen(f"in Hebrew «impegni» has TODAY at {closed[0]}, the line at {closed[1]}, the card {closed[2]} and {closed[3]}")
+        seen = lines(closed[1], closed[1], closed[2][1], closed[3][1])
+        touch("swipe", *centre(closed[1]) * 2, 60)
+        on_screen(lambda: all(event_said(one) for one in TODAY_LINE), 15)
+        picture(f"events-themes-{FROM_THE_RIGHT}-impegni-open")
+        under = [event_said(one) for one in TODAY_LINE]
+        seen_under = lines(closed[1], *(box for _, box in under)) if all(under) else []
+        touch("swipe", *centre(find(line) or closed[1]) * 2, 60)
+        shut = on_screen(lambda: not any(event_said(one) for one in TODAY_LINE), 15)
+        return closed, seen, under, seen_under, shut
+
+    (today, top, card, row), seen, under, seen_under, shut = in_hebrew({**first, "theme": "light", "photo": "night.png"}, look)
+    wrong = []
+    if not today[3] <= top[1] < top[3] <= card[1][1] < row[1][1]:
+        wrong.append(f"from the top TODAY is at {today}, the line at {top}, the card at {card[1]} and {MARKET} at {row[1]}")
+    if centre(today)[0] < wide / 2:
+        wrong.append(f"TODAY is on the left, at {today}")
+    # In the middle of the room of the sign, 36 dp from the right edge of the row, a point either way: the line is 3 dp wide.
+    middle = top[2] - round(36 * dp)
+    named = [("the line", "All day"), ("the card", ANALYSIS), ("the row", MARKET)] + [("under the line", one) for one in TODAY_LINE]
+    found = list(zip(named, seen + seen_under))
+    for (what, title), (x, vivid) in found:
+        if vivid < 40 or abs(x - middle) > 2 * dp:
+            wrong.append(f"{what}, {title}, has no line of colour at {middle} on the right, in the column of the others: the most vivid "
+                         f"there is at {x}, {vivid} over the glass")
+    if len(seen_under) != len(TODAY_LINE):
+        wrong.append(f"a touch on the line does not open {TODAY_LINE} under it: {under}")
+    elif not top[3] <= under[0][1][1] < under[1][1][1]:
+        wrong.append(f"opened, the two are to be under the line at {top} in their order: they are at {[box for _, box in under]}")
+    if not shut:
+        wrong.append("a second touch on the line does not close them")
+    if wrong:
+        raise Wrong("; ".join(wrong) + f". See events-themes-{FROM_THE_RIGHT}-impegni.png and -impegni-open.png")
+    return (f"in Hebrew TODAY at {today}, the line at {top}; the lines of colour at {', '.join(f'{x} ({vivid})' for _, (x, vivid) in found)}, "
+            f"the middle of the sign at {middle}")
 
 
 def agenda_sizes_shown(page):
@@ -21758,6 +21858,7 @@ STEPS = [
     ("days-quiet", "nothing of the full days is in what myGlass wrote in the log, nor in its files, but the words typed among the recent searches", days_quiet),
     group("days-seen", OPENED, FULL_DAY),
     ("days-themes", "pictures of «domani» and «impegni» of a full day, closed and open: light over a dark photo and dark, with letters at 100% and at 200%, and paper and Monokai", days_themes),
+    ("days-right-to-left", "in Hebrew, from the right, «impegni» of a full day, closed and with its line open: TODAY on the right, and the line of colour of «All day» on the right too, in the column of those of the card and of the rows", days_from_the_right),
     group("days-agenda", OPENED, FULL_AGENDAS),
     ("days-agenda-photo", "light over a dark photo, as the drawings are, at 100% and at 200%, the widget of the events in 4×4, 4×2, 2×2, 2×1 and 1×2 says today, its line, as many of today's six as the design has room for and how many others; pictures of both pages", lambda: days_agenda(DAYS_LOOKS[0::2], exact=True)),
     ("days-agenda-dark", "the same in dark, where the widget may be on its glass, with smaller letters: today, its line, the first of today's, as many as it has room for, and how many others", lambda: days_agenda(DAYS_LOOKS[1::2], exact=False)),
