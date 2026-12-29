@@ -23064,9 +23064,10 @@ def together_page(looks):
             search_door()
             where_to_look()
             time.sleep(2)
-            # With Come cerchi over Cosa trova the page closed takes four pictures, and nine with letters twice as large; open, ten and
-            # twenty-one. One more is a margin, which costs nothing where the end comes before it.
-            closed = to_the_end(f"together-page-{name}-closed", 4 if letters == 1 else 10)
+            # With Come cerchi over Cosa trova the page closed takes four pictures, and nine or ten with letters twice as large; open, ten,
+            # and twenty-one or twenty-two (Android 15, 17). A picture or two more are a margin, which costs nothing where the end comes
+            # before them; where it does not, the result says so.
+            closed = to_the_end(f"together-page-{name}-closed", 5 if letters == 1 else 12)
             to_the_top()
             there = []
             for title in FINDS_GROUPS:
@@ -23085,7 +23086,7 @@ def together_page(looks):
                 group_opened(title)
             to_the_top()
             time.sleep(2)
-            opened = to_the_end(f"together-page-{name}", 10 if letters == 1 else 22)
+            opened = to_the_end(f"together-page-{name}", 12 if letters == 1 else 24)
             said.append(f"{name}: {len(there)} groups closed, in {closed}; open, in {opened}")
             back_to_search()
     finally:
