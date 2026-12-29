@@ -221,16 +221,17 @@ private val OF_AN_ALARM = SETS + EARLY_ALARM + WOKEN + MINE
 
 /**
  * «sveglia alle 7», «svegliami alle 7», «metti la sveglia alle sette e mezza», «sveglia domani alle 6:45», «svegliami tra 20 minuti»,
- * «set an alarm for 7am», «wake me up at 6:30»: what [writtenIn] reads with an hour, that neither repeats nor ends, with a title made
- * only of the words of an alarm ([WAKING], [OF_AN_ALARM], the little ones), and whose moment is the first to come with that hour: when
- * the alarm that the clock sets will ring. «domani», «stasera», a day count only where they are that one: «sveglia giovedì alle 7» on a
- * Monday is nothing, better than the wrong day. A timer is never an alarm: «timer alle 15» is no length, and nothing. Nor is the second
- * time of an hour that comes twice, the night the clock goes back («svegliami tra 2 ore» at 01:30): the clock is told only the hour,
- * and rings at the first one.
+ * «set an alarm for 7am», «wake me up at 6:30»: what [writtenIn] reads with an hour, as an alarm, that neither repeats nor ends, with a
+ * title made only of the words of an alarm ([WAKING], [OF_AN_ALARM], the little ones), and whose moment is the first to come with that
+ * hour: when the alarm that the clock sets will ring. «svegliami alle 3» is the first three to come, of the night or of the afternoon.
+ * «domani», «stasera», a day count only where they are that one: «sveglia giovedì alle 7» on a Monday is nothing, better than the wrong
+ * day. A timer is never an alarm: «timer alle 15» is no length, and nothing. Nor is the second time of an hour that comes twice, the
+ * night the clock goes back («svegliami tra 2 ore» at 01:30): the clock is told only the hour, and rings at the first one; nor an hour
+ * that the clock skips, the night it jumps.
  */
 private fun alarm(text: String, words: List<Word>, at: Long, zone: ZoneId, locale: Locale): Errand.Alarm? {
     if (words.none { it.plain in WAKING }) return null
-    val written = writtenIn(text, at, zone, locale) ?: return null
+    val written = writtenIn(text, at, zone, locale, alarm = true) ?: return null
     val begin = written.begin ?: return null
     if (written.by != Clue.Hour || written.every != null || written.end != null || written.lasts != null || written.last != written.first) return null
     if (written.secondTime) return null

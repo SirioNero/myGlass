@@ -52,8 +52,14 @@ fatto solo di parole della sveglia (`SETS`, `ALARMS`, «wake», «me», «up», 
 venire con quell'ora e quei minuti: quando suonerà quella che l'orologio mette. «domani», «stasera», un giorno valgono solo se sono
 quello. L'ora come per un impegno, e le parole che svegliano qualcuno partono presto come «sveglia» (`EARLY_WORDS` + svegliami,
 svegliarmi, svegliaci; «wake» solo con me, us, up; «sveglie», «alarms» solo in un titolo tutto della sveglia, «set up alarms at 6»: «funeral wake at 6»
-e «check alarms at 5» restano del pomeriggio): da 4 a 11 è mattina, da 1 a 3 pomeriggio, «pm», «di sera» e 13-23 come scritto.
+e «check alarms at 5» restano del pomeriggio): da 4 a 11 è mattina, «pm», «di sera» e 13-23 come scritto. Da 1 a 3 senza
+mattino né pomeriggio («am», «pm», «di notte», «del mattino», «del pomeriggio», «di sera», «stanotte»), e non scritta come un'ora di 24
+(«03:00»), è la prima a venire tra notte e pomeriggio, come suona l'orologio (deciso dall'utente il 29 dicembre 2026): «svegliami alle
+3» alle 23 è alle 03:00 di domani, alle 10 alle 15:00 di oggi; «sveglia domani alle 3» alle 10 è stanotte alle 03:00, alle 2 di notte
+niente. Solo per la sveglia: un impegno alle 3 resta del pomeriggio.
 La seconda volta di un'ora che viene due volte, la notte in cui l'ora torna indietro, non vale: l'orologio suonerebbe alla prima.
+Un'ora che quella notte non c'è, dove l'ora salta avanti («sveglia alle 02:30» il 28 marzo a Roma), non dà scheda: cosa suonerebbe non
+è sicuro, e la scheda direbbe un'ora che non è scritta.
 Valgono (lunedì 28 alle 22): «sveglia alle 7» · «svegliami alle 7» · «metti la sveglia alle sette e mezza» · «Metti la sveglia alle
 sette.» · «sveglia domani alle 6:45» · «punta la sveglia alle 5» · «sveglia alle 23» (oggi) · «svegliami tra 20 minuti» (22:20) · «set
 an alarm for 7am» · «wake me up at 6:30».

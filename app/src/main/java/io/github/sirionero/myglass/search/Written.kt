@@ -95,8 +95,11 @@ const val LONGEST_WRITTEN = 200
  * The event written in [typed], at [now] on the clock of the phone ([zone]); null where there is none. [locale] says only in which
  * order a day and a month are written in numbers («12/1»): in that of its country. The words are those of Italian and of English
  * together, whatever the language, with or without accents and capitals. A text longer than [longest] is not read.
+ *
+ * Read as an [alarm] (Errand.kt), an hour is read as the clock that sets it hears it: one from 1 to 3 with nothing else is the first of
+ * the night and of the afternoon to come ([readings]); an hour that the clock skips that night is none.
  */
-fun writtenIn(typed: String, now: Long, zone: ZoneId, locale: Locale, longest: Int = LONGEST_WRITTEN): Written? {
+fun writtenIn(typed: String, now: Long, zone: ZoneId, locale: Locale, longest: Int = LONGEST_WRITTEN, alarm: Boolean = false): Written? {
     if (typed.length > longest) return null
     val tokens = tokens(typed)
     if (tokens.isEmpty()) return null
@@ -106,7 +109,7 @@ fun writtenIn(typed: String, now: Long, zone: ZoneId, locale: Locale, longest: I
     val title = title(typed, tokens, reading.taken) ?: return null
     // Of an hour with no day the day is today or tomorrow: where what is left looks like a day that was not read, better nothing.
     if (heard.dayless && reading.daylike()) return null
-    return heard.at(title, hint(tokens, reading.taken), early(tokens, reading.taken), Instant.ofEpochMilli(now).atZone(zone), zone)
+    return heard.at(title, hint(tokens, reading.taken), early(tokens, reading.taken), Instant.ofEpochMilli(now).atZone(zone), zone, alarm)
 }
 
 /**
@@ -1863,10 +1866,12 @@ private fun Part.allows(minutes: Int): Boolean {
  * The minutes after the midnight that begins the day it is on, at which this hour can be, in the part of the day that is [said], or
  * else that the title [hints] at: «cena alle 8» is in the evening. An hour from 1 to 6 with nothing else is of the afternoon, from 7 to
  * 11 of the morning, and 12 is noon; but where «oggi» is written and the morning is over, from 7 to 11 is of the evening too ([both]):
- * «oggi alle 9» at seven in the evening is at nine. From 4 to 6, of the morning where the title leaves [early] («volo alle 6»). One of
- * the night after midnight is on the next day, but [today] it can still be to come. More than one, the first one first.
+ * «oggi alle 9» at seven in the evening is at nine. From 4 to 6, of the morning where the title leaves [early] («volo alle 6»). Of an
+ * [alarm], from 1 to 3 with nothing else is of the night and of the afternoon, as a clock rings at the first of them to come:
+ * «svegliami alle 3» at eleven in the evening is at three in the night. One of the night after midnight is on the next day, but [today]
+ * it can still be to come. More than one, the first one first.
  */
-private fun Hour.readings(said: Part?, hints: Part?, today: Boolean, both: Boolean = false, early: Boolean = false): IntArray {
+private fun Hour.readings(said: Part?, hints: Part?, today: Boolean, both: Boolean = false, early: Boolean = false, alarm: Boolean = false): IntArray {
     if (midnight) return intArrayOf(1440 + m)
     // «stasera alle 00:30», «sabato sera all'una», «stanotte alle 02:00»: an hour of the small hours, in the evening or the night of the
     // day that is said, is in the night after it; today, it can still be to come
@@ -1881,6 +1886,7 @@ private fun Hour.readings(said: Part?, hints: Part?, today: Boolean, both: Boole
     if (sure) return intArrayOf(h * 60 + m)
     val am = h % 12 * 60 + m
     val pm = am + 720
+    if (alarm && part == null && said == null && h in 1..3) return intArrayOf(am, pm)
     // «alle 3 di notte» is at three in the morning of the day that is said; «sabato notte alle 2», in the night after Saturday
     if (part == Part.Night && h <= 5) return if (today) intArrayOf(am, 1440 + am) else intArrayOf(am)
     // «stanotte alle 3 del mattino» too
@@ -2077,8 +2083,11 @@ private fun nextAmong(days: Set<DayOfWeek>, from: LocalDate): LocalDate {
     return date
 }
 
-/** When the words said, at [now]; null where what they say can't be, or is not enough to say a day. */
-private fun Collected.at(title: String, hint: Part?, early: Boolean, now: ZonedDateTime, zone: ZoneId): Written? {
+/**
+ * When the words said, at [now]; null where what they say can't be, or is not enough to say a day. Of an [alarm], also where its hour is
+ * not on the clock that night, as it jumps: what it would ring at is not sure, and what is written can't be.
+ */
+private fun Collected.at(title: String, hint: Part?, early: Boolean, now: ZonedDateTime, zone: ZoneId, alarm: Boolean = false): Written? {
     val today = now.toLocalDate()
     val clock = now.toLocalDateTime()
     // The week, the month, the year said apart from the day («riunione il mese prossimo alle 10»): of a day, or of how it repeats
@@ -2128,7 +2137,7 @@ private fun Collected.at(title: String, hint: Part?, early: Boolean, now: ZonedD
     }
     var minutes = 0
     if (start != null) {
-        val readings = start.readings(part, hint, today = date == today, both = spec == Day.After(0), early = early)
+        val readings = start.readings(part, hint, today = date == today, both = spec == Day.After(0), early = early, alarm = alarm)
         val ahead = if (date == today) readings.firstOrNull { date.atStartOfDay().plusMinutes(it.toLong()) > clock } else null
         minutes = ahead ?: readings[0]
         if (ahead == null && date == today) {
@@ -2140,7 +2149,7 @@ private fun Collected.at(title: String, hint: Part?, early: Boolean, now: ZonedD
             }
             if (later != null) {
                 date = later
-                minutes = start.readings(part, hint, today = false, early = early)[0]
+                minutes = start.readings(part, hint, today = false, early = early, alarm = alarm)[0]
             }
         }
     }
@@ -2161,6 +2170,7 @@ private fun Collected.at(title: String, hint: Part?, early: Boolean, now: ZonedD
     // year, nothing
     if (apart != null && !apart.stretch.holds(date, today)) return null
     val from = date.atStartOfDay().plusMinutes(minutes.toLong())
+    if (alarm && ZonedDateTime.of(from, zone).toLocalDateTime() != from) return null
     val until = end?.let { date.atStartOfDay().plusMinutes((it.after(minutes) ?: return null).toLong()) }
     return timed(title, from, until, lasts, zone, every, clue)
 }

@@ -29,6 +29,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.util.Locale
 import kotlin.random.Random
 
@@ -157,6 +158,64 @@ class ErrandTest {
         // The first time that hour comes, and an hour that comes once, are alarms.
         assertEquals("alarm 2027-10-31 02:30", said("svegliami tra un'ora", "2027-10-31T01:30"))
         assertEquals("alarm 2027-10-31 03:30", said("svegliami tra 3 ore", "2027-10-31T01:30"))
+    }
+
+    @Test
+    fun `an alarm at 1, 2 or 3 with nothing else is the first of the night and of the afternoon to come`() {
+        // As the user decided on 29 December 2026: as a clock rings, the first three to come, at three in the night or in the afternoon.
+        // Only of an alarm: an event at 3 stays in the afternoon (ErrandPhrasesTest).
+        fun at(typed: String, at: String, locale: Locale = Locale.ITALY) = errandAt(typed, at, locale).said()
+        assertEquals("alarm 2026-12-29 03:00", at("svegliami alle 3", "2026-12-28T23:00"))
+        assertEquals("alarm 2026-12-28 15:00", at("svegliami alle 3", "2026-12-28T10:00"))
+        assertEquals("alarm 2026-12-28 03:00", at("svegliami alle 3", "2026-12-28T02:00"))
+        assertEquals("alarm 2026-12-29 03:00", at("svegliami alle 3", "2026-12-28T15:30"))
+        // At the hour itself that one is over: the next.
+        assertEquals("alarm 2026-12-28 15:00", at("svegliami alle 3", "2026-12-28T03:00"))
+        assertEquals("alarm 2026-12-29 03:00", at("svegliami alle 3", "2026-12-28T15:00"))
+        // With its minutes too, and only from 1 to 3; in English the same.
+        for ((typed, wanted) in listOf(
+            "svegliami alle 2 e mezza" to "alarm 2026-12-29 02:30", "svegliami alle 3:15" to "alarm 2026-12-29 03:15",
+            "svegliami all'una" to "alarm 2026-12-29 01:00", "svegliami alle 3 meno un quarto" to "alarm 2026-12-29 02:45",
+            "svegliami alle 3:00" to "alarm 2026-12-29 03:00", "svegliami alle 4" to "alarm 2026-12-29 04:00", "svegliami alle 12" to "alarm 2026-12-29 12:00",
+        )) assertEquals(typed, wanted, at(typed, "2026-12-28T23:00"))
+        for ((typed, wanted) in listOf(
+            "wake me up at 3" to "alarm 2026-12-29 03:00", "set an alarm at 2:30" to "alarm 2026-12-29 02:30", "set an alarm at 1.30" to "alarm 2026-12-29 01:30",
+        )) assertEquals(typed, wanted, at(typed, "2026-12-28T23:00", Locale.UK))
+        // What is written says which: the part of the day, «am» and «pm», a clock of 24 hours.
+        assertEquals("alarm 2026-12-29 03:00", at("svegliami alle 3 di notte", "2026-12-28T10:00"))
+        assertEquals("alarm 2026-12-29 03:00", at("sveglia alle 3 del mattino", "2026-12-28T10:00"))
+        assertEquals("alarm 2026-12-29 15:00", at("svegliami alle 3 del pomeriggio", "2026-12-28T23:00"))
+        assertEquals("alarm 2026-12-29 15:00", at("wake me up at 3pm", "2026-12-28T23:00", Locale.UK))
+        assertEquals("alarm 2026-12-29 03:00", at("wake me up at 3am", "2026-12-28T10:00", Locale.UK))
+        assertEquals("alarm 2026-12-29 03:00", at("svegliami alle 03:00", "2026-12-28T10:00"))
+        assertEquals("alarm 2026-12-29 15:00", at("svegliami alle 15", "2026-12-28T23:00"))
+        assertEquals("alarm 2026-12-29 03:00", at("svegliami stanotte alle 3", "2026-12-28T23:00"))
+        assertEquals("alarm 2026-12-29 03:00", at("svegliami stanotte alle 3", "2026-12-28T10:00"))
+        // A day counts only where it is that one: «domani» at ten in the morning is the night after; at two in the night the three to
+        // come is today, and it is nothing.
+        assertEquals("alarm 2026-12-29 03:00", at("sveglia domani alle 3", "2026-12-28T10:00"))
+        assertEquals("-", at("sveglia domani alle 3", "2026-12-28T02:00"))
+        assertEquals("alarm 2026-12-28 15:00", at("sveglia oggi alle 3", "2026-12-28T10:00"))
+        assertEquals("-", at("sveglia oggi alle 3", "2026-12-28T16:00"))
+    }
+
+    @Test
+    fun `an hour that the clock skips is no alarm, and of an hour that comes twice the second does not count`() {
+        // On 28 March 2027 in Rome the clock jumps from 02:00 to 03:00: 02:30 is not on it that night. What a clock would ring at is
+        // not sure, and the card would say an hour that was not written: nothing. An event there is as it is after the jump (WrittenTest).
+        assertEquals("-", said("sveglia alle 02:30", "2027-03-27T23:00"))
+        assertEquals("-", said("svegliami alle 2:30", "2027-03-27T23:00"))
+        assertEquals("-", said("svegliami alle 2:30", "2027-03-28T01:00"))
+        assertEquals("alarm 2027-03-28 03:00", said("svegliami alle 3", "2027-03-27T23:00"))
+        assertEquals("alarm 2027-03-28 14:30", said("svegliami alle 2:30", "2027-03-28T04:00"))
+        // On 31 October 2027 02:30 comes twice. The night before, an alarm at 2:30 is at 02:30, which the clock says either time.
+        assertEquals("alarm 2027-10-31 02:30", said("svegliami alle 2:30", "2027-10-30T23:00"))
+        assertEquals("alarm 2027-10-31 02:30", said("sveglia alle 02:30", "2027-10-30T23:00"))
+        // Once the first is over, the second does not count: in the first of the two hours, the afternoon; in the second, where 02:30
+        // is to come again, nothing, as which of them was meant is not sure.
+        assertEquals("alarm 2027-10-31 14:30", said("svegliami alle 2:30", "2027-10-31T02:45"))
+        val second = ZonedDateTime.of(LocalDateTime.parse("2027-10-31T02:15"), ERRAND_ZONE).withLaterOffsetAtOverlap().toInstant().toEpochMilli()
+        assertEquals("-", errandIn("svegliami alle 2:30", second, ERRAND_ZONE, Locale.ITALY).said())
     }
 
     @Test

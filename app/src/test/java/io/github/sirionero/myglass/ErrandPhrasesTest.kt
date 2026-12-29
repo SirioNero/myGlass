@@ -169,5 +169,9 @@ class ErrandPhrasesTest {
             "timer forno alle 8", "sveglia Anna alle 7 grazie",
         )) assertTrue(typed, written(typed)?.shown == true)
         assertEquals("sveglia Anna", written("sveglia Anna alle 7")?.title)
+        // An event at 3 is in the afternoon, whatever the hour it is written at: only an alarm is the first three to come (ErrandTest).
+        val night = LocalDateTime.parse("2026-12-28T23:00").atZone(ERRAND_ZONE).toInstant().toEpochMilli()
+        for ((typed, wanted) in listOf("dentista alle 3" to "2026-12-29T15:00", "dentist at 3" to "2026-12-29T15:00", "riunione alle 2 e mezza" to "2026-12-29T14:30"))
+            assertEquals(typed, wanted, writtenIn(typed, night, ERRAND_ZONE, Locale.ITALY)?.let { "${it.first}T${it.begin}" })
     }
 }

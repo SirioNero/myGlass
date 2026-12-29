@@ -156,9 +156,17 @@
   at 7», «set me up an alarm at 7», «set my alarm at 7», «metti la mia sveglia alle 7» (`ErrandPhrasesTest`). Il suo giorno è
   quello in cui l'orologio la suonerà la prima volta (`ringsOn`: oggi se l'ora deve ancora venire, se no domani), o non è
   niente: «sveglia giovedì alle 7» di lunedì, meglio niente che il giorno sbagliato. «domani», «stasera» valgono solo se sono
-  quel giorno. Mai un timer: «timer alle 15» non è una sveglia. Niente anche la seconda volta di un'ora che viene due volte, la
-  notte in cui l'ora torna indietro (`secondTime`: «svegliami tra 2 ore» alle 01:30 del 31 ottobre 2027 è la seconda 02:30):
-  all'orologio va solo l'ora, e suonerebbe alla prima, un'ora prima. Mentre si scrive l'unità, «minu», «minut», «seco», «secon»
+  quel giorno. `writtenIn` la legge come la sente l'orologio (`alarm`): un'ora da 1 a 3 senza mattino né pomeriggio («am», «pm»,
+  «di notte», «del mattino», «del pomeriggio», «di sera», «stanotte») e non scritta come un'ora di 24 («03:00») è la prima a venire
+  tra notte e pomeriggio (deciso dall'utente il 29 dicembre 2026): «svegliami alle 3» alle 23 è domani alle 03:00, alle 10 oggi alle
+  15:00, alle 02:00 oggi alle 03:00, alle 15:30 domani alle 03:00; «sveglia domani alle 3» alle 10 è domani alle 03:00, alle 02:00
+  niente (la prima è oggi). Solo per la sveglia: «dentista alle 3» alle 23 resta domani alle 15:00. Mai un timer: «timer alle 15»
+  non è una sveglia. Niente anche la seconda volta di un'ora che viene due volte, la notte in cui l'ora torna indietro
+  (`secondTime`: «svegliami tra 2 ore» alle 01:30 del 31 ottobre 2027 è la seconda 02:30): all'orologio va solo l'ora, e
+  suonerebbe alla prima, un'ora prima; così «svegliami alle 2:30» scritto nella seconda delle due ore, quando le 02:30 tornano, non
+  è niente, e nella prima, passate le 02:30, è alle 14:30. Niente anche un'ora che quella notte non c'è, dove l'ora salta avanti
+  («sveglia alle 02:30» il 28 marzo 2027 a Roma): cosa suonerebbe non è sicuro, e la scheda direbbe un'ora che non è scritta (un
+  impegno lì è quello dopo il salto, sotto). Mentre si scrive l'unità, «minu», «minut», «seco», «secon»
   sono già i minuti e i secondi (`UNITS_IT`, `UNITS_EN`, `SECOND_WORDS`): la scheda arriva a «min» o a «sec» e resta, senza
   andare e tornare a ogni lettera con le righe sotto che saltano della sua altezza.
 - **La scheda** (`Group.Clock`, `Found.Clock`, `ClockCard.kt`): in `Search.now`, nello stesso fotogramma della lettera, prima
@@ -195,9 +203,7 @@
 - Con «apri X» la X si cerca anche tra le app, senza indovinare (un'app a caso aprirebbe quello che nessuno ha chiesto), e tra le
   pagine di Android, prima di quello che trovano tutte le parole.
 - Non capisce, e si sa: «set an alarm for 7» senza am o pm (`Written` non legge «for 7» come un'ora; «at 7» sì); «timer di
-  un'ora e un quarto», «mezzo minuto», «2h 30m», «10m» (per dopo, non in questo ramo); una sveglia «alle 1», «alle 2», «alle 3»
-  scritta di notte è del pomeriggio dopo, come un impegno (23:00, «svegliami alle 3»: domani alle 15:00; da decidere con
-  l'utente); la X tiene
+  un'ora e un quarto», «mezzo minuto», «2h 30m», «10m» (per dopo, non in questo ramo); la X tiene
   quello che viene dopo («dov'è Anna adesso» cerca «Anna adesso»); «accendi la luce alle 8» è una frase di casa con X «luce alle
   8», che tra le cose non trova niente, e la scheda «Nuovo impegno» resta. Le parole gentili contano solo ai capi, come il disegno
   dice (`polite` in `Errand.kt`, `Written.alarm`): in mezzo non c'è nessuna scheda («svegliami per favore alle 7», «svegliami, per
@@ -259,7 +265,8 @@
   per un'altra, con la prima giusta: «aprire», «salato», «saggio» non sono aprile, sabato, maggio. Non contano un nome (`NAMES`,
   «Monday.com», una strada, una parola con la maiuscola dopo l'inizio: «Domenico», «Paolo Marzo»), un numero che conta o dice
   quale («per 4», «room 3», «binario 9», «Apollo 13»).
-- Un'ora che si legge in due modi: da 1 a 6 del pomeriggio, da 7 a 11 della mattina, 12 a mezzogiorno. La decidono uno zero
+- Un'ora che si legge in due modi: da 1 a 6 del pomeriggio, da 7 a 11 della mattina, 12 a mezzogiorno (una sveglia da 1 a 3 è la
+  prima a venire tra notte e pomeriggio, sopra). La decidono uno zero
   davanti («06:45»), un'ora dopo le 12, «pm», «di sera», «del mattino». Da 5 a 11 la dice anche il titolo: «cena», «aperitivo»,
   «cinema», «festa», «pizza», «serata», «dinner», «movie», «party», «date night» la sera, «colazione», «breakfast» la mattina; da 4
   a 7, «volo», «aereo», «treno», «partenza», le parole che svegliano qualcuno («sveglia», «svegliami», «svegliarmi»,
@@ -312,7 +319,8 @@
   6 alle 2» è 18–02). «fino alle 17» da solo non basta.
 - Quanto dura, senza quando: niente («ferie per tre giorni»). Ore e giorni interi insieme: niente.
 - Un'ora scritta che non può essere («at 25:00»): non si è capito, niente.
-- Dove l'ora salta: un'ora che quella notte non c'è è quella dopo il salto (02:30 il 28 marzo a Roma è 03:30); quanto dura è di
+- Dove l'ora salta: un'ora che quella notte non c'è è quella dopo il salto (02:30 il 28 marzo a Roma è 03:30; una sveglia lì non
+  c'è, sopra); quanto dura è di
   ore vere; una fine nell'ora che torna è la seconda volta, se la prima non viene dopo l'inizio. Da adesso («tra due ore») è
   tanto tempo vero dopo adesso, anche la notte in cui l'ora torna: alle 01:50 è la seconda volta delle 02:50 (`secondTime`).
 
