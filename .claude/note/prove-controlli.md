@@ -422,7 +422,7 @@
   - `car-songs-bad`: `car-fails` (accesso, senza rete, nessuna risposta, in auto: ognuno la sua frase sopra «Tutti i
     risultati», e per `no_answer` «myCar non ha trovato risposta in SoundCloud»; foto `car-fails-*`), `car-stop` (una lettera in più e la ricerca chiusa fermano la domanda, che Friend tiene 13 s
     e poi risponde da sé: se risponde prima della lettera è `not seen`; senza risposta in 15 s «myCar non ha risposto in tempo»,
-    non «SoundCloud…», e `stop`; myCar che muore, la stessa frase, e myGlass resta), `car-odd` (canzone e pagina di un altro host come niente, titoli di 200 lettere
+    non «SoundCloud…», foto `car-stop-late`, e `stop`; myCar che muore, la stessa frase, e myGlass resta), `car-odd` (canzone e pagina di un altro host come niente, titoli di 200 lettere
     tagliati, dieci canzoni, nessuna), `car-off` (`off` e `unknown` rifanno `hello`; senza il suo Spotify Friend non ha più la
     riga), `car-bad-quiet`, `car-away` (senza myCar niente righe e niente tenuto).
   - `car-songs-seen`: `car-seen` (foto `car-seen-<look>-rows` e `-found` sotto Chiaro sopra la foto scura, Scuro, Carta e coi

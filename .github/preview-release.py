@@ -15748,6 +15748,7 @@ def car_stop():
     car_touch(row, car_asking("SoundCloud"))
     if not wait(CAR_LATE, within=25) or find("SoundCloud non ha risposto in tempo"):
         raise Wrong(f"myCar never answered, and the row does not say «{CAR_LATE}». On the screen: {words()}")
+    picture("car-stop-late")
     if not until(lambda: door_since(before)["stop"], 10):
         raise Wrong(f"myCar never answered, and once that was said it was not stopped: {door_since(before)}")
     row = car_row("SoundCloud", "libeccio")
@@ -15757,7 +15758,7 @@ def car_stop():
     if running() != old:
         raise Wrong(f"myCar died while it was asked, and myGlass with it: {old} then {running()}")
     home()
-    return "stopped by a letter and by the search that went; late after 15 s; myCar dead, myGlass alive"
+    return f"stopped by a letter and by the search that went; «{CAR_LATE}» after 15 s and with myCar dead, myGlass alive"
 
 
 def car_odd():
