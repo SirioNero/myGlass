@@ -15303,6 +15303,11 @@ def car_no_answer(name):
     return f"myCar non ha trovato risposta in\u00a0{name}"
 
 
+# What the row of a service says where nothing came from the door of myCar in time, or nothing at all, as when myCar died while it
+# was asked: who did not answer is myCar, which myGlass asked, and not the service.
+CAR_LATE = "myCar non ha risposto in tempo"
+
+
 def sha(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
@@ -15711,8 +15716,8 @@ def car_fails():
 
 def car_stop():
     """A question that waits is stopped at the door by a letter more, and by the search that goes: its row is again as before the
-    touch. One that never comes back is said not to have come in time after 15 s, and is stopped; myCar that dies while it is asked
-    is said not to have answered, and myGlass is there all the time."""
+    touch. Where one never comes back the row says after 15 s that myCar did not answer in time, and it is stopped; myCar that dies
+    while it is asked is said so too, and myGlass is there all the time. Not the service: myGlass asked myCar."""
     row = car_row("SoundCloud", "tramontana")
     look_for("tramontana", row)
     before = door_heard()
@@ -15741,14 +15746,14 @@ def car_stop():
     look_for("scirocco", row)
     before = door_heard()
     car_touch(row, car_asking("SoundCloud"))
-    if not wait("SoundCloud non ha risposto in tempo", within=25):
-        raise Wrong(f"myCar never answered, and the row does not say that it did not in time. On the screen: {words()}")
+    if not wait(CAR_LATE, within=25) or find("SoundCloud non ha risposto in tempo"):
+        raise Wrong(f"myCar never answered, and the row does not say «{CAR_LATE}». On the screen: {words()}")
     if not until(lambda: door_since(before)["stop"], 10):
         raise Wrong(f"myCar never answered, and once that was said it was not stopped: {door_since(before)}")
     row = car_row("SoundCloud", "libeccio")
     look_for("libeccio", row)
     old = running()
-    car_touch(row, "SoundCloud non ha risposto in tempo", within=25)
+    car_touch(row, CAR_LATE, within=25)
     if running() != old:
         raise Wrong(f"myCar died while it was asked, and myGlass with it: {old} then {running()}")
     home()
@@ -22663,7 +22668,7 @@ STEPS = [
     # Apart, as with the others it would take longer than a group is meant to.
     group("car-songs-bad", OPENED, A_CAR, A_PLAYER, CAR_YES),
     ("car-fails", "each error of myCar has the row say what is true for those words: to sign in in myCar, that the phone is offline, that myCar found no answer in the service, that myCar is in the car; and under it, always, «Tutti i risultati»", car_fails),
-    ("car-stop", "a question that waits is stopped at the door by a letter more and by the search that goes; one that never comes back is said late after 15 s, and stopped; myCar dying while it is asked is said late, and myGlass is there all the time", car_stop),
+    ("car-stop", "a question that waits is stopped at the door by a letter more and by the search that goes; where one never comes back the row says after 15 s «myCar non ha risposto in tempo», and it is stopped; so for myCar dying while it is asked, and myGlass is there all the time", car_stop),
     ("car-odd", "a song or a page at another host is as nothing; titles of 200 letters are cut; of ten songs three are under the row and «Mostra altri» shows the ten; with none the row says so, over «Tutti i risultati»", car_odd),
     ("car-off", "myCar off, or not knowing the service, is asked again what it has, and the rows are what it says then: the friend, whose Spotify is gone, has none", car_off),
     ("car-bad-quiet", "nor is anything of that in the log, nor in the files", car_quiet),
