@@ -131,7 +131,10 @@
   «Come cerchi», la voce (`ui/HowYouSearch.kt`, `ricerca-voce.md`), sta fra la riga della famiglia e «Cosa trova», come nel disegno.
   Sotto «Voce», dopo un no di Android, una riga di `Stuck` dice cosa fare, con «Apri»; così, con la voce accesa, dopo una frase che
   il riconoscimento ha rifiutato per qualcosa che riprovare non cambia (non vede myGlass, non ha il microfono, non conosce la lingua
-  o non l'ha scaricata): nel campo ne restano poche parole, e qui c'è tutta la frase.
+  o non l'ha scaricata): nel campo ne restano poche parole, e qui c'è tutta la frase. Le sue parole legate stanno nella colonna
+  accanto ad «Apri» di un telefono da 360 dp coi caratteri più grandi (`HeldWordsTest`: 221 dp, e in inglese, accanto a «Open»,
+  206): legato, «under “Voice input”.» era 239 dp, e Android lo spezzava dentro una parola. Ora «under» va da solo, e «in
+  “Input vocale”,» (202 dp) resta insieme.
 - In cima alla pagina Ricerca (`FamilyRow` in `search/FamilyCard.kt`), finché un'app della famiglia (myCar, Plancia,
   Xonos) è trovata e non aggiunta: le loro icone da 32 dp, una sopra l'altra di 10, con un anello di 2 dp del colore della
   pagina, «Ho trovato myCar, Plancia e Xonos», sotto «Possono rispondere nella ricerca», e la freccia; un tocco riapre la
