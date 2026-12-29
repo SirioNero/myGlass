@@ -312,7 +312,9 @@ fun Event.said(now: Long, zone: ZoneId): Said {
 /**
  * The words that say when an event is, in one language: those of its strings as they are written in the middle of a sentence
  * ("oggi", "fino alle %1$s"), and the names of the days and of the months in the same language ([locale]). The hours as the phone
- * writes them, of [hours24] or of 12. The widget of the events says its days with these, as the search does.
+ * writes them, of [hours24] or of 12. The widget of the events says its days with these, as the search does. Every so many days,
+ * weeks, months or years ([everyTimes]), «ogni 2 settimane»; and until an hour in few letters ([untilShort]), «fino 10:45», where
+ * «fino alle 10:45» has no room: where these are missing, the others.
  */
 class Words(
     val today: String,
@@ -330,6 +332,7 @@ class Words(
     val locale: Locale,
     val hours24: Boolean,
     val everyTimes: Map<Every, String> = emptyMap(),
+    val untilShort: String = untilHour,
 )
 
 /** As it is written where it begins a sentence: «Oggi», «Sabato 26». */

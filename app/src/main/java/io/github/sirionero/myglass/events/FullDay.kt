@@ -3,6 +3,7 @@ package io.github.sirionero.myglass.events
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.TreeSet
 
 /*
  * A full day, as the search and the widget of the events show it (design-full-days.md, 1): what lasts all of it, or began on another
@@ -46,19 +47,56 @@ fun List<Event>.fullDay(day: LocalDate, now: Long, zone: ZoneId): FullDay {
     return FullDay(one.byTime(zone) + more.sortedWith(compareBy<Event>({ it.until(zone) }, { it.from(zone) }, { it.id })), first)
 }
 
+/** One of the days of [byDays]: its [line] where it has a [first], and its [own], in the order they came, each once. */
+class OneDay(val day: LocalDate, val line: List<Event>, val own: List<Event>, val first: Event?)
+
+/**
+ * These, all to come at [now], by days from [today], as «impegni» and the widget list them: today and each day that one of them
+ * begins on. A day with a first ([fullDay]) has its line, in which what is on more days is again on each of its days that has one,
+ * then its own, in the order of these, each the first time only. A day without is as it was before the line: what was not on a day
+ * over it yet, what is all day too. A day with nothing new is not there. Each event is looked at once for the days it is on, and
+ * not once for each day: «impegni» is as fast with the lines as without them (SearchEventsTest).
+ */
+fun List<Event>.byDays(today: LocalDate, now: Long, zone: ZoneId): List<OneDay> {
+    val days = TreeSet<LocalDate>()
+    for (one in this) days += maxOf(one.firstDay(zone), today)
+    // Of each day, as ofDay has them: those that are on it, and today what goes on too, though it began on another day.
+    val of = HashMap<LocalDate, MutableList<Event>>(days.size * 2)
+    for (one in this) {
+        val first = one.firstDay(zone)
+        val on = days.subSet(first, true, if (one.onMoreDays(zone)) one.lastDay(zone) else first, true)
+        for (day in on) of.getOrPut(day) { ArrayList() } += one
+        if (today !in on && one.going(now, zone)) of.getOrPut(today) { ArrayList() } += one
+    }
+    val shown = HashSet<Event>()
+    val all = ArrayList<OneDay>(days.size)
+    for (day in days) {
+        val events = of[day] ?: continue
+        val full = events.fullDay(day, now, zone)
+        val own = if (full.first == null) emptyList() else events.filter { it !in full && it !in shown }
+        if (own.isNotEmpty()) {
+            shown += full.line
+            shown += own
+            all += OneDay(day, full.line, own, full.first)
+        } else {
+            val rows = events.filter { shown.add(it) }
+            if (rows.isNotEmpty()) all += OneDay(day, emptyList(), rows, null)
+        }
+    }
+    return all
+}
+
 /**
  * When it is, as it is said under the name of its day, in the search and in the widget, where the day has a row of its own: as
  * anywhere else ([said]), but for these. One of more days that ends today is all of today, or until an hour of it, «Fino alle 15:00»,
- * and not «Fino a oggi»; one of more days still to come is said from when it begins, «Dalle 15:00», as the first that it may be, or
- * until when it lasts if it is all day, «Fino a giovedì 31».
+ * and not «Fino a oggi»; one of more days with its hours that is still to come is said from when it begins, «Dalle 15:00», as the
+ * first that it may be.
  */
 fun Event.saidInDay(now: Long, zone: ZoneId): Said {
     val said = said(now, zone)
-    val going = going(now, zone)
     return when {
         said is Said.Until && said.last == DayWord.Today -> if (allDay) Said.AllDay(DayWord.Today) else Said.Now(until(zone))
-        said is Said.Days && !going && !allDay -> Said.From(said.first, begin)
-        said is Said.Days && !going && said.last !is DayWord.Date -> Said.Until(said.last)
+        said is Said.Days && !allDay && !going(now, zone) -> Said.From(said.first, begin)
         else -> said
     }
 }

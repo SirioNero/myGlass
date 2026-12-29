@@ -264,6 +264,7 @@ fun Context.eventWords(): Words {
             Every.Month to texts.getString(R.string.events_every_months),
             Every.Year to texts.getString(R.string.events_every_years),
         ),
+        untilShort = texts.getString(R.string.events_until_short),
     )
 }
 

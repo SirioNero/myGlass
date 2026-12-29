@@ -3,6 +3,7 @@ package io.github.sirionero.myglass.search
 import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Reading
 import io.github.sirionero.myglass.events.ahead
+import io.github.sirionero.myglass.events.byDays
 import io.github.sirionero.myglass.events.firstDay
 import io.github.sirionero.myglass.events.fullDay
 import io.github.sirionero.myglass.events.nextFirst
@@ -134,7 +135,7 @@ fun Diary.finding(wanted: Wanted, now: Long, zone: ZoneId, most: Int): Finding {
             }
             Finding(rows, (apart.open.size - most).coerceAtLeast(0))
         }
-        When.Coming -> events.filter { it.ahead(now, zone) }.once(now, zone).nextFirst(now, zone).byDays(today, now, zone, most)
+        When.Coming -> events.filter { it.ahead(now, zone) }.once(now, zone).nextFirst(now, zone).inDays(today, now, zone, most)
         else -> said.day(today)!!.let { day -> events.ofDay(day, now, zone).once(now, zone).inDay(day, now, zone, most) }
     }
 }
@@ -158,27 +159,17 @@ private fun List<Event>.inDay(day: LocalDate, now: Long, zone: ZoneId, most: Int
 
 /**
  * These, all to come at [now] in the order of [nextFirst], as «impegni» shows them: at most [most] of them, each under the name of
- * its day, from [today]. A day with a first ([fullDay]) has its line, then its own, by time, each with its hour, where it begins that
- * day: what is on more days is in the line of each of its days that has one. A day without is as before the line: what is not shown
- * yet, each with its two lines. The card is the first of the first day that has one, or the first of all.
+ * its day, from [today] ([byDays]). A day with a first has its line, then its own, each with its hour where it begins that day; a day
+ * without is as before the line, each with its two lines. The card is the first of the first day that has one, or the first of all.
  */
-private fun List<Event>.byDays(today: LocalDate, now: Long, zone: ZoneId, most: Int): Finding {
+private fun List<Event>.inDays(today: LocalDate, now: Long, zone: ZoneId, most: Int): Finding {
     val chosen = take(most)
-    val days = chosen.mapTo(sortedSetOf()) { maxOf(it.firstDay(zone), today) }
-    val shown = HashSet<Event>()
     val rows = ArrayList<InDiary>(chosen.size + 8)
     var card = -1
-    for (day in days) {
-        val of = chosen.ofDay(day, now, zone)
-        val full = of.fullDay(day, now, zone)
-        if (full.first == null) {
-            for (one in of) if (shown.add(one)) rows += InDiary(one, byPlace = false, under = day)
-            continue
-        }
-        full.line.mapTo(rows) { InDiary(it, byPlace = false, under = day, lined = true) }
-        shown += full.line
-        if (card < 0) card = rows.size
-        for (one in of) if (one !in full && shown.add(one)) rows += InDiary(one, byPlace = false, under = day, hour = !one.allDay && one.firstDay(zone) == day)
+    for (one in chosen.byDays(today, now, zone)) {
+        one.line.mapTo(rows) { InDiary(it, byPlace = false, under = one.day, lined = true) }
+        if (one.first != null && card < 0) card = rows.size
+        one.own.mapTo(rows) { InDiary(it, byPlace = false, under = one.day, hour = one.first != null && !it.allDay && it.firstDay(zone) == one.day) }
     }
     return Finding(rows, (size - most).coerceAtLeast(0), card = card.coerceAtLeast(0))
 }

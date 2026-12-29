@@ -9,22 +9,20 @@ import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.ahead
+import io.github.sirionero.myglass.events.byDays
 import io.github.sirionero.myglass.events.byTime
 import io.github.sirionero.myglass.events.day
 import io.github.sirionero.myglass.events.dayWord
 import io.github.sirionero.myglass.events.first
-import io.github.sirionero.myglass.events.firstDay
 import io.github.sirionero.myglass.events.from
 import io.github.sirionero.myglass.events.fromTheLeft
 import io.github.sirionero.myglass.events.going
 import io.github.sirionero.myglass.events.hour
-import io.github.sirionero.myglass.events.hours
-import io.github.sirionero.myglass.events.lastDay
+import io.github.sirionero.myglass.events.isOn
 import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.pieces
 import io.github.sirionero.myglass.events.saidInDay
 import io.github.sirionero.myglass.events.startOf
-import io.github.sirionero.myglass.events.until
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -44,7 +42,10 @@ import kotlin.math.min
 /** No further than this many days: today and the six after it. */
 const val AGENDA_DAYS = 7L
 
-/** No more events than these are kept: as many as the search gives (MOST_EVENTS), so that a full day is counted whole ([Listed.Others]). */
+/**
+ * No more events than these are kept: as many as the search gives (MOST_EVENTS). How many more today has is counted all the same
+ * ([Agenda.Known.beyond]): «Altri N oggi» says a full day whole ([Listed.Others]).
+ */
 const val AGENDA_MOST = 60
 
 /** What the widget knows of the calendar. */
@@ -55,9 +56,10 @@ sealed interface Agenda {
 
     /**
      * What there is from the moment [at] until the seventh day is over, on the clock of the phone ([zone]), by when each begins
-     * ([byTime]); at most [AGENDA_MOST]. The hours are written as the phone writes them, of 24 ([hours24]) or of 12.
+     * ([byTime]); at most [AGENDA_MOST], and how many of today's still to come the calendar has after them ([beyond]), which
+     * «Altri N oggi» counts too ([agendaOf]). The hours are written as the phone writes them, of 24 ([hours24]) or of 12.
      */
-    data class Known(val events: List<Event>, val at: Long, val zone: ZoneId, val hours24: Boolean) : Agenda {
+    data class Known(val events: List<Event>, val at: Long, val zone: ZoneId, val hours24: Boolean, val beyond: Int = 0) : Agenda {
         val today: LocalDate get() = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
 
         /**
@@ -65,7 +67,8 @@ sealed interface Agenda {
          * clock, and none of them began or ended between the two moments, nor did a day ([nextChange]). Then nothing is drawn again:
          * while an app syncs, Android says that the calendar changed for each row it writes, and most are not in these seven days.
          */
-        fun sameAs(later: Known): Boolean = events == later.events && zone == later.zone && hours24 == later.hours24 && later.at in at until events.nextChange(at, zone)
+        fun sameAs(later: Known): Boolean =
+            events == later.events && beyond == later.beyond && zone == later.zone && hours24 == later.hours24 && later.at in at until events.nextChange(at, zone)
     }
 
     /**
@@ -80,10 +83,26 @@ sealed interface Agenda {
 /** When what is shown from [at] is over: as the seventh day ends, on the clock of the phone. What Android is asked for. */
 fun agendaEnd(at: Long, zone: ZoneId): Long = startOf(Instant.ofEpochMilli(at).atZone(zone).toLocalDate().plusDays(AGENDA_DAYS), zone)
 
-/** One thing the widget lists, one under the other: a day that isn't today, or an event, with how it is said. */
+/**
+ * What the widget keeps of all that the calendar has from [at] ([read], by time): the first [AGENDA_MOST], and of the others how
+ * many are of today and still to come, which «Altri N oggi» counts. From the same read: nothing else is asked of Android, and
+ * nothing of the others is kept.
+ */
+fun agendaOf(read: List<Event>, at: Long, zone: ZoneId, hours24: Boolean): Agenda.Known {
+    if (read.size <= AGENDA_MOST) return Agenda.Known(read, at, zone, hours24)
+    val today = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
+    var beyond = 0
+    for (index in AGENDA_MOST until read.size) read[index].let { if (it.isOn(today, zone) && it.ahead(at, zone)) beyond++ }
+    return Agenda.Known(read.subList(0, AGENDA_MOST).toList(), at, zone, hours24, beyond)
+}
+
+/** One thing the widget lists, one under the other: a day that isn't today, the line of a day, or an event, with how it is said. */
 @Immutable
 sealed interface Listed {
     data class Day(val day: LocalDate) : Listed
+
+    /** What lasts all of [day], or began on another day and goes on ([fullDay]), in one line over its first: «Compleanno di Giulia +1». */
+    data class Line(val day: LocalDate, val events: List<Event>) : Listed
 
     data class Planned(val event: Event, val said: Said) : Listed
 
@@ -92,32 +111,39 @@ sealed interface Listed {
 }
 
 /**
- * All it would list, if it had room: what is going on and what comes, by when each begins, until the seventh day is over. Each
- * under the day that it begins on, or under today if it began before; and over the first of a day that isn't today, that day.
- * One that repeats is there each time: in a diary each time is a thing to do.
+ * All it would list, if it had room: what is going on and what comes, until the seventh day is over, by days as the search lists
+ * those to come ([byDays]). Each under the day that it begins on, or under today if it began before; over the first of a day that
+ * isn't today, that day. A day with a first has its line over it, and then its own by time; one without is as it was, what is all
+ * day a row of its own. One that repeats is there each time: in a diary each time is a thing to do.
  */
 fun Agenda.Known.listed(): List<Listed> {
     val first = today
     val end = agendaEnd(at, zone)
-    var day = first
     return buildList {
-        for (event in events.filter { it.ahead(at, zone) && it.from(zone) < end }.byTime(zone)) {
-            val on = maxOf(event.firstDay(zone), first)
-            if (on != day) {
-                add(Listed.Day(on))
-                day = on
-            }
-            add(Listed.Planned(event, event.inAgenda(at, zone)))
+        for (one in events.filter { it.ahead(at, zone) && it.from(zone) < end }.byTime(zone).byDays(first, at, zone)) {
+            if (one.day != first) add(Listed.Day(one.day))
+            if (one.line.isNotEmpty()) add(Listed.Line(one.day, one.line))
+            one.own.mapTo(this) { Listed.Planned(it, it.inAgenda(at, zone)) }
         }
     }
+}
+
+/** How many of today's events, of [all] that is listed, are not among [shown], and of those the calendar has after the first ones ([Agenda.Known.beyond]). */
+private fun Agenda.Known.unseen(all: List<Listed>, shown: List<Listed>): Int {
+    fun List<Listed>.todays() = asSequence().takeWhile { it !is Listed.Day }.count { it is Listed.Planned }
+    return all.todays() - shown.todays() + beyond
 }
 
 /**
  * When it is, as the widget says it under the title at [now]: the hours of a day, «Tutto il giorno», «Dalle 20:00» for one that
  * begins on a day and ends on another, «Fino alle 10:15» while it goes on, and «Fino a venerdì 25» for one of more days that is
- * going on. The day itself is said by the row over it. As the search says it under the name of a day ([saidInDay]).
+ * going on. The day itself is said by the row over it. As the search says it under the name of a day ([saidInDay]), and one all
+ * day still to come until when it lasts, «Fino a giovedì 31»: there is no room for more.
  */
-fun Event.inAgenda(now: Long, zone: ZoneId): Said = saidInDay(now, zone)
+fun Event.inAgenda(now: Long, zone: ZoneId): Said {
+    val said = saidInDay(now, zone)
+    return if (said is Said.Days && !going(now, zone) && said.last !is DayWord.Date) Said.Until(said.last) else said
+}
 
 /** How it says when an event is, under its title: «12:30 – 13:00», «Fino alle 10:15»; with its day before the hours where that has no row of its own ([withDay]). */
 fun Words.agendaHours(said: Said, zone: ZoneId, withDay: Boolean = false): String = when (said) {
@@ -126,18 +152,24 @@ fun Words.agendaHours(said: Said, zone: ZoneId, withDay: Boolean = false): Strin
 }
 
 /**
- * And shorter, for where those have no room, as in the narrow widget, or with larger letters: the days by their short names, «Fino a
- * mer 30» / "Until Wed 30", «Sab 26 – 6 gen», «Ven 25 · 18:00 – 18:30»; and one that goes on by its hours, as the others are written,
- * «09:45 – 10:45», where it is all of today. Null where there is no shorter way of saying it, as for «12:30 – 13:00». TalkBack says
- * them as [agendaSpoken] does, whole.
+ * And shorter, for where those have no room, as in the narrow widget, or with larger letters, from the longest to the shortest: the
+ * days by their short names, «Fino a mer 30» / "Until Wed 30", «Sab 26 – 6 gen», «Ven 25 · 18:00 – 18:30»; what goes on until an
+ * hour of today in fewer letters, «Fino 10:45»; and of hours the one it begins at, «12:30», «Ven 25 · 18:00». None where there is
+ * no shorter way of saying it, as for «Tutto il giorno». An hour is never cut: where none of these has room either, nothing is
+ * written. TalkBack says them as [agendaSpoken] does, whole.
  */
-fun Words.agendaShort(event: Event, said: Said, zone: ZoneId, withDay: Boolean = false): String? {
-    val short = when (said) {
-        // Of one that began on another day, or ends on another, its hours under today would say what isn't.
-        is Said.Now -> if (event.firstDay(zone) == event.lastDay(zone)) fromTheLeft(hours(event.begin, said.end, zone)) else null
-        else -> pieces(said, zone, withDay, short = true).joinToString(" · ")
+fun Words.agendaShorter(said: Said, zone: ZoneId, withDay: Boolean = false): List<String> {
+    val all = when (said) {
+        is Said.Now -> listOf(first(untilShort.format(hour(said.end, zone))))
+        is Said.Hours -> pieces(said, zone, withDay, short = true).let { short ->
+            // After the day the hour reads as the day does; alone, from the left, as the others.
+            val begins = hour(said.begin, zone).let { if (withDay) it else fromTheLeft(it) }
+            listOf(short.joinToString(" · "), (short.dropLast(1) + begins).joinToString(" · "))
+        }
+        else -> listOf(pieces(said, zone, withDay, short = true).joinToString(" · "))
     }
-    return short?.takeIf { it != agendaHours(said, zone, withDay) }
+    val long = agendaHours(said, zone, withDay)
+    return all.distinct().filter { it != long }
 }
 
 /** And as it is read aloud, in the middle of a sentence: «dalle 12:30 alle 13:00», «fino alle 10:15», «tutto il giorno». */
@@ -160,20 +192,31 @@ fun String.readFromTheRight(): Boolean {
 }
 
 /**
- * What TalkBack reads of it, which is what is [shown]: today, and then a sentence for each event, with its day before the first of
- * each day that isn't today. «Mercoledì 23. Caffè con Elena, fino alle 10:15. Domani: Cena della vigilia, dalle 20:00 alle 23:00.»
- * Where it has no room for any, the first that comes; where there is nothing, [nothing]. Where some of today's have no room, at the
- * end how many, as it is written ([others]): «… Palestra, dalle 18:30 alle 19:30. Altri 12 oggi.»
+ * What TalkBack reads of it, which is what is [shown]: today, its line where it has one, shown or not ([line]: «Tutto il giorno:
+ * Compleanno di Giulia, Convegno a Milano»), and then a sentence for each event, with its day before the first of each day that
+ * isn't today, or before its line. «Mercoledì 23. Caffè con Elena, fino alle 10:15. Domani: Cena della vigilia, dalle 20:00 alle
+ * 23:00.» Where it has no room for any, the first that comes; where there is nothing, [nothing]. Where some of today's have no
+ * room, at the end how many ([others]), as it is written, and where it isn't, as in a line: «… Palestra, dalle 18:30 alle 19:30.
+ * Altri 12 oggi.»
  */
-fun Agenda.Known.told(shown: List<AgendaLine>, words: Words, nothing: String, others: (Int) -> String): String {
+fun Agenda.Known.told(shown: List<AgendaLine>, words: Words, nothing: String, others: (Int) -> String, line: (String) -> String): String {
     val all = listed()
+    val title = words.first(words.day(DayWord.Weekday(today)))
     val rows = shown.map { it.listed }.takeIf { rows -> rows.any { it is Listed.Planned } }
-        ?: all.indexOfFirst { it is Listed.Planned }.takeIf { it >= 0 }?.let { at -> listOfNotNull(all.getOrNull(at - 1) as? Listed.Day, all[at]) }
-        ?: return "${words.first(words.day(DayWord.Weekday(today)))}. $nothing"
+        ?: all.indexOfFirst { it is Listed.Planned }.takeIf { it >= 0 }?.let { at -> all.subList(0, at).takeLastWhile { it !is Listed.Planned } + all[at] }
+        ?: return "$title. $nothing"
+    fun said(of: Listed.Line) = line(of.events.joinToString(", ") { it.title ?: words.untitled })
+    val sentences = mutableListOf(title)
+    // The line of today is said after it also where it has no room.
+    (all.first() as? Listed.Line)?.takeIf { it != rows.first() }?.let { sentences += said(it) }
     var day: String? = null
-    val sentences = mutableListOf(words.first(words.day(DayWord.Weekday(today))))
     for (row in rows) when (row) {
         is Listed.Day -> day = words.first(words.day(dayWord(row.day, today)))
+        is Listed.Line -> {
+            day?.let { sentences += it }
+            day = null
+            sentences += said(row)
+        }
         is Listed.Planned -> {
             val one = "${row.event.title ?: words.untitled}, ${words.agendaSpoken(row.said, zone)}"
             sentences += if (day != null) "$day: $one" else one
@@ -181,15 +224,23 @@ fun Agenda.Known.told(shown: List<AgendaLine>, words: Words, nothing: String, ot
         }
         is Listed.Others -> sentences += others(row.count)
     }
+    if (rows.none { it is Listed.Others }) unseen(all, rows).takeIf { it > 0 }?.let { sentences += others(it) }
     return sentences.joinToString(". ", postfix = ".")
 }
 
 /** And where there is no calendar to read: today, that, and what a touch tells. «Lunedì 28. Nessun calendario. Tocca per sapere perché» */
 fun Agenda.NoCalendar.told(words: Words, none: String, why: String): String = "${words.first(words.day(DayWord.Weekday(today)))}. $none. $why"
 
-/** One of what is listed, where it lies in the part: its top, in dp from that of the part. */
+/**
+ * One of what is listed, where it lies in the part: its top, in dp from that of the part, and how high it is where it isn't a row
+ * ([high]), as an event under the number in a widget with nothing else ([AgendaLayout.dayBlocks]). How many of today's have no room
+ * ([Listed.Others]) lies where [lies] says.
+ */
 @Immutable
-data class AgendaLine(val listed: Listed, val top: Float)
+data class AgendaLine(val listed: Listed, val top: Float, val lies: Lies = Lies.Row, val high: Float = 0f)
+
+/** Where how many of today's have no room is written: in a row under the others, under the number resting as the hours of the last, or at the end of today written over what comes. */
+enum class Lies { Row, Number, Today }
 
 /**
  * Where everything is in a part of a widget that shows the events, so [wide] and [high]: the one place that says so, for who draws
@@ -228,20 +279,23 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
 
     /**
      * Those of [all] that have room, one under the other: as many events as fit, with the day over the first of each day that
-     * isn't today, which is never the last of them; and where some of today's have none, how many ([withOthers]). A line has the
-     * next one alone, and its day over it where there is room for both; where there isn't, it is said beside the hours
-     * ([dayBeside]). A widget too small for any title has none.
+     * isn't today, and its line over that where it has one, neither ever the last of them; and where some of today's have none,
+     * how many ([withOthers]), also of those the calendar has after the first ones ([beyond]). A line has the next one alone, and
+     * over it its day where there is room for both, or else the line of today; where there isn't, the day is said beside the hours
+     * ([dayBeside]). A widget with nothing else has today's first ones under its number ([dayBlocks]), and one too small for them none.
      */
-    fun lines(all: List<Listed>): List<AgendaLine> {
-        if (form == Form.Day) return emptyList()
+    fun lines(all: List<Listed>, beyond: Int = 0): List<AgendaLine> {
+        if (form == Form.Day) return dayBlocks(all).map { AgendaLine(it.planned, it.top, high = it.high) }
         if (form == Form.Strip) {
             val at = all.indexOfFirst { it is Listed.Planned }
             if (at < 0) return emptyList()
             val one = all[at]
-            val dayOver = all.getOrNull(at - 1) as? Listed.Day
-            if (dayOver != null && !dayBeside) {
+            val line = all.getOrNull(at - 1) as? Listed.Line
+            // The day of the next one where it isn't today, and only where there is no day, the line: there is room for one of them.
+            val over = all.getOrNull(if (line != null) at - 2 else at - 1) as? Listed.Day ?: line
+            if (over != null && !dayBeside) {
                 val begins = (high - day - row) / 2
-                return listOf(AgendaLine(dayOver, begins), AgendaLine(one, begins + day))
+                return listOf(AgendaLine(over, begins), AgendaLine(one, begins + day))
             }
             return listOf(AgendaLine(one, (high - row) / 2))
         }
@@ -250,7 +304,14 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         for ((at, one) in all.withIndex()) {
             when (one) {
                 is Listed.Day -> {
-                    // Never over nothing: there has to be room for the first event of that day too.
+                    // Never over nothing: there has to be room for its line too, where it has one, and for its first event.
+                    val lined = all.getOrNull(at + 1) is Listed.Line
+                    if (all.getOrNull(at + if (lined) 2 else 1) !is Listed.Planned || y + day * (if (lined) 2 else 1) + row > high + SPILLS) break
+                    placed += AgendaLine(one, y)
+                    y += day
+                }
+                // As high as the row of a day, and as that never over nothing.
+                is Listed.Line -> {
                     if (all.getOrNull(at + 1) !is Listed.Planned || y + day + row > high + SPILLS) break
                     placed += AgendaLine(one, y)
                     y += day
@@ -263,33 +324,73 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
                 is Listed.Others -> Unit
             }
         }
-        return placed.withOthers(all)
+        return placed.withOthers(all, beyond)
     }
 
     /**
-     * These, the first of [all], and under them, where some of today's events have no room, how many: a row as high as that of a
-     * day, where the next would begin, its words resting as a day's name does ([dayName]). Where it has no room it takes the place
-     * of the last event, but only where two at least are left out already, and one is still there: rather than one more, the
-     * count. So a widget with a full day doesn't look like all of it, and «DOMANI» doesn't come before today is over.
+     * These, the first of [all], and where some of today's events have no room, how many, [beyond] those of the calendar that are
+     * not even listed: under the last, a row as high as that of a day, where the next would begin, its words resting as a day's
+     * name does ([dayName]). Where that has no room, beside today on the left, under the number, resting as the hours of the last
+     * do; over what comes it takes the place of the last event, where two at least are there, and else it is at the end of the
+     * name of today, «LUNEDÌ 28 +5». So a widget with a full day doesn't look like all of it, and «DOMANI» doesn't come before
+     * today is over.
      */
-    private fun List<AgendaLine>.withOthers(all: List<Listed>): List<AgendaLine> {
-        val today = all.indexOfFirst { it is Listed.Day }.let { if (it < 0) all.size else it }
-        // Where some of today's are left out, these are all today's: a day comes only after the last of them.
-        val out = today - size
+    private fun List<AgendaLine>.withOthers(all: List<Listed>, beyond: Int): List<AgendaLine> {
         val last = lastOrNull() ?: return this
+        // These are the first of all; today's are those before the first day that isn't today.
+        val today = all.indexOfFirst { it is Listed.Day }.let { if (it < 0) all.size else it }
+        val shown = all.subList(0, min(size, today)).count { it is Listed.Planned }
+        val out = all.subList(0, today).count { it is Listed.Planned } - shown + beyond
         return when {
             out <= 0 -> this
             last.top + pitch + day <= high + SPILLS -> this + AgendaLine(Listed.Others(out), last.top + pitch)
-            out >= 2 && size >= 2 -> dropLast(1) + AgendaLine(Listed.Others(out + 1), last.top)
+            // Under the number only where its words are all under it.
+            form == Form.Wide && hours(last.top) - SMALL * letters >= number -> this + AgendaLine(Listed.Others(out), last.top, Lies.Number)
+            shown >= 2 -> dropLast(1) + AgendaLine(Listed.Others(out + 1), last.top)
+            form == Form.Narrow -> this + AgendaLine(Listed.Others(out), 0f, Lies.Today)
             else -> this
         }
     }
+
+    /**
+     * In a widget with nothing else, under the number of today: the first of today's events that have their hours, each beside a
+     * line of colour as high as it is. Its hour in letters as large as a title at the most, and as large as «10:45» has room for
+     * across ([hourSize]), «Fino» over the hour where it goes on; and its title on two lines under it, where they have room. As many
+     * as have room for their hour: never cut, and nothing of another day, which would need its name.
+     */
+    fun dayBlocks(all: List<Listed>): List<DayBlock> {
+        if (form != Form.Day) return emptyList()
+        val small = SMALL_LINE * letters
+        val blocks = mutableListOf<DayBlock>()
+        var y = number + NUMBER_UNDER * letters
+        for (one in all) {
+            if (one is Listed.Day) break
+            if (one !is Listed.Planned || one.said !is Said.Now && one.said !is Said.Hours && one.said !is Said.From) continue
+            val until = one.said is Said.Now
+            val block = (if (until) small else 0f) + hourSize * HOUR_HIGH
+            if (high + SPILLS - y < block) break
+            val titled = high + SPILLS - y >= block + 2 * small + TITLE_OVER * letters
+            val tall = block + if (titled) 2 * small else 0f
+            blocks += DayBlock(one, y, tall, until, titled, this)
+            y += tall + BLOCK_GAP * letters
+        }
+        return blocks
+    }
+
+    /** How large the hour of an event is there: as a title at the most, and as large as «10:45» has room for. Who draws it makes a longer one smaller, as "10:45 AM". */
+    val hourSize: Float get() = min(TITLE * letters, (wide - BLOCK_IN * letters) / HOUR_WIDE)
 
     /** Whether, in a line, the day of an event that isn't today is said beside its hours, there being no room for it over them. */
     val dayBeside: Boolean get() = form == Form.Strip && day + row > high + SPILLS
 
     /** The line of the colour of its calendar beside an event whose row is at [top]: thin, with round ends. */
     fun stroke(top: Float): Rect = Rect(left, top + STROKE_TOP * letters, left + STROKE * letters, top + (STROKE_TOP + STROKE_LONG) * letters)
+
+    /** And beside the line of a day at [top], of the colour of the first in it: as long as its letters are high. */
+    fun lineStroke(top: Float): Rect = Rect(left, top, left + STROKE * letters, top + LINE_LONG * letters)
+
+    /** Where the names in the line of a day at [top] rest: in the widget that has today on the left, on the line of its name. */
+    fun lineBase(top: Float): Float = top + LINE_BASE * letters
 
     /** Where the title of an event whose row is at [top] rests, and what is under it. */
     fun title(top: Float): Float = top + TITLE_BASE * letters
@@ -356,12 +457,19 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
 
     /**
      * The event whose row a finger [at] this point is on, of those [shown]; null beside all of them. A row has its whole step, half
-     * of what is between it and the next on each side, and all the width of the column.
+     * of what is between it and the next on each side, and all the width of the column; the line of a day as much as its own row,
+     * and is on its event where it has one alone; elsewhere what a touch opens is the calendar.
      */
     fun at(point: Offset, shown: List<AgendaLine>): Event? {
         if (point.x < left - (PITCH - ROW) / 2 * letters || point.x > wide + SPILLS) return null
-        val gap = (pitch - row) / 2
-        return shown.firstOrNull { it.listed is Listed.Planned && point.y >= it.top - gap && point.y < it.top + row + gap }?.let { (it.listed as Listed.Planned).event }
+        val gap = if (form == Form.Day) BLOCK_GAP / 2 * letters else (pitch - row) / 2
+        fun AgendaLine.bottom() = top + if (listed is Listed.Line) day - gap else (if (high > 0f) high else row) + gap
+        val on = shown.firstOrNull { it.lies == Lies.Row && (it.listed is Listed.Planned || it.listed is Listed.Line) && point.y >= it.top - gap && point.y < it.bottom() }
+        return when (val one = on?.listed) {
+            is Listed.Planned -> one.event
+            is Listed.Line -> one.events.singleOrNull()
+            else -> null
+        }
     }
 
     /**
@@ -408,7 +516,7 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
             Form.Wide, Form.Day -> if (named) Rect(0f, 0f, min(wide, COLUMN * letters), HEADER * letters) else null
             Form.Strip -> null
         },
-        if (form == Form.Day) null else Rect(left, top, left + STROKE * letters + IN * letters, high),
+        if (form != Form.Day) Rect(left, top, left + STROKE * letters + IN * letters, high) else (number + NUMBER_UNDER * letters).takeIf { it < high }?.let { Rect(0f, it, (STROKE + IN) * letters, high) },
     )
 
     companion object {
@@ -446,6 +554,23 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
         const val TITLE_BASE = 14f
         const val HOURS_BASE = 32.5f
         const val DAY_BASE = 14.5f
+
+        /** The line of a day, as high as the row of a day: where its names rest under its top, and how long its line of colour is from there. */
+        const val LINE_BASE = 10.5f
+        const val LINE_LONG = 13.5f
+
+        /**
+         * In a widget with nothing else: how far under the number the first event begins, how far from the left its words are and
+         * how far apart two are; how high the hour is of how large it is written, and how wide «10:45» in its letters; a line of
+         * what is under it, and how much more room two lines of a title want than they take.
+         */
+        const val NUMBER_UNDER = 16f
+        const val BLOCK_IN = 9f
+        const val BLOCK_GAP = 12f
+        const val HOUR_HIGH = 1.2f
+        const val HOUR_WIDE = 2.75f
+        const val SMALL_LINE = 16.875f
+        const val TITLE_OVER = 4f
 
         /** Where today's name rests, under the top. */
         const val TODAY_BASE = 10.5f
@@ -488,6 +613,32 @@ class AgendaLayout(val wide: Float, val high: Float, val letters: Float = 1f) {
 
         /** The lines of what is said in a strip may go out of it by so much, over and under together, as those of what plays: there the pane still goes on. */
         private const val STRIP_SPILLS = 4.5f
+    }
+}
+
+/**
+ * One of today's first events in a widget with nothing else, under the number ([AgendaLayout.dayBlocks]): where it begins, how high it
+ * is with its title or without ([titled]), and whether «Fino» is over its hour ([until]). Where each thing of it is, in dp.
+ */
+class DayBlock(val planned: Listed.Planned, val top: Float, val high: Float, val until: Boolean, val titled: Boolean, private val layout: AgendaLayout) {
+    private val letters get() = layout.letters
+
+    /** Its line of colour, from a little under its top to its end. */
+    val stroke: Rect get() = Rect(0f, top + AgendaLayout.STROKE_TOP * letters, AgendaLayout.STROKE * letters, top + high)
+
+    /** Where its words begin across, and how large its hour is. */
+    val x: Float get() = AgendaLayout.BLOCK_IN * letters
+    val hour: Float get() = layout.hourSize
+
+    /** Where «Fino» rests, the hour under it, and the first line of the title under that. */
+    val untilBase: Float get() = top + AgendaLayout.SMALL * letters
+    val hourBase: Float get() = if (until) untilBase + hour * UNTIL_STEP else top + hour * HOUR_CAPS
+    val titleBase: Float get() = hourBase + AgendaLayout.SMALL_LINE * letters
+
+    private companion object {
+        /** From «Fino» to the hour under it, and from the top to where an hour alone rests, of how large the hour is. */
+        const val UNTIL_STEP = 1.05f
+        const val HOUR_CAPS = 0.92f
     }
 }
 

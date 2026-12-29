@@ -157,21 +157,24 @@ class Agendas private constructor(private val context: Context) {
                 if (watch?.isActive != true && calendar.allowed) watch = launch { calendar.changes.collect { changed.trySend(Unit) } }
                 val at = System.currentTimeMillis()
                 val zone = ZoneId.systemDefault()
-                // Where nothing is read, Android is asked in the same moment whether there is a calendar to read nothing in.
+                // Where nothing is read, Android is asked in the same moment whether there is a calendar to read nothing in. Of what is
+                // read the first are kept, and how many more today has is counted in the same moment ([agendaOf]).
                 val (read, what) = withContext(Dispatchers.IO) {
-                    calendar.read(at, agendaEnd(at, zone), zone)?.take(AGENDA_MOST).let { it to reading(it, calendar::calendars) }
+                    calendar.read(at, agendaEnd(at, zone), zone).let { all ->
+                        all?.let { agendaOf(it, at, zone, DateFormat.is24HourFormat(context)) } to reading(all, calendar::calendars)
+                    }
                 }
                 // What can't be read is not known: what was there stays, which is not that nothing is there.
                 val known = when {
                     what == Reading.NoCalendar -> Agenda.NoCalendar(at, zone)
-                    read != null -> Agenda.Known(read, at, zone, DateFormat.is24HourFormat(context))
+                    read != null -> read
                     !calendar.allowed -> Agenda.Refused
                     else -> said.value
                 }
                 // What shows the same as before is not said again, or the widget would be drawn again for nothing.
                 val was = said.value
                 if (!shows(if (was is Agenda.Known && known is Agenda.Known && was.sameAs(known)) was else known)) return@coroutineScope
-                val next = read.orEmpty().nextChange(at, zone)
+                val next = read?.events.orEmpty().nextChange(at, zone)
                 withTimeoutOrNull((next - System.currentTimeMillis()).coerceAtLeast(0L) + LATE) {
                     select {
                         again.onReceive { }
@@ -250,11 +253,13 @@ fun Context.agendaWords(): AgendaWords {
         getString(R.string.agenda_week),
         getString(R.string.events_none),
         getString(R.string.events_none_why),
+        getString(R.string.events_line_spoken),
+        getString(R.string.events_line_more),
     ) { resources.getQuantityString(R.plurals.agenda_others, it, it) }
 }
 
 /** The same words, with the hours of 24 or of 12. */
-private fun Words.withHours(of24: Boolean) = Words(today, tomorrow, yesterday, now, untilHour, allDay, fromHour, days, untilDay, hoursSpoken, every, untitled, locale, of24, everyTimes)
+private fun Words.withHours(of24: Boolean) = Words(today, tomorrow, yesterday, now, untilHour, allDay, fromHour, days, untilDay, hoursSpoken, every, untitled, locale, of24, everyTimes, untilShort)
 
 /**
  * What a widget of the events [shows], in a box of [room] dp as it [stand]s there, for who reads it out: what it says, the events
@@ -274,14 +279,14 @@ internal fun agendaTold(spec: WidgetSpec, shows: State<Agenda?>, room: () -> Siz
     return remember(spec, shows, context, configuration) {
         val words = context.agendaWords()
         fun shown(known: Agenda.Known) = spec.agenda().firstOrNull()?.let { at ->
-            spec.base.agenda(spec.parts[at], measured(), standing(), configuration.fontScale).layout.run { lines(known.listed()) }
+            spec.base.agenda(spec.parts[at], measured(), standing(), configuration.fontScale).layout.run { lines(known.listed(), known.beyond) }
         }.orEmpty()
         Told(
             said = {
                 when (val now = shows.value) {
                     null -> context.getString(R.string.agenda)
                     Agenda.Refused -> "${context.getString(R.string.agenda)}. ${context.getString(R.string.playing_refused)}"
-                    is Agenda.Known -> now.told(shown(now), words.at(now.hours24), "${words.nothing} ${words.week}", words.others)
+                    is Agenda.Known -> now.told(shown(now), words.at(now.hours24), "${words.nothing} ${words.week}", words.others, words::line)
                     is Agenda.NoCalendar -> now.told(words.at(true), words.none, words.why)
                 }
             },
@@ -289,7 +294,8 @@ internal fun agendaTold(spec: WidgetSpec, shows: State<Agenda?>, room: () -> Siz
                 when (val now = shows.value) {
                     Agenda.Refused -> listOf(CustomAccessibilityAction(context.getString(R.string.agenda_ask)) { asks(); true })
                     is Agenda.NoCalendar -> listOf(CustomAccessibilityAction(context.getString(R.string.events_none_title)) { tells(); true })
-                    is Agenda.Known -> shown(now).mapNotNull { (it.listed as? Listed.Planned)?.event }.map { event ->
+                    // Each event shown, those in the line of a day too.
+                    is Agenda.Known -> shown(now).flatMap { (it.listed as? Listed.Line)?.events ?: listOfNotNull((it.listed as? Listed.Planned)?.event) }.map { event ->
                         CustomAccessibilityAction(context.getString(R.string.open_app, event.title ?: words.at(now.hours24).untitled)) { opens(event); true }
                     }
                     null -> emptyList()
