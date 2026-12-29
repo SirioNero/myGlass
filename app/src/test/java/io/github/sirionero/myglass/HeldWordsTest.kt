@@ -35,7 +35,10 @@ class HeldWordsTest {
      */
     private val largest = 25.5f
 
-    private fun wide(text: String): Float = TextLayout(text, font, drawn).advance / 1000f * largest
+    /** And those of the title of a row (16 sp): 28 dp. */
+    private val largestTitle = 28f
+
+    private fun wide(text: String, size: Float = largest): Float = TextLayout(text, font, drawn).advance / 1000f * size
 
     private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())
         .associate { it.groupValues[1] to it.groupValues[2].replace("\\u00A0", "\u00A0") }
@@ -56,6 +59,18 @@ class HeldWordsTest {
             for (run in runs) assertTrue("$folder: «$run» is ${wide(run)} dp, the line $line", wide(run) <= line)
             // The label of the web goes on between its halves, and nowhere else.
             assertTrue("$folder: $runs", halves.joinToString(" ") in runs.joinToString(" "))
+        }
+    }
+
+    @Test
+    fun `the row that asks the web never leaves «web» alone, and its words held together fit in it on the narrowest phone`() {
+        // At 200% «Mostra risultati dal / web» and «Show results from the / web». The words of a row begin after its mark: 320 dp, less
+        // the field's 12 at each side, the pane's 6, the row's 16, the mark and the 12 after it.
+        val column = 320f - 2 * 12f - 2 * 6f - 2 * 16f - 40f - 12f
+        for ((folder, end) in listOf("values" to "from\u00A0the\u00A0web", "values-it" to "dal\u00A0web")) {
+            val runs = runs(texts(folder).getValue("find_web_ask"))
+            assertTrue("$folder: $runs", runs.last() == end)
+            for (run in runs) assertTrue("$folder: «$run» is ${wide(run, largestTitle)} dp, the column $column", wide(run, largestTitle) <= column)
         }
     }
 

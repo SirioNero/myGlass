@@ -189,7 +189,7 @@
     <string name="find_web_pick_engine_does">Apri le impostazioni della ricerca</string>
     <string name="find_from_web">Dal web</string>
     <string name="find_web_sources">Wikipedia</string>
-    <string name="find_web_ask">Mostra risultati dal web</string>
+    <string name="find_web_ask">Mostra risultati dal\u00A0web</string>
     <string name="find_web_ask_said">Mostra risultati dal web: manda il testo a Wikipedia</string>
     <string name="find_web_sends">Manda “%1$s” a\u00A0Wikipedia</string>
     <string name="find_web_asking">Chiedo a Wikipedia…</string>
