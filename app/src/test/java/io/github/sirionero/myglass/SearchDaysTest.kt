@@ -170,7 +170,7 @@ class SearchDaysTest {
         assertEquals(seen.first(), go(all = false))
         // Once «Mostra altri» has shown the others the card is seen, and Go opens it.
         assertEquals(evening.first { it.card }, go(all = true))
-        // With two of them all day the card is seen, under its day, and Go opens it at once (above).
+        // With two of them all day the card is seen under its day, and Go opens it, as before.
         val two = rows("impegni", null, at("2026-12-28T20:00"), Diary(listOf(convention, giulia, market, walk, dentist)))
         assertEquals(two.first { it.card }, firstOf(listOf(Section<Found>(Group.Events, two)), emptyList(), all = true, lead = { it.lead() }) { it.byGo })
     }
