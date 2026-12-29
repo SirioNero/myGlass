@@ -38,6 +38,14 @@ rows() { echo "$said" | awk -v head="ask/$1/1 -> " 'index($0, head) == 1 {on = 1
 
 title "myCar in other languages"
 adb shell am force-stop $CAR
+# The services on again, as at the start of door.sh: the car's screen that door.sh opened left only Spotify on.
+adb shell "run-as $CAR sh -c 'cat > shared_prefs/mycar_settings.xml'" <<'XML'
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="web_music_on">spotify,youtube-music,amazon-music,deezer,soundcloud</string>
+    <string name="web_music_added">youtube-music,amazon-music,deezer,soundcloud</string>
+</map>
+XML
 adb logcat -c
 ask $GLASS "allow hello" > /dev/null
 echo "$said" | grep -q 'allow -> state ready' && ok "the door is open to myGlass" || fail "the door isn't open: nothing below says anything"

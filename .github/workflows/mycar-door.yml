@@ -49,6 +49,13 @@ jobs:
       fail-fast: false
       matrix:
         api: ["37.0", "35"]
+        car: [fix/door-spotify-languages]
+        include:
+          # The door as it went out in myCar 0.8.5-alpha, asked the same way on the same day: what was there already.
+          - api: "37.0"
+            car: v0.8.5-alpha
+    env:
+      CAR_REF: ${{ matrix.car }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -63,7 +70,7 @@ jobs:
       # Public, and read only. With mGBA, which myCar compiles into itself.
       - name: myCar, il ramo della porta
         run: |
-          git clone -q --depth 1 --branch fix/door-spotify-languages --recurse-submodules --shallow-submodules https://github.com/SirioNero/MyCar "$RUNNER_TEMP/mycar"
+          git clone -q --depth 1 --branch "$CAR_REF" --recurse-submodules --shallow-submodules https://github.com/SirioNero/MyCar "$RUNNER_TEMP/mycar"
           git -C "$RUNNER_TEMP/mycar" log -1 --format='myCar: %H %s'
 
       # Two keys made here and gone with this machine. The first signs myCar and the app that plays myGlass, as one key
@@ -128,7 +135,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             bash .github/mycar-door/door.sh "$RUNNER_TEMP/apks"; echo $? > "$RUNNER_TEMP/script.status"
-            bash .github/mycar-door/languages.sh "$RUNNER_TEMP/apks"; echo $? > "$RUNNER_TEMP/languages.status"
+            bash .github/mycar-door/console.sh "$RUNNER_TEMP/log.txt"
+            if [ "$CAR_REF" = v0.8.5-alpha ]; then echo 0 > "$RUNNER_TEMP/languages.status"; else bash .github/mycar-door/languages.sh "$RUNNER_TEMP/apks"; echo $? > "$RUNNER_TEMP/languages.status"; fi
             timeout 10 adb emu kill || true
             n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done
             pkill -e -KILL "$EMULATOR_NAMES" || true
