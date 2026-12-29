@@ -11830,8 +11830,9 @@ def unheard_for(error):
 def voice_mend():
     """Of a sentence that the ears end with error 9, though the microphone is allowed, as a recognition that doesn't see myGlass, the
     empty field says Non risponde a myGlass, and the page says all of it under Voce, with Apri; once a sentence has brought words it
-    says nothing of it any more. Again, and Apri opens Android's page of the voice input, where another one is chosen; back, the page is
-    there, without it. Of a sentence in a language that the ears lack, 13, the field says Manca questa lingua, and Apri opens the app
+    says nothing of it any more. Again, and Apri opens Android's page of the languages, which has Voice input, where another one is
+    chosen (not that of the digital assistant, which Android opens for the voice input, and which has not had it since Android 13);
+    back, the page is there, without it. Of a sentence in a language that the ears lack, 13, the field says Manca questa lingua, and Apri opens the app
     that listens, the friend; back, the same."""
     said = []
     for error, few, all_of_it, opens, name in ((EARS_UNSEEN, UNSEEN, UNSEEN_SAID, "com.android.settings", "unseen"),
@@ -11909,12 +11910,14 @@ def voice_head():
             card = lambda: (clock_said(TIMER) or ("",))[0].startswith(f"{TIMER}: 5 minuti.") and clock_said(TIMER)
         else:
             card = lambda: " alle 07:30. " in (clock_said(ALARM) or ("",))[0] and clock_said(ALARM)
-        if not on_screen(card, 20):
+        # What the card says, as the look that found it saw it: the next look may come while the caret blinks, and find nothing.
+        got = []
+        if not on_screen(lambda: got.append(card()) or got[-1], 20):
             raise Wrong(f"«{typed}», as the ears said it, has no card of {kind}. On the screen: {words()}")
         picture(f"voice-head-{kind}")
         if front() != APP or ears_said("are asked to listen") > asked + 1:
             raise Wrong(f"after «{typed}» something started by itself: in front {front()}, and the ears were asked {ears_said('are asked to listen') - asked} times")
-        said.append(f"«{typed}»: {card()[0]!r}")
+        said.append(f"«{typed}»: {got[-1][0]!r}")
     return "; ".join(said)
 
 
@@ -22769,7 +22772,7 @@ STEPS = [
     group("voice-more", OPENED, A_JOT, VOICE_ON),
     ("voice-leaving", "the page of the search opened over it, and the Home button, stop it while it listens, and nothing comes; from its button again it does not listen by itself", voice_leaving),
     ("voice-unheard", "of a sentence with no words the empty field says Non ho capito, or Occupato where the ears are busy; in the silence it stops and says nothing; where the ears say no more, as Whisper of a sentence that it writes as nothing, Non ho capito once they have been quiet for a minute", voice_unheard),
-    ("voice-mend", "of a sentence refused for a reason that asking again doesn't change the field says a few words, and the page all of it under Voce, with Apri, until a sentence brings words: error 9 with the microphone allowed, Non risponde a myGlass, and Apri opens Android's page of the voice input; 13, Manca questa lingua, and Apri opens the app that listens", voice_mend),
+    ("voice-mend", "of a sentence refused for a reason that asking again doesn't change the field says a few words, and the page all of it under Voce, with Apri, until a sentence brings words: error 9 with the microphone allowed, Non risponde a myGlass, and Apri opens Android's page of the languages, with Voice input; 13, Manca questa lingua, and Apri opens the app that listens", voice_mend),
     ("voice-recent", "a recent search touched while it listens stops it, and its words count: what the ears were still to say never comes", voice_recent),
     ("voice-head", "four sentences of the head as Whisper writes them, with the full stop, come in the field without it and have their card: the lamp of the veranda with Accendi, an alarm at 7:30 in numbers and in words, a timer of five minutes; nothing starts by itself", voice_head),
     ("voice-at-once", "Ascolta appena apro Cerca has the search listen as soon as it opens from its button, with no touch, and the words come in the field; not back from a page of Android under the page, nor from the page, nor with the list of the apps, nor under a finger that pulls the Home down and does not let it open; once it does, it listens", voice_at_once),

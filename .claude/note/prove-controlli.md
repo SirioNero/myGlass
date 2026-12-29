@@ -808,7 +808,8 @@
     capito» e all'amica arriva la cancellazione, foto `voice-unheard-quiet`), `voice-mend` (errore 9 col microfono permesso: il campo
     dice «Non risponde a myGlass», foto `voice-mend-unseen`, e la pagina sotto «Voce» tutta la frase con «Apri», foto
     `voice-mend-unseen-page`; dopo una frase con parole, «Comprare il latte.», la pagina non la dice più; di nuovo il 9, e «Apri»
-    porta alla pagina di Android con «Voice input», foto `voice-mend-unseen-opened`; tornando con Indietro la pagina "Ricerca" c'è,
+    porta alla pagina Lingue di Android, quella con «Voice input» (non a quella dell'assistente digitale, che da Android 13 non ce
+    l'ha), foto `voice-mend-unseen-opened`; tornando con Indietro la pagina "Ricerca" c'è,
     senza la frase; errore 13: «Manca questa lingua», foto `voice-mend-no-language` e `voice-mend-no-language-page`, e «Apri» apre
     l'amica, foto `voice-mend-no-language-opened`; tornando, lo stesso), `voice-recent` (le ultime ricerche di `together`; mentre ascolta si
     tocca la più nuova: all'amica arriva la cancellazione, nel campo restano quelle parole, e passata tutta la frase le sue non

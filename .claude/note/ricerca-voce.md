@@ -85,10 +85,14 @@ nuovo finché lo fa. Tolto più tardi dalle Impostazioni: il segno se ne va, e l
   pagina (`Stuck`, come dopo un no di Android): il 9 col microfono permesso è un riconoscimento che non vede myGlass (per sapere
   se può ascoltare per un'app la deve vedere; così Parakeetype, a quanto si sa: non provato qui), «Non risponde a myGlass» (dove
   non c'è posto «Non risponde»), e nella pagina «L’app che ascolta non risponde a myGlass: scegline un’altra nelle impostazioni del
-  telefono.», con «Apri» che porta alla pagina di Android della voce (`ACTION_VOICE_INPUT_SETTINGS`, «Voice input»; se non c'è,
-  le Impostazioni); il 12 e il 13 sono una lingua che gli manca, sua o da scaricare, «Manca questa lingua» («Manca la lingua»),
-  e nella pagina «All’app che ascolta manca questa lingua: aprila e scaricala.», con «Apri» che apre quell'app (come dall'elenco;
-  se non si apre, la sua pagina di Android). Le misure: col carattere al 100% «Non risponde a myGlass» sta in un campo di 393 dp
+  telefono.», con «Apri» che porta alla pagina Lingue di Android, dove sotto «Voce» c'è «Input vocale» (Sistema › Lingue da
+  Android 14, `Settings$LanguageSettingsActivity`; «Lingue e immissione» in Android 13), aperta per nome perché da Android 14
+  due pagine rispondono alla stessa azione e Android chiederebbe quale; se non c'è, `ACTION_VOICE_INPUT_SETTINGS`, e se no le
+  Impostazioni. Quell'azione da sola non basta: da Android 13 apre la pagina dell'assistente digitale, che la riga «Input
+  vocale» non l'ha più (visto nel Preview su Android 15: solo «Default digital assistant app»; nei sorgenti di AOSP 13, 14, 15
+  e di oggi la riga è nella pagina delle lingue); il 12 e il 13 sono una lingua che gli manca, sua o da scaricare, «Manca
+  questa lingua» («Manca la lingua»), e nella pagina «All’app che ascolta manca questa lingua: aprila e scaricala.», con «Apri»
+  che apre quell'app (come dall'elenco; se non si apre, la sua pagina di Android). Le misure: col carattere al 100% «Non risponde a myGlass» sta in un campo di 393 dp
   (216 dp di posto) e non in uno di 360 (183), come «Non ha ascoltato: riprova»; «Manca questa lingua» sta anche a 360; al 200%
   (16 sp sono 28 dp) le brevi stanno a 393 e 411 dp, e «Non risponde» anche a 360. La pagina lo dice finché non finisce la frase
   dopo (qualunque cosa dica), non ne ascolta un altro (`Looks`), non si spegne la voce, o non si torna da quello che «Apri» ha
