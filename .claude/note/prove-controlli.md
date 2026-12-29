@@ -866,10 +866,11 @@
     nuovo: `together-kept-before`, `-again`), `together-themes-more` (le foto di `together-themes` sotto Chiaro e al 200%).
   - `together-page`: `together-pages` (la pagina della ricerca coi blocchi in uso come in `together`: come si apre, tutti i
     gruppi chiusi, ognuno con com'è sotto il titolo, `together-page-<tema>-closed-1…`; col primo aperto, `-one-open`; poi tutti
-    aperti, da cima a fondo, `together-page-<tema>-1…`: Chiaro sopra una foto scura e Scuro). Le stesse foto, preparate allo
-    stesso modo, in altri due gruppi, che in uno solo erano 22 minuti: `together-page-more`, `together-pages-more` (Chiaro, e
-    Scuro al 200% solo chiusa e con un gruppo aperto, `dark-200`), e `together-page-large`, `together-pages-large` (Chiaro sopra
-    una foto scura al 200%, `letters-200`, che da sola ne vuole quanto due).
+    aperti, da cima a fondo, `together-page-<tema>-1…`: Chiaro sopra una foto scura e Scuro; una serie si ferma in fondo, o dopo 4
+    foto chiusa e 10 aperta, 10 e 22 al 200%, e il risultato dice quante ne ha fatte ognuna, e se una non è arrivata in fondo). Le
+    stesse foto, preparate allo stesso modo, in altri due gruppi, che in uno solo erano 22 minuti: `together-page-more`,
+    `together-pages-more` (Chiaro, e Scuro al 200% solo chiusa e con un gruppo aperto, `dark-200`), e `together-page-large`,
+    `together-pages-large` (Chiaro sopra una foto scura al 200%, `letters-200`, che da sola ne vuole quanto due).
   - `together-new`, con l'amica che apre un impegno nuovo accanto al calendario degli emulatori e nessuna scelta, le cene di
     quattro sabati che vengono e di due passati nel calendario e tra le ultime ricerche le parole delle schede (`NEW_EVENTS_MANY`):
     `together-new-high` («cena sabato» trova la scheda della prima cena, due righe, «Mostra altri» e la riga dei passati; con la

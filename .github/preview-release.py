@@ -22642,15 +22642,16 @@ def groups_down(most=8):
 
 
 def pictures_down(name, most):
-    """Pictures of the list from where it is to its end, a swipe apart, at most so many: name-1, name-2… How many it took."""
+    """Pictures of the list from where it is to its end, a swipe apart, at most so many: name-1, name-2… How many it took, and whether
+    they reached its end: after the last of so many it may still go on."""
     for at in range(1, most + 1):
         picture(f"{name}-{at}")
         before = screen()
         touch("swipe", 540, 1700, 540, 900, 1500)
         time.sleep(1)
         if screen() == before:
-            return at
-    return most
+            return at, True
+    return most, False
 
 
 def together_order():
@@ -22803,10 +22804,17 @@ def together_page(looks):
     list of the house, the search kept, the recent searches and the apps opened more: under these [looks]. First as it opens, each
     group of what it finds closed, with what it finds and what not under its title (together-page-…-closed), and with the first
     of them open (…-one-open); then, where the look says so, with all of them open, down to its end. Each group that is there is
-    closed as the page opens: none has a source that can't be had, nor was the page opened for it."""
+    closed as the page opens: none has a source that can't be had, nor was the page opened for it. How many pictures each series took,
+    and if one did not reach the end of the page, that it goes on under its last."""
     put_photos()
     first, larger = settings(), "settings put system font_scale {}"
     said = []
+
+    def to_the_end(series, most):
+        """The pictures of the page from where it is down, and what they reached: its end, or so many and not its end."""
+        taken, end = pictures_down(series, most)
+        return f"{taken} pictures" if end else f"{taken} pictures, and the page goes on under the last"
+
     try:
         for name, id, behind, letters, down in looks:
             adb("shell", larger.format(letters))
@@ -22816,7 +22824,9 @@ def together_page(looks):
             search_door()
             where_to_look()
             time.sleep(2)
-            pictures_down(f"together-page-{name}-closed", 3 if letters == 1 else 6)
+            # With Come cerchi over Cosa trova the page closed takes four pictures, and nine with letters twice as large; open, ten and
+            # twenty-one. One more is a margin, which costs nothing where the end comes before it.
+            closed = to_the_end(f"together-page-{name}-closed", 4 if letters == 1 else 10)
             to_the_top()
             there = []
             for title in FINDS_GROUPS:
@@ -22827,15 +22837,16 @@ def together_page(looks):
             to_the_top()
             group_opened(FINDS_GROUPS[0])
             picture(f"together-page-{name}-one-open")
-            said.append(f"{name}: {len(there)} groups closed")
             if not down:
+                said.append(f"{name}: {len(there)} groups closed, in {closed}")
                 back_to_search()
                 continue
             for title in FINDS_GROUPS[1:]:
                 group_opened(title)
             to_the_top()
             time.sleep(2)
-            pictures_down(f"together-page-{name}", 8 if letters == 1 else 20)
+            opened = to_the_end(f"together-page-{name}", 10 if letters == 1 else 22)
+            said.append(f"{name}: {len(there)} groups closed, in {closed}; open, in {opened}")
             back_to_search()
     finally:
         adb("shell", larger.format(1.0))
