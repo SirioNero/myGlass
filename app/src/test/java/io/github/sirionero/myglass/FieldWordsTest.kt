@@ -27,11 +27,15 @@ class FieldWordsTest {
     }
 
     @Test
-    fun `they fade as much as is hidden, so that a letter does not fade all at once as the words begin to go on`() {
-        for (past in listOf(1, 6, 30)) {
+    fun `they fade four times as far as is hidden, so that a letter does not fade all at once as the words begin to go on`() {
+        // As far as was hidden, at 200% half of the «a» of «accendi luce veranda» was left, from 6% to 70%, and still read «ıccendi».
+        for ((past, fade) in listOf(1 to 4f, 6 to 24f, 30 to most)) {
             val line = written(seen + past)
-            assertEquals("$past px past the field", past.toFloat(), line.before.floatValue)
+            assertEquals("$past px past the field", fade, line.before.floatValue)
         }
+        // So after the field, with the caret at their start.
+        val start = WordsLine().apply { place(0f, 0f, seen + 3f, seen + 3, seen, thick, most) }
+        assertEquals(12f, start.after.floatValue)
         val fits = written(seen)
         assertEquals(0f, fits.offset)
         assertEquals(0f, fits.before.floatValue)

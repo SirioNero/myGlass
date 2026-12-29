@@ -38,8 +38,10 @@
     sotto le lettere al 40% (`TextSelectionColors`): la ricerca riaperta ha tutte le sue parole scelte (`ricerca.md`).
     Le parole di un `Field` su una riga, più lunghe di lui, vanno tanto in là che il cursore si vede sempre, come nel campo di
     Compose; ma le sposta `OneLine`, che sa quanto ne resta nascosto: al capo dove continuano sfumano (`WordsLine`, con
-    `FieldWordsTest`), quanto ne è nascosto e al più tre quarti di una lettera, mai sopra il cursore. Tagliata lì, al 200% la prima
-    lettera era mezza: «ıccendi luce veranda». Al campo di Compose si dà tutto il posto che le parole vogliono, e lui non le sposta:
+    `FieldWordsTest`), quattro volte quanto ne è nascosto e al più tre quarti di una lettera, mai sopra il cursore: al 200% la
+    sfumatura è intera, 21 dp, appena ne sono nascosti poco più di 5. Tagliata lì, al 200% la prima lettera era mezza: «ıccendi luce
+    veranda»; e con una sfumatura lunga quanto il nascosto, 6 dp, quel pezzo di «a» si leggeva ancora, solo più chiaro, e la «p» di
+    «spegni» senza l'asta sembrava una «ɔ». Al campo di Compose si dà tutto il posto che le parole vogliono, e lui non le sposta:
     col dito non si trascinano più di lato; il cursore portato a un capo si porta dietro le parole, come prima.
     Quello che è nascosto `OneLine` lo taglia anche dove le impagina (`clipToBounds`), non solo dove le disegna: il campo di Compose
     porta un tocco nella parte delle sue parole che si vede, e tagliate solo nel disegno per lui si vedevano tutte. Un tocco sulla

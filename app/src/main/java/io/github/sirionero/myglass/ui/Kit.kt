@@ -944,11 +944,16 @@ private class WordsPolicy(private val selection: TextRange, private val line: Wo
 /** How far the words of a [Field] on one line fade at an end where they go on, at the most: so many times as large as they are. */
 private const val FIELD_FADE = 0.75f
 
+/** Until then, so many times as far as what is hidden at that end. */
+private const val FADE_GROWS = 4f
+
 /**
  * Where the words [laid] in a [Field] on one line are: how far they are moved toward its start, so that the caret is seen, and how
- * far they fade at each end where they go on, [before] it and [after] it. As much as is hidden there, never more than [FIELD_FADE]
- * of a letter, and never over the caret: a letter there fades instead of being cut, and none fades, all at once, when the words
- * begin to go on. Cut, at 200% the first letter was half of one: «ıccendi luce veranda».
+ * far they fade at each end where they go on, [before] it and [after] it. Four times as far as is hidden there ([FADE_GROWS]),
+ * never more than [FIELD_FADE] of a letter, and never over the caret: a letter there fades instead of being cut, and none fades, all
+ * at once, when the words begin to go on. Cut, at 200% the first letter was half of one: «ıccendi luce veranda»; with a fade as long
+ * as what was hidden, 6 dp of it, what was left of that «a» still read so, only lighter. At 200% the fade is whole, 21 dp, once a
+ * little more than 5 dp are hidden.
  */
 internal class WordsLine {
     val laid = mutableStateOf<TextLayoutResult?>(null)
@@ -987,8 +992,8 @@ internal class WordsLine {
             else -> 0f
         }
         offset = offset.coerceIn(0f, (wide - seen).toFloat())
-        before.floatValue = minOf(offset - first, most, caret - offset).coerceAtLeast(0f)
-        after.floatValue = minOf(last - offset - seen, most, offset + seen - caret - thick).coerceAtLeast(0f)
+        before.floatValue = minOf(FADE_GROWS * (offset - first), most, caret - offset).coerceAtLeast(0f)
+        after.floatValue = minOf(FADE_GROWS * (last - offset - seen), most, offset + seen - caret - thick).coerceAtLeast(0f)
     }
 }
 
