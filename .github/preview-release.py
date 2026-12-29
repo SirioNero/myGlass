@@ -22518,22 +22518,24 @@ def page_snap(name, still_below=0, within=20, least=1.5, caret=None):
     seen = None
 
 
-def page_caret(raw, box):
-    """Whether a screencap has the caret in that box: points of the accent of the Light theme, of which a caret is made, where the
-    words of the field are, and nothing else of that colour."""
+def page_caret(raw, band):
+    """Whether a screencap has the caret in that [band] of the field, in the part of it where the words are, the first seven tenths
+    of the screen: points of the accent of the Light theme, of which a caret is made, and nothing else there has. The sign of the
+    microphone, in the accent while it listens, is further on."""
     wide, high = struct.unpack("<II", raw[:8])
-    start, (left, top, right, bottom) = len(raw) - wide * high * 4, box
+    start, (top, bottom) = len(raw) - wide * high * 4, band
     for y in range(top, bottom, 2):
-        row = raw[start + (y * wide + left) * 4:start + (y * wide + right) * 4]
+        row = raw[start + y * wide * 4:start + (y * wide + wide * 7 // 10) * 4]
         if any(row[x + 2] > 170 and row[x] < 90 and row[x + 1] < 150 for x in range(0, len(row), 4)):
             return True
     return False
 
 
-def page_words(field, end=None):
-    """Where the caret of the [field] may be: from where its words begin to the X at its end, or to [end] pixels from its left, before the
-    signs that an empty field has; not over and under its letters."""
-    return field[0] + 100, field[1] + 30, (field[0] + end) if end else (field[2] - 150), field[3] - 30
+def page_words(field):
+    """The band of the [field] that its caret crosses, a little over and under its middle, whichever of its views uiautomator gives
+    for it: with nothing written, it is the hint, which is only as high as its words are."""
+    middle = (field[1] + field[3]) // 2
+    return middle - 12, middle + 12
 
 
 def page_boxes(name):
@@ -22718,8 +22720,7 @@ def page_voice(said, lang):
     voice_on()
     page_still()
     field = page_open(said)
-    # Up to the sign of the microphone, which is in the accent while it listens.
-    below, caret = field[3] + 4, page_words(field, 600)
+    below, caret = field[3] + 4, page_words(field)
     if not on_screen(lambda: find(said["speak"]), 15):
         raise Unseen(f"with the voice on the empty field has no sign of the microphone. On the screen: {words()}")
     if page_shows(said["recent"]):
