@@ -99,22 +99,32 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
         var said = SystemClock.uptimeMillis()
             private set
 
+        /** Whether the ears still listen to this sentence: what the phone says of another counts for nothing. */
+        val mine: Boolean get() = (hearing as? Hearing.Listening)?.sentence == sentence
+
+        /** The sentence is over, and the ears are [now]: the page "Search" says of them what there is to say after it ([trouble]). */
+        fun over(now: Hearing) {
+            hearing = now
+            sources.voiceTrouble = trouble(now)
+        }
+
         override fun partly(words: List<String>?) {
             said = SystemClock.uptimeMillis()
             hearing = hearing.partly(sentence, words)
         }
 
         override fun ended(words: List<String>?) {
+            if (!mine) return
             // A letter that came as the sentence ended is in the field already, and the voice is told so only after this.
             val heard = hearing.ended(sentence, words, typed())
-            hearing = heard.now
+            over(heard.now)
             heard.words?.let(write)
         }
 
         override fun failed(error: Int) {
             // Android may have taken the microphone back meanwhile, or what listens may have gone: then the sign goes, and the page says why.
             sources.lookAtMicrophone()
-            hearing = hearing.failed(sentence, error, sources.voiceAllowed)
+            if (mine) over(hearing.failed(sentence, error, sources.voiceAllowed))
             look()
         }
 
@@ -133,7 +143,10 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
     fun Looks() {
         LaunchedEffect(this) {
             snapshotFlow { sources.choices.voice to looks }.collectLatest { (on, _) ->
-                recognition = if (on) withContext(Dispatchers.IO) { ears.recognition() } else null
+                val now = if (on) withContext(Dispatchers.IO) { ears.recognition() } else null
+                // Another that listens may see myGlass, and have the language: what the last sentence said of the one before is not of it.
+                if (now != recognition) sources.voiceTrouble = null
+                recognition = now
             }
         }
     }
@@ -157,7 +170,7 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
                         if (taken != null) break
                         // It may have said something meanwhile: then it waits again, for as long as is left from then.
                         if (SystemClock.uptimeMillis() - heard.said >= QUIET) {
-                            hearing = hearing.quiet(sentence)
+                            if (heard.mine) heard.over(hearing.quiet(sentence))
                             return@LaunchedEffect
                         }
                     }
@@ -228,7 +241,10 @@ internal fun VoiceSigns(voice: Voice, more: @Composable () -> Unit) = Row(vertic
     more()
 }
 
-/** What the empty field says: that it listens, what it has heard so far, or why it heard nothing; or else what it [usually] says. */
+/**
+ * What the empty field says: that it listens, what it has heard so far, or why it heard nothing; or else what it [usually] says. Of what
+ * asking again doesn't change, only a few words: the page "Search" says all of it, with Apri ([Sources.voiceTrouble]).
+ */
 @Composable
 internal fun Voice.hint(usually: String): String = when (val now = hearing) {
     is Hearing.Listening -> now.heard.ifEmpty { stringResource(R.string.voice_listening) }
@@ -237,6 +253,8 @@ internal fun Voice.hint(usually: String): String = when (val now = hearing) {
         Unheard.NotUnderstood -> stringResource(R.string.voice_unheard)
         Unheard.Busy -> stringResource(R.string.voice_busy)
         Unheard.Failed -> stringResource(R.string.voice_failed)
+        Unheard.Unseen -> stringResource(R.string.voice_unseen)
+        Unheard.NoLanguage -> stringResource(R.string.voice_no_language)
     }
 }
 
@@ -249,5 +267,7 @@ internal fun Voice.brief(usually: String): String = when (val now = hearing) {
         Unheard.NotUnderstood -> stringResource(R.string.voice_unheard)
         Unheard.Busy -> stringResource(R.string.voice_busy_brief)
         Unheard.Failed -> stringResource(R.string.voice_failed_brief)
+        Unheard.Unseen -> stringResource(R.string.voice_unseen_brief)
+        Unheard.NoLanguage -> stringResource(R.string.voice_no_language_brief)
     }
 }

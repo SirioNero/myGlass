@@ -119,10 +119,21 @@ class Sources internal constructor(private val context: Context, private val sea
     /** Whether the voice was turned on, and Android does not allow the microphone ([notAllowed]): as of a place, it says so on the page. */
     val voiceRefused: Boolean get() = notAllowed(choices.voice, voiceAllowed, voiceAsked)
 
+    /**
+     * Why the last sentence brought no words, where asking again doesn't change that ([Unheard.lasting]): the page says what can be done,
+     * with Apri. Until the next sentence is over, another one listens, the voice is turned off, or the screen is back from what Apri
+     * opened. Only in the memory.
+     */
+    internal var voiceTrouble by mutableStateOf<Unheard?>(null)
+
+    /** Apri has opened something for the [voiceTrouble]: once the screen is back, what it was is not known any more. */
+    private var mending = false
+
     private fun microphone(): Boolean = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
     /** As a place that Android guards: on, and then Android asks for the microphone, if it has not allowed it yet. Off, it is not asked anything. */
     fun turnVoice(on: Boolean) {
+        voiceTrouble = null
         search.choices.change { it.copy(voice = on) }
         look()
         if (!on || voiceAllowed) return
@@ -132,6 +143,15 @@ class Sources internal constructor(private val context: Context, private val sea
     }
 
     fun listenAtOnce(on: Boolean) = search.choices.change { it.copy(listenAtOnce = on) }
+
+    /**
+     * Apri, for the [voiceTrouble]: of a language that the recognition lacks, its [app], where its languages are; of one that doesn't see
+     * myGlass, Android's page where another one is chosen.
+     */
+    fun mendVoice(app: String?) {
+        val trouble = voiceTrouble ?: return
+        mending = opened(if (trouble == Unheard.NoLanguage && app != null) context.opensApp(app) else context.opensVoiceInput())
+    }
 
     /** Whether Android still allows the microphone: it may have taken it back, with myGlass open, as with a permission given only that time. */
     internal fun lookAtMicrophone() {
@@ -175,6 +195,8 @@ class Sources internal constructor(private val context: Context, private val sea
         waits = null
         voiceAllowed = microphone()
         voiceAsked = false
+        if (mending) voiceTrouble = null
+        mending = false
         search.keeper.look()
     }
 

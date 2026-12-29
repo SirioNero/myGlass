@@ -35,6 +35,14 @@ internal fun Context.opensAccess(listener: ComponentName): Boolean =
 /** Opens the page of the settings that this [action] has for myGlass: its own, where what Android guards can be allowed, or that of a permission. */
 internal fun Context.opensPage(action: String = Settings.ACTION_APPLICATION_DETAILS_SETTINGS): Boolean = opens(Intent(action, Uri.fromParts("package", packageName, null)))
 
+/** Opens Android's page where the recognition that listens is chosen ("Voice input"), or else its settings. */
+internal fun Context.opensVoiceInput(): Boolean = opens(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) || opens(Intent(Settings.ACTION_SETTINGS))
+
+/** Opens the [app] of this package, as from the list of the apps, or else Android's page of it. */
+internal fun Context.opensApp(app: String): Boolean =
+    packageManager.getLaunchIntentForPackage(app)?.let { runCatching { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess } == true ||
+        opens(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app, null)))
+
 private fun Context.opens(page: Intent): Boolean = runCatching { startActivity(page.alone()) }.isSuccess
 
 /** The pages of the settings that this phone has. They are found by their names in both languages, and by what else they are called. */

@@ -3,7 +3,10 @@ package io.github.sirionero.myglass
 import android.speech.SpeechRecognizer
 import io.github.sirionero.myglass.search.Hearing
 import io.github.sirionero.myglass.search.INSUFFICIENT_PERMISSIONS
+import io.github.sirionero.myglass.search.LANGUAGE_NOT_SUPPORTED
+import io.github.sirionero.myglass.search.LANGUAGE_UNAVAILABLE
 import io.github.sirionero.myglass.search.NO_MATCH
+import io.github.sirionero.myglass.search.Over
 import io.github.sirionero.myglass.search.QUIET
 import io.github.sirionero.myglass.search.RECOGNIZER_BUSY
 import io.github.sirionero.myglass.search.Recognition
@@ -23,6 +26,7 @@ import io.github.sirionero.myglass.search.quiet
 import io.github.sirionero.myglass.search.recognition
 import io.github.sirionero.myglass.search.spoken
 import io.github.sirionero.myglass.search.touched
+import io.github.sirionero.myglass.search.trouble
 import io.github.sirionero.myglass.search.unheard
 import io.github.sirionero.myglass.search.wrote
 import org.junit.Assert.assertEquals
@@ -105,9 +109,45 @@ class HearingTest {
         // Only a full stop, and only at the end.
         assertEquals("Dov'è Zoe?", spoken(listOf("Dov'è Zoe?")))
         assertEquals("Accendi la luce!", spoken(listOf("Accendi la luce!")))
-        // A dot alone is no words: the next one, or nothing understood.
+        // A dot alone is no words: the next one, or nothing understood. Nor are dots alone, which have neither a letter nor a digit.
         assertEquals("timer", spoken(listOf(".", "timer")))
         assertNull(spoken(listOf(" . ")))
+        assertNull(spoken(listOf("...")))
+        assertNull(spoken(listOf(" … ")))
+        assertNull(spoken(listOf("?!")))
+        assertEquals("7", spoken(listOf("7.")))
+        assertEquals(Hearing.Still(Unheard.NotUnderstood), still.touched(1).ended(1, listOf("...")).now)
+    }
+
+    @Test
+    fun `what Whisper writes of the silence is not said, alone or at the end of a sentence`() {
+        // As it writes it of a silence, or of a noise: nothing understood, and nothing in the field.
+        for (unsaid in listOf(
+            "Sottotitoli creati dalla comunità Amara.org", " Sottotitoli creati dalla comunità Amara.org.", "Sottotitoli e revisione a cura di QTSS",
+            "Sottotitoli e revisione a cura di QTSS.", "Sottotitoli a cura di QTSS", "Grazie per la visione.", "Grazie per la visione!", "Thanks for watching!",
+            "Thank you for watching.", "Thank you so much for watching!", "Subtitles by the Amara.org community", "THANKS FOR WATCHING",
+            "Grazie per la visione. Sottotitoli creati dalla comunità Amara.org",
+        )) {
+            assertNull(unsaid, spoken(listOf(unsaid)))
+            val over = still.touched(1).ended(1, listOf(unsaid))
+            assertEquals(unsaid, Over(Hearing.Still(Unheard.NotUnderstood)), over)
+            assertEquals(unsaid, still.touched(1), still.touched(1).partly(1, listOf(unsaid)))
+        }
+        // At the end of what was said it goes, and so does the full stop before it.
+        assertEquals("Accendi la luce della veranda", spoken(listOf("Accendi la luce della veranda. Sottotitoli creati dalla comunità Amara.org")))
+        assertEquals("Comprare il latte", spoken(listOf("Comprare il latte. Grazie per la visione.")))
+        assertEquals("Comprare il latte", spoken(listOf("Comprare il latte, grazie per la visione!")))
+        assertEquals("Set a timer for five minutes", spoken(listOf("Set a timer for five minutes. Thanks for watching!")))
+        assertEquals("Dov'è Ada?", spoken(listOf("Dov'è Ada? Sottotitoli e revisione a cura di QTSS")))
+        assertEquals("Comprare il latte", still.touched(1).ended(1, listOf("Comprare il latte. Thank you for watching.")).words)
+        // What could be said stays: a thanks, what only begins so or has more after it, a word that only ends so.
+        assertEquals("Grazie", spoken(listOf("Grazie.")))
+        assertEquals("Thank you", spoken(listOf("Thank you.")))
+        assertEquals("you", spoken(listOf("you")))
+        assertEquals("Grazie per la visione del dentista", spoken(listOf("Grazie per la visione del dentista.")))
+        assertEquals("Thanks for watching the kids", spoken(listOf("Thanks for watching the kids.")))
+        assertEquals("Sottotitoli a cura di QTSSX", spoken(listOf("Sottotitoli a cura di QTSSX")))
+        assertEquals("Grazie per la visione?", spoken(listOf("Grazie per la visione?")))
     }
 
     @Test
@@ -189,15 +229,41 @@ class HearingTest {
         assertEquals(Unheard.Busy, unheard(TOO_MANY_REQUESTS, mayRecord = true))
         // Without the microphone the sign goes, and the page says why: the field says nothing. With it, the recognition does not see myGlass.
         assertNull(unheard(INSUFFICIENT_PERMISSIONS, mayRecord = false))
-        assertEquals(Unheard.Failed, unheard(INSUFFICIENT_PERMISSIONS, mayRecord = true))
-        // The network that it wanted, the sound, the client, the server, a language that it does not know: it did not listen.
-        for (error in listOf(1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 99)) assertEquals("$error", Unheard.Failed, unheard(error, mayRecord = true))
+        assertEquals(Unheard.Unseen, unheard(INSUFFICIENT_PERMISSIONS, mayRecord = true))
+        // A language that it does not have: not among its own, or not downloaded yet.
+        for (error in listOf(LANGUAGE_NOT_SUPPORTED, LANGUAGE_UNAVAILABLE)) for (may in listOf(true, false)) assertEquals("$error", Unheard.NoLanguage, unheard(error, may))
+        // The network that it wanted, the sound, the client, the server, what it can't say: it did not listen.
+        for (error in listOf(1, 2, 3, 4, 5, 11, 14, 15, 99)) assertEquals("$error", Unheard.Failed, unheard(error, mayRecord = true))
         val listening = still.touched(1)
         assertEquals(still, listening.failed(1, SPEECH_TIMEOUT, mayRecord = true))
         assertEquals(Hearing.Still(Unheard.Busy), listening.failed(1, RECOGNIZER_BUSY, mayRecord = true))
         assertEquals(still, listening.failed(1, INSUFFICIENT_PERMISSIONS, mayRecord = false))
+        assertEquals(Hearing.Still(Unheard.Unseen), listening.failed(1, INSUFFICIENT_PERMISSIONS, mayRecord = true))
+        assertEquals(Hearing.Still(Unheard.NoLanguage), listening.failed(1, LANGUAGE_UNAVAILABLE, mayRecord = true))
         // Of a sentence that is not this one nothing.
         assertEquals(listening, listening.failed(2, RECOGNIZER_BUSY, mayRecord = true))
+    }
+
+    @Test
+    fun `what asking again does not change the page says too, with Apri, until the next sentence is over`() {
+        val listening = still.touched(1)
+        // A recognition that does not see myGlass, or lacks the language: the field has a few words, and the page all of it.
+        assertEquals(Unheard.Unseen, trouble(listening.failed(1, INSUFFICIENT_PERMISSIONS, mayRecord = true)))
+        assertEquals(Unheard.NoLanguage, trouble(listening.failed(1, LANGUAGE_NOT_SUPPORTED, mayRecord = true)))
+        assertEquals(Unheard.NoLanguage, trouble(listening.failed(1, LANGUAGE_UNAVAILABLE, mayRecord = true)))
+        assertEquals(listOf(Unheard.Unseen, Unheard.NoLanguage), Unheard.entries.filter { it.lasting })
+        // Whatever the next sentence says, what the page said of the one before goes: words, nothing understood, busy, the silence.
+        assertNull(trouble(listening.ended(1, listOf("Comprare il latte.")).now))
+        assertNull(trouble(listening.ended(1, null).now))
+        assertNull(trouble(listening.ended(1, listOf("Grazie per la visione.")).now))
+        assertNull(trouble(listening.failed(1, RECOGNIZER_BUSY, mayRecord = true)))
+        assertNull(trouble(listening.failed(1, NO_MATCH, mayRecord = true)))
+        assertNull(trouble(listening.failed(1, SPEECH_TIMEOUT, mayRecord = true)))
+        assertNull(trouble(listening.failed(1, 2, mayRecord = true)))
+        assertNull(trouble(listening.quiet(1)))
+        // Without the microphone the page says that, as of a place, and not this.
+        assertNull(trouble(listening.failed(1, INSUFFICIENT_PERMISSIONS, mayRecord = false)))
+        assertNull(trouble(listening))
     }
 
     @Test
@@ -207,6 +273,8 @@ class HearingTest {
         assertEquals(SpeechRecognizer.ERROR_RECOGNIZER_BUSY, RECOGNIZER_BUSY)
         assertEquals(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, INSUFFICIENT_PERMISSIONS)
         assertEquals(SpeechRecognizer.ERROR_TOO_MANY_REQUESTS, TOO_MANY_REQUESTS)
+        assertEquals(SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, LANGUAGE_NOT_SUPPORTED)
+        assertEquals(SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE, LANGUAGE_UNAVAILABLE)
     }
 
     @Test
@@ -229,15 +297,16 @@ class HearingTest {
         val offered = mapOf(whisper to "Whisper", friend to "Friend")
         assertNull(recognition(whisper, emptyMap()))
         assertNull(recognition(null, emptyMap()))
-        assertEquals(Recognition("Whisper"), recognition(whisper, offered))
+        // With its app, where its languages are.
+        assertEquals(Recognition("Whisper", "org.woheller69.whisper"), recognition(whisper, offered))
         // Another one chosen: the name is that of now.
-        assertEquals(Recognition("Friend"), recognition(friend, offered))
-        // Not said, or one that is gone, of which Android is choosing another: there is one, without a name.
+        assertEquals(Recognition("Friend", "io.github.sirionero.myglass.friend"), recognition(friend, offered))
+        // Not said, or one that is gone, of which Android is choosing another: there is one, without a name, nor an app.
         assertEquals(Recognition(null), recognition(null, offered))
         assertEquals(Recognition(null), recognition("org.gone/org.gone.Ears", offered))
         // Unless it is the only one: Android has nothing else to choose.
-        assertEquals(Recognition("Whisper"), recognition(null, mapOf(whisper to "Whisper")))
-        assertEquals(Recognition("Whisper"), recognition("org.gone/org.gone.Ears", mapOf(whisper to "Whisper")))
+        assertEquals(Recognition("Whisper", "org.woheller69.whisper"), recognition(null, mapOf(whisper to "Whisper")))
+        assertEquals(Recognition("Whisper", "org.woheller69.whisper"), recognition("org.gone/org.gone.Ears", mapOf(whisper to "Whisper")))
     }
 
     @Test

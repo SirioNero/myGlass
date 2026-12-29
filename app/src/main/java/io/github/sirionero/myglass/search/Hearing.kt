@@ -38,8 +38,21 @@ internal enum class Unheard {
     /** The recognition was listening for another, or was asked too much: in a moment it may listen. */
     Busy,
 
-    /** It did not listen, for a reason of its own: the network that it wanted, the microphone, a language it doesn't know, or myGlass, which it doesn't see. */
+    /** It did not listen, for a reason of its own: the network that it wanted, the sound, the server, or what it is itself. Asking again may do. */
     Failed,
+
+    /**
+     * With the microphone allowed, it says that myGlass may not record: it doesn't see myGlass, and it would need to, to know that it may
+     * (as Parakeetype, which Android does not let see myGlass). Asking again doesn't change that: another one, chosen in Android's settings, may.
+     */
+    Unseen,
+
+    /** It doesn't have the language that it listens in: not among its own, or not downloaded yet. That is done in the app itself. */
+    NoLanguage,
+    ;
+
+    /** Whether asking again doesn't change it: then the page "Search" also says what can be done, with Apri ([trouble]). */
+    val lasting: Boolean get() = this == Unseen || this == NoLanguage
 }
 
 /** A touch on the sign: it listens to a sentence, the [next] one; or, while it listens, it stops, and nothing of that sentence counts. */
@@ -95,10 +108,39 @@ internal fun Hearing.failed(sentence: Int, error: Int, mayRecord: Boolean): Hear
     if (this is Hearing.Listening && this.sentence == sentence) Hearing.Still(unheard(error, mayRecord)) else this
 
 /**
- * Of the words that the phone says, the best that has anything in it, on one line: what another app says passes from [told]. Without
- * the full stop that ends a sentence, as Whisper writes one ([unstopped]); the capital stays, as typed.
+ * Of the words that the phone says, the best that has anything in it, a letter or a digit, on one line: what another app says passes
+ * from [told]. Without what Whisper writes of the silence ([unsaid]), and without the full stop that ends a sentence, as Whisper writes
+ * one ([unstopped]); the capital stays, as typed. Of «...», or of the subtitles of a silence, nothing: the sentence brought no words.
  */
-internal fun spoken(words: List<String>?): String? = words?.firstNotNullOfOrNull { told(it)?.let(::unstopped)?.ifEmpty { null } }
+internal fun spoken(words: List<String>?): String? =
+    words?.firstNotNullOfOrNull { told(it)?.let(::unsaid)?.let(::unstopped)?.takeIf { said -> said.any(Char::isLetterOrDigit) } }
+
+/**
+ * What Whisper writes of a silence, or of a noise, as if it had been said: the last line of the subtitles of the videos that it learned
+ * from. It comes alone, or at the end of what was said. Only whole sentences that nobody says to a search, whatever their capitals and
+ * the signs at their end: «Grazie.», or «you», could be said, and stay.
+ */
+private val UNSAID = listOf(
+    "Sottotitoli creati dalla comunità Amara.org", "Sottotitoli e revisione a cura di QTSS", "Sottotitoli a cura di QTSS", "Grazie per la visione",
+    "Subtitles by the Amara.org community", "Thanks for watching", "Thank you for watching", "Thank you so much for watching",
+)
+
+/** What ends a sentence, or a line of subtitles. */
+private const val ENDS = ".!…"
+
+/**
+ * The [text] without what Whisper writes of the silence at its end ([UNSAID]), as often as it is there, and without the comma before
+ * it: of a text that is only that, nothing. Where a word ends with those words, it is not them, and stays.
+ */
+private fun unsaid(text: String): String {
+    var said = text
+    while (true) {
+        val bare = said.trimEnd { it.isWhitespace() || it in ENDS }
+        val line = UNSAID.firstOrNull { bare.endsWith(it, ignoreCase = true) && bare.getOrNull(bare.length - it.length - 1)?.isLetterOrDigit() != true }
+            ?: return said
+        said = bare.dropLast(line.length).trimEnd { it.isWhitespace() || it in ",;:" }
+    }
+}
 
 /** The words that a dot shortens, which keep it at the end of what is said, «dal dott.»: those that keep it at the end of a title (Written.kt). */
 private val SHORTENED = setOf("dott", "dr", "prof", "sig", "sigg", "ing", "avv", "arch", "geom", "rag", "ecc", "etc", "mr", "mrs", "ms", "st", "jr", "sr", "vs")
@@ -132,9 +174,16 @@ internal fun unheard(error: Int, mayRecord: Boolean): Unheard? = when (error) {
     SPEECH_TIMEOUT -> null
     NO_MATCH -> Unheard.NotUnderstood
     RECOGNIZER_BUSY, TOO_MANY_REQUESTS -> Unheard.Busy
-    INSUFFICIENT_PERMISSIONS -> if (mayRecord) Unheard.Failed else null
+    INSUFFICIENT_PERMISSIONS -> if (mayRecord) Unheard.Unseen else null
+    LANGUAGE_NOT_SUPPORTED, LANGUAGE_UNAVAILABLE -> Unheard.NoLanguage
     else -> Unheard.Failed
 }
+
+/**
+ * What the page "Search" is to say of the ears, once a sentence is over and they are [now]: why it brought no words, where asking again
+ * doesn't change that ([Unheard.lasting]); else nothing, and what it said of the sentence before goes.
+ */
+internal fun trouble(now: Hearing): Unheard? = (now as? Hearing.Still)?.said?.takeIf { it.lasting }
 
 /** The errors of SpeechRecognizer that are told apart, by their numbers in Android: HearingTest has them from there. */
 internal const val SPEECH_TIMEOUT = 6
@@ -142,21 +191,29 @@ internal const val NO_MATCH = 7
 internal const val RECOGNIZER_BUSY = 8
 internal const val INSUFFICIENT_PERMISSIONS = 9
 internal const val TOO_MANY_REQUESTS = 10
+internal const val LANGUAGE_NOT_SUPPORTED = 12
+internal const val LANGUAGE_UNAVAILABLE = 13
 
 /** How loud what is heard is, from 0 to 1, of the level that the phone says of it in dB (onRmsChanged): from about -2, nothing, to 10. */
 internal fun loudness(rmsDb: Float): Float = if (rmsDb.isNaN()) 0f else ((rmsDb + 2f) / 12f).coerceIn(0f, 1f)
 
-/** Who listens on this phone: the recognition that Android has chosen, by the [name] of its app where that is known. */
-internal data class Recognition(val name: String?)
+/**
+ * Who listens on this phone: the recognition that Android has chosen, by the [name] of its app where that is known, and its [app], the
+ * package, where its languages are: Apri opens it, for one that it lacks ([Unheard.NoLanguage]).
+ */
+internal data class Recognition(val name: String?, val app: String? = null)
 
 /**
  * Of the recognitions of the phone, by the component of each with the name of its app, the one [chosen] in Android's settings
  * (voice_recognition_service), both written as Android flattens a component: who listens, and by what name. Null where the phone has
  * none: then the voice has nothing to listen with. Where Android has not said which one, or not one of them, it is choosing another,
- * as when the one that was chosen goes away: that is the only one there is, if there is one, and else it has no name.
+ * as when the one that was chosen goes away: that is the only one there is, if there is one, and else it has no name, nor an app.
  */
-internal fun recognition(chosen: String?, offered: Map<String, String>): Recognition? =
-    if (offered.isEmpty()) null else Recognition(offered[chosen] ?: offered.values.singleOrNull())
+internal fun recognition(chosen: String?, offered: Map<String, String>): Recognition? {
+    if (offered.isEmpty()) return null
+    val which = chosen?.takeIf { it in offered } ?: offered.keys.singleOrNull()
+    return Recognition(which?.let(offered::get), which?.substringBefore('/'))
+}
 
 /** Whether the field has the sign of the microphone: the voice turned on, the microphone allowed by Android, and something that listens. */
 internal fun hears(on: Boolean, allowed: Boolean, recognition: Recognition?): Boolean = on && allowed && recognition != null
