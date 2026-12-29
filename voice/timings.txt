@@ -1,0 +1,15 @@
+voice
+    100 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      2 s  before its checks, the friend is installed with a house that writes notes, which is on, and notes go to its list Note
+     19 s  voice-none
+     20 s  voice-off
+     45 s  voice-asked
+     54 s  voice-listens
+     55 s  voice-typing
+    135 s  voice-head
+    227 s  voice-brief
+      3 s  voice-quiet
+      3 s  the logs, at the end
+    601 s  all of voice: 599 s before the 1200 s after which no other check starts

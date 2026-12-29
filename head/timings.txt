@@ -1,0 +1,14 @@
+head
+     80 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     24 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      1 s  before its checks, the friend is a clock that asks for nothing, beside the clock of the emulators, and the clock is that of Rome
+    101 s  head-timer
+    106 s  head-alarm
+    108 s  head-night
+    130 s  head-for
+    132 s  head-nothing
+    130 s  head-asks
+      4 s  head-quiet
+      7 s  the logs, at the end
+    769 s  all of head: 431 s before the 1200 s after which no other check starts, and more than the 720 s that a group is meant to take
