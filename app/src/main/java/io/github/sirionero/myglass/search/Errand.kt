@@ -48,7 +48,7 @@ val Errand.clock: Boolean get() = this is Errand.Timer || this is Errand.Alarm
 fun errandIn(typed: String, at: Long, zone: ZoneId, locale: Locale): Errand? {
     if (typed.length > LONGEST_WRITTEN) return null
     val all = piecesOf(typed)
-    val words = polite(all)
+    val words = polite(all) { it.plain }
     if (words.isEmpty() || twoOrders(words)) return null
     val text = typed.substring(words.first().from, words.last().to)
     val from = words.first().from
@@ -90,18 +90,21 @@ private fun piecesOf(text: String): List<Word> {
 private val POLITE_START = listOf(listOf("per", "favore"), listOf("per", "piacere"), listOf("please"))
 private val POLITE_END = POLITE_START + listOf(listOf("grazie"), listOf("grazie", "mille"), listOf("thanks"), listOf("thank", "you"))
 
-/** The [words] without what is said for kindness at their two ends. */
-private fun polite(words: List<Word>): List<Word> {
+/**
+ * The [words] without what is said for kindness at their two ends, each as it is compared ([plain]); what is only that stays. For the
+ * title of an alarm too (Plan.kt): «svegliami alle 7 grazie» wakes nobody called «grazie».
+ */
+internal fun <T> polite(words: List<T>, plain: (T) -> String): List<T> {
     var from = 0
     var to = words.size
     var again = true
     while (again && from < to) {
         again = false
-        for (one in POLITE_START) if (to - from > one.size && one.indices.all { words[from + it].plain == one[it] }) {
+        for (one in POLITE_START) if (to - from > one.size && one.indices.all { plain(words[from + it]) == one[it] }) {
             from += one.size
             again = true
         }
-        for (one in POLITE_END) if (to - from > one.size && one.indices.all { words[to - one.size + it].plain == one[it] }) {
+        for (one in POLITE_END) if (to - from > one.size && one.indices.all { plain(words[to - one.size + it]) == one[it] }) {
             to -= one.size
             again = true
         }
@@ -211,7 +214,7 @@ private val WAKING = setOf("sveglia", "sveglie", "svegliami", "svegliarmi", "sve
 
 /**
  * What may be in the title of an alarm, beside the words that wake, and the little ones: «metti la sveglia», «wake me up», «sveglia
- * presto domani alle 6» ([EARLY_ALARM]).
+ * presto domani alle 6», «sveglia molto presto», «svegliami prestissimo» ([EARLY_ALARM]).
  */
 private val OF_AN_ALARM = SETS + EARLY_ALARM + setOf("me", "up", "us")
 

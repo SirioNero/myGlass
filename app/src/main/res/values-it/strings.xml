@@ -511,11 +511,11 @@
     <string name="search_downloads">App da scaricare</string>
     <string name="search_downloads_detail">Le app di F-Droid che non hai</string>
     <string name="search_new_events">Nuovi impegni</string>
-    <string name="search_new_events_detail">Come “dentista martedì alle 15”: si apre in\u00A0%1$s, già riempito, solo se tocchi la riga</string>
-    <string name="search_new_events_detail_any">Come “dentista martedì alle 15”: si apre nel calendario, già riempito, solo se tocchi la riga</string>
+    <string name="search_new_events_detail">Come “dentista martedì\u00A0alle\u00A015”: si\u00A0apre in\u00A0%1$s, già\u00A0riempito, solo se tocchi la riga</string>
+    <string name="search_new_events_detail_any">Come “dentista martedì\u00A0alle\u00A015”: si\u00A0apre nel\u00A0calendario, già\u00A0riempito, solo se tocchi la riga</string>
     <string name="search_clocks">Timer e sveglie</string>
-    <string name="search_clocks_detail">Come “timer di 10 minuti”: lo\u00A0avvia %1$s, solo se tocchi la riga</string>
-    <string name="search_clocks_detail_opens">Come “timer di 10 minuti”: si apre %1$s, e lo avvii lì</string>
+    <string name="search_clocks_detail">Come “timer di 10\u00A0minuti”: lo\u00A0avvia %1$s, solo se tocchi la riga</string>
+    <string name="search_clocks_detail_opens">Come “timer di 10\u00A0minuti”: si\u00A0apre %1$s, e lo avvii lì</string>
     <string name="search_web_detail">Il browser si apre solo se scegli quel risultato</string>
     <string name="search_stores_detail">Una riga per ogni store che sa cercare</string>
     <string name="search_from_web">Risultati dal web</string>

@@ -240,7 +240,8 @@
 - Il tasto Vai apre il risultato evidenziato, il primo nell'ordine di `Group`: se subito non c'è niente aspetta che
   abbiano risposto tutti (`firstOf` e `Go`), o al nome di un contatto risponderebbe la riga del web, che c'è sempre. Una
   riga che suona, una canzone o una registrazione, non la apre e non la evidenzia mai: se è la prima Vai abbassa la
-  tastiera e basta, e non apre quella che ha sotto, che nessuno ha chiesto. Così una cosa di casa che la sua app non mostra;
+  tastiera e basta, e non apre quella che ha sotto, che nessuno ha chiesto. Così una cosa di casa che la sua app non mostra,
+  e ogni cosa e stanza della casa sotto la frase di un verbo («accendi la luce veranda»: `byGo(errand)`, `ricerca-casa.md`);
   e non ne comanda nessuna. E la scheda di un impegno nuovo: quello che si è scritto va al calendario solo col tocco. Così la
   scheda di un timer o di una sveglia, che con una tastiera che detta arriverebbe senza che nessuno guardi: sta in `now`
   perché Vai la veda prima delle app: con lei in cima abbassa la tastiera e basta. Così un

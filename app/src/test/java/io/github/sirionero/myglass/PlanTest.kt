@@ -157,6 +157,15 @@ class PlanTest {
         // «presto» is nobody to wake: an alarm, with the card of the clock, and no new event.
         for (typed in listOf("sveglia presto domani alle 6", "svegliami presto domani alle 6", "set an alarm early tomorrow at 6"))
             assertFalse(typed, written(typed)?.shown == true)
+        // Nor are «molto» and «prestissimo», nor what is said for kindness at the two ends, as a voice says it: with «Timer e sveglie»
+        // off, or no clock, they are nothing, and no event called «Svegliami grazie».
+        for (typed in listOf(
+            "sveglia molto presto domani alle 6", "svegliami prestissimo domani alle 6", "svegliami alle 7 grazie", "metti la sveglia alle 7 grazie",
+            "svegliami alle 7, thank you", "svegliami alle 7 grazie mille", "set an alarm at 7 thanks", "per favore metti la sveglia alle 7",
+            "please set an alarm at 7",
+        )) assertFalse(typed, written(typed)?.shown == true)
+        for (typed in listOf("sveglia Anna alle 7 grazie", "per favore sveglia la nonna alle 7", "timer forno alle 8 grazie"))
+            assertTrue(typed, written(typed)?.shown == true)
         assertEquals("Sveglia Anna", written("sveglia Anna alle 7")!!.heading())
         for (title in listOf("comprare una sveglia", "riparare il timer", "wake for grandpa", "set up the meeting"))
             assertTrue(title, Written(title, day, by = Clue.Hour, begin = LocalTime.of(15, 0)).shown)
