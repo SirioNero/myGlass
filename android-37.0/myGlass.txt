@@ -1,0 +1,1 @@
+myGlass: release/v0.9.0 bf1ee64c213984a104262ee5ee51ab26faa351c1 Checks: the rows that a finger took up are found by their shape, not by their light

@@ -1,0 +1,1 @@
+myCar: release/v0.8.5-alpha2 a49b86effe207706f10a1389c78f5a4e229ad9f2 CLAUDE.md and the notes: the checks run again on the final texts
