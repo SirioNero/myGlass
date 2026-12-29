@@ -10477,28 +10477,48 @@ def events_beyond():
     over, between = [one for one in rows() if one[3] <= box[1]], [one for one in rows() if one[1] >= box[3] and (not under or one[3] <= under[1])]
     if not over or between or under and under[1] < box[3]:
         raise Wrong(f"{beyond!r} is not under the last {ZIBALDONE} and over the row of those over: {len(over)} over it, {len(between)} under it, and {row} at {under}")
-    # A touch opens the calendar of the emulators, on the day of the last there, which may ask first for its own permission. Whether
-    # the row may be touched is said: it is only where myGlass found an app that opens a day of the calendar.
-    touchable = [node.get("clickable") == "true" for node in ui.dump() if beyond in (node.get("text"), node.get("content-desc"))]
-    if not any(touchable):
-        # Right only where no app that myGlass may open opens the calendar on a day, as Android answers to the shell, which sees all
-        # of them: one that asks for a permission that myGlass does not have it may not open. All of that is said, to know why from
-        # here, with the nodes of the row, and what Android wrote of what it hid from myGlass.
-        day = "content://com.android.calendar/time/1798459200000"
-        found = adb("shell", f"cmd package query-activities -a android.intent.action.VIEW -d {day} -t time/epoch")
-        info = [line.strip() for line in found.splitlines() if re.match(r"\s*(?:name|packageName|enabled|permission)=", line)]
-        asks = set(re.findall(r"^\s*permission=(\S+)", found, re.M))
-        held = set(re.findall(r"([\w.]+): granted=true", adb("shell", "dumpsys", "package", APP)))
-        nodes = [{key: node.get(key) for key in ("class", "clickable", "enabled", "bounds")} for node in ui.dump() if beyond in (node.get("text"), node.get("content-desc"))]
-        hidden = [line[-160:] for line in written(since, r"AppsFilter|does not match|BLOCKED").splitlines() if "calendar" in line or "myglass" in line][-6:]
-        why = f"Android answers {info or found.strip()[-120:]}; myGlass has {sorted(one for one in held if 'CALENDAR' in one)}; the row is {nodes}; Android hid {hidden}"
-        if "exported=true" in found and asks <= held:
-            raise Wrong(f"{beyond!r} may not be touched, and an app that myGlass may open opens the calendar on a day: {why}")
+    # A touch opens the calendar of the emulators, on the day of the last there, which may ask first for its own permission, and who
+    # has the screen read hears a button that may be pushed: where an app that myGlass may open opens the calendar on a day, as Android
+    # answers to the shell, which sees all of them (one that asks for a permission that myGlass does not have, it may not open). Where
+    # there is none, nothing touches the row. What decides it is said, to know why from here, with what uiautomator and the reader say
+    # of the row, and what Android wrote of what it hid from myGlass.
+    day = "content://com.android.calendar/time/1798459200000"
+    found = adb("shell", f"cmd package query-activities -a android.intent.action.VIEW -d {day} -t time/epoch")
+    info = [line.strip() for line in found.splitlines() if re.match(r"\s*(?:name|packageName|enabled|permission)=", line)]
+    asks = set(re.findall(r"^\s*permission=(\S+)", found, re.M))
+    held = set(re.findall(r"([\w.]+): granted=true", adb("shell", "dumpsys", "package", APP)))
+    may = "exported=true" in found and asks <= held
+    keys = ("class", "clickable", "focusable", "bounds")
+    nodes = [{key: node.get(key) for key in keys} | {"by": "content-desc" if node.get("content-desc") == beyond else "text"}
+             for node in ui.dump() if beyond in (node.get("text"), node.get("content-desc"))]
+    heard = None
+    with suppress(Unseen):
+        heard = read_and_told(beyond)
+    pushed = bool(heard) and "click" in heard[1].split(",")
+    hidden = [line[-160:] for line in written(since, r"AppsFilter|does not match|BLOCKED").splitlines() if "calendar" in line or "myglass" in line][-6:]
+    why = (f"Android answers {info or found.strip()[-120:]}; myGlass has {sorted(one for one in held if 'CALENDAR' in one)}; uiautomator says of the "
+           f"row {nodes}; the reader is told {heard}; Android hid {hidden}")
+    if not may:
+        if pushed or any(node["clickable"] == "true" for node in nodes):
+            raise Wrong(f"{beyond!r} may be touched, and no app that myGlass may open opens the calendar on a day: {why}")
         return (f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}», which nothing touches, as no app that "
                 f"myGlass may open opens the calendar on a day ({why}): {coming} are open in the calendar, and the search gives {EVENTS_MOST}")
-    opens(f"touched, {beyond!r}", "events-beyond-calendar", lambda: touch("swipe", *centre(find(beyond) or box) * 2, 60), CALENDAR[1])
+    try:
+        opens(f"touched, {beyond!r}", "events-beyond-calendar", lambda: touch("swipe", *centre(find(beyond) or box) * 2, 60), CALENDAR[1])
+    except Wrong as wrong:
+        # Whether the reader, which pushes it with no finger, opens it, and what Android and myGlass wrote of what was started.
+        by_reader = None
+        with suppress(Unseen):
+            read_and_pushed(beyond)
+            by_reader = until(lambda: front() == CALENDAR[1], 10)
+        started = [line[-200:] for line in written(since, r"START u0 .*calendar/time|ackground activit|Nothing opens what was touched").splitlines()][-4:]
+        raise Wrong(f"{wrong}; and an app that myGlass may open opens the calendar on a day: {why}; pushed by the reader "
+                    f"{'it opens it' if by_reader else 'it does not open it' if by_reader is False else 'it is not found'}; Android wrote {started}") from None
     leave(CALENDAR[1])
-    return f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}», which opens {CALENDAR[0]}: {coming} are open in the calendar, and the search gives {EVENTS_MOST}"
+    if not pushed or BUTTON not in heard[0]:
+        raise Wrong(f"{beyond!r} opens {CALENDAR[0]}, and who has the screen read is not told of a button that may be pushed: {why}")
+    return (f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}», which opens {CALENDAR[0]}, and the reader is "
+            f"told of a button ({heard}; {why}): {coming} are open in the calendar, and the search gives {EVENTS_MOST}")
 
 
 # The pictures of what is over: with the light theme over a dark photo, dark, on white panels, and there with letters twice as large.
