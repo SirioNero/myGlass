@@ -202,10 +202,11 @@ Sei permessi restano spenti finché non accendi tu quello che li vuole:
 
 Senza, tutto il resto funziona uguale. Le cose di casa ad Android non chiedono niente: le permetti in Plancia. Uno in
 più, *accedi ai profili nascosti*, Android lo dà senza chiedere, e solo alla Home del telefono: serve a mostrare lo
-spazio privato. Altri tre arrivano con l'app e non chiedono niente: quello per chiedere di disinstallare un'app, per
-*Disinstalla* nel menu di un'app, dove Android chiede ogni volta; quello per impostare una sveglia, per la scheda di
-un timer o di una sveglia, che all'app dell'orologio dà solo i numeri; e, su GrapheneOS, *Sensori*, per *Luce che ti
-segue* in Aspetto: senza, la luce sul vetro resta ferma.
+spazio privato. Altri quattro arrivano con l'app e non chiedono niente: quello della rete, solo per *Mostra risultati
+dal web*, come sopra; quello per chiedere di disinstallare un'app, per *Disinstalla* nel menu di un'app, dove Android
+chiede ogni volta; quello per impostare una sveglia, per la scheda di un timer o di una sveglia, che all'app
+dell'orologio dà solo i numeri; e, su GrapheneOS, *Sensori*, per *Luce che ti segue* in Aspetto: senza, la luce sul
+vetro resta ferma.
 
 ## Cosa Android non permette
 

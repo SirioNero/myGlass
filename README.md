@@ -203,10 +203,10 @@ Six permissions stay off until you turn on what needs them:
 
 Everything else works without them. The things of your house ask Android for nothing: you allow them in Plancia. One
 more, *access hidden profiles*, Android gives without asking, and only to the Home of the phone: it is there to show the
-private space. Three more come with the app and ask nothing: *request delete packages*, for *Uninstall* in the menu of
-an app, where Android asks you each time; *set an alarm*, for the card of a timer or an alarm, which gives your clock
-app only the numbers; and, on GrapheneOS, *Sensors*, for *Light that follows you* in Look: without it the light on the
-glass stays still.
+private space. Four more come with the app and ask nothing: network access, only for *Show results from the web*, as
+above; *request delete packages*, for *Uninstall* in the menu of an app, where Android asks you each time; *set an
+alarm*, for the card of a timer or an alarm, which gives your clock app only the numbers; and, on GrapheneOS,
+*Sensors*, for *Light that follows you* in Look: without it the light on the glass stays still.
 
 ## What Android does not allow
 
