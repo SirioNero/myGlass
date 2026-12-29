@@ -32,8 +32,11 @@ Quattro, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…
 - **La testa della voce** (`feature/voice-words`, next-1.0 n. 1): scritta, provata con Android 15 e 17, riletta e guardata, corretta (6a477385, `SET_ALARM`
   nel manifest e in `apk_guard.txt`). I tre ritocchi sono fatti, riletti e guardati (2ebc6260, verde con 15 e 17); il secondo giro corregge un tasto che
   torna dopo essere sparito («Tocca ancora» rimasto, e un tocco solo che bastava) e gli a capo al 200%. Poi in `main`.
-- **Le orecchie** (`feature/voice-ears`, nato da `feature/voice-words`, n. 2): prima il punto 52 di `after-0.9.md`, poi il microfono nel campo, `RECORD_AUDIO`
-  chiesto solo accendendo «Voce», «Come cerchi» in cima alla pagina «Ricerca» (un file suo, una riga sopra «Cosa trova»), un riconoscitore finto nella Preview.
+- **Le orecchie** (`feature/voice-ears`, nato da `feature/voice-words`, n. 2): **pronte** (c9cfa7cc, 29 dicembre 07:40 UTC): il punto 52, il microfono
+  nel campo, `RECORD_AUDIO` chiesto solo accendendo «Voce», «Come cerchi» in cima alla pagina «Ricerca», l'amica che finge di sentire. Build 52465110781
+  verde, Preview 52465182316 (15) e 52468268431 (17) con 23 ok ciascuna; riletta e guardata due volte: «si può unire». **Si unisce dopo la testa e insieme
+  alla pagina «Ricerca»**: un solo scontro, in `ui/SearchScreen.kt`, da risolvere con `FamilyRow()`, poi `HowYouSearch(sources)`, poi la `Section` di «Cosa
+  trova» col suo `Block` (provato nel ramo `feature/voice-ears-try`, 49b0217c); poi `Sound` in `HowYouSearch.kt` può diventare `Detail`.
 - **Le giornate piene** (`feature/full-days`, n. 3): dal disegno di `design-full-days.md` (1784272a), con le due scelte come le consiglia: l'utente
   ha detto sì (qui sotto). Scritte e provate; si rileggono e si guardano.
 - **La pagina «Ricerca» e la scheda «Ho trovato myCar»** (`feature/search-page`, n. 5, prima parte): dal disegno confermato.
