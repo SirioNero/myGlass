@@ -1,0 +1,79 @@
+head-seen
+     73 s  before this script: the emulator made and started
+     52 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      2 s  before its checks, the friend is installed with a house, which is on
+      1 s  before its checks, the friend is a clock that asks for nothing, beside the clock of the emulators, and the clock is that of Rome
+    365 s  head-themes
+      5 s  the logs, at the end
+    440 s  all of head-seen: 760 s before the 1200 s after which no other check starts
+
+voice
+     91 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed with a house that writes notes, which is on, and notes go to its list Note
+     23 s  voice-none
+     23 s  voice-off
+     51 s  voice-asked
+     63 s  voice-listens
+     77 s  voice-typing
+    107 s  voice-head
+    252 s  voice-brief
+      4 s  voice-quiet
+      8 s  the logs, at the end
+    682 s  all of voice: 518 s before the 1200 s after which no other check starts
+
+voice-more
+     74 s  before this script: the emulator made and started
+     50 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      3 s  before its checks, the friend is installed with a house that writes notes, which is on, and notes go to its list Note
+      1 s  before its checks, the friend's ears are the recognition of the phone, and the voice of the search is on and allowed, by the short way
+     70 s  voice-leaving
+    103 s  voice-unheard
+    195 s  voice-mend
+    119 s  voice-recent
+    153 s  voice-at-once
+      4 s  voice-more-quiet
+     13 s  the logs, at the end
+    728 s  all of voice-more: 472 s before the 1200 s after which no other check starts, and more than the 720 s that a group is meant to take
+
+voice-seen
+     79 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed with a house that writes notes, which is on, and notes go to its list Note
+      1 s  before its checks, the friend's ears are the recognition of the phone, and the voice of the search is on and allowed, by the short way
+    561 s  voice-themes
+     11 s  the logs, at the end
+    647 s  all of voice-seen: 553 s before the 1200 s after which no other check starts
+
+together-page
+     83 s  before this script: the emulator made and started
+     50 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      6 s  before its checks, the friend is a house that writes notes in its list Note and a music app, the stranger a music app that finds many songs, both on for the search, with the apps opened more and recent searches
+    555 s  together-pages
+      7 s  the logs, at the end
+    632 s  all of together-page: 568 s before the 1200 s after which no other check starts
+
+together-page-more
+     94 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     20 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      6 s  before its checks, the friend is a house that writes notes in its list Note and a music app, the stranger a music app that finds many songs, both on for the search, with the apps opened more and recent searches
+    466 s  together-pages-more
+      6 s  the logs, at the end
+    523 s  all of together-page-more: 677 s before the 1200 s after which no other check starts
+
+together-page-large
+     88 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      7 s  before its checks, the friend is a house that writes notes in its list Note and a music app, the stranger a music app that finds many songs, both on for the search, with the apps opened more and recent searches
+    512 s  together-pages-large
+     11 s  the logs, at the end
+    600 s  all of together-page-large: 600 s before the 1200 s after which no other check starts
+
+   1215 s  the whole run, from the start of the build to the publishing of this
