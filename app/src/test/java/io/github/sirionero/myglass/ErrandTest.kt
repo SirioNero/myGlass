@@ -276,6 +276,9 @@ class ErrandTest {
         check(
             "accendi la luce e spegni la tv" to "-", "accendi la luce, spegni la tv" to "-", "dov'è Anna? Accendi la luce" to "-",
             "turn on the light and open the door" to "-", "set a timer for 5 minutes and start it" to "-", "apri la porta e poi chiudi la finestra" to "-",
+            // What sets a timer or an alarm for whom is an order too: else the house would get «luce e mettimi un timer di 10 minuti».
+            "accendi la luce e mettimi un timer di 10 minuti" to "-", "spegni la tv e impostami la sveglia alle 7" to "-",
+            "apri la porta e attivami la sveglia alle 7" to "-", "accendi la luce e avviami un timer di 10 minuti" to "-",
         )
         // «e» alone is no second order.
         check("accendi la luce e la tv" to "On luce e la tv", "metti la sveglia alle sette e mezza" to "alarm 2026-12-29 07:30")
