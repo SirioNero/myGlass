@@ -11368,10 +11368,10 @@ FULL_DAYS = (
     (REVIEW, 30, "10:00", 30, "11:00", None, WORK_COLOUR),
     ("Pranzo dai suoceri", 30, "13:00", 30, "14:30", None, HOME_COLOUR),
 )
-# What is in the line «Tutto il giorno» of each day, in its order: those of one day by time, then who ends first. The seminar, with
-# its hours on two days, is of its first, as a dinner that goes into the night is of its evening (isOn): on Wednesday it is in the
-# line only once Wednesday is today, until it ends at 18:00 (design-full-days.md, 1).
-TODAY_LINE, TOMORROW_LINE, WEDNESDAY_LINE = (GIULIA, CONVENTION), (ECOLOGY, MATTEO, CONVENTION), (CONVENTION,)
+# What is in the line «Tutto il giorno» of each day, in its order: those of one day by time, then who ends first, and of two that
+# end together who began first. The seminar of 33 hours, with its hours on two days, is of both (fills, design-full-days.md, 1): a
+# row at 09:00 on Tuesday, which it begins after 10:41 of Monday, and on Wednesday in the line, with the convention, until 18:00.
+TODAY_LINE, TOMORROW_LINE, WEDNESDAY_LINE = (GIULIA, CONVENTION), (ECOLOGY, MATTEO, CONVENTION), (CONVENTION, SEMINAR)
 # Tomorrow has 22: the three of its line and 19 with their hours; the card and two rows are seen.
 TOMORROW_MORE = 22 - 3 - 3
 # Of the 31 to come at 10:41, the two of today's line, the card and two rows are seen.
@@ -11386,6 +11386,9 @@ DAYS_MADE = []
 # The looks of the pictures of the full days: light over a dark photo, as the drawings, and dark; with letters at 100% and at 200%.
 DAYS_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), ("letters-200", "light", "night.png", 2.0),
               ("dark-letters-200", "dark", None, 2.0))
+# And of the search alone, Paper and Monokai too: the line «Tutto il giorno», the names of the days and the column of the hours on
+# white panels, and in the colours of Monokai. The widget has the four above only (days_agenda).
+DAYS_THEMES = DAYS_LOOKS + (("paper", PAPER, None, 1.0), ("monokai", "monokai", None, 1.0))
 # The widget of the events at each of its sizes, as the drawings have it: on the first page 4×4 over 4×2, on the second 2×2, with
 # 2×1 beside it and 1×2 under that. By size: (page, column, row, columns, rows).
 AGENDA_SIZES = {"4x4": (0, 0, 0, 4, 4), "4x2": (0, 0, 4, 4, 2), "2x2": (1, 0, 0, 2, 2), "2x1": (1, 2, 0, 2, 1), "1x2": (1, 2, 1, 1, 2)}
@@ -11517,7 +11520,8 @@ def days_coming():
     """«impegni» of a full day, closed: under the title Impegni, OGGI with its line, «Tutto il giorno: Compleanno di Giulia, Convegno a Milano, 2», the card of
     the analysis that goes on until 10:45, two rows with their hours, and «Mostra altri» with how many are not seen; nothing of
     tomorrow yet. Opened, DOMANI with its line of three and the walk at 7:15 under it, and further down MERCOLEDÌ 30, with the
-    convention alone in its line, «Tutto il giorno: Convegno a Milano», and the review of the code at 10:00."""
+    convention and the seminar that began on Tuesday in its line, «Tutto il giorno: Convegno a Milano, Seminario a Bologna Fiere,
+    2», and the review of the code at 10:00."""
     days_clock()
     look_for("impegni", IN_EVENTS, within=30)
     line = days_line(TODAY_LINE)
@@ -11588,12 +11592,12 @@ def days_quiet():
 
 def days_themes():
     """Pictures, to be looked at beside the drawings: «domani» closed and with its line open, «impegni» closed, and open down to
-    tomorrow; in each of DAYS_LOOKS, at 10:41 of that Monday each time."""
+    tomorrow; in each of DAYS_THEMES, at 10:41 of that Monday each time."""
     put_photos()
     first, larger = settings(), "settings put system font_scale {}"
     tomorrow, today = days_line(TOMORROW_LINE), days_line(TODAY_LINE)
     try:
-        for name, id, behind, letters in DAYS_LOOKS:
+        for name, id, behind, letters in DAYS_THEMES:
             adb("shell", larger.format(letters))
             time.sleep(3)
             days_clock()
@@ -11620,7 +11624,7 @@ def days_themes():
         time.sleep(3)
         start_with(first)
         home()
-    return f"{len(DAYS_LOOKS) * 4} pictures: days-<look>-domani, -domani-open, -impegni, -impegni-open"
+    return f"{len(DAYS_THEMES) * 4} pictures: days-<look>-domani, -domani-open, -impegni, -impegni-open"
 
 
 def agenda_sizes_shown(page):
@@ -21753,7 +21757,7 @@ STEPS = [
     # The last one: it is about all that was typed and found before it.
     ("days-quiet", "nothing of the full days is in what myGlass wrote in the log, nor in its files, but the words typed among the recent searches", days_quiet),
     group("days-seen", OPENED, FULL_DAY),
-    ("days-themes", "pictures of «domani» and «impegni» of a full day, closed and open: light over a dark photo and dark, with letters at 100% and at 200%", days_themes),
+    ("days-themes", "pictures of «domani» and «impegni» of a full day, closed and open: light over a dark photo and dark, with letters at 100% and at 200%, and paper and Monokai", days_themes),
     group("days-agenda", OPENED, FULL_AGENDAS),
     ("days-agenda-photo", "light over a dark photo, as the drawings are, at 100% and at 200%, the widget of the events in 4×4, 4×2, 2×2, 2×1 and 1×2 says today, its line, as many of today's six as the design has room for and how many others; pictures of both pages", lambda: days_agenda(DAYS_LOOKS[0::2], exact=True)),
     ("days-agenda-dark", "the same in dark, where the widget may be on its glass, with smaller letters: today, its line, the first of today's, as many as it has room for, and how many others", lambda: days_agenda(DAYS_LOOKS[1::2], exact=False)),

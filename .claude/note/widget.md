@@ -261,7 +261,10 @@
     «+N» per gli altri, «Compleanno di Giulia +1» (`wholeNames`, `drawLine`); il primo, dove non ci sta col suo «+N», si taglia.
     Solo i nomi, o anche «Tutto il giorno ·» prima: lo sceglie un punto solo, `LINE_NAMES_ONLY` in `widget/AgendaPart.kt` (il design
     vuole solo i nomi; l'utente non l'ha ancora confermato). Una riga ha sempre sotto il suo primo, e sopra il suo giorno dove ci
-    stanno tutti e due; se no il giorno si dice accanto alle ore (`dayBeside`). Un giorno senza un primo con le ore è com'era:
+    stanno tutti e due; se no il giorno si dice accanto alle ore (`dayBeside`). Quella di oggi cede al suo primo e a «Altri N oggi»
+    (`lines`): dove con lei il primo non ci sta, o il conto non si dice e senza di lei sì, non c'è, e TalkBack la dice lo stesso;
+    dove nessuna delle due dice il conto resta, come sopra il primo della 2×1. Al 200% la 4×2 in fondo a uno schermo largo 320 dp
+    aveva la riga e niente sotto: oggi sembrava vuoto. Un giorno senza un primo con le ore è com'era:
     quello di tutto il giorno ha una riga sua. Le misure, dal disegno: 4×2 tre impegni a destra della riga e «Altri 3 oggi» sotto il
     numero, al 200% la riga, il primo e «Altri 5 oggi»; 4×4 la riga e tutti e sei, poi «DOMANI» dove c'entra, al 200% quattro e
     «Altri 2 oggi»; 2×2 due e «Altri 4 oggi», al 200% uno e «Altri 5 oggi»; 2×1 la riga sopra il primo, al 200% il primo, e «Altri
@@ -307,7 +310,9 @@
     Tocca per sapere perché», con l'azione «Nessun calendario da leggere». Un calendario che arriva lo cambia da sé, come un
     impegno.
   - Un tocco su un impegno, nella sua riga o in metà dello spazio accanto, lo apre nel calendario, quella volta (`Taps.event`);
-    altrove si apre il calendario. Nessuno dei due conta tra le app aperte di più. TalkBack legge oggi e una frase per ogni impegno
+    altrove si apre il calendario, anche sulla riga di un giorno con un solo impegno: è alta quanto il nome di un giorno, meno di
+    un dito, fra due righe che ne aprono un altro (`at`). Le misure sono quelle disegnate, con quanti il calendario ha oltre i 60
+    (`beyond`), che decidono se la riga di oggi c'è. Nessuno dei due conta tra le app aperte di più. TalkBack legge oggi e una frase per ogni impegno
     che si vede, col giorno prima del primo di ogni giorno (`told`), e ogni impegno è un'azione «Apri …».
   - Nella pagina Widget e nell'editor ci sono tre impegni inventati (`sampleAgenda`), mai quelli veri. Il debug legge il calendario
     dell'emulatore, dove la Preview mette quelli del disegno (`events_are` in `preview.sh`); `--es agenda sample|nothing|refused|none`

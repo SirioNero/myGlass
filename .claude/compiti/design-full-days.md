@@ -80,7 +80,12 @@ Fatto come sopra, su `feature/full-days`; le due scelte da confermare stanno ogn
 come la risposta qui sopra. Le regole del §1 sono `fullDay`, `byDays` e `long` in `events/FullDay.kt` (`FullDayTest`, anche coi
 cambi dell'ora); la ricerca è in `impegni.md`, il widget in `widget.md`. Dove è diverso dal disegno, o ne dice di più:
 
-- **La scheda resta com'è**: in corso dice «Adesso, fino alle 10:45», non «Fino alle 10:45» del disegno.
+- **La scheda** sotto il nome di un giorno dice «Fino alle 10:45», come il disegno (dal 29 dicembre, dopo la revisione: al 200%
+  «Adesso,» restava solo su una linea); altrove «Adesso, fino alle 10:45». Coi caratteri grandi il luogo di una serie va a capo
+  senza il puntino in fondo («Ogni settimana» / «Circolo Tennis Lame»).
+- **Il seminario** è nella riga di mercoledì, «Fino alle 18:00», anche guardato da lunedì; martedì, cominciato, «Fino a domani».
+- **Nel widget la riga di oggi cede** al suo primo e a «Altri N oggi» dove non ci stanno insieme (TalkBack la dice lo stesso), e
+  toccata apre il calendario anche con un solo impegno: alta 23×letters, è meno di un dito.
 - **Aperta**, la riga della ricerca dice solo «Tutto il giorno», come la riga dei passati aperta dice «Impegni passati»; le sue voci
   sono quelle di adesso, «Convegno a Milano / Fino a mercoledì 30».
 - **«Mostra altri N»** si legge «Mostra altri» col numero del `Tally` accanto; TalkBack «Mostra altri, 16», e «Mostra altri, 57+»

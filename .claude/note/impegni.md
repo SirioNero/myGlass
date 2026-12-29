@@ -128,26 +128,32 @@
   «Mostra altri» ne aggiunge 50 alla volta (`PAST_MORE`: migliaia in una colonna sola fermerebbero lo schermo). Quello che sta
   sopra non si muove; quello sotto scende, e vale un tocco mezzo secondo dopo (`Arrivals`: le righe che si aprono hanno chiavi
   loro, `arrivals` con `own`). Ritoccata si chiude; altre parole la chiudono (`PastFold`, ricordato con `typed.trim()`). Con le
-  parole del tempo («impegni», «oggi», «domani»…) non c'è: lì tre righe, poi «Mostra altri», al più 60, e i passati solo se di
-  prossimi non ce n'è (`few`, con `coming`; `folds`).
+  parole del tempo («impegni», «oggi», «domani»…) è lo stesso: sotto un giorno scritto i passati stanno in fondo, piegati sotto la
+  loro riga, come per le parole (`folds`, dove ce n'è uno; `design-full-days.md`, 3); sopra di loro tre righe, poi «Mostra altri»,
+  al più 60 (`few`, con `coming`).
 - Dove i 60 lasciano fuori qualcosa lo si dice: `Diary.finding` conta quanti ne restano nel calendario (degli aperti per le
   parole, di tutti per le parole del tempo: «impegni» con un calendario pieno, un giorno di più di 60), e `Section.left` lo porta
   fin sotto «Impegni». Quando gli aperti ci sono tutti (dopo «Mostra altri»), sotto l'ultimo c'è «Altri 140 nel calendario» /
   "140 more in the calendar" (plurale `events_beyond`; `EventsPiece.Beyond`), sopra la riga dei passati: una riga di parole
-  come «Mostra altri», Small Medium in `soft`. Prima di «Mostra altri» no: c'è già il numero di «Mostra altri».
+  come «Mostra altri», Small Medium. Prima di «Mostra altri» no: c'è già il numero di «Mostra altri».
   La provano `SearchEventsTest`, `EventsPastTest` e, coi 6.400 impegni di `events-past-far`, `events-beyond`, con le sue foto.
   Dove il calendario ne ha più dei 60, «Mostra altri» lo dice col «+»: «Mostra altri, 57+» (`events_more_beyond`, `EventsPiece.More`
   con `plus`; `design-full-days.md`, 3). «Altri N nel calendario» apre il calendario del telefono sul giorno dell'ultimo dei 60
   (`content://com.android.calendar/time/` e il mezzogiorno di quel giorno, col tipo `time/epoch`: `calendarOn` e `dayAt` in
   `search/DayRows.kt`), dove lo apre un'app che myGlass può aprire, che lo lascia aprire agli altri e non chiede permessi, o solo
-  uno che myGlass ha (`mayOpen`, chiesto lontano dal main thread): lì TalkBack la dice come un bottone; dove nessuna lo apre resta
-  una riga di parole che non si tocca. Il Calendario degli emulatori su quell'indirizzo parte e si chiude subito, anche dalla shell,
+  uno che myGlass ha (`mayOpen`, chiesto lontano dal main thread): lì TalkBack la dice come un bottone, ed è in `ink` come «Mostra
+  altri», perché si tocca; dove nessuna lo apre resta una riga di parole in `soft` che non si tocca. Il Calendario degli emulatori su quell'indirizzo parte e si chiude subito, anche dalla shell,
   come cade su quello di un impegno: in `events-beyond` i giorni li apre l'amico, che dice l'indirizzo che ha avuto.
 - **La giornata piena** (`design-full-days.md`, il punto 3 di `next-1.0.md`, i punti 1-5 di `after-0.9.md`): di un giorno, e di
   ogni giorno di «impegni», quello che dura tutto il giorno o è cominciato un altro giorno e va oltre questo (`long` e `fullDay`
   in `events/FullDay.kt`, puro, con `FullDayTest` e `SearchDaysTest`) sta in una riga sola, «Tutto il giorno · Compleanno di
   Giulia, Convegno a Milano», col numero e la freccia in fondo dove sono due o più (`LineRow` in `search/DayRows.kt`; `inDay`,
-  `inDays` e `byDays`). Sta sopra la scheda o la prima riga del giorno: lo sceglie un punto solo, `LINE_OVER_CARD` in
+  `inDays` e `byDays`). Uno con le ore lungo 24 ore o più è di ogni giorno che tocca (`fills`, `lastOfDays`), anche se i giorni
+  del calendario sono due: il seminario da martedì 09:00 a mercoledì 18:00 è nella riga di mercoledì, «Fino alle 18:00», e
+  martedì, cominciato, dice «Fino a domani» e non «Fino alle 18:00», che si leggeva come oggi (`saidInDay` col giorno sotto cui
+  sta). Il turno di notte di 8 ore resta della sua sera, e la mattina dopo, finché va, è fra quelli di oggi (`byDays`, con
+  `going`). La linea di colore della riga sta nella colonna di quelle della scheda e delle righe, da sinistra e da destra (`dayLine`
+  misura dalla riga intera: dentro il suo margine era 16 dp più in là). Sta sopra la scheda o la prima riga del giorno: lo sceglie un punto solo, `LINE_OVER_CARD` in
   `search/Past.kt` (il design la vuole sopra; l'utente non l'ha ancora confermato). Toccata apre sotto di sé quelli che ha, ognuno
   con quando, «Tutto il giorno», «Fino a mercoledì 30» (`Found.Event.lined`, con la chiave del giorno, `under`), come la riga dei
   passati: sopra non si muove niente, e la riga è alta quanto la più alta delle sue due forme (`AsHighAsEither`). Con uno solo un
@@ -156,10 +162,16 @@
   stanno su una linea tagliata in fondo coi puntini, e quanti sono lo dice il numero del `Tally`; aperta, la riga dice solo «Tutto
   il giorno». (Nel widget invece i nomi sono interi, con «+N» per quelli che non ci stanno: `wholeNames`, `widget.md`.)
   Di «impegni» ogni giorno ha il suo nome sopra i suoi, come lo scrive il widget, «OGGI», «DOMANI», «MERCOLEDÌ 30» (`DayName`,
-  intestazione per TalkBack), e la scheda è il primo con le ore che non è finito. Sotto il nome di un giorno le righe hanno l'ora in
-  una colonna, cifre tabulari larghe quanto «22:59», e il titolo accanto, su una linea coi puntini (`HourRow` in `EventCard.kt`;
-  oltre il 130%, `HOUR_LARGE`, su due); TalkBack «Riunione di reparto. Dalle 15:00 alle 16:00». Quello che si dice di uno di un
-  giorno sotto il suo nome non ripete il giorno (`saidInDay`). Di uno che si ripete con un `INTERVAL` oltre 1 la scheda dice ogni quanto, «Ogni 2
+  intestazione per TalkBack, col giorno di quando si disegna: la ricerca rilegge a mezzanotte, `nextChange`), e la scheda è il
+  primo con le ore che non è finito. Vai apre la scheda, dovunque sia (`lead` in `Found.kt`): anche dove oggi ha solo cose di tutto
+  il giorno e la scheda è il primo di domani; dove non c'è scheda, il primo che non sta in una riga. Sotto il nome di un giorno le
+  righe hanno l'ora in una colonna, cifre tabulari larghe quanto la più larga fra «22:59», o «10:59 AM» e «10:59 PM» con le 12
+  ore (`widestHours`: nei caratteri di myGlass «AM» è più largo di «PM», e la colonna misurata su «10:59 PM» tagliava «10:00 AM»),
+  e il titolo accanto, su una linea coi puntini (`HourRow` in `EventCard.kt`; oltre il 130%, `HOUR_LARGE`, su due); TalkBack
+  «Riunione di reparto. Dalle 15:00 alle 16:00». Quello che si dice di uno di un giorno sotto il suo nome non ripete il giorno
+  (`saidInDay`), e di quello in corso dice solo fino a quando, «Fino alle 10:45», anche la scheda, come il disegno e il widget:
+  «fino» dice già che è in corso, e al 200% «Adesso,» restava solo su una linea. Il luogo della scheda coi caratteri grandi è a
+  pezzi come le righe (`placePieces` e `Pieces`): «Ogni settimana · Circolo Tennis Lame» va su due linee senza il puntino in fondo. Di uno che si ripete con un `INTERVAL` oltre 1 la scheda dice ogni quanto, «Ogni 2
   settimane» (`everyTimes` e `Event.times`, da `timesOf`, nella stessa lettura); «Fino 10:45» è la forma corta di «Fino alle
   10:45», per dove non c'è posto (`untilShort`, `events_until_short`; `agendaShorter` nel widget).
   **Mai più lenta**: con 6.600 impegni in un anno (`SearchEventsTest`, che stampa i tempi) un giorno guarda prima l'ora di

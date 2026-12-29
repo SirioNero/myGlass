@@ -777,12 +777,14 @@
       `days-tomorrow-closed` e `days-tomorrow-open`), `days-coming` («impegni», chiusa: OGGI con «Tutto il giorno: Compleanno di
       Giulia, Convegno a Milano, 2», la scheda dell'analisi che finisce alle 10:45, due voci e «Mostra altri, 26», ancora niente di
       domani; aperta, DOMANI con la sua riga e la passeggiata delle 7:15 sotto, e più giù MERCOLEDÌ 30 con «Tutto il giorno:
-      Convegno a Milano», senza il seminario, che con le sue ore su due giorni è del primo (`isOn`, come una cena che va nella
-      notte), e la revisione del codice alle 10:00; foto `days-coming-closed`, `-open`, `-wednesday`),
+      Convegno a Milano, Seminario a Bologna Fiere, 2»: il seminario di 33 ore è martedì una voce delle 09:00 e mercoledì nella riga
+      fino alle 18:00 (`fills`), mentre una cena che va nella notte resta della sua sera; poi la revisione del codice alle 10:00;
+      foto `days-coming-closed`, `-open`, `-wednesday`),
       `days-quiet` (nessuna parola di quegli impegni nel log o nei file di myGlass, fuori dalle parole scritte fra le ricerche
       recenti).
     - `days-seen`: `days-themes` (foto `days-<aspetto>-domani`, `-domani-open`, `-impegni`, `-impegni-open`, fino a DOMANI: Chiaro
-      sopra la foto scura, com'è il disegno, e Scuro, con le lettere al 100% e al 200%).
+      sopra la foto scura, com'è il disegno, e Scuro, con le lettere al 100% e al 200%, poi Carta e Monokai, `DAYS_THEMES`; da
+      guardare la linea di colore della riga «Tutto il giorno» nella colonna di quelle della scheda e delle righe).
     - `days-agenda` (`days_agendas`: il widget degli impegni in ogni misura, 4×4 sopra 4×2 sulla prima pagina, 2×2, 2×1 e 1×2 sulla
       seconda, e niente altro sulle due pagine): `days-agenda-photo` (in Chiaro sopra la foto scura, com'è il disegno, al 100% e al
       200%: ogni misura dice a TalkBack «Lunedì 28», la riga di oggi anche dove non si vede, tanti dei sei di oggi quanti il disegno
