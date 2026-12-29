@@ -136,6 +136,36 @@
   "140 more in the calendar" (plurale `events_beyond`; `EventsPiece.Beyond`), sopra la riga dei passati: una riga di parole
   come «Mostra altri», Small Medium in `soft`, che non si tocca. Prima di «Mostra altri» no: c'è già il numero di «Mostra altri».
   La provano `SearchEventsTest`, `EventsPastTest` e, coi 6.400 impegni di `events-past-far`, `events-beyond`, con le sue foto.
+  Dove il calendario ne ha più dei 60, «Mostra altri» lo dice col «+»: «Mostra altri, 57+» (`events_more_beyond`, `EventsPiece.More`
+  con `plus`; `design-full-days.md`, 3). «Altri N nel calendario» apre il calendario del telefono sul giorno dell'ultimo dei 60
+  (`content://com.android.calendar/time/` e il mezzogiorno di quel giorno, `calendarOn` e `dayAt` in `search/DayRows.kt`), dove
+  un'app lo apre (`anyFor`, chiesto lontano dal main thread): lì TalkBack la dice come un bottone; dove nessuna lo apre resta una
+  riga di parole che non si tocca.
+- **La giornata piena** (`design-full-days.md`, il punto 3 di `next-1.0.md`, i punti 1-5 di `after-0.9.md`): di un giorno, e di
+  ogni giorno di «impegni», quello che dura tutto il giorno o è cominciato un altro giorno e va oltre questo (`long` e `fullDay`
+  in `events/FullDay.kt`, puro, con `FullDayTest` e `SearchDaysTest`) sta in una riga sola, «Tutto il giorno · Compleanno di
+  Giulia, Convegno a Milano», col numero e la freccia in fondo dove sono due o più (`LineRow` in `search/DayRows.kt`; `inDay`,
+  `inDays` e `byDays`). Sta sopra la scheda o la prima riga del giorno: lo sceglie un punto solo, `LINE_OVER_CARD` in
+  `search/Past.kt` (il design la vuole sopra; l'utente non l'ha ancora confermato). Toccata apre sotto di sé quelli che ha, ognuno
+  con quando, «Tutto il giorno», «Fino a mercoledì 30» (`Found.Event.lined`, con la chiave del giorno, `under`), come la riga dei
+  passati: sopra non si muove niente, e la riga è alta quanto la più alta delle sue due forme (`AsHighAsEither`). Con uno solo un
+  tocco lo apre nel calendario. Coi caratteri oltre il 130% «Tutto il giorno» va sopra i nomi. TalkBack la dice intera, «Tutto il
+  giorno: Giornata ecologica, Compleanno di Matteo, Convegno a Milano, 3», e che si apre o si chiude (`events_line_spoken`). I nomi
+  stanno su una linea tagliata in fondo coi puntini, e quanti sono lo dice il numero del `Tally`; aperta, la riga dice solo «Tutto
+  il giorno». (Nel widget invece i nomi sono interi, con «+N» per quelli che non ci stanno: `wholeNames`, `widget.md`.)
+  Di «impegni» ogni giorno ha il suo nome sopra i suoi, come lo scrive il widget, «OGGI», «DOMANI», «MERCOLEDÌ 30» (`DayName`,
+  intestazione per TalkBack), e la scheda è il primo con le ore che non è finito. Sotto il nome di un giorno le righe hanno l'ora in
+  una colonna, cifre tabulari larghe quanto «22:59», e il titolo accanto (`HourRow` in `EventCard.kt`; da `HOUR_LARGE`, 130%, l'ora
+  va sopra il titolo); TalkBack «Riunione di reparto. Dalle 15:00 alle 16:00». Quello che si dice di uno di un giorno sotto il suo
+  nome non ripete il giorno (`saidInDay`). Di uno che si ripete con un `INTERVAL` oltre 1 la scheda dice ogni quanto, «Ogni 2
+  settimane» (`everyTimes` e `Event.times`, da `timesOf`, nella stessa lettura); «Fino 10:45» è la forma corta di «Fino alle
+  10:45», per dove non c'è posto (`untilShort`, `events_until_short`; `agendaShorter` nel widget).
+  **Mai più lenta**: con 6.600 impegni in un anno (`SearchEventsTest`, che stampa i tempi) un giorno guarda prima l'ora di
+  ciascuno (`ofDay`: chi comincia dopo il giorno, o finisce prima, non si chiede di che giorno è, `isOn`, che costa le date di un
+  fuso), e «impegni» mette in ordine solo i primi 60 (`firstByTime`, che li sceglie per ora d'inizio e solo loro ordina come
+  `byTime`): sulla stessa macchina, cinque volte a turno con la versione di prima (`ab2c9ac7`), «oggi» da 1,29 ms a 0,19 di
+  mediana, «domani» da 1,21 a 0,16, «impegni» da 1,43 a 1,09, e le parole come prima («dentista», «d», «riunione di»).
+  `FullDayTest` prova che le vie corte danno quello che davano le lunghe, con 400 impegni a caso in quattro fusi.
 - Quanto tempo fa (`agoOf`, accanto a «Passato» solo da 7 giorni): 7–13 «una settimana fa», 14–29 «N settimane fa», 30–364
   mesi di 30 giorni, da 365 anni (plurali `events_ago_*`). Uno di tutto il giorno finito ieri è «Passato», col giorno «Ieri» e
   niente «fa». I giorni sono quelli di `dayWord`: «Ieri», «lunedì 23», «12 novembre», con l'anno oltre sei mesi.
@@ -208,6 +238,8 @@
   quando sulla Home non c'è più un widget che lo mostra, né uno che «Annulla» può rimettere (`letGo`). Di uno che si ripete
   mostra ogni volta, non solo la prossima (`once` è della ricerca). Dice quando con le stesse `Words`, e per uno di più giorni o
   che finisce oggi un po' diverso (`inAgenda` in `widget/Agenda.kt`); dove non c'è posto più corto (`agendaShort`, `widget.md`).
+  La giornata piena è come nella ricerca (`byDays`): sopra il primo di ogni giorno la sua riga di quello che dura tutto il giorno,
+  e «Altri N oggi» conta anche quelli di oggi che il calendario ha dopo i 60 tenuti (`Agenda.Known.beyond`, dalla stessa lettura).
   La linea passa da `line` contro lo sfondo che ha davvero dietro.
 
 ## Senza calendari

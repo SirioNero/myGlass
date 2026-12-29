@@ -72,3 +72,22 @@ weeks". Niente «l'ultima volta»: servirebbe un'altra lettura.
 - **Da confermare con l'utente.** (1) Nella ricerca la riga «Tutto il giorno» sopra la scheda? Mia risposta: sì; la giornata si
   legge dall'alto, le ore restano in fila e la scheda resta la più grande. (2) Nel widget solo nomi e «+N»
   («Compleanno di Giulia +1»)? Mia risposta: sì; con «Tutto il giorno» davanti non resta posto per un nome, e TalkBack dice tutto.
+
+## 6. Com'è adesso (sviluppo, 29 dicembre 2026)
+
+Fatto come sopra, su `feature/full-days`; le due scelte da confermare stanno ognuna in un punto solo: `LINE_OVER_CARD` in
+`search/Past.kt` (la riga sopra la scheda) e `LINE_NAMES_ONLY` in `widget/AgendaPart.kt` (solo nomi e «+N»), tutte e due `true`
+come la risposta qui sopra. Le regole del §1 sono `fullDay`, `byDays` e `long` in `events/FullDay.kt` (`FullDayTest`, anche coi
+cambi dell'ora); la ricerca è in `impegni.md`, il widget in `widget.md`. Dove è diverso dal disegno, o ne dice di più:
+
+- **La scheda resta com'è**: in corso dice «Adesso, fino alle 10:45», non «Fino alle 10:45» del disegno.
+- **Aperta**, la riga della ricerca dice solo «Tutto il giorno», come la riga dei passati aperta dice «Impegni passati»; le sue voci
+  sono quelle di adesso, «Convegno a Milano / Fino a mercoledì 30».
+- **«Mostra altri N»** si legge «Mostra altri» col numero del `Tally` accanto; TalkBack «Mostra altri, 16», e «Mostra altri, 57+»
+  dove il calendario ne ha più di 60.
+- **«Altri 140 nel calendario»** si tocca solo dove un'app apre il calendario su un giorno; dove nessuna lo fa resta una scritta.
+- **Non più lento**, come vuole il §5: un giorno guarda prima le ore di ognuno (`ofDay`), e «impegni» mette in ordine solo i primi
+  60 (`firstByTime`). Con 6.600 impegni, sulla stessa macchina e a turno con la versione di prima, «oggi» da 1,29 a 0,19 ms di
+  mediana, «impegni» da 1,43 a 1,09, le parole come prima (`SearchEventsTest`).
+- Nelle prove sul telefono, coi giorni di questi disegni scritti nel calendario e l'orologio alle 10:41 di quel lunedì: `days`,
+  `days-seen` e `days-agenda` (`prove-controlli.md`), con le foto da guardare accanto a queste.

@@ -253,7 +253,28 @@
     («… Palestra, dalle 18:30 alle 19:30. Altri 12 oggi.»); un dito lì non è su un impegno, e apre il calendario come accanto.
     Del calendario si tengono 60 impegni (`AGENDA_MOST`, quanti `MOST_EVENTS` della ricerca), così una giornata piena si conta
     tutta: con 15 oggi la Home sembrava dire che la giornata era tutta lì (il direttore artistico, 28 dicembre 2026, corsa
-    52253175379). Nella finestra della pagina Widget si
+    52253175379). Quelli di oggi da venire che il calendario ha dopo i 60 si contano nella stessa lettura (`Agenda.Known.beyond`,
+    da `agendaOf`, che degli altri non tiene niente), e «Altri N oggi» conta anche loro.
+  - **La giornata piena** (`design-full-days.md`, 4; i punti 4, 5 e 25 di `after-0.9.md`): i giorni sono quelli della ricerca
+    (`byDays` in `events/FullDay.kt`), e sopra il primo di ogni giorno c'è la sua riga di quello che dura tutto il giorno o è
+    cominciato prima e va oltre (`Listed.Line`): una lineetta del colore del primo che ha e i nomi interi, quanti ci stanno, poi
+    «+N» per gli altri, «Compleanno di Giulia +1» (`wholeNames`, `drawLine`); il primo, dove non ci sta col suo «+N», si taglia.
+    Solo i nomi, o anche «Tutto il giorno ·» prima: lo sceglie un punto solo, `LINE_NAMES_ONLY` in `widget/AgendaPart.kt` (il design
+    vuole solo i nomi; l'utente non l'ha ancora confermato). Una riga ha sempre sotto il suo primo, e sopra il suo giorno dove ci
+    stanno tutti e due; se no il giorno si dice accanto alle ore (`dayBeside`). Un giorno senza un primo con le ore è com'era:
+    quello di tutto il giorno ha una riga sua. Le misure, dal disegno: 4×2 tre impegni a destra della riga e «Altri 3 oggi» sotto il
+    numero, al 200% la riga, il primo e «Altri 5 oggi»; 4×4 la riga e tutti e sei, poi «DOMANI» dove c'entra, al 200% quattro e
+    «Altri 2 oggi»; 2×2 due e «Altri 4 oggi», al 200% uno e «Altri 5 oggi»; 2×1 la riga sopra il primo, al 200% il primo, e «Altri
+    N oggi» solo per TalkBack; 1×2 sotto il numero l'ora del primo, «Fino» sopra la fine se è in corso, in 600 e grande quanto
+    c'entra fino a quella di un titolo (`hourSize`, misurata su «10:45»), col titolo su due linee sotto, e al 200% due ore senza
+    titolo (`dayBlocks`, `DayBlock`): non è più mezzo vuoto. «Altri N oggi» c'è sempre (`withOthers`): sotto l'ultimo dove c'entra;
+    se no nella larga sotto il numero, sulla base delle ore dell'ultimo (`Lies.Number`); nella stretta al posto dell'ultimo dove se
+    ne vedono due, se no «+N» in fondo a «LUNEDÌ 28» (`Lies.Today`). **Un'ora non si taglia mai**, si taglia il titolo: «Fino alle
+    10:45» → «Fino 10:45» (`agendaShorter`) → niente; «12:30 – 13:00» → «12:30». TalkBack dice oggi, la sua riga anche dove non si
+    vede («Lunedì 28. Tutto il giorno: Compleanno di Giulia, Convegno a Milano. Analisi dei requisiti, fino alle 10:45. … Altri 5
+    oggi.»), di un altro giorno il nome e poi la riga («Domani. Tutto il giorno: …»), e «Altri N oggi» anche dove non è scritto.
+    Lo provano `AgendaTest` e, coi giorni dei disegni a ogni misura, al 100% e al 200%, `days-agenda` (`prove-controlli.md`).
+    Nella finestra della pagina Widget si
     impagina come sulla lastra, come «In riproduzione» (`framed`): il 4×2 del disegno, tre impegni e «DOMANI». Le misure dicono le stesse cose a
     chi disegna, a chi chiede dove è un dito (`at`) e a chi guarda lo sfondo (`grounds`); `agenda_taps` in
     `.github/preview-release.py` tocca in punti presi da loro.

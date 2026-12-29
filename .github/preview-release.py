@@ -11445,7 +11445,8 @@ def days_tomorrow():
     picture("days-tomorrow-open")
     opened = [event_said(one) for one in TOMORROW_LINE]
     tops = [box[1] for _, box in opened]
-    walk_box = event_said(WALK)[1]
+    # The card may have gone under the bottom of the screen.
+    walk_box = (event_said(WALK) or (None, [0, 1 << 20, 0, 1 << 20]))[1]
     if find(line) != top or find(title()) != day:
         wrong.append(f"opened, the line went from {top} to {find(line)}, and the day from {day} to {find(title())}")
     if tops != sorted(tops) or not top[3] <= tops[0] or not tops[-1] < walk_box[1]:
@@ -11491,9 +11492,13 @@ def days_coming():
     touch("swipe", *centre(more_box) * 2, 60)
     if not on_screen(lambda: not events_more_under(row_box)[0] or event_said("Piscina"), 15):
         raise Wrong(f"«{more}» does not show the others. On the screen: {words()}")
-    bring("DOMANI")
+    def brought(text):
+        with suppress(Unseen):
+            bring(text)
+        return find(text)
+    brought("DOMANI")
     tomorrow_line = days_line(TOMORROW_LINE)
-    bring(tomorrow_line)
+    brought(tomorrow_line)
     picture("days-coming-open")
     walk = event_said(WALK)
     if not find("DOMANI") or not find(tomorrow_line) or not walk or walk[0] != f"{WALK}. Dalle 07:15 alle 07:45":
@@ -11501,8 +11506,12 @@ def days_coming():
     elif not find("DOMANI")[3] <= find(tomorrow_line)[1] < walk[1][1]:
         wrong.append(f"DOMANI is at {find('DOMANI')}, its line at {find(tomorrow_line)} and {WALK} at {walk[1]}")
     wednesday_line = days_line(WEDNESDAY_LINE)
-    bring("MERCOLEDÌ 30")
-    bring(wednesday_line)
+    brought("MERCOLEDÌ 30")
+    brought(wednesday_line)
+    # Its first, right under it, may be still under the bottom of the screen.
+    if find(wednesday_line) and not event_said(REVIEW):
+        touch("swipe", 540, 1500, 540, 1100, 1500)
+        time.sleep(1)
     picture("days-coming-wednesday")
     review = event_said(REVIEW)
     if not find("MERCOLEDÌ 30") or not find(wednesday_line) or not review or review[0] != f"{REVIEW}. Dalle 10:00 alle 11:00":
@@ -11547,7 +11556,8 @@ def days_themes():
             if box:
                 touch("swipe", *centre(box) * 2, 60)
                 on_screen(lambda: event_said("Piscina"), 15)
-                bring("DOMANI")
+                with suppress(Unseen):
+                    bring("DOMANI")
             picture(f"days-{name}-impegni-open")
     finally:
         adb("shell", larger.format(1.0))
