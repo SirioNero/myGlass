@@ -15942,6 +15942,9 @@ def car_wait():
         raise Unseen(f"the row of {sound} is not on the screen under «{results}»: {words()}")
     time.sleep(1)
     go(on(other), car_asking(sound), fault=Wrong, within=10)
+    # Its question stopped by that of SoundCloud, the friend gives nothing: what it gave, it gave before.
+    if gave() > given:
+        raise Unseen(f"the emulator was so slow that myCar answered for the friend before {sound} was touched: {door_since(before)}")
     # Where its name is: a row comes up by 49 dp, and what it says under its name, of the same length, moves it by nothing.
     moved = lambda one: not one or abs(one[1] - there[1]) > dp(6)
     now = find(other)
@@ -15951,8 +15954,6 @@ def car_wait():
         raise Wrong(f"{sound} touched while myCar was asked for the friend, and its row does not say again «{CAR_HERE}» over «{results}». On the screen: {words()}")
     each_under(f"{sound} touched while myCar was asked for the friend, and its row is not «{CAR_HERE}» over «{results}», over {sound}", row, CAR_HERE, results, other)
     picture("car-wait-other")
-    if gave() > given:
-        raise Unseen(f"the emulator was so slow that myCar answered for the friend before {sound} was touched: {door_since(before)}")
     # Touched again, the friend asks again, and SoundCloud is let go in its turn.
     time.sleep(1)
     go(on(row), asking, fault=Wrong, within=10)
