@@ -220,9 +220,10 @@
     segno in fondo al campo prima cancella quello che c'è scritto, e chiusa la pagina lo riscrive (`where_to_look`,
     `page_shut`); aperta da una riga dei risultati, sotto le parole ci sono ancora. Quello che trova sta in gruppi da aprire
     (`pagine.md`): chi tocca o legge un interruttore, o quello che sta con lui nel suo gruppo, apre prima il gruppo toccandone il
-    titolo, e solo dove è chiuso (`IN_GROUP`, `opened`; chiuso è un gruppo che sotto il titolo dice com'è, `group_closed`), e
-    `bring`, `tap`, `on`, `read_aloud` e `turned_on` lo fanno da soli sulla pagina (`on_search_page`: «Ricerca» e «Chiudi» in
-    cima, e non la riga di Aspetto). Quello che sta più su di dove è arrivata la pagina `bring` lo cerca di nuovo dalla cima
+    titolo, e solo dove è chiuso (`IN_GROUP`, `group_opened`; chiuso è un gruppo che sotto il titolo dice com'è, `group_closed`),
+    e `bring`, `tap`, `on`, `read_aloud` e `turned_on` lo fanno da soli sulla pagina (`on_search_page`: «Ricerca» e «Chiudi» in
+    cima, o in inglese “Search settings” e “Close”, e non la riga di Aspetto; in inglese `IN_GROUP` ha le righe che la testa della
+    voce guarda, “New events” e “Timers and alarms”, in “Calendar and clock”). Quello che sta più su di dove è arrivata la pagina `bring` lo cerca di nuovo dalla cima
     (`to_the_top`). «Cosa trova», «Tieni la ricerca» e «Ultime ricerche» restano punti fermi; Casa è una riga sua, sopra «Cosa
     ricorda», e le note un gruppo col titolo «Scrivi le note in» (`jot_page`). Un gruppo che deve aprirsi da solo non lo apre
     nessuno: la musica dalla proposta (`player-offer`), il web dalla sua riga (`web-engine`), le note da una loro riga
