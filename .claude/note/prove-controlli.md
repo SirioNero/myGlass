@@ -746,11 +746,13 @@
     `plug-confirm` con «Conferma» e «Tocca ancora» sotto il nome (che restano senza il secondo tocco, poi tornano «Spegni» e «Con
     corrente»: l'amica non riceve azioni), `where` Ginevra, `page` la pagina della
     ricerca alle righe «Nuovi impegni» e «Timer e sveglie», `page-1`, `page-2`… finché quello che dicono è stato tutto intero in
-    una, `english` in inglese la scheda di «10 minute timer» e la stessa pagina, `english-timer` e `english-page-1`…; sotto Chiaro
-    tutte con l'inglese, sopra una foto scura timer e casa; sotto Scuro sveglia, casa e presa, coi caratteri al 200% timer,
-    sveglia, casa, presa (col tasto sotto il nome), pagina e inglese (`letters-200-english-timer`, `letters-200-english-page-1`…:
-    nessuna parolina da sola in fondo a una riga, «Clock starts it» insieme); sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve leggersi come la
-    «Conferma» della 0.9.0). Le schede dicono «Avvialo con Friend», «Mettila con Friend».
+    una, `english` in inglese la scheda di «10 minute timer» e la stessa pagina, `english-timer` e `english-page-1`…; in
+    `head-seen` sotto Chiaro tutte con l'inglese, sopra una foto scura timer e casa, e lì coi caratteri al 200% l'inglese
+    (`letters-200-english-timer`, `letters-200-english-page-1`…: nessuna parolina da sola in fondo a una riga, «Clock starts it»
+    e «on Tuesday» insieme); in `head-seen-more` sotto Scuro sveglia, casa e presa, coi caratteri al 200% timer, sveglia, casa,
+    presa (col tasto sotto il nome) e pagina, sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve
+    leggersi come la «Conferma» della 0.9.0). L'inglese al 200% è in `head-seen` perché lì c'era posto: con lui `head-seen-more`
+    ha messo 790 s e 976 s con Android 15 (29 dicembre 2026). Le schede dicono «Avvialo con Friend», «Mettila con Friend».
   - `voice`, le orecchie della voce (`ricerca-voce.md`): l'amica è il riconoscimento del telefono (`.Hears`, spenta finché
     `ears_on` non la accende con `pm enable` e la sceglie con `settings put secure voice_recognition_service`), che non sente
     niente e dice di ogni frase quello che il controllo le ha detto col `Writer` (`ears_say`: le parole, una in più ogni `WORD`,
