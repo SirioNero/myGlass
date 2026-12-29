@@ -119,11 +119,12 @@
   di / 10 minuti”: lo avvia / Friend, solo se / tocchi la riga»); ora «Come “timer / di 10 minuti”: / lo avvia Friend, / solo se
   tocchi la riga», e «Nuovi impegni» «Come “dentista / martedì alle 15”: / si apre in Calendario, / già riempito, / solo se
   tocchi la riga». In inglese, senza «Clock starts it» legato, «Clock» restava in fondo alla prima riga; ora «Like “10 minute
-  timer”: / Clock starts it, only if you tap the row», e da 130% «… / Clock starts it, / only if you tap the row». «Like» resta
-  staccato: «Like “10 minute timer”:» tutto legato, al 200%, è più largo della colonna di un telefono di 360 dp. In «New
-  events», al 200%, senza «on Tuesday» legato «on» restava in fondo alla prima riga («Like “dentist on / Tuesday at 3pm”: opens
-  / …»). Le foto: con le lettere grandi il doppio `head-seen-more` (anche in inglese), in inglese `head-seen`
-  (`prove-controlli.md`). Spenta, la scheda non c'è.
+  timer”: Clock starts it, / only if you tap the row», e al 200% «Like “10 minute timer”: / Clock starts it, / only if you tap
+  the row». «Like» resta staccato: «Like “10 minute timer”:» tutto legato, al 200%, è più largo della colonna di un telefono di
+  360 dp. In «New events», al 200%, senza «on Tuesday» legato «on» restava in fondo alla prima riga («Like “dentist on / Tuesday
+  at 3pm”: opens / …»); ora «Like “dentist on Tuesday / at 3pm”: opens / in Calendar, filled in, / only if you tap the row», e
+  come Android ha le lettere la riga è la stessa di prima. Le foto: con le lettere grandi il doppio `head-seen-more`, in inglese
+  `head-seen` (anche con le lettere grandi il doppio, `prove-controlli.md`). Spenta, la scheda non c'è.
 - Sull'APK la provano `plan` (l'amica come calendario, che dice tutto quello che le arriva), `plan-seen` (le foto), `plan-more`
   (due tocchi svelti, una pagina) e, solo col nome, `apps-calendars` (i calendari veri): `prove-controlli.md`.
 
