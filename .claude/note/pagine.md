@@ -110,6 +110,13 @@
   16 dp più giù dello spazio fra due blocchi, 32 in tutto, come fra due gruppi: non sembra più una riga delle "Più usate".
   Ogni frase della pagina va a capo a righe pari (`Detail`), come nel disegno; di «Conti, azioni e impostazioni» e «Persone e
   messaggi» (“People and messages”) l'ultima parola è legata a quella prima (`\u00A0`), e i controlli le cercano così.
+  Parole legate vanno a capo solo tutte insieme, e una fila più larga della riga Android la spezza dentro una parola, dove la
+  riga finisce: tutta legata, «“Show results from the web”» della frase sulla riservatezza (344 dp al 200%) su un telefono da
+  360 dp andava a capo «“Show re / sults…». Così quell'etichetta ha un posto solo dove andare a capo, fra le sue due metà
+  («“Mostra risultati / dal web”», “Show results / from the web”), e a 411 dp sta su una riga come prima. `HeldWordsTest` misura
+  ogni fila legata col carattere dell'app, a 25,5 dp: nella frase sulla riservatezza sta nella riga del telefono più stretto
+  (320 dp, 272 di riga), nello stato di un gruppo chiuso accanto alla freccia di uno da 360 (269): più stretto, «not timers and
+  alarms», 261 dp, si spezzerebbe.
   «Come cerchi», la voce, è di `feature/voice-ears`, in un file suo, e va sopra «Cosa trova».
 - In cima alla pagina Ricerca (`FamilyRow` in `search/FamilyCard.kt`), finché un'app della famiglia (myCar, Plancia,
   Xonos) è trovata e non aggiunta: le loro icone da 32 dp, una sopra l'altra di 10, con un anello di 2 dp del colore della

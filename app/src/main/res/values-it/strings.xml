@@ -586,7 +586,7 @@
         <item quantity="one">%1$d mese</item>
         <item quantity="other">%1$d mesi</item>
     </plurals>
-    <string name="search_private">Quello che scrivi resta su questo telefono, e messaggi, note, impegni, timer e sveglie nuovi non finiscono mai né in una ricerca tenuta né tra le Ultime ricerche. Le parole escono solo quando apri un risultato in un’altra app, o tocchi una riga che dice dove le manda: “Nuovo\u00A0impegno” al calendario, “Nuovo\u00A0timer” e “Nuova\u00A0sveglia” all’orologio, solo quanto e a che ora, “Cerca\u00A0…\u00A0in” a un’app di musica o di video, “Scrivi\u00A0…\u00A0in” a un elenco o a un’app di note, “Mostra\u00A0risultati\u00A0dal\u00A0web” a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
+    <string name="search_private">Quello che scrivi resta su questo telefono, e messaggi, note, impegni, timer e sveglie nuovi non finiscono mai né in una ricerca tenuta né tra le Ultime ricerche. Le parole escono solo quando apri un risultato in un’altra app, o tocchi una riga che dice dove le manda: “Nuovo\u00A0impegno” al calendario, “Nuovo\u00A0timer” e “Nuova\u00A0sveglia” all’orologio, solo quanto e a che ora, “Cerca\u00A0…\u00A0in” a un’app di musica o di video, “Scrivi\u00A0…\u00A0in” a un elenco o a un’app di note, “Mostra\u00A0risultati dal\u00A0web” a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Rete e internet</string>
