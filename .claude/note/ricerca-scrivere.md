@@ -156,7 +156,10 @@
   at 7», «set me up an alarm at 7», «set my alarm at 7», «metti la mia sveglia alle 7» (`ErrandPhrasesTest`). Il suo giorno è
   quello in cui l'orologio la suonerà la prima volta (`ringsOn`: oggi se l'ora deve ancora venire, se no domani), o non è
   niente: «sveglia giovedì alle 7» di lunedì, meglio niente che il giorno sbagliato. «domani», «stasera» valgono solo se sono
-  quel giorno. `writtenIn` la legge come la sente l'orologio (`alarm`): un'ora da 1 a 3 senza mattino né pomeriggio («am», «pm»,
+  quel giorno. `writtenIn` la legge come la sente l'orologio (`alarm`): dopo la parola che sveglia «for» dice l'ora come «at»
+  («set an alarm for 7»; «per le» lo dice sempre, «metti la sveglia per le 7»), e non in un impegno («dinner for 4», «table for 2
+  at 8», «tickets for 7» restano chi e quanti) né in un timer («set a timer for 7» resta niente); «for 10 minutes» resta quanto
+  dura, e niente. Un'ora da 1 a 3 senza mattino né pomeriggio («am», «pm»,
   «di notte», «del mattino», «del pomeriggio», «di sera», «stanotte») e non scritta come un'ora di 24 («03:00») è la prima a venire
   tra notte e pomeriggio (deciso dall'utente il 29 dicembre 2026): «svegliami alle 3» alle 23 è domani alle 03:00, alle 10 oggi alle
   15:00, alle 02:00 oggi alle 03:00, alle 15:30 domani alle 03:00; «sveglia domani alle 3» alle 10 è domani alle 03:00, alle 02:00
@@ -202,8 +205,7 @@
   `search.json`), dice chi avvia un timer, o che si apre e lo si avvia lì. Lo dice anche `search_private`.
 - Con «apri X» la X si cerca anche tra le app, senza indovinare (un'app a caso aprirebbe quello che nessuno ha chiesto), e tra le
   pagine di Android, prima di quello che trovano tutte le parole.
-- Non capisce, e si sa: «set an alarm for 7» senza am o pm (`Written` non legge «for 7» come un'ora; «at 7» sì); «timer di
-  un'ora e un quarto», «mezzo minuto», «2h 30m», «10m» (per dopo, non in questo ramo); la X tiene
+- Non capisce, e si sa: «timer di un'ora e un quarto», «mezzo minuto», «2h 30m», «10m» (per dopo, non in questo ramo); la X tiene
   quello che viene dopo («dov'è Anna adesso» cerca «Anna adesso»); «accendi la luce alle 8» è una frase di casa con X «luce alle
   8», che tra le cose non trova niente, e la scheda «Nuovo impegno» resta. Le parole gentili contano solo ai capi, come il disegno
   dice (`polite` in `Errand.kt`, `Written.alarm`): in mezzo non c'è nessuna scheda («svegliami per favore alle 7», «svegliami, per

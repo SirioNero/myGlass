@@ -124,6 +124,9 @@ class ErrandPhrasesTest {
             // Who it is for and whose, between what sets it and its word.
             "set me an alarm for 7am" to "alarm 2026-12-29 07:00", "set up an alarm at 7" to "alarm 2026-12-29 07:00", "set me up an alarm at 7" to "alarm 2026-12-29 07:00",
             "set my alarm at 7" to "alarm 2026-12-29 07:00", "metti la mia sveglia alle 7" to "alarm 2026-12-29 07:00", "set up alarms at 6" to "alarm 2026-12-29 06:00",
+            // «for» after the words of an alarm, as a clock hears it; «per le» as always.
+            "set an alarm for 7" to "alarm 2026-12-29 07:00", "Set an alarm for 6:45." to "alarm 2026-12-29 06:45", "wake me up for 7" to "alarm 2026-12-29 07:00",
+            "set an alarm for seven thirty" to "alarm 2026-12-29 07:30", "sveglia per le 6 e mezza" to "alarm 2026-12-29 06:30",
             // As myCar wrote it; Whisper's «Mettilas Vialesete» is nothing.
             "Metti la sveglia alle sette." to "alarm 2026-12-29 07:00",
         ),
@@ -139,6 +142,7 @@ class ErrandPhrasesTest {
             "aperitivo stasera" to "-", "chiusura negozi" to "-", "timeriffic" to "-", "svegliarsi presto" to "-",
             // A timer with an hour, a label, something to buy, more than a day.
             "timer alle 15" to "-", "timer di 10 minuti per la pasta" to "-", "comprare un timer da cucina" to "-", "timer di 25 ore" to "-",
+            "set a timer for 7" to "-",
             // An alarm on another day, that repeats, something to do, who is to be woken, with a label.
             "sveglia giovedì alle 7" to "-", "sveglia ogni giorno alle 7" to "-", "comprare una sveglia domani alle 15" to "-", "sveglia Anna alle 7" to "-",
             "sveglia la nonna alle 7" to "-", "sveglia per la palestra alle 7" to "-", "sveglia Anna alle 7 grazie" to "-", "timer forno alle 8" to "-",
@@ -169,6 +173,10 @@ class ErrandPhrasesTest {
             "timer forno alle 8", "sveglia Anna alle 7 grazie",
         )) assertTrue(typed, written(typed)?.shown == true)
         assertEquals("sveglia Anna", written("sveglia Anna alle 7")?.title)
+        // «for» says an hour only after the words of an alarm: in an event it is who, or how many.
+        for ((typed, title) in listOf("dinner for 4 at 8" to "dinner for 4", "table for 2 at 8" to "table for 2", "tickets for 7 at 9" to "tickets for 7"))
+            assertEquals(typed, title, written(typed)?.title)
+        assertEquals(null, written("dinner for 4"))
         // An event at 3 is in the afternoon, whatever the hour it is written at: only an alarm is the first three to come (ErrandTest).
         val night = LocalDateTime.parse("2026-12-28T23:00").atZone(ERRAND_ZONE).toInstant().toEpochMilli()
         for ((typed, wanted) in listOf("dentista alle 3" to "2026-12-29T15:00", "dentist at 3" to "2026-12-29T15:00", "riunione alle 2 e mezza" to "2026-12-29T14:30"))

@@ -161,6 +161,17 @@ class ErrandTest {
     }
 
     @Test
+    fun `after the words of an alarm «for» says its hour, as «at» does, and nowhere else`() {
+        check(
+            "set an alarm for 7" to "alarm 2026-12-29 07:00", "wake me up for 7" to "alarm 2026-12-29 07:00", "set an alarm for seven" to "alarm 2026-12-29 07:00",
+            "set an alarm for 6:30" to "alarm 2026-12-29 06:30", "set me an alarm for 6" to "alarm 2026-12-29 06:00", "set an alarm for 7 tomorrow" to "alarm 2026-12-29 07:00",
+            "alarm for 8" to "alarm 2026-12-29 08:00", "metti la sveglia per le 7" to "alarm 2026-12-29 07:00", "sveglia per le 6 e mezza" to "alarm 2026-12-29 06:30",
+        )
+        // How long is no hour: an alarm that lasts is none. Of a timer «for 7» is no length, and nothing.
+        check("set an alarm for 10 minutes" to "-", "set an alarm for 2 hours" to "-", "set a timer for 7" to "-", "timer for 7" to "-")
+    }
+
+    @Test
     fun `an alarm at 1, 2 or 3 with nothing else is the first of the night and of the afternoon to come`() {
         // As the user decided on 29 December 2026: as a clock rings, the first three to come, at three in the night or in the afternoon.
         // Only of an alarm: an event at 3 stays in the afternoon (ErrandPhrasesTest).

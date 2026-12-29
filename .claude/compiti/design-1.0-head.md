@@ -60,9 +60,11 @@ niente. Solo per la sveglia: un impegno alle 3 resta del pomeriggio.
 La seconda volta di un'ora che viene due volte, la notte in cui l'ora torna indietro, non vale: l'orologio suonerebbe alla prima.
 Un'ora che quella notte non c'è, dove l'ora salta avanti («sveglia alle 02:30» il 28 marzo a Roma), non dà scheda: cosa suonerebbe non
 è sicuro, e la scheda direbbe un'ora che non è scritta.
+Dopo le parole della sveglia «for» dice l'ora, come «at», e «per le» come sempre: «set an alarm for 7», «metti la sveglia per le 7»;
+non in un impegno («dinner for 4», «table for 2 at 8») né in un timer («set a timer for 7» resta niente).
 Valgono (lunedì 28 alle 22): «sveglia alle 7» · «svegliami alle 7» · «metti la sveglia alle sette e mezza» · «Metti la sveglia alle
 sette.» · «sveglia domani alle 6:45» · «punta la sveglia alle 5» · «sveglia alle 23» (oggi) · «svegliami tra 20 minuti» (22:20) · «set
-an alarm for 7am» · «wake me up at 6:30».
+an alarm for 7am» · «set an alarm for 7» · «sveglia per le 6 e mezza» · «wake me up at 6:30».
 Non valgono: «sveglia» (le azioni dell'Orologio) · «sveglia giovedì alle 7» (non è la prima: meglio niente che il giorno sbagliato) ·
 «sveglia ogni giorno alle 7» (dopo) · «comprare una sveglia domani alle 15» («Nuovo impegno», come oggi) · «sveglia Anna alle 7» (sotto).
 

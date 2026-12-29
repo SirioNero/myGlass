@@ -209,8 +209,8 @@ private fun timer(text: String, words: List<Word>): Errand.Timer? {
 
 // 4. An alarm.
 
-/** The words that wake: one of them makes an alarm. */
-private val WAKING = setOf("sveglia", "sveglie", "svegliami", "svegliarmi", "svegliaci", "alarm", "alarms", "wake")
+/** The words that wake: one of them makes an alarm, and after it the words are read as a clock hears them (Written.kt). */
+internal val WAKING = setOf("sveglia", "sveglie", "svegliami", "svegliarmi", "svegliaci", "alarm", "alarms", "wake")
 
 /**
  * What may be in the title of an alarm, beside the words that wake, and the little ones: «metti la sveglia», «wake me up», «set me up an

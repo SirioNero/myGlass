@@ -96,14 +96,15 @@ const val LONGEST_WRITTEN = 200
  * order a day and a month are written in numbers («12/1»): in that of its country. The words are those of Italian and of English
  * together, whatever the language, with or without accents and capitals. A text longer than [longest] is not read.
  *
- * Read as an [alarm] (Errand.kt), an hour is read as the clock that sets it hears it: one from 1 to 3 with nothing else is the first of
- * the night and of the afternoon to come ([readings]); an hour that the clock skips that night is none.
+ * Read as an [alarm] (Errand.kt), what is said after the words that wake is read as the clock that sets it hears it: «set an alarm for
+ * 7» is at 7, and an hour from 1 to 3 with nothing else is the first of the night and of the afternoon to come ([readings]); an hour
+ * that the clock skips that night is none.
  */
 fun writtenIn(typed: String, now: Long, zone: ZoneId, locale: Locale, longest: Int = LONGEST_WRITTEN, alarm: Boolean = false): Written? {
     if (typed.length > longest) return null
     val tokens = tokens(typed)
     if (tokens.isEmpty()) return null
-    val reading = Reading(tokens, monthFirst(locale))
+    val reading = Reading(tokens, monthFirst(locale), alarm)
     val heard = reading.heard() ?: return null
     if (heard.clash || !heard.strong) return null
     val title = title(typed, tokens, reading.taken) ?: return null
@@ -629,11 +630,17 @@ private class Collected {
     }
 }
 
-/** The pieces of what is typed ([t]), read from the first to the last, once; [monthFirst] as [monthFirst] says. */
-private class Reading(val t: List<Token>, val monthFirst: Boolean) {
+/**
+ * The pieces of what is typed ([t]), read from the first to the last, once; [monthFirst] as [monthFirst] says; of an [alarm] as [writtenIn]
+ * says.
+ */
+private class Reading(val t: List<Token>, val monthFirst: Boolean, alarm: Boolean = false) {
     /** The pieces that say when: what is left is the title. */
     val taken = BooleanArray(t.size)
     private val heard = Collected()
+
+    /** Of an alarm, the first of the words that wake (Errand.kt): after it «for» says an hour, «set an alarm for 7». */
+    private val wakes = if (alarm) t.indexOfFirst { it.kind == Shape.Word && it.plain in WAKING } else -1
 
     /**
      * Whether the words leave early, «treno», «volo», or wake somebody, «wake me up», «metti le sveglie»: then «7.10» is an hour. The
@@ -1174,11 +1181,15 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         return Match(c.next, AtTime(c.value), strong = j != null || c.formed)
     }
 
-    /** The words that say that an hour comes: «alle», «all'», «ore», «h», «verso le», «entro le», «per le», «at», «@». */
+    /**
+     * The words that say that an hour comes: «alle», «all'», «ore», «h», «verso le», «entro le», «per le», «at», «@»; and «for» after
+     * the words that wake, as a clock hears it: «set an alarm for 7». «dinner for 4», «a table for 2 at 8» are no hour.
+     */
     private fun cue(j: Int): Int? {
         var k = j
         when (word(k)) {
             "alle", "all", "ore", "at", "around", "by", "dalle", "from" -> k++
+            "for" -> if (wakes in 0..<j) k++ else return null
             "h" -> {
                 k++
                 if (sign(k) == ".") k++
