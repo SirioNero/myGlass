@@ -230,6 +230,7 @@
     <string name="find_car_all">All the results in\u00A0%1$s</string>
     <string name="find_car_sign_in">%1$s asks you to sign in: do it in\u00A0%2$s, under\u00A0Music</string>
     <string name="find_car_offline">The phone is offline</string>
+    <string name="find_car_no_answer">%1$s found no answer in\u00A0%2$s</string>
     <string name="find_car_driving">%1$s is in the car, and doesn’t search now</string>
     <string name="player_refused">Can’t be searched</string>
     <string name="find_also_files">Search files and music too</string>

@@ -161,7 +161,10 @@ internal enum class CarTrouble {
     /** The phone is offline. */
     Offline,
 
-    /** The service did not answer in time, changed its page, or asks whether it is a human. */
+    /**
+     * The door found no answer in the page of the service: it did not answer in its time, changed its page, or asks whether it is a
+     * human. The door of myCar 0.8.5 says it also where it can't read the page, after two and a half seconds without rows.
+     */
     NoAnswer,
 
     /** myCar is in a car: its door does not look, not to touch the page that plays. */
@@ -197,8 +200,11 @@ internal enum class CarSays {
     /** «The phone is offline». */
     Offline,
 
-    /** As for any app that is late: «Spotify didn't answer in time». */
-    Late,
+    /**
+     * «myCar found no answer in Spotify»: its door gave up, in its time or long before it, and not myGlass waiting. Not «Spotify
+     * didn't answer in time», which is what the row says where nothing came from the door in time (Heard.Late).
+     */
+    NoAnswer,
 
     /** «myCar is in the car, and doesn't search now». */
     Driving,
@@ -212,7 +218,7 @@ internal val CarTrouble.says: CarSays?
     get() = when (this) {
         CarTrouble.SignIn -> CarSays.SignIn
         CarTrouble.Offline -> CarSays.Offline
-        CarTrouble.NoAnswer -> CarSays.Late
+        CarTrouble.NoAnswer -> CarSays.NoAnswer
         CarTrouble.Driving -> CarSays.Driving
         CarTrouble.Off, CarTrouble.Unknown, CarTrouble.Stopped -> null
     }

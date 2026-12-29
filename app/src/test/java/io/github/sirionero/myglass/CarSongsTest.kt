@@ -176,8 +176,12 @@ class CarSongsTest {
         for ((word, trouble) in words) assertEquals(word, trouble, carTrouble(word))
         assertEquals(CarSays.SignIn, CarTrouble.SignIn.says)
         assertEquals(CarSays.Offline, CarTrouble.Offline.says)
-        // Late, as any app that did not answer in time.
-        assertEquals(CarSays.Late, CarTrouble.NoAnswer.says)
+        // No answer from the door is a sentence of its own: the door gave up, in its time or before, and not myGlass waiting.
+        assertEquals(CarSays.NoAnswer, CarTrouble.NoAnswer.says)
+        // As myCar in Italian on every search: the door gave up in the page of the service, with that page, which is under the row.
+        val none = carHeard(carAnswer("no_answer", null, "https://open.spotify.com/search/a", "spotify", door)) as Heard.Trouble
+        assertEquals(CarSays.NoAnswer, none.trouble.says)
+        assertTrue(allShown(none, own = false))
         assertEquals(CarSays.Driving, CarTrouble.Driving.says)
         for (none in listOf(CarTrouble.Off, CarTrouble.Unknown, CarTrouble.Stopped)) assertNull(none.says)
         assertEquals(setOf(CarTrouble.Off, CarTrouble.Unknown), CarTrouble.entries.filter { it.hellosAgain }.toSet())

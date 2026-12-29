@@ -214,7 +214,7 @@ private fun said(heard: Heard?, label: String, via: String, here: String, car: B
     is Heard.Trouble -> when (heard.trouble.says) {
         CarSays.SignIn -> stringResource(R.string.find_car_sign_in, label, via)
         CarSays.Offline -> stringResource(R.string.find_car_offline)
-        CarSays.Late -> stringResource(R.string.find_player_late, label)
+        CarSays.NoAnswer -> stringResource(R.string.find_car_no_answer, via, label)
         CarSays.Driving -> stringResource(R.string.find_car_driving, via)
         null -> here
     }

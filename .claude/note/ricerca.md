@@ -460,10 +460,10 @@
     riga dice chi è chiesto, col nome che Android dà a myCar: «Chiedo a Spotify con myCar…» (`find_car_asking`), non «Chiedo a
     Spotify…» come un'app di musica, perché a Spotify va myCar, nella sua pagina web.
     Un secondo tocco sulla stessa riga, per le stesse parole, non ricomincia (`asksDoor` in `CarSongs.kt`, con test): mentre myCar è
-    chiesto la domanda e l'attesa vanno avanti, e la riga dice ancora che chiede (prima ogni tocco fermava la domanda e la rifaceva da
-    capo, e chi toccava di nuovo perché non arrivava niente aspettava di più); con le canzoni sotto, o nessuna, non chiede niente e la
-    riga non prende tocchi (TalkBack la dice disattivata): sono la risposta per quelle parole, e chiesta di nuovo myCar ridava la stessa
-    dopo un'attesa in cui tutto quello che c'era sotto la riga se ne andava. Dopo un errore o «non ha risposto in tempo» ogni tocco
+    chiesto la domanda e l'attesa vanno avanti, e la riga dice ancora che chiede (fermarla e rifarla da capo farebbe aspettare di più
+    chi tocca di nuovo perché non arriva niente); con le canzoni sotto, o nessuna, non chiede niente e la riga non prende tocchi
+    (TalkBack la dice disattivata): sono la risposta per quelle parole, e chiesta di nuovo myCar ridarebbe la stessa dopo un'attesa in
+    cui tutto quello che c'è sotto la riga se ne va. Dopo un errore o «non ha risposto in tempo» ogni tocco
     chiede di nuovo, una volta; con altre parole è un'altra domanda. Chi dà solo la pagina la chiede a ogni tocco.
     Quello che arriva è come quello di un'app di musica (tre, «Mostra altri», `Arrivals`), e per ultimo, sotto le canzoni o al
     loro posto, «Tutti i risultati in Spotify», solo parole col segno che si esce (`Glyph.Out`, 16 dp, dopo l'ultima parola e a metà
@@ -472,10 +472,14 @@
     riga: chi non vuole aspettare va lì con le parole, e quando arriva la risposta resta (con la pagina della porta, se c'è). Arrivate
     le canzoni scende sotto di loro: è tra quello che sta sotto la riga (`underRow`), e come ogni riga che si è mossa conta un tocco
     solo mezzo secondo dopo (`Knock`); le canzoni, appena nate dove era lei, lo stesso.
-    Gli errori: «Spotify chiede l’accesso: si fa in myCar, in Musica», «Il telefono è senza rete», «Spotify non ha
-    risposto in tempo» (anche nessuna risposta, o myCar che muore), «myCar è in auto, e adesso non cerca». La riga sotto il nome
-    ne ha tre al più, per la prima: al 200% è «Spotify chiede | l’accesso: si fa | in myCar, in Musica», e in due si tagliava proprio
-    dove dice dove si fa (`car-seen-letters-200-error`); le altre ci stanno in due. `off` e `unknown`
+    Gli errori: «Spotify chiede l’accesso: si fa in myCar, in Musica», «Il telefono è senza rete», «myCar non ha trovato risposta in
+    Spotify» (`no_answer` della porta, e anche un errore che questa myGlass non conosce o una risposta senza niente del patto:
+    `CarSays.NoAnswer`), «myCar è in auto, e adesso non cerca»; e «Spotify non ha risposto in tempo» solo quando dalla porta non è
+    venuto niente in 15 s, o myCar è morta (`Heard.Late`). Per il `no_answer` «non ha risposto in tempo» sarebbe falso: la porta di
+    myCar 0.8.5 lo dice anche dopo 2,4 s, quando non sa leggere la pagina (con myCar in italiano, a ogni ricerca: `per-mycar.md`), e
+    sembra un'attesa finita male. Sotto ognuno «Tutti i risultati», con la pagina che la porta dà anche con l'errore. La riga sotto
+    il nome ne ha tre al più, per la prima: al 200% è «Spotify chiede | l’accesso: si fa | in myCar, in Musica», e in due si
+    tagliava proprio dove dice dove si fa (`car-seen-letters-200-error`); le altre ci stanno in due. `off` e `unknown`
     rifanno `hello` e le righe di quella ricerca diventano quelle di adesso; `stopped` niente. Un indirizzo vale solo `https` e a
     un host del suo servizio (`CAR_HOSTS` e `carLink` in `PlayerPages.kt`, dati); una copertina solo alla porta (`carArt`), letta
     come quelle delle app, in 5,5 s; i testi come `told`, dieci al più. Una canzone si apre nell'app del servizio col suo pacchetto,
