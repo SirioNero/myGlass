@@ -276,7 +276,7 @@ internal fun Found.Event.dayAt(zone: ZoneId): Long {
 
 /**
  * Whether some app opens [intent] that myGlass may open: one that lets others open it, and asks for no permission, or for one that
- * myGlass has, as the calendar of the emulators may ask for the calendar.
+ * myGlass has; Android would not open the others for it, and the row would be a button that does nothing.
  */
 private fun Context.mayOpen(intent: Intent): Boolean = runCatching {
     packageManager.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong())).any { found ->
