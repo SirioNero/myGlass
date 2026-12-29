@@ -71,6 +71,21 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- A day: the calendar of the phone on the day of content://com.android.calendar/time/…, which «Altri N nel calendario»
+             opens, and that of the emulators stops at once on. There is none until a check turns it on (pm enable), and then it
+             says on its screen the address that it was given, as of an event. -->
+        <activity-alias
+            android:name=".Days"
+            android:enabled="false"
+            android:exported="true"
+            android:targetActivity=".FriendActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="time/epoch" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- A clock, for the card of a timer or an alarm in the search: what sets one, as AlarmClock documents it. There is none until a
              check turns it on (pm enable), and then it says on its screen what it was given, which is only numbers. .Clock wants
              nothing; .ClockAsks wants a permission of its own, which myGlass has not: that one the card only opens. The clock of

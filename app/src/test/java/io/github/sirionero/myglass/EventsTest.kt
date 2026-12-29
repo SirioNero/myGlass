@@ -287,8 +287,8 @@ class EventsTest {
         assertEquals(Every.Week, everyOf("freq=weekly;interval=1;byday=sa"))
         assertEquals(Every.Month, everyOf("FREQ=MONTHLY;BYMONTHDAY=12;COUNT=10"))
         assertEquals(Every.Year, everyOf("FREQ=YEARLY;UNTIL=20301231T000000Z"))
-        // Every other week is not every week; and what is not understood is only one that repeats.
-        assertEquals(Every.Other, everyOf("FREQ=WEEKLY;INTERVAL=2"))
+        // Every other week is of the weeks, two at a time (timesOf); and what is not understood is only one that repeats.
+        assertEquals(Every.Week, everyOf("FREQ=WEEKLY;INTERVAL=2"))
         assertEquals(Every.Other, everyOf("FREQ=HOURLY"))
         assertEquals(Every.Other, everyOf("anything at all"))
     }

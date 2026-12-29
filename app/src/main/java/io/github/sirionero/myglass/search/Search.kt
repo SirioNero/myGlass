@@ -19,6 +19,7 @@ import io.github.sirionero.myglass.events.ahead
 import io.github.sirionero.myglass.events.lastDay
 import io.github.sirionero.myglass.events.monotonic
 import io.github.sirionero.myglass.events.said
+import io.github.sirionero.myglass.events.saidInDay
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.notices.Notices
 import io.github.sirionero.myglass.notices.Use
@@ -521,15 +522,24 @@ class Search private constructor(private val context: Context) {
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
         val today = LocalDate.ofInstant(Instant.ofEpochMilli(now), zone)
-        val day = dayAsked(wanted.typed, today)
-        val (diary, finding) = events.find(wanted, now, zone, MOST_EVENTS, until)
+        val asked = dayAsked(wanted.typed, today)
+        val (diary, words) = events.find(wanted, now, zone, MOST_EVENTS, until)
+        // «dentista domani alle 15», which no title has: those of that day with the title of the new event, under its card.
+        val written = if (words.found.isEmpty() && asked == null && whenIn(wanted.typed) == null) writtenIn(wanted.typed, now, zone, Locale.getDefault()) else null
+        val finding = written?.let { diary.ofWritten(it, now, zone, MOST_EVENTS) } ?: words
+        val day = asked ?: written?.first?.takeIf { finding.found.isNotEmpty() }
         val found = finding.found
         if (found.isEmpty()) return Section(Group.Events, listOfNotNull(diary.nothing(wanted.typed, day)))
         return Section(
             Group.Events,
             found.mapIndexed { at, one ->
                 val coming = one.event.ahead(now, zone)
-                Found.Event(one.event, one.event.said(now, zone), coming, day, one.byPlace, card = at == 0, ago = if (coming) null else agoOf(one.event.lastDay(zone), today))
+                val of = day ?: one.under
+                val said = if (of != null) one.event.saidInDay(of, now, zone) else one.event.said(now, zone)
+                Found.Event(
+                    one.event, said, coming, of, one.byPlace, card = at == finding.card, ago = if (coming) null else agoOf(one.event.lastDay(zone), today),
+                    under = one.under, lined = one.lined, hour = one.hour,
+                )
             },
             left = finding.left,
         )

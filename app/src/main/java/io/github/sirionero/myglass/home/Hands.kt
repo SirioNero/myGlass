@@ -324,7 +324,9 @@ class Hands(
             val listed = known.listed()
             spec.agenda().asReversed().firstNotNullOfOrNull { index ->
                 val laid = spec.base.agenda(spec.parts[index], room.size / dp, stand(tile, spec), context.resources.configuration.fontScale)
-                laid.layout.at((at - room.topLeft) / dp - laid.at, laid.layout.lines(listed))
+                // As it is drawn, with how many the calendar has beyond those read: where some of today's have no room the line
+                // of today may give way to it, and the rows be higher.
+                laid.layout.at((at - room.topLeft) / dp - laid.at, laid.layout.lines(listed, known.beyond))
             }
         }
         return if (event != null) {

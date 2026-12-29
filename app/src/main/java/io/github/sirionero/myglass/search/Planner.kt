@@ -5,6 +5,7 @@ import io.github.sirionero.myglass.events.DAY
 import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.ahead
 import io.github.sirionero.myglass.events.monotonic
+import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.reading
 import io.github.sirionero.myglass.events.stillAfter
 import kotlinx.coroutines.CoroutineScope
@@ -12,7 +13,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withTimeoutOrNull
@@ -21,6 +27,9 @@ import java.util.concurrent.CompletableFuture
 
 /** How far ahead the search looks among the events, and back among their times: a year. Further back only what is over ([BACK]). */
 internal const val YEAR = 365 * DAY
+
+/** What was found is found again a little after one of them begins or ends, so that by then it surely has, as the widget does. */
+private const val CHANGED_AFTER = 50L
 
 /**
  * The events of the search, as the contacts are: read when somebody begins to type and the source is on, kept in the memory for
@@ -32,7 +41,8 @@ internal const val YEAR = 365 * DAY
  * [read] reads them from [from] to [to] (null when that can't be done: then the diary is one that was not read, [Diary.reading]), and
  * says when Android has served what it asked for ([io.github.sirionero.myglass.events.PhoneCalendar.read]); [changes] says when the
  * calendar changes. Where two years have nothing, [calendars] says how many there are to read: with none it is a diary of no
- * calendar.
+ * calendar. What was found changes by itself as one of them begins or ends, and at midnight ([nextChange]): then too whoever typed is
+ * told, as the widget reads again then, and finds it again at that moment.
  *
  * What is over from further back, up to [BACK], [before] reads beside the year, on a thread of its own, and the first answer does not
  * wait for it beyond the time of a letter: where it is there when the year is, it comes with it; where not, the year goes alone, and
@@ -83,6 +93,9 @@ internal class Planner(
     @Volatile
     private var given: Diary? = null
 
+    /** When what whoever typed was shown last changes by itself, on the clock of the phone ([nextChange]); null where nothing does. */
+    private val next = MutableStateFlow<Long?>(null)
+
     override val there: Boolean get() = shelf.there
 
     override fun refresh() {
@@ -122,6 +135,16 @@ internal class Planner(
      * it the year goes alone, as where none says until when. Not the words of a time, which never ask for what is over.
      */
     suspend fun find(wanted: Wanted, at: Long, zone: ZoneId, most: Int, until: Long? = null): Pair<Diary, Finding> {
+        val (diary, found) = found(wanted, at, zone, most, until)
+        // What shows some of them, or a day, changes by itself (watch); where the words find none, nothing does. Not where they were
+        // typed over already, and their search was let go.
+        if (currentCoroutineContext().isActive) {
+            next.value = if (found.found.isEmpty() && whenIn(wanted.typed) == null) null else found.found.map { it.event }.nextChange(at, zone)
+        }
+        return diary to found
+    }
+
+    private suspend fun found(wanted: Wanted, at: Long, zone: ZoneId, most: Int, until: Long?): Pair<Diary, Finding> {
         val kept = shelf.now()
         val first = synchronized(this) { (kept.all.getNow(null) ?: kept.year).also { given = it } }
         val found = first.finding(wanted, at, zone, most)
@@ -146,6 +169,16 @@ internal class Planner(
         watching = scope.launch {
             val again = Channel<Unit>(Channel.CONFLATED)
             launch { changes().collect { again.trySend(Unit) } }
+            // What was shown changes by itself at its next beginning or end, or at midnight: whoever typed is told then, as of a change,
+            // and finds it again at that moment. «DOMANI» is «OGGI» after midnight, what ended is over, the line has what began. The
+            // search shows what it found when the words were typed, and «impegni» open across midnight kept «DOMANI» over today.
+            launch {
+                next.collectLatest { at ->
+                    at ?: return@collectLatest
+                    delay(at - clock() + CHANGED_AFTER)
+                    changed()
+                }
+            }
             while (true) {
                 again.receive()
                 // Read once, when the calendar is still: a year back and a year ahead, and five years further back, cost up to a second.
@@ -163,6 +196,7 @@ internal class Planner(
         watching?.cancel()
         watching = null
         given = null
+        next.value = null
     }
 }
 
