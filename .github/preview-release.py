@@ -10425,6 +10425,9 @@ def events_beyond():
     art director: the group with «Mostra altri» (events-beyond-more), its end (events-beyond-end), and the calendar it opens
     (events-beyond-calendar)."""
     data = "/data/data/com.android.providers.calendar/databases"
+    # What Android hides from myGlass of the other apps, and why, it writes in its log from here: to know it if the row is not touched.
+    adb("shell", f"cmd package log-visibility --enable {APP}")
+    since = clock()
     look_for("zibaldone", IN_EVENTS, within=60)
     title = lambda: find(IN_EVENTS)
     more = lambda: next((box for box in boxes_of("Mostra altri") if title() and box[1] > title()[3]), None)
@@ -10478,15 +10481,21 @@ def events_beyond():
     # the row may be touched is said: it is only where myGlass found an app that opens a day of the calendar.
     touchable = [node.get("clickable") == "true" for node in ui.dump() if beyond in (node.get("text"), node.get("content-desc"))]
     if not any(touchable):
-        # Right only where no app opens the calendar on a day, as Android answers to the shell, which sees all of them; what the
-        # calendar of the emulators says it opens is said, to know why from here.
+        # Right only where no app that myGlass may open opens the calendar on a day, as Android answers to the shell, which sees all
+        # of them: one that asks for a permission that myGlass does not have it may not open. All of that is said, to know why from
+        # here, with the nodes of the row, and what Android wrote of what it hid from myGlass.
         day = "content://com.android.calendar/time/1798459200000"
-        asked = {kind or "-": adb("shell", f"cmd package query-activities --brief -a android.intent.action.VIEW -d {day} {kind}").strip()[-200:] for kind in ("-t time/epoch", "")}
-        filters = re.findall(r"[^\n]*(?:time/epoch|Scheme|Authority|Type)[^\n]*", adb("shell", "dumpsys package com.android.calendar | head -80"))
-        if any("No activities found" not in said and "/" in said for said in asked.values()):
-            raise Wrong(f"{beyond!r} may not be touched, and an app opens the calendar on a day: Android answers {asked}; the calendar has {filters[:12]}")
-        return (f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}», which nothing touches, as no app of "
-                f"the emulator opens the calendar on a day ({asked}; the calendar has {filters[:8]}): {coming} are open in the calendar, and the search gives {EVENTS_MOST}")
+        found = adb("shell", f"cmd package query-activities -a android.intent.action.VIEW -d {day} -t time/epoch")
+        info = [line.strip() for line in found.splitlines() if re.match(r"\s*(?:name|packageName|enabled|permission)=", line)]
+        asks = set(re.findall(r"^\s*permission=(\S+)", found, re.M))
+        held = set(re.findall(r"([\w.]+): granted=true", adb("shell", "dumpsys", "package", APP)))
+        nodes = [{key: node.get(key) for key in ("class", "clickable", "enabled", "bounds")} for node in ui.dump() if beyond in (node.get("text"), node.get("content-desc"))]
+        hidden = [line[-160:] for line in written(since, r"AppsFilter|does not match|BLOCKED").splitlines() if "calendar" in line or "myglass" in line][-6:]
+        why = f"Android answers {info or found.strip()[-120:]}; myGlass has {sorted(one for one in held if 'CALENDAR' in one)}; the row is {nodes}; Android hid {hidden}"
+        if "exported=true" in found and asks <= held:
+            raise Wrong(f"{beyond!r} may not be touched, and an app that myGlass may open opens the calendar on a day: {why}")
+        return (f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}», which nothing touches, as no app that "
+                f"myGlass may open opens the calendar on a day ({why}): {coming} are open in the calendar, and the search gives {EVENTS_MOST}")
     opens(f"touched, {beyond!r}", "events-beyond-calendar", lambda: touch("swipe", *centre(find(beyond) or box) * 2, 60), CALENDAR[1])
     leave(CALENDAR[1])
     return f"«{told or 'Mostra altri'}»; then under the last {ZIBALDONE} «{beyond}», over «{row}», which opens {CALENDAR[0]}: {coming} are open in the calendar, and the search gives {EVENTS_MOST}"
@@ -11657,7 +11666,7 @@ def days_agenda(looks, exact):
         home()
     if wrong:
         raise Wrong(" ".join(wrong) + " See days-agenda-*.png")
-    return f"as the design has it: {'; '.join(said)}"
+    return f"{'as the design has it' if exact else 'as many as each has room for, at least the first, and how many others'}: {'; '.join(said)}"
 
 
 def days_agenda_quiet():
