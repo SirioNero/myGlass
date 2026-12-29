@@ -14,11 +14,12 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
    timeout, non è veloce. È istantanea senza passare per myCar, e poi non è come la immaginavo, pensavo che passando per myCar venissero i risultati
    direttamente sotto»; alla domanda «dopo il tocco su “Cerca in Spotify” i brani arrivano tardi o non arriva niente?», «Non arriva nulla». E della voce:
    «per l'inglese non ci sono problemi penso, ma con l'italiano su myCar non va bene». Letto (wf_1cbef062-574, tre letture e tre smentite):
-   - **I brani**: a ogni tocco myCar carica di nascosto tutto il lettore web di Spotify (la pagina resta 6 s, poi si ricarica); myGlass aspetta 15 s.
-     La causa più probabile del «non arriva nulla» è **la lingua**: le prove con la myCar vera avevano myCar in inglese; in italiano Spotify scriverebbe
-     i link «/intl-it/track/…» e `read.js` di myCar prende solo «/track/» e «/artist/», quindi nessuna riga, e no_answer a 12-13,5 s. Si prova con
-     myCar in italiano (wf_c97a4bab-715, ramo `ci/try-mycar-songs`), poi un testo per il coordinatore di myCar. In myGlass: «Tutti i risultati in
-     Spotify» già dal tocco, un secondo tocco che non ricomincia, l'attesa che dice myCar (nella 1.0, o in una 0.9.1 se l'utente la vuole).
+   - **I brani**: **confermato** (wf_c97a4bab-715, corse 52475745321 e 52482562000 su `ci/try-mycar-songs`): con myCar in italiano 6 ricerche su 6
+     senza brani, in inglese 18 su 19 con 10 brani in 2-5 s. Due cause nella porta di myCar: in italiano Spotify scrive i link «/intl-it/track/…»
+     e `read.js` prende solo «/track/» e «/artist/»; con 0 righe, l'iframe reCAPTCHA che la pagina ha sempre gli fa chiudere con no_answer dopo
+     2,4 s. Il testo per il coordinatore di myCar è `note/per-mycar.md`, dato all'utente. Intanto: myCar in inglese, o Spotify al posto di myCar
+     nella pagina «Ricerca». In myGlass (1.0, o 0.9.1 se l'utente la vuole): «Tutti i risultati in Spotify» già dal tocco, un secondo tocco che
+     non ricomincia, l'attesa che dice myCar.
    - **La voce di myCar**: in italiano scrive solo Parakeet multilingue (640 MB), quasi mai già caricato; Kroko sa solo l'inglese. Testo per il suo
      coordinatore; per l'utente, scaricare Parakeet multilingue o usare Whisper col riconoscimento del telefono.
    - **La voce di myGlass** (1.0): ascolta col riconoscimento scelto in Android (Whisper da F-Droid, «small» o «base», lingua Italiano; o Parakeetype).
