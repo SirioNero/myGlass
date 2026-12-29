@@ -2,9 +2,9 @@
 """Spotify's page of a search as the runner's Chrome gets it in Italian and in English, as myCar's door asks it: a computer's
 user agent and no account, the search page without words, the words told to its own router, then the address with the words
 in it. Of what it shows only the shape, never the words or a title: where the page is (the words only as how long they are),
-its language, how many rows of songs it has, how the links in them begin, and how many records myCar's reader takes from it
-(app/src/main/assets/door/read.js of the myCar that the run tries, only read). A language has a Chrome of its own, with
-nothing of the other's.
+its language, how many rows of songs it has, how the links in them begin, which of the signs that myCar's reader takes for a
+question whether a person is there it has, and how many records that reader takes from it (app/src/main/assets/door/read.js
+of the myCar that the run tries, only read). A language has a Chrome of its own, with nothing of the other's.
 
     python3 -I links.py <read.js> [<what it is, for the first line>]
 """
@@ -42,8 +42,12 @@ var rows = document.querySelectorAll('[data-testid="tracklist-row"]'), links = {
 for (var i = 0; i < rows.length; i++) { count(rows[i].querySelectorAll('a[href]'), links);
  var t = rows[i].querySelector('a[href^="/track/"]'); if (t && (t.textContent || '').trim()) plain++; }
 var page = count(document.querySelectorAll('a[href]'), {}); delete page.other;
+var human = ['iframe[src*="captcha" i]', 'iframe[title*="captcha" i]', '#challenge-form', '#captcha-form', '[class*="g-recaptcha"]']
+ .filter(function (s) { try { return !!document.querySelector(s); } catch (e) { return false; } });
+var frames = Array.prototype.slice.call(document.querySelectorAll('iframe[src*="captcha" i]'))
+ .map(function (f) { try { var u = new URL(f.src); return u.host + u.pathname; } catch (e) { return '?'; } });
 return JSON.stringify({at: location.pathname.split('/').map(part).join('/'), lang: document.documentElement.lang || '',
- navigator: navigator.language, rows: rows.length, links: links, plainTrackRows: plain, page: page});
+ navigator: navigator.language, rows: rows.length, links: links, plainTrackRows: plain, page: page, human: human, captchaFrames: frames});
 })()"""
 
 

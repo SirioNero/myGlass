@@ -26,12 +26,14 @@ import org.json.JSONTokener;
 
 /**
  * Spotify's page of a search as a web engine of this phone gets it in a language, out of sight as myCar's door has it (a
- * computer's user agent, laid out by hand and never on a screen): its search page without words, the words told to its own
- * router, then the address with the words in it. Of each it says only the shape, in the log and on its screen: where the
- * page is (the words only as how long they are), its language, how many rows of songs it has and how the links in them
- * begin. Never the words, never a title. The words come as hex, so that no command line has them.
+ * computer's user agent, laid out by hand and never on a screen): its search page without words, each search's words told to
+ * its own router (the rows of the one before taken away first, as the door does), then the address with the first words in
+ * it. Of each it says only the shape, in the log and on its screen: where the page is (the words only as how long they
+ * are), its language, how many rows of songs it has, how the links in them begin, and whether it has what myCar's reader
+ * takes for a question whether a person is there. Never the words, never a title. The words come as hex, so that no command
+ * line has them.
  *
- *     am start -n org.example.browser/browser.Look --es lang it-IT --es hex (the words in UTF-8, as hex)
+ *     am start -n org.example.browser/browser.Look --es lang it-IT --es hex (each search's words in UTF-8, as hex, with commas)
  */
 public class Look extends Activity {
     private static final String TAG = "Look";
@@ -42,12 +44,15 @@ public class Look extends Activity {
     private static final long LOAD_MS = 20_000;
     /** Readings the same, with rows, before they are taken for all there is. */
     private static final int SETTLED = 3;
-    private static final int HOME = 0, ROUTER = 1, WHOLE = 2;
+    /** How long the rows of the search before may take to go, as the door waits for them. */
+    private static final long CLEAR_MS = 6_000;
+    private static final int HOME = 0, CLEAR = 1, ROUTER = 2, WHOLE = 3;
 
     /**
-     * What the page shows, by its shape only: where it is, its language, its rows of songs, how the links in them begin, and
-     * how many of the rows have a link that begins with /track/ and has words (what myCar's reader of 0.8.5-alpha takes for a
-     * song of Spotify: its read.js, the line of spotify).
+     * What the page shows, by its shape only: where it is, its language, its rows of songs, how the links in them begin, how
+     * many of the rows have a link that begins with /track/ and has words (what myCar's reader of 0.8.5-alpha takes for a
+     * song of Spotify: its read.js, the line of spotify), which of the reader's signs of a question whether a person is there
+     * the page has (the reader looks at them only where it read no rows), and the frames of a captcha, by host and path.
      */
     private static final String SHAPE = "(function () {"
         + "function part(p) { if (!p) return p;"
@@ -61,8 +66,12 @@ public class Look extends Activity {
         + "for (var i = 0; i < rows.length; i++) { count(rows[i].querySelectorAll('a[href]'), links);"
         + " var t = rows[i].querySelector('a[href^=\"/track/\"]'); if (t && (t.textContent || '').trim()) plain++; }"
         + "var page = count(document.querySelectorAll('a[href]'), {}); delete page.other;"
+        + "var human = ['iframe[src*=\"captcha\" i]', 'iframe[title*=\"captcha\" i]', '#challenge-form', '#captcha-form', '[class*=\"g-recaptcha\"]']"
+        + ".filter(function (s) { try { return !!document.querySelector(s); } catch (e) { return false; } });"
+        + "var frames = Array.prototype.slice.call(document.querySelectorAll('iframe[src*=\"captcha\" i]'))"
+        + ".map(function (f) { try { var u = new URL(f.src); return u.host + u.pathname; } catch (e) { return '?'; } });"
         + "return JSON.stringify({at: location.pathname.split('/').map(part).join('/'), lang: document.documentElement.lang || '',"
-        + " navigator: navigator.language, rows: rows.length, links: links, plainTrackRows: plain, page: page});"
+        + " navigator: navigator.language, rows: rows.length, links: links, plainTrackRows: plain, page: page, human: human, captchaFrames: frames});"
         + "})()";
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -75,7 +84,8 @@ public class Look extends Activity {
     private WebView page;
     private TextView screen;
     private String lang = "";
-    private String words = "";
+    private String[] words = new String[0];
+    private int which;
     private int step;
     private boolean loaded;
     private long begun;
@@ -95,9 +105,17 @@ public class Look extends Activity {
         // As myCar's process has it from Android: the language of the app is the default one, which the web engine takes.
         if (tag != null && !tag.isEmpty()) LocaleList.setDefault(LocaleList.forLanguageTags(tag));
         lang = LocaleList.getDefault().toLanguageTags();
-        words = unhex(getIntent().getStringExtra("hex"));
-        tell("the language Android gave this app: " + had + ", its web engine's: " + lang + "; " + words.length() + " characters to look for");
-        if (words.isEmpty()) {
+        String hex = getIntent().getStringExtra("hex");
+        java.util.List<String> searches = new java.util.ArrayList<>();
+        for (String one : (hex == null ? "" : hex).split(",")) {
+            String read = unhex(one);
+            if (!read.isEmpty()) searches.add(read);
+        }
+        words = searches.toArray(new String[0]);
+        StringBuilder lengths = new StringBuilder();
+        for (String one : words) lengths.append(lengths.length() == 0 ? "" : ", ").append(one.length());
+        tell("the language Android gave this app: " + had + ", its web engine's: " + lang + "; " + words.length + " searches, of " + lengths + " characters");
+        if (words.length == 0) {
             done();
             return;
         }
@@ -153,8 +171,8 @@ public class Look extends Activity {
         return view;
     }
 
-    private void begin(int which) {
-        step = which;
+    private void begin(int next) {
+        step = next;
         loaded = false;
         begun = SystemClock.uptimeMillis();
         rowsAt = -1;
@@ -166,7 +184,7 @@ public class Look extends Activity {
 
     private void poll() {
         if (page == null) return;
-        if (step != ROUTER && !loaded && SystemClock.uptimeMillis() - begun < LOAD_MS) {
+        if ((step == HOME || step == WHOLE) && !loaded && SystemClock.uptimeMillis() - begun < LOAD_MS) {
             main.postDelayed(poll, POLL_MS);
             return;
         }
@@ -186,10 +204,19 @@ public class Look extends Activity {
         same = shape.equals(last) ? same + 1 : 0;
         last = shape;
         if (step == HOME) {
-            // Then the words to its own router, as myCar's door tells them (DoorSearch.route).
             tell("the search page without words, " + (loaded ? "loaded" : "not loaded") + " after " + secs(at) + ": " + shape);
-            String path = "/search/" + Uri.encode(words) + "/tracks";
-            page.evaluateJavascript("history.pushState(null,''," + quote(path) + ");window.dispatchEvent(new PopStateEvent('popstate',{state:null}));", null);
+            which = 0;
+            clear();
+            return;
+        }
+        if (step == CLEAR) {
+            // The rows of the search before go first, as the door waits for them; then the words to the page's own router, as
+            // the door tells them (DoorSearch.route).
+            if (rows > 0 && at < CLEAR_MS) {
+                main.postDelayed(poll, POLL_MS);
+                return;
+            }
+            route("/search/" + Uri.encode(words[which]) + "/tracks");
             begin(ROUTER);
             return;
         }
@@ -197,14 +224,28 @@ public class Look extends Activity {
             main.postDelayed(poll, POLL_MS);
             return;
         }
-        String how = step == ROUTER ? "the words told to its router" : "the address with the words, " + (loaded ? "loaded" : "not loaded");
+        String search = "the words " + (step == WHOLE ? 1 : which + 1) + " (" + words[step == WHOLE ? 0 : which].length() + " characters)";
+        String how = step == ROUTER ? search + ", told to its router" : search + ", the address with them, " + (loaded ? "loaded" : "not loaded");
         tell(how + ": " + (rowsAt >= 0 ? "first rows after " + secs(rowsAt) : "no rows") + ", read for " + secs(at) + ": " + shape);
-        if (step == ROUTER) {
+        if (step == ROUTER && which + 1 < words.length) {
+            which++;
+            clear();
+        } else if (step == ROUTER) {
             begin(WHOLE);
-            page.loadUrl(SITE + "/search/" + Uri.encode(words) + "/tracks");
+            page.loadUrl(SITE + "/search/" + Uri.encode(words[0]) + "/tracks");
         } else {
             done();
         }
+    }
+
+    /** Back to the search page without words, by its router, as the door does before the next words. */
+    private void clear() {
+        route("/search");
+        begin(CLEAR);
+    }
+
+    private void route(String path) {
+        page.evaluateJavascript("history.pushState(null,''," + quote(path) + ");window.dispatchEvent(new PopStateEvent('popstate',{state:null}));", null);
     }
 
     private void done() {
