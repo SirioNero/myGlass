@@ -884,6 +884,21 @@
     200% anche l'elenco delle app tirato su, col segno nel suo campo vuoto, `list`, e mentre ascolta lì, `list-listening`). L'amica dice la nota
     come la scrive Whisper, «Comprare il latte.»: nel campo e nella riga il punto non c'è. Poi la pagina in inglese dalla cima,
     sotto Chiaro sopra la foto scura, coi caratteri al 200% e come sono (`voice-themes-english-200-page`, `voice-themes-english-page`).
+  - `voice-said`, con la voce accesa per la via corta come `voice-more`: le frasi della testa come le chiede una voce, e la lingua
+    in cui il riconoscimento è chiesto di ascoltare. `heard_card` fa dire all'amica una frase come la scrive Whisper, dalla
+    ricerca vuota aperta dal suo tasto (in inglese toccata dov'è la pillola in italiano, `ways_in`): nel campo com'è, senza il punto
+    finale, la sua scheda subito, e niente parte da solo. `voice-language` (l'amica scrive nel log solo l'etichetta della lingua,
+    `EXTRA_LANGUAGE`, `asked_in`: con myGlass in italiano «it-IT», con myGlass in inglese «en-US», e in spagnolo, che myGlass non
+    parla, inglese, con o senza paese, «en» o «en-US»: ogni volta con una frase chiesta, «Ehi, mi accendi la luce della veranda?» e
+    «Hey, can you turn on luce veranda?», che ha la sua scheda; se Android non dà a myGlass lo spagnolo, `not seen`), `voice-ways`
+    (ogni frase di `VOICE_ASKED` e, con myGlass in inglese, di `VOICE_ASKED_EN`, detta dopo la stessa come ordine, ha la sua scheda
+    parola per parola, quella che sente chi si fa leggere lo schermo: «Ehi, mi accendi la luce della veranda?», «Ok, fammi un timer
+    di cinque minuti.», «Senti, mi metti la sveglia alle 7:30?», «Allora, svegliami alle sette e trenta, va bene?», «Hey, can you
+    turn on luce veranda?», «So, can you set a timer for five minutes?», «Hey, could you wake me up at seven thirty, please?»),
+    `voice-said-quiet` (come `voice-quiet`).
+  - `voice-said-seen`: `voice-ways-themes`, foto delle schede di quelle frasi, `voice-ways-<aspetto>-<lamp|timer|alarm>` e le
+    stesse con `-english`: sopra una foto scura sotto Chiaro, sotto Scuro, e coi caratteri al 200% sopra la foto, in italiano e
+    in inglese. In un gruppo suo, perché con `voice-said` passerebbe i 720 s di `ROOM`.
   - `together`, tutto insieme nella ricerca: l'amica è una casa che scrive nell'elenco Note e un'app di musica, lo straniero
     (`stranger`, che la build fa anche per questi gruppi) un'altra app di musica che trova cinque canzoni, tutte e due accese per
     la via corta; il calendario ha il dentista di domani e quattro passati (`PAST_EVENTS`); le quattro app della Home sono le più
