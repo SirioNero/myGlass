@@ -13,9 +13,17 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
    **Detto il 29 dicembre, 06:20 UTC**, con myGlass 0.9.0 e myCar 0.8.5-alpha sul telefono: «la ricerca non funziona bene passando per myCar, va come in
    timeout, non è veloce. È istantanea senza passare per myCar, e poi non è come la immaginavo, pensavo che passando per myCar venissero i risultati
    direttamente sotto»; alla domanda «dopo il tocco su “Cerca in Spotify” i brani arrivano tardi o non arriva niente?», «Non arriva nulla». E della voce:
-   «per l'inglese non ci sono problemi penso, ma con l'italiano su myCar non va bene». Si capisce prima (Workflow
-   wf_1cbef062-574: tre letture senza scrivere, ognuna riletta da chi prova a smentirla), poi una 0.9.1 se il rimedio è in myGlass, un testo per il
-   coordinatore di myCar se è lì.
+   «per l'inglese non ci sono problemi penso, ma con l'italiano su myCar non va bene». Letto (wf_1cbef062-574, tre letture e tre smentite):
+   - **I brani**: a ogni tocco myCar carica di nascosto tutto il lettore web di Spotify (la pagina resta 6 s, poi si ricarica); myGlass aspetta 15 s.
+     La causa più probabile del «non arriva nulla» è **la lingua**: le prove con la myCar vera avevano myCar in inglese; in italiano Spotify scriverebbe
+     i link «/intl-it/track/…» e `read.js` di myCar prende solo «/track/» e «/artist/», quindi nessuna riga, e no_answer a 12-13,5 s. Si prova con
+     myCar in italiano (wf_c97a4bab-715, ramo `ci/try-mycar-songs`), poi un testo per il coordinatore di myCar. In myGlass: «Tutti i risultati in
+     Spotify» già dal tocco, un secondo tocco che non ricomincia, l'attesa che dice myCar (nella 1.0, o in una 0.9.1 se l'utente la vuole).
+   - **La voce di myCar**: in italiano scrive solo Parakeet multilingue (640 MB), quasi mai già caricato; Kroko sa solo l'inglese. Testo per il suo
+     coordinatore; per l'utente, scaricare Parakeet multilingue o usare Whisper col riconoscimento del telefono.
+   - **La voce di myGlass** (1.0): ascolta col riconoscimento scelto in Android (Whisper da F-Droid, «small» o «base», lingua Italiano; o Parakeetype).
+     Da fare nelle orecchie, dopo le due squadre: dire la lingua al riconoscimento (`EXTRA_LANGUAGE`), più modi di dire («Puoi…», «Mi metti…»,
+     «Ehi…»), messaggi chiari quando non ascolta, via le frasi che Whisper inventa nel silenzio. Due scelte chieste all'utente.
 3. **I lavori che aspettano**: `compiti/next-1.0.md`, cinque, in ordine (la voce per prima). Quello che è rimasto di piccolo è in `compiti/after-0.9.md`.
 
 ### Le squadre di adesso (29 dicembre, 06:10 UTC)
