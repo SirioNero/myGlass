@@ -6483,6 +6483,69 @@ def web_themes(tongue):
     return "; ".join(said)
 
 
+def inked(box):
+    """How much of each column of a box is not its ground: in each row the ground is its middle colour, as words leave most of it."""
+    rows = pixels(box)
+    wide, out = len(rows[0]) // 4, [0] * (len(rows[0]) // 4)
+    for row in rows:
+        ground = sorted(bytes(row[at:at + 3]) for at in range(0, len(row), 4))[wide // 2]
+        for x in range(wide):
+            out[x] += max(abs(row[x * 4 + i] - ground[i]) for i in range(3))
+    return out
+
+
+def moved_by(before, after, most, start):
+    """How far what is [inked] in a box went along, at most [most] points either way: where [after] differs least from [before] moved so far.
+    The first [start] points of each are left out."""
+    def apart(by):
+        at = range(max(start, start + by), min(len(after), len(before) + by))
+        return sum(abs(after[x] - before[x - by]) for x in at) / max(1, len(at))
+    return min(range(-most, most + 1), key=apart)
+
+
+def web_lens():
+    """A touch on the lens of the field, where a sentence longer than it goes on before it, with letters twice as large: the caret goes
+    where the words begin to be seen, and they stay where they are, or go on by less than a letter, as in Compose's field, as far as
+    what was hidden of the first one. Cut only where it was drawn, the field took the letters hidden before its line for seen: the caret
+    went to one of them, and at each touch the words jumped on as far as the finger was from where they began, some 20 dp (29 December
+    2026). Two touches, as the first may only bring the keyboard. How far the words moved, between the lens and the X; pictures before
+    and after, web-lens-before and web-lens-after."""
+    first, larger = settings(), "settings put system font_scale {}"
+    adb("shell", larger.format(2.0))
+    time.sleep(3)
+    try:
+        start_with(first)
+        if not wait("Cerca", within=40):
+            raise Unseen(f"with letters twice as large the Home did not come back. On the screen: {words()}")
+        sentence = dict(WEB_SAID[""])["long"]
+        web_heard("", sentence, find("Cerca"), "web-lens-before")
+        left, top, right, bottom = field_of(sentence)
+        middle, per = (top + bottom) // 2, dp(100) / 100
+        # The words, between the lens and the X: on glass 20 dp in, after the lens, 19 dp half as large again with these letters, and 9;
+        # and 6 dp and a finger before the end. Their line; where they fade at the start, or the caret comes there, is left out.
+        box = left + dp(58), middle - dp(12), right - dp(54), middle + dp(12)
+        before = inked(box)
+        if sum(before) < len(before) * 255:
+            raise Unseen(f"the field has no words between its lens and its X, at {box}. On the screen: {words()}")
+        for _ in range(2):
+            touch("tap", left + dp(34), middle)
+            time.sleep(2)
+        if not until(writing, 10):
+            raise Unseen(f"a touch on the lens did not bring the keyboard: it did not reach the field. On the screen: {words()}")
+        time.sleep(2)
+        moved = moved_by(before, inked(box), dp(60), dp(24))
+        picture("web-lens-after")
+        if abs(moved) > dp(12):
+            raise Wrong(f"after two touches on the lens the words of «{sentence}» moved by {moved / per:.0f} dp")
+        return f"after two touches on the lens the words of «{sentence}» moved by {moved / per:.0f} dp"
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        if not wait("Cerca", within=40):
+            home()
+
+
 def search_downloads():
     """An app that is not on the phone, from the list of F-Droid. Without a store it opens in the browser, and says so."""
     look_for("fenn", "Da scaricare", "Fennec F-Droid", "Apre f-droid.org")
@@ -23679,6 +23742,7 @@ STEPS = [
     # with Android 17 near ten minutes in two languages (29 December 2026); so one for each.
     group("web-seen", OPENED, A_STORE, VOICE_ON),
     ("web-themes", "with letters twice as large, light over a dark photo and dark: the field and the rows of the web, of a store and the one that asks the web, of «timer 10 minuti» and of a sentence longer than the field, as the voice gives them, say them back with the number held to its unit, cut where a word ends", lambda: web_themes("")),
+    ("web-lens", "with letters twice as large, two touches on the lens of the field, where a sentence longer than it goes on before it, leave its words where they are", web_lens),
     group("web-seen-more", OPENED, A_STORE, VOICE_ON),
     ("web-themes-english", "the same in English, of «timer for 10 minutes» and of a sentence longer than the field", lambda: web_themes("english")),
     group("focus", OPENED),

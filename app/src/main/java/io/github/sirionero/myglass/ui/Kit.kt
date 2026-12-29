@@ -53,6 +53,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
@@ -884,12 +885,15 @@ private fun Hint(hint: String, brief: String, modifier: Modifier) {
  * The words of a [Field] on one line. Longer than the line, they go so far that the caret is always seen, as Compose's field moves
  * them; here, where it is known how much of them is hidden at each end, they fade away there (WordsLine). Compose's field is given
  * all the room its words want, and doesn't move them: a finger can't drag them aside any more, and a caret taken to an end brings
- * the words after it, as before.
+ * the words after it, as before. What is hidden is cut where they are laid too, and not only where they are drawn: Compose's field
+ * takes a touch to the part of its words that is seen, and cut only where drawn, they were all seen for it. A touch on the lens
+ * took the caret to a letter hidden before the line, and at each one the words jumped on as far as the finger was from where they
+ * began (29 December 2026).
  */
 @Composable
 private fun OneLine(selection: TextRange, line: WordsLine, inner: @Composable () -> Unit) {
     val most = with(LocalDensity.current) { Type.Body.fontSize.toPx() } * FIELD_FADE
-    Layout(inner, Modifier.drawWithCache {
+    Layout(inner, Modifier.clipToBounds().drawWithCache {
         val layer = Paint()
         onDrawWithContent {
             val ltr = layoutDirection == LayoutDirection.Ltr

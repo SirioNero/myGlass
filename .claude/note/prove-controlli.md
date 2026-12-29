@@ -254,6 +254,13 @@
     emulatori non hanno store: l'amica lo è per un suo alias, `.Store` (`market://search`), spento finché `a_store` non lo accende
     con `pm enable`, e la riga dice «Cerca “…” in Friend». Il controllo vuole le tre righe con le parole come le ripete `quoted`
     (il numero legato alla sua unità, il taglio dove una parola finisce); che il campo sfumi invece di tagliare lo dice la foto.
+    Dopo, in `web-seen`, `web-lens`: coi caratteri al 200% la voce dice «accendi la luce della veranda», e due tocchi sulla lente
+    del campo devono lasciare le parole dov'erano, o spostarle meno di 12 dp (Compose stesso le porta avanti di quanto era nascosto
+    della prima lettera, meno di mezza). Dove le parole stanno, fra la lente e la X, `inked` dice quanto ogni colonna non è del fondo
+    (in ogni riga il colore di mezzo) e `moved_by` trova lo spostamento, entro 60 dp, dopo il quale le due misure si somigliano di
+    più; i primi 24 dp, dove sfumano o arriva il cursore, restano fuori. Con le parole tagliate solo nel disegno saltavano avanti a
+    ogni tocco di quanto il dito era lontano dal loro inizio (29 dicembre 2026). Foto `web-lens-before` e `web-lens-after`; se la
+    tastiera non arriva, il campo non è stato toccato: non visto.
   - `focus`, la ricerca in focus: `focus-open` (toccando "Cerca", anche due volte in fretta, o appena la Home è di
     nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e nessun'altra app; un'app trovata
     sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza
