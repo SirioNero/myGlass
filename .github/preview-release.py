@@ -11545,12 +11545,12 @@ HOW_EN, VOICE_EN = "How you search", "Voice"
 VOICE_NONE = "Serve un’app che scrive quello che dici: nel telefono non c’è."
 VOICE_WITH = "Tocca il microfono nella ricerca, e parla. Ascolta con {}"
 VOICE_SOUND = "Il suono va solo a\u00a0{}, una frase alla volta, e\u00a0myGlass non lo tiene."
-VOICE_STUCK = "Se Android non te lo chiede più: nella pagina dell’app tocca “Autorizzazioni”, poi “Microfono”, e “Consenti solo mentre l’app è\u00a0in\u00a0uso”."
+VOICE_STUCK = "Se Android non te lo chiede\u00a0più: nella pagina dell’app tocca “Autorizzazioni”, poi “Microfono”, e\u00a0“Consenti solo mentre l’app è\u00a0in\u00a0uso”."
 UNHEARD, BUSY = "Non ho capito", "Occupato: riprova tra poco"
 # What asking again doesn't change: a few words in the field, and all of it under Voce, with Apri. Error 9 with the microphone allowed
 # is a recognition that doesn't see myGlass, and Apri opens Android's page of the voice input, in English on the emulators; 12 and 13,
 # a language that it lacks, and Apri opens the app that listens.
-UNSEEN, UNSEEN_SAID = "Non risponde a myGlass", "L’app che ascolta non risponde a myGlass: scegline un’altra nelle impostazioni del\u00a0telefono."
+UNSEEN, UNSEEN_SAID = "Non risponde a myGlass", "L’app che ascolta non risponde a myGlass: scegline un’altra in\u00a0“Input\u00a0vocale”, nelle impostazioni del\u00a0telefono."
 NO_LANGUAGE, NO_LANGUAGE_SAID = "Manca questa lingua", "All’app che ascolta manca questa lingua: aprila e\u00a0scaricala."
 VOICE_INPUT, SPEECH, EARS_UNSEEN, EARS_NO_LANGUAGE = "Voice input", "Speech", 9, 13
 # What the ears say: the words of a note (JOT, of the notes, further on); those that typing stops; those heard as soon as the search
