@@ -6396,6 +6396,90 @@ def web_engine():
     return f"saved, said on the page and on the row, opened in {browser()} as {began.split('dat=')[1].split()[0]}, and taken away again; no bytes for myGlass"
 
 
+# The rows that say back what was said, with letters twice as large: the web, a store and the row that asks the web, of words that end
+# with a number and its unit and of a sentence longer than the field and than what a row says back of it, as a recognition gives them,
+# in lower case and with no full stop: the voice brings them at once, where to type them would take minutes. The emulators have no
+# store: the friend is one, by an alias of it that only this group turns on (a_store). Under the light theme over a dark photo and under
+# the dark one, in Italian and in English (29 December 2026).
+STORE_NAME = "Friend"
+WEB_LOOKS = (("letters-200", "light", "night.png"), ("dark-200", "dark", None))
+WEB_SAID = {"": (("number", "timer 10 minuti"), ("long", "accendi la luce della veranda")),
+            "english": (("number", "timer for 10 minutes"), ("long", "set me a timer for 10 minutes"))}
+WEB_ROWS = {"": ("Cerca “{}” sul\u00a0web", "Cerca “{}” in\u00a0" + STORE_NAME, FROM_WEB),
+            "english": ("Search “{}” on\u00a0the\u00a0web", "Search “{}” in\u00a0" + STORE_NAME, "Show results from the web: sends the text to Wikipedia")}
+
+
+def a_store():
+    """The friend on the phone, and among the stores of the search one that looks for the words it is given (search/Stores.kt). The
+    search reads the stores as it starts."""
+    put_app(FRIEND, "the friend")
+    adb("shell", "pm", "enable", f"{FRIENDLY}/.Store")
+
+
+def web_heard(tongue, sentence, pill, name):
+    """The search opened from its [pill] on the Home, and this [sentence] said after a touch on the sign of the microphone: the rows that
+    say it back, each as it must, without the keyboard, when the picture [name] is taken. What they say of it."""
+    field, clear, speak = (FIELD_EN, CLEAR_EN, SPEAK_EN) if tongue else (FIELD, CLEAR, SPEAK)
+    search_door(speak, touch_it=lambda: touch("swipe", *centre(pill) * 2, 60), field=field, clear=clear)
+    ears_say(sentence, step=1000)
+    asked, gave = ears_said("are asked to listen"), ears_said("give the")
+    for _ in range(2):
+        tap(speak)
+        if until(lambda: ears_said("are asked to listen") > asked, 10):
+            break
+    else:
+        raise Wrong(f"a touch on {speak} did not ask the phone to listen. On the screen: {words()}")
+    if not until(lambda: ears_said("give the") > gave, len(sentence.split()) + 20):
+        raise Unseen(f"the ears of the friend were to say «{sentence}», and did not")
+    if not on_screen(lambda: find(sentence) and find(clear), 20):
+        raise Wrong(f"the ears said «{sentence}», and the field does not have it. On the screen: {words()}")
+    web, store, ask = (row.format(quoted(sentence)) for row in WEB_ROWS[tongue])
+    begin_to_scroll(field_of(sentence, clear))
+    if not wait(web, store, ask, within=15):
+        bring(ask)
+    if not wait(web, store, ask, within=15):
+        raise Wrong(f"under «{sentence}» the rows of the web, of the store and the one that asks the web are not {web!r}, {store!r} and {ask!r}. On the screen: {words()}")
+    picture(name)
+    return quoted(sentence)
+
+
+def web_themes():
+    """Pictures, to be looked at, with letters twice as large: the field, and the rows of the web, of a store and the one that asks the
+    web, under words that end with a number and its unit, held together, and under a sentence longer than the field, where the words fade
+    at its start and are not cut, and than what the rows say back, cut where a word ends; «web» not alone on its line. Under the light
+    theme over a dark photo and under the dark one, in Italian and in English, where the pill of the search is touched where it is in
+    Italian: «Search» is also the name of Android's own search app, on the Home."""
+    language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+    put_photos()
+    first, larger, said = settings(), "settings put system font_scale {}", []
+    adb("shell", larger.format(2.0))
+    time.sleep(3)
+    try:
+        home()
+        pill = find("Cerca")
+        if not pill:
+            raise Unseen(f"the Home has no pill of the search. On the screen: {words()}")
+        for tongue, kinds in WEB_SAID.items():
+            if tongue:
+                language("en-US")
+            for name, theme, behind in WEB_LOOKS:
+                start_with({**first, "theme": theme, "photo": behind})
+                if not wait(SEARCH_EN if tongue else "Cerca", within=40):
+                    raise Unseen(f"under {name}{' in English' if tongue else ''} the Home did not come back. On the screen: {words()}")
+                for kind, sentence in kinds:
+                    shown = web_heard(tongue, sentence, pill, f"web-themes-{name}{'-' + tongue if tongue else ''}-{kind}")
+                    said.append(f"{name}{' ' + tongue if tongue else ''}: «{sentence}» as «{shown}»")
+                    touch("keyevent", "KEYCODE_HOME")
+    finally:
+        language("it-IT")
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        if not wait("Cerca", within=40):
+            home()
+    return "; ".join(said)
+
+
 def search_downloads():
     """An app that is not on the phone, from the list of F-Droid. Without a store it opens in the browser, and says so."""
     look_for("fenn", "Da scaricare", "Fennec F-Droid", "Apre f-droid.org")
@@ -23275,6 +23359,7 @@ A_FRIEND = "the friend is installed, and tells Android about its conversations",
 MESSAGES_ON = "text messages come, the friend writes, and the search looks in both, allowed from the shell", messages_on
 A_PERSON = "somebody is put in the address book, with a number", a_person
 A_HOUSE = "the friend is installed with a house, which is on", a_house
+A_STORE = "the friend is installed, and is a store that looks for words, turned on from the shell", a_store
 A_CAR = "the friend is installed as myCar, with its door", lambda: a_car()
 A_JOT_HOUSE = "the friend is installed with a house that writes notes, which is on", a_jot_house
 A_JOT = "the friend is installed with a house that writes notes, which is on, and notes go to its list Note", a_jot
@@ -23433,6 +23518,9 @@ STEPS = [
     ("web-letter", "a letter more takes them away, and the row asks again without sending anything", web_letter),
     ("web-offline", "with airplane mode on, the block says that the phone can't reach the internet", web_offline),
     ("web-engine", "a search engine written by hand is saved, the row opens the browser on it with the words, and emptied it is no more", web_engine),
+    # With letters twice as large, the rows that say back what was typed, and the field: pictures, which take the time of a group.
+    group("web-seen", OPENED, A_STORE, VOICE_ON),
+    ("web-themes", "with letters twice as large, light over a dark photo and dark, in Italian and in English: the field and the rows of the web, of a store and the one that asks the web, of «timer 10 minuti» and of a sentence longer than the field, as the voice gives them, say them back with the number held to its unit, cut where a word ends", web_themes),
     group("focus", OPENED),
     ("focus-open", "the search opened with a touch, or two, or one as soon as the Home is back, or pulled down, has its field, the keyboard and the apps opened more; what is found has the apps over the rest", focus_open),
     ("focus-close", "Back, the Home button, a touch outside and a finger that pulls it down close it, and the Home is as it was; with something written the keyboard goes first", focus_close),

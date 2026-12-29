@@ -244,6 +244,15 @@
     `not seen` e non `FAIL`. Provato il 27 dicembre 2026 (b7e604de) con Android 15 e 17, `search web browser`: 23 `ok` su
     23 in tutte e due; `web-quiet` 0 byte; Cromite 153 riceve le parole dal suo `IntentDispatcher` e mostra il suo foglio
     con la ricerca nel motore che ha (Ecosia su Android 15, Brave Search su 17).
+  - `web-seen`: `web-themes`, foto da guardare coi caratteri al 200%, sotto Chiaro sopra una foto scura (`letters-200`) e sotto
+    Scuro (`dark-200`), in italiano e in inglese (`-english`): il campo e le righe del web, di uno store e quella che chiede i
+    risultati del web, per «timer 10 minuti» (`number`; in inglese «timer for 10 minutes») e per «accendi la luce della veranda»
+    (`long`; «set me a timer for 10 minutes»), più lunga del campo e dei 24 segni che una riga ripete (foto
+    `web-themes-<aspetto>[-english]-<cosa>`). Le frasi le dà la voce, le orecchie dell'amica (`VOICE_ON`), in minuscolo e senza
+    punto come un riconoscimento che non è Whisper: scritte lettera per lettera porterebbero il gruppo vicino ai 12 minuti. Gli
+    emulatori non hanno store: l'amica lo è per un suo alias, `.Store` (`market://search`), spento finché `a_store` non lo accende
+    con `pm enable`, e la riga dice «Cerca “…” in Friend». Il controllo vuole le tre righe con le parole come le ripete `quoted`
+    (il numero legato alla sua unità, il taglio dove una parola finisce); che il campo sfumi invece di tagliare lo dice la foto.
   - `focus`, la ricerca in focus: `focus-open` (toccando "Cerca", anche due volte in fretta, o appena la Home è di
     nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e nessun'altra app; un'app trovata
     sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza
