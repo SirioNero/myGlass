@@ -417,9 +417,7 @@
     le canzoni, senza chiedere), `car-page` (l'interruttore di myCar sopra Friend, che suona subito ed è spenta per la ricerca: «Risponde con myCar; accesa, ascolti anche subito»; spento non ci sono
     righe, e sotto «Brani e film dai tuoi servizi», dove comincia, c'è la frase della scheda, `CAR_RULES`, che chi si fa leggere lo
     schermo sente con quello che myCar riceve; riacceso le righe tornano e la frase no; foto `car-page-switch`, `car-page-off`),
-    `car-page-seen` (foto `car-page-<look>-on` e `-off` sotto Chiaro sopra la foto scura e coi caratteri al 200%),
-    `car-page-english` (in inglese, nel gruppo della musica aperto, sotto Friend «Answers through myCar; on, you can also play at
-    once»; foto `car-page-english-row`), `car-quiet`
+    `car-page-seen` (foto `car-page-<look>-on` e `-off` sotto Chiaro sopra la foto scura e coi caratteri al 200%), `car-quiet`
     (`nothing_told` e `kept_nowhere`; di myCar solo i servizi in `no_backup/car.json`).
   - `car-songs-bad`: `car-fails` (accesso, senza rete, nessuna risposta, in auto: ognuno la sua frase sopra «Tutti i
     risultati»; foto `car-fails-*`), `car-stop` (una lettera in più e la ricerca chiusa fermano la domanda, che Friend tiene 13 s
@@ -428,7 +426,10 @@
     tagliati, dieci canzoni, nessuna), `car-off` (`off` e `unknown` rifanno `hello`; senza il suo Spotify Friend non ha più la
     riga), `car-bad-quiet`, `car-away` (senza myCar niente righe e niente tenuto).
   - `car-songs-seen`: `car-seen` (foto `car-seen-<look>-rows` e `-found` sotto Chiaro sopra la foto scura, Scuro, Carta e coi
-    caratteri al 200%; sopra la foto anche `-error` e `-page`, e `-error` anche al 200%, dove la frase dell'accesso vuole tre righe).
+    caratteri al 200%; sopra la foto anche `-error` e `-page`, e `-error` anche al 200%, dove la frase dell'accesso vuole tre righe),
+    `car-page-english` (in inglese, nel gruppo della musica aperto, sotto Friend «Answers through myCar; on, you can also play at
+    once»; foto `car-page-english-row`). Sta qui perché in `car-songs` il gruppo passava i 12 minuti (757 s con Android 17, il 29
+    dicembre 2026).
   - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
     «Conferma», la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta). E in `house-seen-more`, perché
     tutto in un gruppo passava i 12 minuti (771 s con Android 15, il 27 dicembre 2026), `house-themes-photo`: lo stesso sotto

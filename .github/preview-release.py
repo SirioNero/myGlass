@@ -21907,7 +21907,6 @@ STEPS = [
     ("car-back", "a search closed after a service found its songs comes back with them under the row, and myCar is not asked again", car_back),
     ("car-page", "the page of the search has the switch of myCar first among the music and video apps, on, with what it brings, and «Risponde con myCar; accesa, ascolti anche subito» under the friend, off for the search; off, myCar is told so, the switch says under what it brings what the card says over its yes, also aloud, and the next search has no row of its services; on, they are back, and it says that no more", car_page),
     ("car-page-seen", "pictures of the page with the switch of myCar on and off, light over a dark photo and so with letters twice as large", car_page_seen),
-    ("car-page-english", "in English the page says under the friend «Answers through myCar; on, you can also play at once», in the group of the music; a picture of it", car_page_english),
     # The last one: it is about all that was typed and found before it.
     ("car-quiet", "nothing that was typed for myCar, nor what it found, is in what myGlass wrote in the log, nor in its files, but the words among the recent searches; of myCar only its services are kept, in no_backup", car_quiet),
     # Apart, as with the others it would take longer than a group is meant to.
@@ -21921,6 +21920,8 @@ STEPS = [
     ("car-away", "without the door of myCar nothing changes: no row of its services, none for the friend off for the search, and nothing kept of it", car_away),
     group("car-songs-seen", OPENED, A_CAR, A_PLAYER, CAR_YES),
     ("car-seen", "pictures of the rows of the services of myCar and of what SoundCloud found, with covers and «Tutti i risultati», light over a dark photo, dark, on white panels and over the photo with letters twice as large; over the photo also an error and the page with the switch of myCar", car_seen),
+    # Here and not in car-songs, which with it took more than a group is meant to: 757 s with Android 17, on the 29 December 2026.
+    ("car-page-english", "in English the page says under the friend «Answers through myCar; on, you can also play at once», in the group of the music; a picture of it", car_page_english),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
