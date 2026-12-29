@@ -6431,10 +6431,14 @@ def web_heard(tongue, sentence, pill, name):
         raise Wrong(f"a touch on {speak} did not ask the phone to listen. On the screen: {words()}")
     if not until(lambda: ears_said("give the") > gave, len(sentence.split()) + 20):
         raise Unseen(f"the ears of the friend were to say «{sentence}», and did not")
-    if not on_screen(lambda: find(sentence) and find(clear), 20):
+    # With letters twice as large the screen may be read again later than field_of waits for (head_english): with Android 17 the
+    # field had the sentence and its X 20 s after the ears said it, at the look right after (29 December 2026). Without the
+    # keyboard and its caret the screen is at rest sooner.
+    on_screen(lambda: find(sentence) or find(clear), 40)
+    begin_to_scroll(field_of(sentence, clear))
+    if not wait(sentence, clear, within=15):
         raise Wrong(f"the ears said «{sentence}», and the field does not have it. On the screen: {words()}")
     web, store, ask = (row.format(quoted(sentence)) for row in WEB_ROWS[tongue])
-    begin_to_scroll(field_of(sentence, clear))
     if not wait(web, store, ask, within=15):
         bring(ask)
     if not wait(web, store, ask, within=15):
@@ -6443,12 +6447,12 @@ def web_heard(tongue, sentence, pill, name):
     return quoted(sentence)
 
 
-def web_themes():
+def web_themes(tongue):
     """Pictures, to be looked at, with letters twice as large: the field, and the rows of the web, of a store and the one that asks the
     web, under words that end with a number and its unit, held together, and under a sentence longer than the field, where the words fade
     at its start and are not cut, and than what the rows say back, cut where a word ends; «web» not alone on its line. Under the light
-    theme over a dark photo and under the dark one, in Italian and in English, where the pill of the search is touched where it is in
-    Italian: «Search» is also the name of Android's own search app, on the Home."""
+    theme over a dark photo and under the dark one, in Italian or in English ([tongue]), where the pill of the search is touched where it
+    is in Italian: «Search» is also the name of Android's own search app, on the Home."""
     language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
     put_photos()
     first, larger, said = settings(), "settings put system font_scale {}", []
@@ -6459,17 +6463,16 @@ def web_themes():
         pill = find("Cerca")
         if not pill:
             raise Unseen(f"the Home has no pill of the search. On the screen: {words()}")
-        for tongue, kinds in WEB_SAID.items():
-            if tongue:
-                language("en-US")
-            for name, theme, behind in WEB_LOOKS:
-                start_with({**first, "theme": theme, "photo": behind})
-                if not wait(SEARCH_EN if tongue else "Cerca", within=40):
-                    raise Unseen(f"under {name}{' in English' if tongue else ''} the Home did not come back. On the screen: {words()}")
-                for kind, sentence in kinds:
-                    shown = web_heard(tongue, sentence, pill, f"web-themes-{name}{'-' + tongue if tongue else ''}-{kind}")
-                    said.append(f"{name}{' ' + tongue if tongue else ''}: «{sentence}» as «{shown}»")
-                    touch("keyevent", "KEYCODE_HOME")
+        if tongue:
+            language("en-US")
+        for name, theme, behind in WEB_LOOKS:
+            start_with({**first, "theme": theme, "photo": behind})
+            if not wait(SEARCH_EN if tongue else "Cerca", within=40):
+                raise Unseen(f"under {name}{' in English' if tongue else ''} the Home did not come back. On the screen: {words()}")
+            for kind, sentence in WEB_SAID[tongue]:
+                shown = web_heard(tongue, sentence, pill, f"web-themes-{name}{'-' + tongue if tongue else ''}-{kind}")
+                said.append(f"{name}: «{sentence}» as «{shown}»")
+                touch("keyevent", "KEYCODE_HOME")
     finally:
         language("it-IT")
         adb("shell", larger.format(1.0))
@@ -23518,9 +23521,12 @@ STEPS = [
     ("web-letter", "a letter more takes them away, and the row asks again without sending anything", web_letter),
     ("web-offline", "with airplane mode on, the block says that the phone can't reach the internet", web_offline),
     ("web-engine", "a search engine written by hand is saved, the row opens the browser on it with the words, and emptied it is no more", web_engine),
-    # With letters twice as large, the rows that say back what was typed, and the field: pictures, which take the time of a group.
+    # With letters twice as large, the rows that say back what was said, and the field: pictures, which take the time of a group, and
+    # with Android 17 near ten minutes in two languages (29 December 2026); so one for each.
     group("web-seen", OPENED, A_STORE, VOICE_ON),
-    ("web-themes", "with letters twice as large, light over a dark photo and dark, in Italian and in English: the field and the rows of the web, of a store and the one that asks the web, of «timer 10 minuti» and of a sentence longer than the field, as the voice gives them, say them back with the number held to its unit, cut where a word ends", web_themes),
+    ("web-themes", "with letters twice as large, light over a dark photo and dark: the field and the rows of the web, of a store and the one that asks the web, of «timer 10 minuti» and of a sentence longer than the field, as the voice gives them, say them back with the number held to its unit, cut where a word ends", lambda: web_themes("")),
+    group("web-seen-more", OPENED, A_STORE, VOICE_ON),
+    ("web-themes-english", "the same in English, of «timer for 10 minutes» and of a sentence longer than the field", lambda: web_themes("english")),
     group("focus", OPENED),
     ("focus-open", "the search opened with a touch, or two, or one as soon as the Home is back, or pulled down, has its field, the keyboard and the apps opened more; what is found has the apps over the rest", focus_open),
     ("focus-close", "Back, the Home button, a touch outside and a finger that pulls it down close it, and the Home is as it was; with something written the keyboard goes first", focus_close),
