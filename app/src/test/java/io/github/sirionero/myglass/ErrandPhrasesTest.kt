@@ -118,7 +118,9 @@ class ErrandPhrasesTest {
             "sveglia 7:00" to "alarm 2026-12-29 07:00", "SVEGLIA ALLE 7" to "alarm 2026-12-29 07:00", "Svegliami alle 6:15." to "alarm 2026-12-29 06:15",
             "metti la sveglia per le 7" to "alarm 2026-12-29 07:00", "Puntami la sveglia alle 6." to "alarm 2026-12-29 06:00",
             "sveglia presto domani alle 6" to "alarm 2026-12-29 06:00", "svegliami presto domani alle 6" to "alarm 2026-12-29 06:00",
-            "set an alarm early tomorrow at 6" to "alarm 2026-12-29 06:00",
+            "set an alarm early tomorrow at 6" to "alarm 2026-12-29 06:00", "sveglia molto presto domani alle 6" to "alarm 2026-12-29 06:00",
+            "svegliami prestissimo domani alle 6" to "alarm 2026-12-29 06:00", "wake me up very early tomorrow at 6" to "alarm 2026-12-29 06:00",
+            "metti la sveglia alle 7 grazie" to "alarm 2026-12-29 07:00", "svegliami alle 7, thank you" to "alarm 2026-12-29 07:00",
             // As myCar wrote it; Whisper's «Mettilas Vialesete» is nothing.
             "Metti la sveglia alle sette." to "alarm 2026-12-29 07:00",
         ),
@@ -136,7 +138,7 @@ class ErrandPhrasesTest {
             "timer alle 15" to "-", "timer di 10 minuti per la pasta" to "-", "comprare un timer da cucina" to "-", "timer di 25 ore" to "-",
             // An alarm on another day, that repeats, something to do, who is to be woken, with a label.
             "sveglia giovedì alle 7" to "-", "sveglia ogni giorno alle 7" to "-", "comprare una sveglia domani alle 15" to "-", "sveglia Anna alle 7" to "-",
-            "sveglia la nonna alle 7" to "-", "sveglia per la palestra alle 7" to "-",
+            "sveglia la nonna alle 7" to "-", "sveglia per la palestra alle 7" to "-", "sveglia Anna alle 7 grazie" to "-", "timer forno alle 8" to "-",
             // Two orders.
             "accendi la luce e spegni la tv" to "-", "dov'è Anna e accendi la luce" to "-",
             // What Whisper and espeak made of the words: nothing.
@@ -153,8 +155,15 @@ class ErrandPhrasesTest {
     fun `an alarm that the clock sets has no card of an event, and one that it cannot say has one`() {
         for (typed in listOf("sveglia alle 7", "svegliami alle 7", "Metti la sveglia alle sette.", "set an alarm for 7am", "wake me up at 6:30", "sveglia per la palestra alle 7"))
             assertFalse(typed, written(typed)?.shown == true)
-        for (typed in listOf("sveglia Anna alle 7", "sveglia la nonna alle 7", "comprare una sveglia domani alle 15", "accendi la luce alle 8", "Dentista martedì alle 15."))
-            assertTrue(typed, written(typed)?.shown == true)
+        // Where «Timer e sveglie» is off, or there is no clock, these have no card at all: neither of them makes an event.
+        for (typed in listOf(
+            "sveglia molto presto domani alle 6", "svegliami prestissimo domani alle 6", "svegliami alle 7 grazie", "metti la sveglia alle 7 grazie",
+            "svegliami alle 7, thank you",
+        )) assertFalse(typed, written(typed)?.shown == true)
+        for (typed in listOf(
+            "sveglia Anna alle 7", "sveglia la nonna alle 7", "comprare una sveglia domani alle 15", "accendi la luce alle 8", "Dentista martedì alle 15.",
+            "timer forno alle 8", "sveglia Anna alle 7 grazie",
+        )) assertTrue(typed, written(typed)?.shown == true)
         assertEquals("sveglia Anna", written("sveglia Anna alle 7")?.title)
     }
 }

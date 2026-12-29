@@ -69,7 +69,11 @@
   sono impegni: quelli che l'orologio mette hanno una scheda loro (sotto, «Timer e sveglie»). Dopo la parola della sveglia,
   saltati gli articoli, un nome è chi va svegliato, ed è un impegno («sveglia Anna alle 7», «sveglia la nonna»: la scheda
   dell'orologio non potrebbe dirlo, e vince quella che porta tutte le parole); una parolina («sveglia per la palestra»),
-  «presto», «early» (`EARLY_ALARM`: «sveglia presto domani alle 6») o niente è una sveglia. «comprare una sveglia domani alle 15» è una cosa da fare, e ha la scheda.
+  «presto», «molto», «prestissimo», «early», «very» (`EARLY_ALARM`: «sveglia molto presto domani alle 6») o niente è una sveglia.
+  Non sono nessuno nemmeno le parole gentili ai capi, le stesse che la testa della voce non legge (`polite` in `Errand.kt`):
+  «svegliami alle 7 grazie», «per favore metti la sveglia alle 7», «please set an alarm at 7»; con «Timer e sveglie» spento, o
+  senza orologio, non sono «Nuovo impegno: Svegliami grazie», e «sveglia Anna alle 7 grazie» resta un impegno. «comprare una
+  sveglia domani alle 15» è una cosa da fare, e ha la scheda.
 - Com'è (`PlanCard.kt`), sorella di quella di un impegno trovato (`EventCard.kt`), senza fondo: a sinistra l'icona dell'app che lo
   apre, 40 dp, o il segno `NewDay` dove sarà Android a chiedere quale; il titolo con la maiuscola, se la sua prima parola è
   tutta minuscola («iPhone da riparare» resta così, `heading`; al più due righe);
@@ -103,7 +107,11 @@
   dopo, perché nessuna di quelle viste la toglie.
 - «Nuovi impegni» nella pagina "Ricerca", prima di "Sul web": accesa dall'inizio (`FROM_THE_START`), in `search.json` col nome
   `Plan`, e quindi nella copia; sotto dice chi la apre, con le parole della scheda («Come “dentista martedì alle 15”: si apre in
-  Calendario, già riempito, solo se tocchi la riga»; senza un nome «nel calendario»: `PlanTest`). Spenta, la scheda non c'è.
+  Calendario, già riempito, solo se tocchi la riga»; senza un nome «nel calendario»: `PlanTest`). In italiano «alle 15» e «in
+  Calendario» non vanno a capo (U+00A0): con «in Calendario» legato e «alle 15» no, «15”:» apriva la seconda riga, staccato da
+  «alle». Le righe restano tre, perché `LineBreak.Heading` le vuole pari: «Come “dentista martedì alle 15”:», «si apre in
+  Calendario, già», «riempito, solo se tocchi la riga» (`head-off-page`, con Android 15 e 17); con «Friend» sono due
+  (`plan-off-page`). Spenta, la scheda non c'è.
 - Sull'APK la provano `plan` (l'amica come calendario, che dice tutto quello che le arriva), `plan-seen` (le foto), `plan-more`
   (due tocchi svelti, una pagina) e, solo col nome, `apps-calendars` (i calendari veri): `prove-controlli.md`.
 
@@ -130,7 +138,7 @@
 - **Sveglia**: una parola che sveglia (sveglia, sveglie, svegliami, svegliarmi, svegliaci, alarm, alarms, wake) e quello che
   `writtenIn` legge con un'ora (`Clue.Hour`, anche «tra 20 minuti»), senza ripetizione, fine o durata, di un giorno solo, col
   titolo fatto solo delle parole della sveglia, di `SETS` («metti», «punta», «imposta», «set»…), di «me», «up», «us», di
-  «presto», «early» e delle parolette, e che `Written.alarm` dice sveglia. Il suo giorno è quello in cui l'orologio la suonerà
+  `EARLY_ALARM` («presto», «molto», «prestissimo», «early», «very») e delle parolette, e che `Written.alarm` dice sveglia. Il suo giorno è quello in cui l'orologio la suonerà
   la prima volta (`ringsOn`: oggi se l'ora deve ancora venire, se no domani), o non è niente: «sveglia giovedì alle 7» di
   lunedì, meglio niente che il giorno sbagliato. «domani», «stasera» valgono solo se sono quel giorno. Mai un timer: «timer alle
   15» non è una sveglia. Niente anche la seconda volta di un'ora che viene due volte, la notte in cui l'ora torna indietro
@@ -289,7 +297,9 @@
   non sia solo di legame né della ricerca degli impegni, un numero o un'emoji.
 - Un numero è un'ora solo con una parola che lo dice («alle», «ore», «at», «@», «dalle», «verso le») o con una forma che lo dice
   («15:30», «3pm»): senza parola «15.30» solo con l'ora di due cifre o i minuti 00, 15, 30, 45 («3.50» è un prezzo), con un
-  treno o un volo nel testo anche «7.10», dopo «costa», «prezzo», «versione» mai («costa 12.50»); «3:16» solo con minuti multipli
+  treno o un volo nel testo, o chi va svegliato come lo dice la regola della mattina (`early`, sopra: «svegliami», «wake me up»,
+  «metti le sveglie»; non «funeral wake 7.10», «check alarms 7.10»), anche «7.10», dopo «costa», «prezzo», «versione» mai
+  («costa 12.50»); «3:16» solo con minuti multipli
   di 5 (è un versetto). Un numero è un giorno solo con «il», «the», un mese, un ordinale.
 - Non è né un giorno né un'ora un numero con soldi, conti o misure accanto («100 euro», «3×4», «50%», «il 3 per cento», «15
   minuti di yoga», «1/2 cup», «alle 5 persone»), un telefono, il nome di una strada che è una data in lettere («via 20

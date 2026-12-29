@@ -627,8 +627,11 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     val taken = BooleanArray(t.size)
     private val heard = Collected()
 
-    /** Whether the words leave early, «treno», «volo», or are of an alarm, «wake», «sveglie»: then «7.10» is an hour. */
-    private val leaves = t.any { it.kind == Shape.Word && (it.plain in EARLY_WORDS || it.plain == "wake" || it.plain in ALARMS_EARLY) }
+    /**
+     * Whether the words leave early, «treno», «volo», or wake somebody, «wake me up», «metti le sveglie»: then «7.10» is an hour. The
+     * rule of [early], on all the words, as nothing is taken yet: «funeral wake 7.10» and «check alarms 7.10» are no hour.
+     */
+    private val leaves = early(t, BooleanArray(t.size))
 
     /** The first piece after the last hour that was read: «3pm tue», «06:40 sat». */
     private var hourEnd = -1
@@ -2200,10 +2203,10 @@ private fun hint(t: List<Token>, taken: BooleanArray): Part? {
  */
 private fun early(t: List<Token>, taken: BooleanArray): Boolean {
     val title = t.indices.filter { !taken[it] && t[it].kind == Shape.Word }.map { t[it].plain }
+    val alarmed = title.all { it in ALARMS_EARLY || it in SETS || it in LITTLE }
     return title.indices.any { i ->
         val word = title[i]
-        word in EARLY_WORDS || word == "wake" && title.getOrNull(i + 1) in WOKEN ||
-            word in ALARMS_EARLY && title.all { it in ALARMS_EARLY || it in SETS || it in LITTLE }
+        word in EARLY_WORDS || word == "wake" && title.getOrNull(i + 1) in WOKEN || word in ALARMS_EARLY && alarmed
     }
 }
 
