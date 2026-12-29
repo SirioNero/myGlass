@@ -139,8 +139,10 @@
   «timer alle 15» (un'ora) e «timer di 10 minuti per la pasta» (l'etichetta, per dopo) non sono niente.
 - **Sveglia**: una parola che sveglia (sveglia, sveglie, svegliami, svegliarmi, svegliaci, alarm, alarms, wake) e quello che
   `writtenIn` legge con un'ora (`Clue.Hour`, anche «tra 20 minuti»), senza ripetizione, fine o durata, di un giorno solo, col
-  titolo fatto solo delle parole della sveglia, di `SETS` («metti», «punta», «imposta», «set»…), di «me», «up», «us», di
-  `EARLY_ALARM` («presto», «molto», «prestissimo», «early», «very») e delle parolette, e che `Written.alarm` dice sveglia. Il suo giorno è quello in cui l'orologio la suonerà
+  titolo fatto solo delle parole della sveglia, di `SETS` («metti», «punta», «imposta», «set»…), di «me», «up», «us» (`WOKEN`),
+  di «my», «mia», «mie» (`MINE`), di `EARLY_ALARM` («presto», «molto», «prestissimo», «early», «very») e delle parolette, e che
+  `Written.alarm` dice sveglia: anche con quelle tra chi la mette e la sua parola, «set me an alarm for 7am», «set up an alarm at
+  7», «set me up an alarm at 7», «set my alarm at 7», «metti la mia sveglia alle 7» (`ErrandPhrasesTest`). Il suo giorno è quello in cui l'orologio la suonerà
   la prima volta (`ringsOn`: oggi se l'ora deve ancora venire, se no domani), o non è niente: «sveglia giovedì alle 7» di
   lunedì, meglio niente che il giorno sbagliato. «domani», «stasera» valgono solo se sono quel giorno. Mai un timer: «timer alle
   15» non è una sveglia. Niente anche la seconda volta di un'ora che viene due volte, la notte in cui l'ora torna indietro
@@ -192,6 +194,9 @@
   sveglia alle 7» è un «Nuovo impegno». Lo sono anche «svegliami alle 7 ti prego», «svegliami alle 7 perfavore», «ok svegliami alle
   7» e «grazie svegliami alle 7»: «ti prego», «perfavore» attaccato e «ok» non sono parole gentili, e «grazie» lo è solo in fondo.
   Se contarle dovunque nel titolo è da decidere col direttore artistico o con l'utente (dalla revisione del 29 dicembre 2026).
+  Così una domanda: «can you set an alarm at 7», «could you wake me up at 7», «mi metti la sveglia alle 7?» sono un «Nuovo
+  impegno» («Can you set an alarm»), perché «can you», «could you» e «mi metti» non sono né gentili né della sveglia; da decidere
+  con le parole gentili.
 - Sull'APK la provano `head` (l'amica come orologio che non chiede permessi, e che dice tutto quello che le arriva; come uno che
   vuole un permesso suo, che myGlass non chiede mai, e si apre e basta; l'orologio dell'emulatore, che vuole `SET_ALARM` e avvia il
   timer), `head-house` (la casa dell'amica, l'accento, l'attesa, la riga della pagina),
@@ -249,8 +254,9 @@
   a 7, «volo», «aereo», «treno», «partenza», le parole che svegliano qualcuno («sveglia», «svegliami», «svegliarmi»,
   «svegliaci», «alarm»), «flight», «train» la mattina («volo domani alle 6», «aereo per Napoli alle 6:50»); «wake» solo se
   sveglia qualcuno («wake me up at 6:30», «wake us at 5», `WOKEN`), «sveglie» e «alarms» solo se il titolo è tutto della sveglia,
-  con quello che la mette e quanto presto (`SETS`, `EARLY_ALARM`: «metti le sveglie alle 6», «alarms at 5», «metti le sveglie molto
-  presto alle 6», «set alarms early at 5», `ALARMS_EARLY`). «funeral wake at 6» è alle 18, «wake for grandpa at 5», «check
+  con quello che la mette, quanto presto, per chi e di chi (`SETS`, `EARLY_ALARM`, `WOKEN`, `MINE`: «metti le sveglie alle 6»,
+  «alarms at 5», «metti le sveglie molto presto alle 6», «set alarms early at 5», «set up alarms at 6», «set my alarms at 5»,
+  «metti le mie sveglie alle 6», `ALARMS_EARLY`). «funeral wake at 6» è alle 18, «wake for grandpa at 5», «check
   alarms at 5», «comprare sveglie alle 5» alle 17. «aeroporto» no, perché all'aeroporto si va anche a prendere qualcuno («taxi
   aeroporto alle 5» è alle 17).
 - «oggi alle 9» alle 19 è alle 21: con «oggi», da 7 a 11 è anche di sera, e vale la prima che deve venire. Passate tutte e due, la
