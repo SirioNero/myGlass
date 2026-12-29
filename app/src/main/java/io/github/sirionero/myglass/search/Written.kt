@@ -2357,10 +2357,16 @@ private fun title(text: String, t: List<Token>, taken: BooleanArray): String? {
     // not where a name begins with it, its word and the next one with their capitals, or that word again: «Please Like Me», «Please
     // Please Me»; and with the separators after it, the signs that end its sentence, «Per favore. Riunione», «Please! Dinner».
     fun plain(from: Int, to: Int) = (from..to).map { t[kept[it]].plain }
-    val tail = politeAtEnd(plain(first, last))
-    if (tail in 1..last - first) {
-        val from = last - tail + 1
-        if (cut[from] || separator(kept[from - 1])) {
+    // Whether the sign at [i] ends a sentence: «!», «?», «…», a full stop, the last of «...».
+    fun ends(i: Int) = t[i].plain in ENDS && (t[i].plain != "." || stop(i) || (!t[i].spaced && t.getOrNull(i - 1)?.plain == "."))
+    // At the end the signs that end their sentence go with them, and only then: «cena alle 20, grazie!»; «Festa!» keeps its own. One
+    // that ends the sentence before them keeps them apart, as a separator does: «Dentista domani alle 15. Grazie.».
+    var bare = last
+    while (bare > first && ends(kept[bare])) bare--
+    val tail = politeAtEnd(plain(first, bare))
+    if (tail in 1..bare - first) {
+        val from = bare - tail + 1
+        if (cut[from] || separator(kept[from - 1]) || ends(kept[from - 1])) {
             var end = from - 1
             while (end >= first && (separator(kept[end]) || stop(kept[end]))) end--
             if (end >= first && worthy(first, end)) last = end

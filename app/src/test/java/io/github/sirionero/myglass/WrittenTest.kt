@@ -588,6 +588,10 @@ class WrittenTest {
             // The sign that ends their sentence goes with them, as a voice writes it: the title does not begin with it.
             "Per favore. Riunione alle 15" to "Riunione", "Please. Dinner with Sam at 8." to "Dinner with Sam", "Please! Dinner at 8" to "Dinner",
             "Per favore? Cena alle 20" to "Cena", "per favore... cena alle 20" to "cena", "per favore… cena alle 20" to "cena",
+            // At the end, with the sign that ends them, and after one that ends the sentence before them.
+            "cena alle 20, grazie!" to "cena", "riunione alle 15 per favore!" to "riunione", "dinner at 8, thanks!" to "dinner",
+            "Dentista domani alle 15. Grazie." to "Dentista", "dinner at 8. Thank you!" to "dinner", "cena alle 20, grazie mille!!" to "cena",
+            "dentista alle 15 per favore?" to "dentista", "Cena alle 20! Grazie" to "Cena!", "cena alle 20, grazie…" to "cena",
         )) assertEquals(typed, wanted, title(typed))
         // In the middle they stay; at the end next to the rest, where they say something: a name, what is said, how a trip is; at the
         // start where they begin a name, with their capitals; alone.
@@ -599,6 +603,9 @@ class WrittenTest {
             "festa per dire grazie alle 20" to "festa per dire grazie", "Please Please Me alle 21" to "Please Please Me", "Please Like Me alle 21" to "Please Like Me",
             "Per Favore Ristorante alle 20" to "Per Favore Ristorante", "please please dinner at 8" to "please please dinner", "grazie alle 20" to "grazie",
             "per favore alle 20" to "per favore", "thank you at 8" to "thank you",
+            // A sign of their own stays where they stay, and where there are none.
+            "festa alle 20!" to "festa!", "festa per dire grazie alle 20!" to "festa per dire grazie!", "grazie! alle 20" to "grazie!",
+            "visita dal dott. Grazie alle 10" to "visita dal dott. Grazie",
         )) assertEquals(typed, wanted, title(typed))
     }
 

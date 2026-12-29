@@ -366,7 +366,9 @@
   `Errand.kt`): «sveglia Anna alle 7 grazie» è «Sveglia Anna», «dentista martedì alle 15 per favore» è «Dentista», «please dinner
   with Sam at 8» è «Dinner with Sam», «cena alle 20, grazie» è «Cena». In fondo solo se quello che dice quando, o un segno, le
   stacca dal resto: attaccate alla parola prima dicono altro, e restano («viaggio per piacere», «Santa Maria delle Grazie», «party
-  to say thank you», «festa per dire grazie», «cena per favore alle 20»). In testa no dove cominciano un nome, la loro parola e la
+  to say thank you», «festa per dire grazie», «cena per favore alle 20»); le stacca anche il segno che chiude la frase prima, e
+  va via con loro quello che chiude la loro: «Dentista domani alle 15. Grazie.» è «Dentista», «cena alle 20, grazie!» «Cena»,
+  «dinner at 8, thanks!» «Dinner», ma «festa alle 20!» resta «Festa!». In testa no dove cominciano un nome, la loro parola e la
   dopo con la maiuscola o la stessa parola di nuovo («Please Like Me», «Please Please Me», «Per Favore Ristorante»); con loro
   vanno via i segni che chiudono la loro frase, come la scrive una voce: «Per favore. Riunione alle 15» è «Riunione», «Please!
   Dinner at 8» «Dinner», «per favore... cena alle 20» «Cena» (prima il titolo cominciava col segno). In mezzo
