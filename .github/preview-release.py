@@ -22407,6 +22407,327 @@ def together_new_note():
     return said
 
 
+# The pictures of the page on GitHub, README.md in English and README.it.md in Italian, which .claude/compiti/readme-photos.py
+# makes from these: what one search finds, letter by letter; the board of a room with a lamp going down, and who is out; the Home
+# in Light and in Dark, and in the other seven themes. Each group in one language, with a house, a contact, two files, two events
+# and two text messages that say nothing true; the phone at 09:41 with its battery full, and without the browser of the emulator,
+# whose icon is Android's robot. Only made, never judged: they run only when they are named.
+# The contact that cal finds, who wrote the first of the messages: a name of nobody, and not that of the checks, whose surname is
+# a word of Italian (it reads as "Test").
+PAGE_PERSON = "Calogero Riva"
+PAGE_SAYS = {
+    "en": {
+        "locale": "en-US", "search": "Search", "field": "Search apps and more",
+        # Each search, with what is typed first and then; and what has to be there before its last picture.
+        "searches": (("cal", "c", "ca"), ("kitchen", "k", "kit"), ("tomorrow", "t", "tom"), ("pier", "p", "pi"),
+                     ("3.5 km in miles", "3", "3.5"), ("headphones", "h", "hea")),
+        "found": ((PAGE_PERSON, "Calendar 2027.png", "Call notes.txt"), ("Kitchen",), ("Dentist",),
+                  ("Waiting at the pier with dinner", "regatta"), ("2.1748",), ("Bluetooth",)),
+        "files": (("Pictures", "Calendar 2027.png"), ("Documents", "Call notes.txt")),
+        "events": (("Dentist", "Rossi Dental", 12.5, 13), ("Dinner with friends", None, 20.5, 23)),
+        # Each in 32 letters or fewer, as the Italian ones: a longer one is shown from a little before the word that was found.
+        "texts": {"055123456": "Waiting at the pier with dinner", "5550101": "At the pier after the regatta"},
+        "room": "kitchen", "lamp": "Island lamp", "tiles": ("Radio", "Thermometer"), "brightness": "Brightness",
+        "person": "ginevra", "people": "Contacts", "where": "Gym · ",
+    },
+    "it": {
+        "locale": "it-IT", "search": "Cerca", "field": FIELD,
+        "searches": (("cal", "c", "ca"), ("cucina", "c", "cuc"), ("domani", "d", "dom"), ("pontile", "p", "pont"),
+                     ("3,5 km in miglia", "3", "3,5"), ("cuffie", "c", "cuf")),
+        "found": ((PAGE_PERSON, "Calendario 2027.png", "Calcolo bolletta.txt"), ("Cucina",), ("Dentista",),
+                  ("Ti aspetto al pontile", "regata"), ("2,1748",), ("Bluetooth",)),
+        "files": (("Pictures", "Calendario 2027.png"), ("Documents", "Calcolo bolletta.txt")),
+        "events": (("Dentista", "Studio Rossi", 12.5, 13), ("Cena con gli amici", None, 20.5, 23)),
+        "texts": {"055123456": "Ti aspetto al pontile per cena", "5550101": "Al pontile dopo la regata"},
+        "room": "cucina", "lamp": "Lampada isola", "tiles": ("Radiolina", "Termometro"), "brightness": "Luminosità",
+        "person": "ginevra", "people": "Contatti", "where": "Palestra · ",
+    },
+}
+# The apps of the Home in the pictures, all of Android's own, by their package: two rows of them under the widgets, and the dock.
+PAGE_APPS = ("com.android.calendar", "com.android.contacts", "com.android.documentsui", "com.android.gallery3d"), ("com.android.settings", "com.android.deskclock")
+PAGE_DOCK = "com.android.dialer", "com.android.messaging", "com.android.camera2"
+# Those that the search says were opened more, under its field while nothing is written.
+PAGE_MOST = "com.android.dialer", "com.android.messaging", "com.android.calendar", "com.android.camera2"
+# The other seven themes, each on the same Home.
+PAGE_THEMES = "monokai", "amber", "dune", "lagoon", "paper", "sunrise", "velvet"
+PAGE_DEMO = "am broadcast -a com.android.systemui.demo -e command"
+# Apps of the emulator that never come into the pictures: its browser, whose robot would be in the dock and in the rows of the web; its
+# Search, which takes the words for the web without a browser, and is called as the button of myGlass in English; its SIM, TMoble.
+PAGE_GONE = "org.chromium.webview_shell", "com.android.quicksearchbox", "com.android.stk"
+
+
+def page_still():
+    """09:41 on the phone, on Monday 28 December 2026 in Rome, and in a status bar that stays as it is: the battery full, the Wi-Fi,
+    and no notifications. Said again before every picture, as a status bar that Android makes again is that of the emulator."""
+    adb("shell", f"date 122809412026.00; {PAGE_DEMO} clock -e hhmm 0941; {PAGE_DEMO} battery -e level 100 -e plugged false; "
+                 f"{PAGE_DEMO} network -e wifi show -e level 4 -e fully true; {PAGE_DEMO} network -e mobile hide; "
+                 f"{PAGE_DEMO} notifications -e visible false")
+
+
+def page_version():
+    """Which myGlass is on the phone, as Android says it: the pictures are of that one."""
+    said = adb("shell", "dumpsys", "package", APP)
+    return ", ".join(re.findall(r"(?:versionName|versionCode)=\S+", said)[:2]) or "no version"
+
+
+def page_png(raw):
+    """A PNG of what screencap gives without -p: its size, then its points, four bytes each, of which the last may be anything."""
+    wide, high = struct.unpack("<II", raw[:8])
+    points = bytearray(raw[len(raw) - wide * high * 4:])
+    points[3::4] = b"\xff" * (wide * high)
+    rows = b"".join(b"\0" + points[at:at + wide * 4] for at in range(0, len(points), wide * 4))
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    head = struct.pack(">IIBBBBB", wide, high, 8, 6, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(rows, 6)) + chunk(b"IEND", b"")
+
+
+def page_snap(name, still_below=0, within=20, least=1.5):
+    """A picture, once all that is under [still_below], in pixels, is as it was a moment before: over it there may be a caret
+    that blinks. Taken after [least] seconds anyway, and after [within] whatever it is."""
+    global seen
+    time.sleep(least)
+    last, end = None, time.monotonic() + within
+    while True:
+        raw = adb("exec-out", "screencap", binary=True)
+        if len(raw) < 1000:
+            raise Unseen("the emulator gives no picture")
+        wide, high = struct.unpack("<II", raw[:8])
+        part = raw[len(raw) - (high - still_below) * wide * 4:]
+        if part == last or time.monotonic() > end:
+            break
+        last = part
+        time.sleep(0.6)
+    (OUT / f"{name}.png").write_bytes(page_png(raw))
+    seen = None
+
+
+def page_boxes(name):
+    """What is on the screen now, with where, for the picture of that name: readme-photos.py cuts it out by these."""
+    (OUT / f"{name}.json").write_text(json.dumps([[sorted(names), box] for names, box in screen() if names and len(box) == 4]))
+
+
+def page_home(said):
+    go(lambda: touch("keyevent", "KEYCODE_HOME"), said["search"], within=20)
+
+
+def page_wears(said, id):
+    """myGlass started again with this theme on, as wears() does, in the language of the pictures."""
+    saved = settings()
+    if saved.get("theme", "dark") != id:
+        saved["theme"] = id
+        adb("shell", f"cat > {SETTINGS}", input=json.dumps(saved))
+        restart()
+    page_home(said)
+
+
+def page_key(package):
+    """The key of the icon of this app, as myGlass saves it: its activity in the list of the apps, and the profile. None if it has
+    none on this emulator."""
+    said = adb("shell", f"cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER --user 0 {package}")
+    found = re.search(rf"^{re.escape(package)}/(\S+)$", said, re.M)
+    if not found:
+        print(f"Android has no icon of {package}: {said.strip()[-200:]}", flush=True)
+        return None
+    activity = found[1]
+    return f"{package}/{package + activity if activity.startswith('.') else activity}#0"
+
+
+def page_ready(lang, house=False, things=False, home_too=False):
+    """The phone of the pictures: its clock, its status bar, no browser, myGlass in that language. With a [house] too, which the friend
+    has in that language. With the [things] that the search finds, and allowed by the short way; or the Home of the pictures."""
+    global pid
+    said = PAGE_SAYS[lang]
+    for line in ("settings put global auto_time 0", "cmd alarm set-timezone Europe/Rome", "settings put system time_12_24 24",
+                 "settings put global sysui_demo_allowed 1", f"{PAGE_DEMO} enter", "dumpsys battery unplug", "dumpsys battery set level 100",
+                 *(f"pm disable-user --user 0 {package}" for package in PAGE_GONE),
+                 f"cmd locale set-app-locales {APP} --user 0 --locales {said['locale']}"):
+        adb("shell", line)
+    page_still()
+    page_home(said)
+    groups = {}
+    if house or things:
+        put_app(FRIEND, "the friend")
+        adb("shell", f"cmd locale set-app-locales {FRIENDLY} --user 0 --locales {said['locale']}")
+        house_is("house-shown")
+        signed = re.search(r"[0-9a-f]{64}", key_of(FRIENDLY) or "")
+        if not signed:
+            raise Unseen(f"Android does not say which key the friend was signed with: {key_of(FRIENDLY)}")
+        allow_house(FRIENDLY, signed[0])
+        groups["House"] = True
+    if things:
+        a_person(PAGE_PERSON)
+        page_files(said)
+        page_events(said)
+        adb("shell", f"pm grant {APP} android.permission.READ_CONTACTS; pm grant {APP} android.permission.READ_CALENDAR; "
+                     f"pm grant {APP} android.permission.READ_SMS; appops set --uid {APP} MANAGE_EXTERNAL_STORAGE allow")
+        groups |= {"People": True, "Files": True, "Events": True, "Sms": True}
+        folder, now = os.path.dirname(COUNTED), int(adb("shell", "date", "+%s")) * 1000
+        adb("shell", f"cat > {COUNTED}; chown $(stat -c %U:%G {folder}) {COUNTED}; chcon $(stat -c %C {folder}) {COUNTED}",
+            input=json.dumps({key: {"score": 9.0 - at, "at": now} for at, key in enumerate(filter(None, map(page_key, PAGE_MOST)))}))
+    if groups:
+        looks_in(groups=groups, quiet=["Notices"])
+    if home_too:
+        saved = settings()
+        widgets = [tile for tile in saved.get("home", {}).get("tiles", []) if tile.get("widget") and not tile.get("page")]
+        keys = [[page_key(app) for app in line] for line in PAGE_APPS]
+        apps = [{"id": f"page-{row}-{col}", "app": key, "col": col, "row": 4 + row}
+                for row, line in enumerate(keys) for col, key in enumerate(filter(None, line))]
+        saved["home"] = {**saved.get("home", {}), "tiles": widgets + apps, "dock": list(filter(None, map(page_key, PAGE_DOCK)))}
+        start_with(saved)
+    page_home(said)
+    # Another language makes the activity again, and not the process: this is only in case.
+    pid = running()
+    return f"in {said['locale']}, with {', '.join(groups) or 'nothing'} for the search"
+
+
+def page_files(said):
+    """The two files of the pictures, in the folders that a person has them in."""
+    for folder, name in said["files"]:
+        if name.endswith(".png"):
+            with tempfile.TemporaryDirectory() as made:
+                flat_picture(Path(made) / "picture.png", 640, 480, [(MOST, 60), (REST, 40)])
+                adb("push", str(Path(made) / "picture.png"), f"/sdcard/{folder}/{name}")
+        else:
+            adb("shell", f"mkdir -p /sdcard/{folder}; cat > {shlex.quote(f'/sdcard/{folder}/{name}')}", input="Notes\n")
+    adb("shell", "content call --uri content://media --method scan_volume --arg external_primary")
+    if not until(lambda: said["files"][-1][1] in adb("shell", "content query --uri content://media/external/file --projection _display_name"), 30):
+        raise Unseen("Android's list of the files does not have the ones that were put there")
+
+
+def page_events(said):
+    """Tomorrow's two events, at those hours of the day of Rome, in a calendar of the phone; the first one of the colour that the dentist
+    of the checks has."""
+    calendar = a_calendar()
+    now, midnight, zone = emulator_day()
+    for at, (title, place, begin, end) in enumerate(said["events"]):
+        binds = [f"calendar_id:i:{calendar}", f"dtstart:l:{(midnight + 86400 + round(begin * 3600)) * 1000}",
+                 f"dtend:l:{(midnight + 86400 + round(end * 3600)) * 1000}", "eventTimezone:s:Europe/Rome", f"title:s:{shlex.quote(title)}"]
+        if place:
+            binds.append(f"eventLocation:s:{shlex.quote(place)}")
+        if not at:
+            binds.append(f"eventColor:i:{(0xFF000000 | EVENT_COLOURS[DENTIST]) - (1 << 32)}")
+        adb("shell", f"content insert --uri {EVENTS} " + " ".join(f"--bind {one}" for one in binds))
+    have = adb("shell", f"content query --uri {EVENTS} --projection title")
+    missing = [title for title, *_ in said["events"] if f"title={title}" not in have]
+    if missing:
+        raise Unseen(f"the calendar of the emulator did not take {missing}")
+
+
+def page_shows(*parts):
+    """Each of these is in something that is written on the screen."""
+    return all(any(part in name for names, _ in screen() for name in names) for part in parts)
+
+
+def page_open(said):
+    """The search, from its button on the Home, with nothing written and the keyboard there: where its field is."""
+    page_home(said)
+    go(lambda: find(said["search"]) and tap(said["search"]), said["field"])
+    field = find(said["field"])
+    if not until(writing, 15):
+        raise Unseen("the search is open, and the keyboard did not come")
+    return field
+
+
+def page_search(lang):
+    """What each search finds, as it comes: the field with nothing in it, after the first letter, after two or three, and all of it.
+    Under the Light theme, on its wallpaper. The last picture of each is taken when nothing moves under the field."""
+    said = PAGE_SAYS[lang]
+    page_wears(said, "light")
+    page_still()
+    field = page_open(said)
+    below = field[3] + 4
+    page_snap(f"readme-search-{lang}-empty", below, least=3)
+    done = []
+    for at, ((whole, first, then), found) in enumerate(zip(said["searches"], said["found"]), 1):
+        for again in (False, True):
+            if at > 1 or again:
+                page_open(said)
+            name = f"readme-search-{lang}-{at}"
+            page_still()
+            type_in(first)
+            page_snap(f"{name}-1", below)
+            type_in(then[len(first):])
+            page_snap(f"{name}-2", below)
+            type_in(whole[len(then):])
+            page_snap(f"{name}-3", below, within=30, least=6 if again else 4)
+            begin_to_scroll(field)
+            if on_screen(lambda: page_shows(whole, *found), 20):
+                break
+        else:
+            raise Unseen(f"{whole} did not find {found}. On the screen: {words()}")
+        page_boxes(f"{name}-3")
+        done.append(whole)
+        if at == 1:
+            # Not before: the message of Calogero would be among what cal finds, by his name, and the files under the picture.
+            texted(said["texts"])
+    page_home(said)
+    return f"Pictures of {', '.join(done)}, {page_version()}"
+
+
+def page_house(lang):
+    """The board of the kitchen under the Dark theme, its lamp held and taken down to 20%, the music playing; then who is out."""
+    said = PAGE_SAYS[lang]
+    page_wears(said, "dark")
+    page_still()
+    field = page_open(said)
+    type_in(said["room"])
+    time.sleep(3)
+    begin_to_scroll(field)
+    lamp = lambda: next((box for names, box in screen() for name in names if name.endswith(f", {said['lamp']}") and len(box) == 4), None)
+    if not on_screen(lamp, 20):
+        raise Unseen(f"{said['room']} did not bring the tile of {said['lamp']}. On the screen: {words()}")
+    x, y = centre(lamp())
+    touch("swipe", x, y, x, y, 1500)
+    bars = lambda: sorted(views(content_desc=said["brightness"]), key=lambda box: box[1])
+    if not on_screen(lambda: len(bars()) == 2, 15):
+        raise Unseen(f"{said['lamp']} was held, and has no bar of its own. On the screen: {words()}")
+    time.sleep(2)
+    level = 60
+    for _ in range(3):
+        bar = bars()[-1]
+        long, y = bar[2] - bar[0] - dp(56), centre(bar)[1]
+        begin = bar[0] + (bar[2] - bar[0]) // 2
+        slop = dp(16) * (1 if level > 20 else -1)
+        end = begin - slop - round((level - 20) * long / 100)
+        # A step a frame, as the emulator draws one a second: two moves in one frame would be one, from where the second is.
+        with no_hold():
+            for what, x in (("DOWN", begin), ("MOVE", begin - slop), ("MOVE", end), ("MOVE", end), ("UP", end)):
+                touch("motionevent", what, x, y)
+                time.sleep(1.2)
+            time.sleep(3)
+        told = re.findall(r"The house is told: level to (\d+)", adb("shell", "logcat", "-d", "-s", "Friend"))
+        level = int(told[-1]) if told else level
+        if level == 20:
+            break
+        time.sleep(2)
+    time.sleep(2)
+    page_snap(f"readme-house-{lang}", least=2)
+    page_boxes(f"readme-house-{lang}")
+    field = page_open(said)
+    type_in(said["person"])
+    time.sleep(3)
+    begin_to_scroll(field)
+    if not on_screen(lambda: page_shows(said["where"]) and find(said["people"]), 20):
+        raise Unseen(f"{said['person']} did not bring where she is. On the screen: {words()}")
+    page_snap(f"readme-people-{lang}", least=2)
+    page_boxes(f"readme-people-{lang}")
+    page_home(said)
+    return f"The lamp was told {level}%, {page_version()}"
+
+
+def page_homes(lang):
+    """The first page of the Home in Light and in Dark, then in the other seven themes."""
+    said = PAGE_SAYS[lang]
+    for id in ("light", "dark", *PAGE_THEMES):
+        page_wears(said, id)
+        page_still()
+        time.sleep(3)
+        page_snap(f"readme-home-{id}-{lang}", least=2)
+    return f"The Home in {len(PAGE_THEMES) + 2} themes, {page_version()}"
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -22453,6 +22774,14 @@ NO_CALENDAR = "the phone has no calendar that anybody sees, myGlass may read it,
 A_BROWSER = "a real browser is downloaded, put on the phone, and opened on a page that this machine gives it", a_browser
 A_SPACE = "a private space is made from the shell, with the clock of the emulator in it, and started", a_space
 COLLECTED = "the list of the apps is in collections, with the four apps opened more in the first", collected
+# For the pictures of the page on GitHub, in each language: with the things that the search finds; with the house alone; with the Home
+# that the pictures show.
+PAGE_FOUND_EN = "the phone of the pictures, in English, with a house, a contact, files, events and text messages", lambda: page_ready("en", things=True)
+PAGE_FOUND_IT = "the phone of the pictures, in Italian, with a house, a contact, files, events and text messages", lambda: page_ready("it", things=True)
+PAGE_HOUSE_EN = "the phone of the pictures, in English, with a house", lambda: page_ready("en", house=True)
+PAGE_HOUSE_IT = "the phone of the pictures, in Italian, with a house", lambda: page_ready("it", house=True)
+PAGE_HOME_EN = "the phone of the pictures, in English, with the Home that they show", lambda: page_ready("en", home_too=True)
+PAGE_HOME_IT = "the phone of the pictures, in Italian, with the Home that they show", lambda: page_ready("it", home_too=True)
 # In place of the install of this version: the two phones that it comes to as an update.
 FROM_PUBLISHED = "the version that is published is installed, used, and made the Home and the wallpaper of the phone", published_used
 OVER_A_PHOTO = "the version that is published is installed, made the Home of the phone, and used with a dark photo behind its light theme", published_over_a_photo
@@ -23070,11 +23399,26 @@ STEPS = [
     group("memory-collections", OPENED, COLLECTED),
     ("collections-use", "with the list in collections, five minutes of use leave on the graphics card no more than without", memory_use),
     ("collections-away", "and with another app in front myGlass holds no more than without", memory_away),
+    # The pictures of the page on GitHub (see PAGE_SAYS): two groups for each kind, one a language, side by side.
+    group("readme-search-en", OPENED, PAGE_FOUND_EN),
+    ("page-search-en", "pictures of what one search finds, letter by letter, in English", lambda: page_search("en")),
+    group("readme-search-it", OPENED, PAGE_FOUND_IT),
+    ("page-search-it", "pictures of what one search finds, letter by letter, in Italian", lambda: page_search("it")),
+    group("readme-house-en", OPENED, PAGE_HOUSE_EN),
+    ("page-house-en", "pictures of the board of a room, with its lamp held and taken down, and of who is out, in English", lambda: page_house("en")),
+    group("readme-house-it", OPENED, PAGE_HOUSE_IT),
+    ("page-house-it", "pictures of the board of a room, with its lamp held and taken down, and of who is out, in Italian", lambda: page_house("it")),
+    group("readme-home-en", OPENED, PAGE_HOME_EN),
+    ("page-home-en", "pictures of the Home in its nine themes, in English", lambda: page_homes("en")),
+    group("readme-home-it", OPENED, PAGE_HOME_IT),
+    ("page-home-it", "pictures of the Home in its nine themes, in Italian", lambda: page_homes("it")),
 ]
 # So does the one of the profile for the work, which has the real apps too.
 BY_NAME += ("apps-work", "apps-notes")
 # And that of the real calendars.
 BY_NAME += ("apps-calendars",)
+# And the pictures of the page on GitHub, which are made for a version that comes out.
+BY_NAME += ("readme-search-en", "readme-search-it", "readme-house-en", "readme-house-it", "readme-home-en", "readme-home-it")
 
 
 def prepare(apk=None):
