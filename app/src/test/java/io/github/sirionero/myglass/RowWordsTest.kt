@@ -74,7 +74,7 @@ class RowWordsTest {
         // At 200% «Cerca “timer 10 / minuti” sul web» and «“timer 1 / ora e 30”».
         assertEquals("timer 10\u00A0minuti", "timer 10 minuti".quoted())
         assertEquals("timer 1\u00A0ora e 30", "timer 1 ora e 30".quoted())
-        assertEquals("set a timer for 5\u00A0minutes", "set a timer for 5 minutes".quoted())
+        assertEquals("a timer for 5\u00A0minutes", "a timer for 5 minutes".quoted())
         // Cut first, where a word ends: what is held is what is said.
         assertEquals("sveglia alle 7\u00A0e 30…", "sveglia alle 7 e 30 domani mattina".quoted())
         assertEquals("set me a timer for 10…", "set me a timer for 10 minutes".quoted())
