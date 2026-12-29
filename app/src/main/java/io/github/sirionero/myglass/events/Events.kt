@@ -29,7 +29,8 @@ const val DAY = 24 * 60 * 60 * 1000L
  * milliseconds; but of one that is [allDay] they are the midnights in UTC of its first day and of the day after its last one,
  * whatever the time zone of the phone: what they say is dates (see [firstDay]). What its calendar app wrote, the [title], the
  * [place] and the [colour] (the event's own, or that of its calendar), can be missing. Of one that repeats, [every] says how
- * often, where its rule says it plainly; the search shows one time of it ([once]).
+ * often, where its rule says it plainly, and every how many of those it is ([times]: «Ogni 2 settimane»); the search shows one time
+ * of it ([once]).
  */
 @Immutable
 data class Event(
@@ -42,6 +43,7 @@ data class Event(
     val place: String?,
     val colour: Int?,
     val every: Every?,
+    val times: Int = 1,
 ) {
     val repeats: Boolean get() = every != null
 }
@@ -49,14 +51,18 @@ data class Event(
 /** How often one repeats: every day, week, month or year, or else in another way, which is only said to be one that repeats. */
 enum class Every { Day, Week, Month, Year, Other }
 
+/** The parts of a [rule] (`RRULE`, RFC 5545) by their names, as it writes them: «FREQ» to «WEEKLY». */
+private fun partsOf(rule: String): Map<String, String> =
+    rule.split(';').mapNotNull { part -> part.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0].trim().uppercase() to it[1].trim().uppercase() } }.toMap()
+
 /**
- * How often one with this [rule] repeats (`RRULE`, RFC 5545): a day, a week, a month or a year, where it says that and no more
- * than one at a time; [Every.Other] for any other rule. Null without a rule: then it repeats only if Android says so otherwise.
+ * How often one with this [rule] repeats (`RRULE`, RFC 5545): a day, a week, a month or a year, where it says that, every so many of
+ * them at a time ([timesOf]); [Every.Other] for any other rule. Null without a rule: then it repeats only if Android says so otherwise.
  */
 fun everyOf(rule: String?): Every? {
     if (rule.isNullOrBlank()) return null
-    val parts = rule.split(';').mapNotNull { part -> part.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0].trim().uppercase() to it[1].trim().uppercase() } }.toMap()
-    if (parts["INTERVAL"]?.let { it != "1" } == true) return Every.Other
+    val parts = partsOf(rule)
+    if (parts["INTERVAL"]?.let { it.toIntOrNull()?.takeIf { times -> times >= 1 } == null } == true) return Every.Other
     return when (parts["FREQ"]) {
         "DAILY" -> Every.Day
         "WEEKLY" -> Every.Week
@@ -64,6 +70,12 @@ fun everyOf(rule: String?): Every? {
         "YEARLY" -> Every.Year
         else -> Every.Other
     }
+}
+
+/** Every how many days, weeks, months or years one with this [rule] repeats, as the same rule says it ([everyOf]): 1 where it says nothing more. */
+fun timesOf(rule: String?): Int {
+    if (everyOf(rule).let { it == null || it == Every.Other }) return 1
+    return partsOf(rule.orEmpty())["INTERVAL"]?.toIntOrNull()?.coerceAtLeast(1) ?: 1
 }
 
 /** How much the line beside an event stands out from the glass it lies on, at the least: as much as a sign has to. */
@@ -196,6 +208,18 @@ fun List<Event>.byTime(zone: ZoneId): List<Event> =
     map { it to it.from(zone) }.sortedWith(compareBy<Pair<Event, Long>>({ it.second }, { !it.first.allDay }, { it.first.until(zone) }, { it.first.id })).map { it.first }
 
 /**
+ * The first [most] of these as [byTime] has them, without putting all the others in order: of a year to come, thousands, the search
+ * shows sixty. Which may be among them is known by when each begins alone; only those are put in order.
+ */
+fun List<Event>.firstByTime(zone: ZoneId, most: Int): List<Event> {
+    if (size <= most) return byTime(zone)
+    if (most <= 0) return emptyList()
+    val begins = LongArray(size) { this[it].from(zone) }
+    val last = begins.copyOf().also { it.sort() }[most - 1]
+    return filterIndexed { at, _ -> begins[at] <= last }.byTime(zone).take(most)
+}
+
+/**
  * Of each one that repeats, a time only: the one that is going on at [now], or the next; when none is to come, the last one
  * that was. The others are all there.
  */
@@ -280,7 +304,8 @@ sealed interface Said {
 /**
  * When it is, as it is said at [now] on the clock of the phone. On more days is what [onMoreDays] says: one that ends the day after
  * it begins is an evening that goes on into the night. Of one on more days that has begun, and ends further than six days away,
- * all of it is said.
+ * all of it is said. One with its hours that lasts a day or more ([long]) and goes on beyond today is said until its last day, as
+ * under the name of a day ([saidInDay]): on Tuesday at 10:00 the seminar until Wednesday at 18:00 said «Adesso, fino alle 18:00».
  */
 fun Event.said(now: Long, zone: ZoneId): Said {
     val today = dateIn(now, zone)
@@ -288,7 +313,7 @@ fun Event.said(now: Long, zone: ZoneId): Said {
     val last = lastDay(zone)
     val more = onMoreDays(zone)
     return when {
-        going(now, zone) && more && dayWord(last, today) !is DayWord.Date -> Said.Until(dayWord(last, today))
+        going(now, zone) && (more || last.isAfter(today) && long(zone)) && dayWord(last, today) !is DayWord.Date -> Said.Until(dayWord(last, today))
         going(now, zone) && !more && !allDay -> Said.Now(until(zone))
         allDay && !more -> Said.AllDay(dayWord(first, today))
         more -> Said.Days(dayWord(first, today), dayWord(last, today))
@@ -300,7 +325,9 @@ fun Event.said(now: Long, zone: ZoneId): Said {
 /**
  * The words that say when an event is, in one language: those of its strings as they are written in the middle of a sentence
  * ("oggi", "fino alle %1$s"), and the names of the days and of the months in the same language ([locale]). The hours as the phone
- * writes them, of [hours24] or of 12. The widget of the events says its days with these, as the search does.
+ * writes them, of [hours24] or of 12. The widget of the events says its days with these, as the search does. Every so many days,
+ * weeks, months or years ([everyTimes]), «ogni 2 settimane»; and until an hour in few letters ([untilShort]), «fino 10:45», where
+ * «fino alle 10:45» has no room: where these are missing, the others.
  */
 class Words(
     val today: String,
@@ -317,6 +344,8 @@ class Words(
     val untitled: String,
     val locale: Locale,
     val hours24: Boolean,
+    val everyTimes: Map<Every, String> = emptyMap(),
+    val untilShort: String = untilHour,
 )
 
 /** As it is written where it begins a sentence: «Oggi», «Sabato 26». */
@@ -373,6 +402,15 @@ fun Words.hour(at: Long, zone: ZoneId): String {
     return if (hours24) clock(time) else "${clock(time)} ${half(time)}"
 }
 
+/**
+ * The hours as wide as any hour of a day may be, as the phone writes them, with digits all as wide («tnum»): «22:59», and with the
+ * hours of 12 one of the morning and one of the evening, «10:59 AM» and «10:59 PM», since their halves are not as wide: in the
+ * letters of myGlass «AM» is wider than «PM», and a column as wide as «10:59 PM» cut «10:00 AM». The column of the hours of a day
+ * is as wide as the widest of them (HourRow, in the search).
+ */
+fun Words.widestHours(): List<String> =
+    listOf(10, 22).map { hour(LocalDate.of(2026, 12, 28).atTime(it, 59).toInstant(ZoneOffset.UTC).toEpochMilli(), ZoneOffset.UTC) }.distinct()
+
 /** From an hour to another of the same day: «16:30 – 17:15», «4:30 – 5:15 PM», «11:30 AM – 12:15 PM». A moment is its hour. */
 fun Words.hours(begin: Long, end: Long, zone: ZoneId): String {
     if (end <= begin) return hour(begin, zone)
@@ -392,12 +430,13 @@ private fun Words.half(time: ZonedDateTime): String = DateTimeFormatter.ofPatter
 
 /**
  * When it is, in one piece or two: the day, and what is said of it, the hours. A card writes the second after a comma, and a row
- * after a dot, «Sabato 26 · 10:00 – 11:30». [withDay] false where the day is said over them already, as the title of a day. The
- * hours alone are written from the left ([fromTheLeft]); after the day they go as its words do. [short] for where those have no room:
- * the days by their short names ([dayShort]), «Fino a mer 30».
+ * after a dot, «Sabato 26 · 10:00 – 11:30». [withDay] false where the day is said over them already, as the title of a day: there
+ * what goes on is only until when, «Fino alle 10:45», since «fino» says it goes on already, and at 200% «Adesso,» was left alone on
+ * a line of the card; elsewhere «Adesso, fino alle 10:45». The hours alone are written from the left ([fromTheLeft]); after the day
+ * they go as its words do. [short] for where those have no room: the days by their short names ([dayShort]), «Fino a mer 30».
  */
 fun Words.pieces(said: Said, zone: ZoneId, withDay: Boolean = true, short: Boolean = false): List<String> = when (said) {
-    is Said.Now -> listOf(first(now), untilHour.format(hour(said.end, zone)))
+    is Said.Now -> untilHour.format(hour(said.end, zone)).let { if (withDay) listOf(first(now), it) else listOf(first(it)) }
     is Said.AllDay -> if (withDay) listOf(first(day(said.day, short)), allDay) else listOf(first(allDay))
     is Said.Hours -> hours(said.begin, said.end, zone).let { if (withDay) listOf(first(day(said.day, short)), it) else listOf(fromTheLeft(it)) }
     is Said.From -> fromHour.format(hour(said.begin, zone)).let { if (withDay) listOf(first(day(said.day, short)), it) else listOf(first(it)) }
@@ -428,8 +467,17 @@ fun Words.spoken(said: Said, zone: ZoneId, withDay: Boolean = true): String = wh
  */
 internal fun fromTheLeft(hours: String): String = "\u2066$hours\u2069"
 
-/** What is said under it beside the place: how often it repeats, «Ogni settimana · Circolo Tennis Lame», or the place alone. */
-fun Words.place(event: Event): String? {
-    val often = event.every?.let { every[it] }?.let(::first) ?: return event.place
-    return if (event.place == null) often else "$often · ${event.place}"
+/** How often it repeats, as its calendar says it: «ogni settimana», and every so many, «ogni 2 settimane». Null for one that doesn't. */
+fun Words.often(event: Event): String? {
+    val kind = event.every ?: return null
+    return everyTimes[kind]?.takeIf { event.times > 1 }?.format(locale, event.times) ?: every[kind]
 }
+
+/** What is said under it beside the place: how often it repeats, «Ogni settimana · Circolo Tennis Lame», or the place alone. */
+fun Words.place(event: Event): String? = placePieces(event).takeIf { it.isNotEmpty() }?.joinToString(" · ")
+
+/**
+ * The same in its pieces, how often and where, for where letters are large and they take two lines: with a dot only between two
+ * on the same one, and never at the end of a line, «Ogni settimana ·» (Pieces, in the search).
+ */
+fun Words.placePieces(event: Event): List<String> = listOfNotNull(often(event)?.let(::first), event.place)

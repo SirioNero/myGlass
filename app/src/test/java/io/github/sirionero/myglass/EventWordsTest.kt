@@ -5,10 +5,13 @@ import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Every
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.dayTitle
+import io.github.sirionero.myglass.events.hour
 import io.github.sirionero.myglass.events.pieces
 import io.github.sirionero.myglass.events.place
+import io.github.sirionero.myglass.events.placePieces
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.events.spoken
+import io.github.sirionero.myglass.events.widestHours
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,6 +36,7 @@ class EventWordsTest {
             of("until_day"), of("hours_spoken"),
             mapOf(Every.Day to of("every_day"), Every.Week to of("every_week"), Every.Month to of("every_month"), Every.Year to of("every_year"), Every.Other to of("repeats")),
             of("untitled"), Locale.forLanguageTag(of("language")), hours24,
+            mapOf(Every.Day to of("every_days"), Every.Week to of("every_weeks"), Every.Month to of("every_months"), Every.Year to of("every_years")),
         )
     }
 
@@ -116,7 +120,10 @@ class EventWordsTest {
         assertEquals("Tutto il giorno", italian.row(allDay("2026-12-24"), withDay = false))
         assertEquals("All day", english.row(allDay("2026-12-24"), withDay = false))
         assertEquals("Dalle 22:00", italian.row(timed("2026-12-24T22:00", "2026-12-25T01:00"), withDay = false))
-        assertEquals("Adesso · fino alle 10:15", italian.row(timed("2026-12-23T08:30", "2026-12-23T10:15"), withDay = false))
+        // What goes on is only until when: «fino» says it goes on already. Elsewhere «Adesso», as the day.
+        assertEquals("Fino alle 10:15", italian.row(timed("2026-12-23T08:30", "2026-12-23T10:15"), withDay = false))
+        assertEquals("Until 10:15 AM", english.row(timed("2026-12-23T08:30", "2026-12-23T10:15"), withDay = false))
+        assertEquals("Adesso · fino alle 10:15", italian.row(timed("2026-12-23T08:30", "2026-12-23T10:15")))
         assertEquals("Domani · giovedì 24 dicembre", italian.dayTitle(LocalDate.parse("2026-12-24"), LocalDate.parse("2026-12-23")))
         assertEquals("Tomorrow · Thursday 24 December", english.dayTitle(LocalDate.parse("2026-12-24"), LocalDate.parse("2026-12-23")))
         assertEquals("Oggi · mercoledì 23 dicembre", italian.dayTitle(LocalDate.parse("2026-12-23"), LocalDate.parse("2026-12-23")))
@@ -155,6 +162,49 @@ class EventWordsTest {
     }
 
     @Test
+    fun `under the title of a day the card says until when what goes on, and with large letters «Adesso,» is not alone on a line`() {
+        // As the drawing writes it, and as the widget does for the same event: one piece, with nothing after a comma.
+        val coffee = timed("2026-12-23T08:30", "2026-12-23T10:15")
+        assertEquals(listOf("Fino alle 10:15"), italian.pieces(coffee.said(nine, rome), rome, withDay = false))
+        assertEquals("Fino alle 10:15", italian.card(coffee, withDay = false))
+        assertEquals("Fino alle 10:15", italian.spoken(coffee.said(nine, rome), rome, withDay = false))
+        assertEquals("Adesso, fino alle 10:15", italian.card(coffee))
+    }
+
+    @Test
+    fun `how often and where are two pieces, with the dot only between them`() {
+        val tennis = timed("2026-12-26T10:00", "2026-12-26T11:30", "Circolo Tennis Lame", Every.Week)
+        assertEquals(listOf("Ogni settimana", "Circolo Tennis Lame"), italian.placePieces(tennis))
+        assertEquals(listOf("Palestra"), italian.placePieces(timed("2026-12-26T10:00", "2026-12-26T11:30", "Palestra")))
+        assertEquals(listOf("Ogni giorno"), italian.placePieces(timed("2026-12-26T10:00", "2026-12-26T11:30", every = Every.Day)))
+        assertTrue(italian.placePieces(timed("2026-12-26T10:00", "2026-12-26T11:30")).isEmpty())
+        assertEquals(italian.place(tennis), italian.placePieces(tennis).joinToString(" · "))
+    }
+
+    /**
+     * The column of the hours of a day is as wide as the widest hour, with the letters of myGlass as they are drawn and each digit as
+     * wide as the others ("tnum"): of the hours of 12 «AM» is wider than «PM», and a column as wide as «10:59 PM» cut «10:00 AM».
+     */
+    @Test
+    fun `the column of the hours is as wide as the widest of the morning and of the evening, and cuts none`() {
+        val font = java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, File("src/main/res/font/text_medium.otf")).deriveFont(
+            mapOf(java.awt.font.TextAttribute.SIZE to 1000f, java.awt.font.TextAttribute.KERNING to java.awt.font.TextAttribute.KERNING_ON),
+        )
+        val drawn = java.awt.font.FontRenderContext(null, true, true)
+        fun wide(hour: String) = java.awt.font.TextLayout(hour.replace(Regex("[0-9]"), "0"), font, drawn).advance
+        assertEquals(listOf("10:59 AM", "10:59 PM"), english.widestHours())
+        assertEquals(listOf("10:59", "22:59"), italian.widestHours())
+        assertTrue("«AM» is the wider", wide("10:00 AM") > wide("10:59 PM"))
+        for (words in listOf(english, italian)) {
+            val column = words.widestHours().maxOf(::wide)
+            for (minute in 0 until 24 * 60) {
+                val hour = words.hour(LocalDateTime.of(2026, 12, 28, minute / 60, minute % 60).toInstant(ZoneOffset.UTC).toEpochMilli(), ZoneOffset.UTC)
+                assertTrue(hour, wide(hour) <= column)
+            }
+        }
+    }
+
+    @Test
     fun `one that repeats says how often before its place, or alone`() {
         assertEquals("Ogni settimana · Circolo Tennis Lame", italian.place(timed("2026-12-26T10:00", "2026-12-26T11:30", "Circolo Tennis Lame", Every.Week)))
         assertEquals("Every week · Circolo Tennis Lame", english.place(timed("2026-12-26T10:00", "2026-12-26T11:30", "Circolo Tennis Lame", Every.Week)))
@@ -173,5 +223,16 @@ class EventWordsTest {
             val texts = texts(folder)
             assertEquals(folder, texts.getValue("events_none_detail_any"), texts.getValue("events_none_detail").replace("%1\$s", any))
         }
+    }
+
+    @Test
+    fun `every two weeks, as the rule of the calendar says it, and every week as before`() {
+        val tennis = Event(3, 3, at("2026-12-26T18:00"), at("2026-12-26T19:00"), false, "Tennis", "Circolo Tennis Lame", null, Every.Week, times = 2)
+        assertEquals("Ogni 2 settimane · Circolo Tennis Lame", italian.place(tennis))
+        assertEquals("Every 2 weeks · Circolo Tennis Lame", english.place(tennis))
+        assertEquals("Ogni settimana · Circolo Tennis Lame", italian.place(tennis.copy(times = 1)))
+        assertEquals("Ogni 3 mesi", italian.place(tennis.copy(place = null, every = Every.Month, times = 3)))
+        assertEquals("Every 2 years", english.place(tennis.copy(place = null, every = Every.Year, times = 2)))
+        assertEquals("Si ripete", italian.place(tennis.copy(place = null, every = Every.Other, times = 2)))
     }
 }

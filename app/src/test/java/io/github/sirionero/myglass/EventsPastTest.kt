@@ -170,14 +170,15 @@ class EventsPastTest {
         // Where the calendar has more than those sixty, once all of them are there, how many: under the last of the open ones, over
         // the row of those over. Not before: «Mostra altri» is there.
         val beyond = eventsPieces(sixty + past, 3, all = true, open = false, past = PAST_FEW, left = 140)
-        assertEquals(sixty.map { EventsPiece.Row(it) } + EventsPiece.Beyond(140) + EventsPiece.Past(1, false, false), beyond)
-        assertEquals(eventsPieces(sixty + past, 3, all = false, open = false, past = PAST_FEW), eventsPieces(sixty + past, 3, all = false, open = false, past = PAST_FEW, left = 140))
+        assertEquals(sixty.map { EventsPiece.Row(it) } + EventsPiece.Beyond(140, sixty.last()) + EventsPiece.Past(1, false, false), beyond)
+        // Before, «Mostra altri» says that there are more than those: «57+».
+        assertEquals(EventsPiece.More(57, plus = true), eventsPieces(sixty + past, 3, all = false, open = false, past = PAST_FEW, left = 140)[3])
         assertFalse(eventsPieces(sixty + past, 3, all = true, open = false, past = PAST_FEW).any { it is EventsPiece.Beyond })
         // Under a day that was typed, with none over, too: at the end of the group.
         val day = sixty.map { found(it.event, card = it.card, day = LocalDate.of(2026, 12, 24)) }
         assertFalse(folds(day))
-        assertEquals(EventsPiece.Beyond(15), eventsPieces(day, 3, all = true, open = false, past = PAST_FEW, left = 15).last())
-        assertEquals(EventsPiece.More(57), eventsPieces(day, 3, all = false, open = false, past = PAST_FEW, left = 15).last())
+        assertEquals(EventsPiece.Beyond(15, day.last()), eventsPieces(day, 3, all = true, open = false, past = PAST_FEW, left = 15).last())
+        assertEquals(EventsPiece.More(57, plus = true), eventsPieces(day, 3, all = false, open = false, past = PAST_FEW, left = 15).last())
         assertEquals(Group.Events to "beyond", beyond.arrivals { it.id }[MOST_EVENTS])
     }
 
@@ -217,12 +218,12 @@ class EventsPastTest {
     }
 
     @Test
-    fun `under the title of a day there is no row of those over, and the rows are as in every group`() {
+    fun `under the title of a day those over are at the end, under their row, as for words`() {
         val coffee = event("Caffè", "2026-12-23T07:30", "2026-12-23T08:15")
         val lunch = event("Pranzo", "2026-12-23T13:00", "2026-12-23T14:00")
         val rows = listOf(found(lunch, card = true, day = today), found(coffee, day = today))
-        assertFalse(folds(rows))
-        assertEquals(listOf(EventsPiece.Row(rows[0]), EventsPiece.More(1)), eventsPieces(rows, few = 1, all = false, open = false, past = PAST_FEW))
+        assertTrue(folds(rows))
+        assertEquals(listOf(EventsPiece.Row(rows[0]), EventsPiece.Past(1, open = false, others = false)), eventsPieces(rows, few = 1, all = false, open = false, past = PAST_FEW))
         assertEquals(1, listOf(Group.Events).few(Group.Events, coming = 1, over = false))
         assertEquals(3, listOf(Group.Events).few(Group.Events, coming = 0, over = false))
         assertEquals(3, listOf(Group.Events).few(Group.Events, coming = 7, over = true))

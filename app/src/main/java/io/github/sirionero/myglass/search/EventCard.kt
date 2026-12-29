@@ -38,6 +38,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -46,12 +49,17 @@ import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.dayTitle
 import io.github.sirionero.myglass.events.eventWords
+import io.github.sirionero.myglass.events.fromTheLeft
+import io.github.sirionero.myglass.events.hour
 import io.github.sirionero.myglass.events.line
 import io.github.sirionero.myglass.events.pieces
 import io.github.sirionero.myglass.events.place
+import io.github.sirionero.myglass.events.placePieces
 import io.github.sirionero.myglass.events.spoken
+import io.github.sirionero.myglass.events.widestHours
 import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.RowHeight
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import kotlinx.coroutines.Dispatchers
@@ -100,9 +108,12 @@ internal fun rememberWords(): Words {
     return remember(context, configuration) { context.eventWords() }
 }
 
-/** The day that the events of [section] are under, if one was typed. */
+/**
+ * The day that the events of [section] are under, if one was typed. Not that of the first of «impegni», which is under the name of
+ * its own day ([Found.Event.under]): the title there is «Impegni», and «Oggi · lunedì 28 dicembre» said only of what is first.
+ */
 internal fun dayOf(section: Section<Found>): LocalDate? = when (val first = section.rows.firstOrNull()) {
-    is Found.Event -> first.day
+    is Found.Event -> first.day.takeIf { first.under == null }
     is Found.Free -> first.day
     is Found.NoCalendar -> first.day
     else -> null
@@ -112,7 +123,7 @@ internal fun dayOf(section: Section<Found>): LocalDate? = when (val first = sect
 @Composable
 internal fun dayTitle(day: LocalDate): String {
     val words = rememberWords()
-    return remember(day, words) { words.dayTitle(day, LocalDate.now()).split(" · ").joined(DOT) }
+    return remember(day, words) { words.dayTitle(day, LocalDate.now()) }
 }
 
 /** Under a day that was typed and has nothing: as where nothing has these words. */
@@ -125,7 +136,7 @@ internal fun FreeDay() =
  * ([lineGround]): worked out when the event comes, and not while it is drawn.
  */
 @Composable
-private fun rememberLine(event: Event): Color {
+internal fun rememberLine(event: Event): Color {
     val theme = LocalTheme.current
     return remember(event.colour, theme) { Color(event.line(lineGround(theme.ink.toArgb(), theme.floating.toArgb()), theme.soft.toArgb())) }
 }
@@ -188,6 +199,7 @@ private fun EventGround(
     spoken: String,
     top: Dp = 8.dp,
     bottom: Dp = 8.dp,
+    high: Dp = 58.dp,
     content: @Composable RowScope.(lit: Boolean) -> Unit,
 ) {
     val theme = LocalTheme.current
@@ -209,7 +221,7 @@ private fun EventGround(
                     searching.run(one)
                 }
             }
-            .heightIn(min = 58.dp)
+            .heightIn(min = high)
             .padding(start = ROW_SIDE, end = ROW_SIDE, top = top, bottom = bottom),
         Arrangement.spacedBy(ROW_GAP),
         if (one.card) Alignment.Top else Alignment.CenterVertically,
@@ -234,6 +246,7 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
     val withDay = one.day == null
     val title = event.title ?: words.untitled
     val place = remember(event, words) { words.place(event) }
+    val placed = remember(event, words) { words.placePieces(event) }
     val said = remember(one, words) { words.pieces(one.said, zone, withDay).joined(",") }
     val over = if (one.coming) null else pastSpoken(one.ago)
     val spoken = remember(one, words, over) { listOfNotNull(over, title, words.spoken(one.said, zone, withDay), place).joinToString(". ") }
@@ -260,11 +273,12 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
             )
             if (place != null) {
                 Row(Modifier.heightIn(min = PLACE_ROW), Arrangement.spacedBy(ROW_GAP), Alignment.CenterVertically) {
-                    Say(
-                        place, Type.Small, if (lit) theme.softMarked else theme.soft,
-                        Modifier.weight(1f).onPlaced { reach.last = it }.clearAndSetSemantics { },
-                        lines = if (large) 2 else 1,
-                    )
+                    // Where letters are large how often and where take two lines, and the dot between them stays only where they
+                    // are on one: «Ogni settimana ·» was left at the end of a line. Never more than two, as before the pieces: each
+                    // of two on a line, «Ogni settimana» / «Circolo Tennis La…», one alone on two. The arrow and TalkBack have it whole.
+                    val soft = if (lit) theme.softMarked else theme.soft
+                    val placing = Modifier.weight(1f).onPlaced { reach.last = it }.clearAndSetSemantics { }
+                    if (large) Pieces(placed, Type.Small, soft, placing, lines = if (placed.size > 1) 1 else 2) else Say(place, Type.Small, soft, placing, lines = 1)
                     if (arrow) {
                         Box(Modifier.size(ButtonHeight), Alignment.Center) {
                             way?.let { (to, app) ->
@@ -281,10 +295,13 @@ internal fun EventCard(searching: Searching, one: Found.Event, best: Boolean) {
 
 /**
  * One of the other events that were found, or the first to come under the card of a new event (underPlan): its title, and when it
- * is; its place too where only that has the words that were typed.
+ * is; its place too where only that has the words that were typed. Where letters are large when it is takes more lines, with a dot
+ * only between two pieces on the same one (Pieces). Of a day, one with its hour is a line of its own ([HourRow]); one of its line
+ * «Tutto il giorno», once that is open, says when it ends, «Fino a mercoledì 30», or that it is all day.
  */
 @Composable
 internal fun EventRow(searching: Searching, one: Found.Event, best: Boolean) {
+    if (one.hour) return HourRow(searching, one, best)
     val theme = LocalTheme.current
     val words = rememberWords()
     val zone = remember { ZoneId.systemDefault() }
@@ -292,7 +309,7 @@ internal fun EventRow(searching: Searching, one: Found.Event, best: Boolean) {
     val withDay = one.day == null
     val title = event.title ?: words.untitled
     val place = event.place?.takeIf { one.byPlace }
-    val detail = remember(one, words) { words.pieces(one.said, zone, withDay).joined(DOT) + place?.let { "$DOT $it" }.orEmpty() }
+    val pieces = remember(one, words) { words.pieces(one.said, zone, withDay) + listOfNotNull(place) }
     val spoken = remember(one, words) { listOfNotNull(title, words.spoken(one.said, zone, withDay), place).joinToString(". ") }
     val colour = rememberLine(event)
     val large = LocalDensity.current.fontScale > LARGE
@@ -304,8 +321,60 @@ internal fun EventRow(searching: Searching, one: Found.Event, best: Boolean) {
                 .clearAndSetSemantics { },
             Arrangement.spacedBy(1.dp),
         ) {
+            val soft = if (lit) theme.softMarked else theme.soft
             Say(title, Type.Body, if (event.title == null) theme.soft else theme.ink, lines = 1)
-            Say(detail, Type.Small, if (lit) theme.softMarked else theme.soft, lines = if (large) 3 else 1)
+            if (large) Pieces(pieces, Type.Small, soft) else Say(pieces.joined(DOT), Type.Small, soft, lines = 1)
         }
     }
+}
+
+/**
+ * One of the events of a day, under its name (design-full-days.md, 3): a line at least 48 dp high, the hour at which it begins in a
+ * column of its own, of tabular digits, as wide as «22:59» as the phone writes the hours, measured for the size of the letters and
+ * never for any of the events, so that their titles all begin at the same place; then the title, on the same line as the hour, one
+ * line, two where letters are larger than 130%. Beside it the line of its calendar, as long as that of the line of the day. TalkBack
+ * says its title and when it is, whole: «Riunione di reparto. Dalle 15:00 alle 16:00».
+ */
+@Composable
+private fun HourRow(searching: Searching, one: Found.Event, best: Boolean) {
+    val theme = LocalTheme.current
+    val words = rememberWords()
+    val zone = remember { ZoneId.systemDefault() }
+    val event = one.event
+    val title = event.title ?: words.untitled
+    val hour = remember(event, words) { fromTheLeft(words.hour(event.begin, zone)) }
+    val spoken = remember(one, words) { listOf(title, words.spoken(one.said, zone, withDay = false)).joinToString(". ") }
+    val colour = rememberLine(event)
+    val scale = LocalDensity.current.fontScale
+    val style = Type.Small.copy(fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum")
+    val column = hourColumn(words, style)
+    val long = dayLineLong()
+    val large = scale > HOUR_LARGE
+    EventGround(searching, one, best, spoken, top = if (large) 8.dp else 0.dp, bottom = if (large) 8.dp else 0.dp, high = RowHeight) { lit ->
+        Row(
+            Modifier
+                .weight(1f)
+                .drawBehind { stroke(colour, (size.height - long.toPx()) / 2, (size.height + long.toPx()) / 2) }
+                .clearAndSetSemantics { },
+            Arrangement.spacedBy(ROW_GAP),
+        ) {
+            Say(hour, style, if (lit) theme.softMarked else theme.soft, Modifier.width(column).alignByBaseline(), lines = 1, align = TextAlign.End)
+            Say(title, Type.Body, if (event.title == null) theme.soft else theme.ink, Modifier.weight(1f).alignByBaseline(), lines = if (large) 2 else 1)
+        }
+    }
+}
+
+/** Letters larger than this are large for the title of an event of a day: it may take two lines. */
+private const val HOUR_LARGE = 1.3f
+
+/**
+ * How wide the column of the hours of the events of a day is: as the widest of «22:59», or of «10:59 AM» and «10:59 PM» with the
+ * hours of 12, as the phone writes them in these letters ([widestHours]), the widest an hour may be. Measured once for each size of
+ * the letters and way of writing the hours.
+ */
+@Composable
+private fun hourColumn(words: Words, style: androidx.compose.ui.text.TextStyle): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(words, style, density) { with(density) { words.widestHours().maxOf { measurer.measure(it, style).size.width }.toDp() } }
 }

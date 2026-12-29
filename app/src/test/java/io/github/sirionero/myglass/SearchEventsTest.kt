@@ -7,7 +7,12 @@ import io.github.sirionero.myglass.events.Every
 import io.github.sirionero.myglass.events.Reading
 import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.events.ahead
+import io.github.sirionero.myglass.events.byTime
+import io.github.sirionero.myglass.events.fills
+import io.github.sirionero.myglass.events.firstByTime
+import io.github.sirionero.myglass.events.going
 import io.github.sirionero.myglass.events.monotonic
+import io.github.sirionero.myglass.events.ofDay
 import io.github.sirionero.myglass.events.said
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Diary
@@ -233,8 +238,8 @@ class SearchEventsTest {
         assertEquals(listOf(holidays, flight), foundAt("domani", "2027-01-01T01:00"))
         // Over, it is of the evening it was.
         assertEquals(listOf(lunch, shift), foundAt("oggi", "2027-01-01T03:00"))
-        // At four in the morning of the 2nd the shift goes on: it comes first, then the day.
-        assertEquals(listOf(shift, holidays, flight), foundAt("oggi", "2027-01-02T04:00"))
+        // At four in the morning of the 2nd the shift goes on: it is the first of the day, under the line of the holidays.
+        assertEquals(listOf(holidays, shift, flight), foundAt("oggi", "2027-01-02T04:00"))
         assertEquals(listOf(holidays, flight), foundAt("sabato", "2027-01-01T16:00"))
     }
 
@@ -258,7 +263,7 @@ class SearchEventsTest {
         assertEquals(1, shown.few(Group.Events, coming = 1, over = true))
         assertEquals(2, shown.few(Group.Events, coming = 2, over = true))
         assertEquals(3, shown.few(Group.Events, coming = 7, over = true))
-        // Under the title of a day there is no such row: what is over is there only where nothing is to come.
+        // Where nothing is over, as in every group.
         assertEquals(3, shown.few(Group.Events, coming = 0))
         assertEquals(1, shown.few(Group.Events, coming = 1))
         assertEquals(3, shown.few(Group.Events, coming = 7))
@@ -398,6 +403,60 @@ class SearchEventsTest {
             withTimeout(10_000) { while (changed.get() == 0) delay(10) }
             assertEquals(2, asked.get())
             assertEquals(listOf(dentist, dinner), planner.now().events)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    /**
+     * What was found changes by itself as one of them begins or ends, and at midnight (nextChange): whoever typed is told then, and
+     * finds it again, as after a change of the calendar. «DOMANI» was kept over the rows of today across midnight, and a line went on
+     * having what was over. Here on a clock that goes as the real one does, from 300 ms before.
+     */
+    @Test(timeout = 20_000)
+    fun `what was found is found again by itself as one of them ends, and at midnight, while it is watched`() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val changed = AtomicInteger()
+        var from = now
+        var started = System.currentTimeMillis()
+        val clock = { from + System.currentTimeMillis() - started }
+        fun from(time: Long) {
+            from = time
+            started = System.currentTimeMillis()
+        }
+        val brief = Event(990, 990, now - 3_600_000, now + 300, false, "Caffè con Elena", null, null, null)
+        val planner = Planner(scope, { _, _, _ -> listOf(brief, dentist) }, { MutableSharedFlow() }, clock = clock) { changed.incrementAndGet() }
+        try {
+            planner.refresh()
+            // Words that find none of them: nothing of what is shown changes, and nobody is told.
+            from(now)
+            assertTrue(planner.find(Wanted("zanzibar"), clock(), rome, MOST_EVENTS).second.found.isEmpty())
+            delay(600)
+            assertEquals(0, changed.get())
+            // The coffee ends in 300 ms: then whoever typed is told, once; found again, the next change is at midnight, hours away.
+            from(now)
+            assertEquals(listOf(brief), planner.find(Wanted("caffè"), clock(), rome, MOST_EVENTS).second.found.map { it.event })
+            withTimeout(5_000) { while (changed.get() == 0) delay(10) }
+            assertTrue(clock() >= brief.end)
+            planner.find(Wanted("caffè"), clock(), rome, MOST_EVENTS)
+            delay(600)
+            assertEquals(1, changed.get())
+            // At midnight, also of a day that has nothing: «domani» on Thursday at 23:59:59.7 is of another day 300 ms later.
+            from(at("2026-12-24T23:59:59.700"))
+            assertTrue(planner.find(Wanted("domani"), clock(), rome, MOST_EVENTS).second.found.isEmpty())
+            withTimeout(5_000) { while (changed.get() == 1) delay(10) }
+            assertEquals(2, changed.get())
+            // Let go after the search, or turned off: nobody is told any more.
+            from(now)
+            planner.find(Wanted("caffè"), clock(), rome, MOST_EVENTS)
+            planner.drop()
+            delay(600)
+            planner.refresh()
+            from(now)
+            planner.find(Wanted("caffè"), clock(), rome, MOST_EVENTS)
+            planner.turn(false)
+            delay(600)
+            assertEquals(2, changed.get())
         } finally {
             scope.cancel()
         }
@@ -545,5 +604,80 @@ class SearchEventsTest {
     @Test
     fun `a year back and a year ahead`() {
         assertEquals(365 * DAY, YEAR)
+    }
+
+    /** All day, as Android writes it: from the midnight of the first day in UTC to that of the day after the last one. */
+    private fun allDay(title: String, first: LocalDate, last: LocalDate = first) = (++ids).let {
+        Event(it, it, first.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(), last.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(), true, title, null, null, null)
+    }
+
+    /**
+     * A year of a full calendar, 6,600 times as one kept in sync with a server has them: seventeen a day with their hours, a birthday
+     * every three days, a convention of four days every two weeks, five that repeat every week. What a day, those to come and some
+     * words find there, with what is under the title of the events, takes this long at most, on a machine of GitHub, which is not a
+     * phone: the search does it away from the main thread, and it was so before a day had its line.
+     */
+    @Test
+    fun `a year of 6600 events is found and laid out in a few milliseconds`() {
+        val random = java.util.Random(11)
+        val titles = listOf(
+            "Dentista", "Riunione di reparto", "Spesa al mercato", "Piscina", "Telefonata alla nonna", "Cena con Paolo", "Corso di inglese",
+            "Revisione dell'auto", "Allenamento", "Colazione con Marta", "Call con il cliente", "Pranzo con i colleghi",
+        )
+        val places = listOf("Studio Rossi", "Palestra Delta", "Via dei Mille 8", null, null)
+        val first = LocalDate.parse("2026-06-23")
+        val year = buildList {
+            for (n in 0 until 365) {
+                val day = first.plusDays(n.toLong())
+                repeat(17) { at ->
+                    val hour = 7 + at * 15 / 17
+                    val minute = random.nextInt(4) * 15
+                    add(event(titles[random.nextInt(titles.size)], "${day}T%02d:%02d".format(hour, minute), "${day}T%02d:%02d".format(hour, minute + 10), places[random.nextInt(places.size)]))
+                }
+                if (n % 3 == 0) add(allDay("Compleanno di Giulia", day))
+                if (n % 14 == 0) add(allDay("Convegno a Milano", day, day.plusDays(3)))
+                if (n % 7 == 0) for (series in 0 until 5) add(event("Tennis $series", "${day}T%02d:00".format(18 + series % 3), "${day}T%02d:45".format(18 + series % 3), series = 5_000L + series))
+            }
+        }.take(6_600)
+        assertEquals(6_600, year.size)
+        val diary = Diary(year.shuffled(java.util.Random(5)))
+        val typed = listOf("oggi", "domani", "dopodomani", "lunedì", "impegni", "dentista", "d", "de", "riunione di", "via dei mille")
+        fun laid(text: String): Int {
+            val finding = diary.finding(Wanted(text), now, rome, MOST_EVENTS)
+            return eventsPieces(rows(finding.found), 3, all = false, open = false, past = PAST_FEW, left = finding.left).size
+        }
+        repeat(10) { typed.forEach(::laid) }
+        val times = typed.associateWith { text ->
+            List(5) {
+                val start = System.nanoTime()
+                laid(text)
+                (System.nanoTime() - start) / 1e6
+            }.min()
+        }
+        println("search: a year of 6,600 events: " + times.entries.joinToString { (text, ms) -> "«$text» %.2f ms".format(java.util.Locale.ROOT, ms) })
+        // Some 2 ms here at the most, and a tenth of a millisecond for a day; ten times as long would be something else.
+        val most = times.values.max()
+        assertTrue("$most ms", most < 25)
+        // And in the same run, the short ways against the long ones that they stand for, which the search took before the line: a
+        // day by the moments of each first (ofDay), and of those to come only the first sixty put in order (firstByTime). Here a
+        // day eleven times as fast, the sixty twice and a half (0.06 against 0.69 ms, 0.10 against 0.24): with the long ways again
+        // they would be as fast as those.
+        fun fastest(work: () -> Any): Double {
+            repeat(20) { work() }
+            return List(15) {
+                val start = System.nanoTime()
+                work()
+                (System.nanoTime() - start) / 1e6
+            }.min()
+        }
+        val coming = year.filter { it.ahead(now, rome) }
+        val day = fastest { year.ofDay(today, now, rome) }
+        val dayLong = fastest { year.filter { it.fills(today, rome) || it.going(now, rome) } }
+        val sixty = fastest { coming.firstByTime(rome, MOST_EVENTS) }
+        val sixtyLong = fastest { coming.byTime(rome).take(MOST_EVENTS) }
+        println("search: the short ways: a day %.2f ms, the long way %.2f; the first sixty %.2f ms, the long way %.2f".format(java.util.Locale.ROOT, day, dayLong, sixty, sixtyLong))
+        assertEquals(year.filter { it.fills(today, rome) || it.going(now, rome) }, year.ofDay(today, now, rome))
+        assertTrue("a day $day ms, the long way $dayLong", day * 3 < dayLong)
+        assertTrue("the first sixty $sixty ms, the long way $sixtyLong", sixty * 1.2 < sixtyLong)
     }
 }

@@ -62,7 +62,7 @@ fun Entry.time(): Event? {
     if (!repeats) return Event(id, original ?: id, start, end ?: last ?: start, allDay, title, place, colour, every)
     val over = last ?: return null
     val lasts = lengthOf(length) ?: return null
-    return Event(id, id, over - lasts, over, allDay, title, place, colour, every)
+    return Event(id, id, over - lasts, over, allDay, title, place, colour, every, timesOf(rule))
 }
 
 /**

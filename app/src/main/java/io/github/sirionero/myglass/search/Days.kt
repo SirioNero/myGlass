@@ -3,9 +3,12 @@ package io.github.sirionero.myglass.search
 import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Reading
 import io.github.sirionero.myglass.events.ahead
-import io.github.sirionero.myglass.events.going
-import io.github.sirionero.myglass.events.isOn
+import io.github.sirionero.myglass.events.byDays
+import io.github.sirionero.myglass.events.firstByTime
+import io.github.sirionero.myglass.events.firstDay
+import io.github.sirionero.myglass.events.fullDay
 import io.github.sirionero.myglass.events.nextFirst
+import io.github.sirionero.myglass.events.ofDay
 import io.github.sirionero.myglass.events.once
 import io.github.sirionero.myglass.ui.laidOver
 import java.time.DayOfWeek
@@ -94,19 +97,27 @@ internal fun Diary.nothing(typed: String, day: LocalDate?): Found? = when (readi
     Reading.Unread -> null
 }
 
-/** An [event] that was found, and whether it was [byPlace] alone: then its row says that place too. */
-data class InDiary(val event: Event, val byPlace: Boolean)
+/**
+ * An [event] that was found, and whether it was [byPlace] alone: then its row says that place too. Of a day, under its name ([under],
+ * among those to come; the day that was typed has it in the title of the group), one may be in its line «Tutto il giorno» ([lined]),
+ * and one with its hours that begins that day is a line with its hour ([hour]) (design-full-days.md, 3).
+ */
+data class InDiary(val event: Event, val byPlace: Boolean, val under: LocalDate? = null, val lined: Boolean = false, val hour: Boolean = false)
 
-/** The events [found] for some words ([finding]), and how many more of them the most that are given [left] out: they are only in the calendar. */
-class Finding(val found: List<InDiary>, val left: Int)
+/**
+ * The events [found] for some words ([finding]), and how many more of them the most that are given [left] out: they are only in the
+ * calendar. Which of them has the card ([card]): the first of a day wherever it falls, or else the first of them; none below 0.
+ */
+class Finding(val found: List<InDiary>, val left: Int, val card: Int = 0)
 
 /**
  * The events that are [wanted], at [now] on the clock of the phone ([zone]): by the words of their title or of their place, as
  * everything else is found ([find]), and never by what else is written in them; those open first, by date, at most [most] of them,
  * then all those over, the last first ([apart]): of one that repeats the next time and the last one. The words of [whenIn] ask for a
- * time instead: all those to come, or all those of a day ([isOn]), and today what goes on too: at one in the night the party of the
+ * time instead: all those to come, or all those of a day ([ofDay]), and today what goes on too: at one in the night the party of the
  * evening before. Of one that repeats there only one time ([once]), and in the order of [nextFirst]: what goes on and what comes, by
- * date, then what is over, the last first. At most [most].
+ * date, then what is over, the last first; of a full day its line first ([fullDay]), and those to come by their days ([byDays]). At
+ * most [most].
  */
 fun Diary.find(wanted: Wanted, now: Long, zone: ZoneId, most: Int): List<InDiary> = finding(wanted, now, zone, most).found
 
@@ -117,18 +128,67 @@ fun Diary.find(wanted: Wanted, now: Long, zone: ZoneId, most: Int): List<InDiary
 fun Diary.finding(wanted: Wanted, now: Long, zone: ZoneId, most: Int): Finding {
     if (wanted.isEmpty) return Finding(emptyList(), left = 0)
     val today = LocalDate.ofInstant(Instant.ofEpochMilli(now), zone)
-    val said = whenIn(wanted.typed)
-    var left = 0
-    val found = when (said) {
-        null -> named.find(wanted).apart(now, zone).let { left = it.open.size - most; it.open.take(most) + it.over }
-        When.Coming -> events.filter { it.ahead(now, zone) }
-        else -> said.day(today)?.let { day -> events.filter { it.isOn(day, zone) || day == today && it.going(now, zone) } }.orEmpty()
+    return when (val said = whenIn(wanted.typed)) {
+        null -> {
+            val apart = named.find(wanted).apart(now, zone)
+            val rows = (apart.open.take(most) + apart.over).map { one ->
+                InDiary(one, byPlace = one.place != null && listOf(Named(one, one.title.orEmpty())).find(wanted).isEmpty())
+            }
+            Finding(rows, (apart.open.size - most).coerceAtLeast(0))
+        }
+        When.Coming -> events.filter { it.ahead(now, zone) }.once(now, zone).let { coming ->
+            coming.firstByTime(zone, most).inDays(today, now, zone, left = coming.size - most)
+        }
+        else -> said.day(today)!!.let { day -> events.ofDay(day, now, zone).once(now, zone).inDay(day, now, zone, most) }
     }
-    val chosen = if (said == null) found else found.once(now, zone).nextFirst(now, zone).also { left = it.size - most }.take(most)
-    val rows = chosen.map { one ->
-        InDiary(one, byPlace = one.place != null && listOf(Named(one, one.title.orEmpty())).find(wanted).isEmpty() && said == null)
+}
+
+/**
+ * These, the events of a [day] that was typed, at [now]: its line first, then those to come in the order of [nextFirst], the first
+ * of them its card, then those over; each with its hour, where it begins that day and has one. Where the day has no first it is as
+ * it was before the line: all in that order, the first the card, each with its two lines. At most [most].
+ */
+private fun List<Event>.inDay(day: LocalDate, now: Long, zone: ZoneId, most: Int): Finding {
+    val full = fullDay(day, now, zone)
+    val order = nextFirst(now, zone)
+    val rows = if (full.first == null) {
+        order.map { InDiary(it, byPlace = false) }
+    } else {
+        full.line.map { InDiary(it, byPlace = false, lined = true) } +
+            order.filter { it !in full }.map { InDiary(it, byPlace = false, hour = !it.allDay && it.firstDay(zone) == day) }
     }
-    return Finding(rows, left.coerceAtLeast(0))
+    return Finding(rows.take(most), (rows.size - most).coerceAtLeast(0), card = full.line.size)
+}
+
+/**
+ * These, the first to come at [now] by time ([firstByTime]), as «impegni» shows them, with how many more there are ([left]): each
+ * under the name of its day, from [today] ([byDays]). A day with a first has its line, then its own, each with its hour where it
+ * begins that day; a day without is as before the line, each with its two lines. The card is the first of the first day that has
+ * one, or the first of all.
+ */
+private fun List<Event>.inDays(today: LocalDate, now: Long, zone: ZoneId, left: Int): Finding {
+    val rows = ArrayList<InDiary>(size + 8)
+    var card = -1
+    for (one in byDays(today, now, zone)) {
+        one.line.mapTo(rows) { InDiary(it, byPlace = false, under = one.day, lined = true) }
+        if (one.first != null && card < 0) card = rows.size
+        one.own.mapTo(rows) { InDiary(it, byPlace = false, under = one.day, hour = one.first != null && !it.allDay && it.firstDay(zone) == one.day) }
+    }
+    return Finding(rows, left.coerceAtLeast(0), card = card.coerceAtLeast(0))
+}
+
+/**
+ * Under the card of a new event [written] in what was typed (Group.Plan), those of its day already in the calendar with its title, by
+ * the words of their titles as anything is found: «dentista domani alle 15» shows the dentist of tomorrow at 09:30. Each with its hour
+ * where it has one, in the order of [nextFirst], with no card: that is the one of the new event. Nothing of other days.
+ */
+fun Diary.ofWritten(written: Written, now: Long, zone: ZoneId, most: Int): Finding {
+    val titled = Wanted(written.title)
+    if (titled.isEmpty) return Finding(emptyList(), left = 0, card = -1)
+    val day = written.first
+    val found = events.ofDay(day, now, zone).map { Named(it, it.title.orEmpty()) }.find(titled).once(now, zone).nextFirst(now, zone)
+    val rows = found.take(most).map { InDiary(it, byPlace = false, hour = !it.allDay && it.firstDay(zone) == day) }
+    return Finding(rows, (found.size - most).coerceAtLeast(0), card = -1)
 }
 
 /** The day that [typed] asks for, if it asks for one, [today]: then its events are under its name, and their rows don't say it. */

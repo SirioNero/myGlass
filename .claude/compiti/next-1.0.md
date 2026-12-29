@@ -30,7 +30,7 @@ Prima serve il punto 52 di `after-0.9.md` (la riga della nota arriva dopo le alt
 
 ## 3. Le giornate piene (l'utente ha «tantissimi impegni, sincronizzati con baikal») — `feature/full-days`
 
-Punti 1-5, 8, 17, 23-25 e 57 di `after-0.9.md`. Sul ramo c'è solo una prima pagina del disegno (5f8ab87d): si ricomincia dal disegno, a grandezza vera.
+**In `main` dal 29 dicembre 2026** (1b9fb891), dal disegno di `design-full-days.md`. Punti 1-5, 8, 17, 23-25 e 57 di `after-0.9.md`.
 Cosa deve diventare vero: in una giornata la prima cosa è **la prossima con un'ora non ancora finita**, e quello che dura tutto il giorno sta in una riga sola
 («Tutto il giorno · …»), uguale nella ricerca, nell'Agenda e per TalkBack; la lista aperta si legge come una giornata, con le ore in colonna, e «impegni» è
 diviso per giorno; un impegno che si ripete lo dice; al 200% un'ora non si taglia mai. Mai più lento con 6.600 impegni (`SearchEventsTest`).
@@ -48,4 +48,5 @@ casa, forse le ultime ricerche), la corsa con Android 17, il taglio con `readme-
   angoli come quelli dello schermo, icone sovrapposte, capsule a righe pari, tre app al 200%. Punti 14, 35-37, 39, 46-48, 60, 62, 66-72.
 - **La solidità**: punti 43, 12, 13, 16, 27, 28, 9, 10, 55, 31, e dei punti 30, 50, 56, 61 i controlli che non possono fallire.
 
-Prima di tutto questo viene **quello che l'utente trova usando la 0.9.0** sul telefono: se è un guasto, una 0.9.1 da `release/v0.9.0`.
+Prima di tutto questo viene **quello che l'utente trova usando la 0.9.0** sul telefono: se è un guasto, una 0.9.1 da `release/v0.9.0`. Il 29 dicembre ha
+trovato i brani con myCar e la voce italiana di myCar: il guasto è in myCar, e l'utente ha detto sì a metterli nella 1.0, senza 0.9.1 (`STATO.md`).

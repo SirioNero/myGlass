@@ -62,8 +62,9 @@ sealed interface Found {
     /**
      * A time of an event of the calendar, and when it is as it was [said] at the moment it was found, and whether it was still
      * [coming] then, or going on: else it is over, and was so for so long ([ago], from a week on). Under the title of the [day] that
-     * was typed its row does not say that day again. One found by its place alone says it in its row ([byPlace]). The first is a
-     * [card], the others are rows.
+     * was typed its row does not say that day again, nor under the name of its day among those to come ([under]). One found by its
+     * place alone says it in its row ([byPlace]). The first is a [card], the others are rows; of a day, one in its line «Tutto il
+     * giorno» ([lined]), which is there each day that it is on, or one that is a line with its [hour] (design-full-days.md).
      */
     data class Event(
         val event: io.github.sirionero.myglass.events.Event,
@@ -73,8 +74,11 @@ sealed interface Found {
         val byPlace: Boolean,
         val card: Boolean,
         val ago: Ago? = null,
+        val under: LocalDate? = null,
+        val lined: Boolean = false,
+        val hour: Boolean = false,
     ) : Found {
-        override val id get() = "event ${event.id} ${event.begin}"
+        override val id get() = "event ${event.id} ${event.begin}" + if (lined && under != null) " $under" else ""
     }
 
     /** What is said under a [day] that was typed and has no events. */
@@ -183,6 +187,19 @@ sealed interface Found {
 internal val Found.saysWhatItDoes: Boolean
     get() = this is Found.Action || this is Found.Sum || this is Found.Call || this is Found.Web || this is Found.InStore ||
         this is Found.FromWeb || this == Found.Space || this is Found.NoCalendar || this is Found.Listen || this is Found.Clock
+
+/**
+ * The row of a group that "Go" opens ([firstOf]), among those that are seen before «Mostra altri» is touched, or since it was ([all]):
+ * of the events their card, which is the first of them wherever it is (design-full-days.md, 3), where it is seen; where it is not, or
+ * there is none, the first seen that is not in the line «Tutto il giorno» of a day, over its card, hidden or open. With the line first
+ * "Go" opened what the line hides, the birthday of somebody, and marked it once it was open; and in «impegni», where today had only
+ * what is all day and tomorrow the card, the convention of today. Where today has three of those in the evening the card of tomorrow is
+ * behind «Mostra altri»: "Go" opened what was not on the screen, and marked none of what was.
+ */
+internal fun List<Found>.lead(all: Boolean = false): Found? {
+    val seen = eventsSeen(this, all)
+    return seen.firstOrNull { it is Found.Event && it.card } ?: seen.firstOrNull { it !is Found.Event || !it.lined }
+}
 
 /**
  * Whether "Go" on the keyboard may open it, and so mark it before. Not what plays, a song or a recording: who types a word and
