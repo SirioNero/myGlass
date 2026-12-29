@@ -479,8 +479,8 @@
     <string name="search_downloads">Apps to download</string>
     <string name="search_downloads_detail">The F-Droid apps you don’t have</string>
     <string name="search_new_events">New events</string>
-    <string name="search_new_events_detail">Like “dentist on Tuesday at 3pm”: opens in %1$s, filled in, only if you tap the row</string>
-    <string name="search_new_events_detail_any">Like “dentist on Tuesday at 3pm”: opens in the calendar, filled in, only if you tap the row</string>
+    <string name="search_new_events_detail">Like “dentist on Tuesday at\u00A03pm”: opens in\u00A0%1$s, filled\u00A0in, only if you tap the row</string>
+    <string name="search_new_events_detail_any">Like “dentist on Tuesday at\u00A03pm”: opens in\u00A0the\u00A0calendar, filled\u00A0in, only if you tap the row</string>
     <string name="search_clocks">Timers and alarms</string>
     <string name="search_clocks_detail">Like “10 minute timer”: %1$s starts it, only if you tap the row</string>
     <string name="search_clocks_detail_opens">Like “10 minute timer”: opens %1$s, and you start it there</string>

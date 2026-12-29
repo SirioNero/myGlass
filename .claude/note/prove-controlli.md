@@ -736,8 +736,8 @@
     `head-where` («dove si trova ginevra» trova Ginevra, «Palestra · da 2 ore», sopra il web; «where is ottavio» Ottavio, in
     casa), `head-waits` (myGlass ripartita, la casa fuori memoria: «accendi la luce veranda» toccata tra le ultime ricerche, che
     scrive le parole tutte insieme, aspetta la casa, e la luce arriva sopra il web), `head-off` («Timer e sveglie» nella pagina
-    della ricerca dice «Come “timer di 10 minuti”: lo avvia Friend, solo se tocchi la riga», con «lo» e «avvia» uniti da uno
-    spazio che non va a capo; spento non c'è la scheda, riacceso
+    della ricerca dice «Come “timer di 10 minuti”: lo avvia Friend, solo se tocchi la riga», con «10 minuti» e «lo avvia» uniti da
+    uno spazio che non va a capo, foto `head-off-page`; spento non c'è la scheda, riacceso
     sì; senza orologi, né la scheda né la riga), `head-house-quiet` (come `head-quiet`).
   - `head-seen` e `head-seen-more`: `head-themes` e `head-themes-more` (foto `head-themes-<tema>-<cosa>`: `timer` «timer 1 ora e
     30», con la tastiera sotto Chiaro, `alarm` «sveglia alle 6:45», `asks` la scheda di un orologio che si apre e basta, `house`

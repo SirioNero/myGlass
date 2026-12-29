@@ -10510,7 +10510,7 @@ def events_past_themes():
 # calendar of the emulators, and in apps-calendars the real ones. Nothing that is typed has an accent, which `input text` can't
 # type: Written reads «martedi» as «martedì».
 PLAN, PLAN_ROW, PLAN_GROUP = "Nuovo impegno", "Nuovi impegni", "Plan"
-PLAN_DETAIL = "Come “dentista martedì alle\u00a015”: si apre in\u00a0Friend, già riempito, solo se tocchi la riga"
+PLAN_DETAIL = "Come “dentista martedì\u00a0alle\u00a015”: si\u00a0apre in\u00a0Friend, già\u00a0riempito, solo se tocchi la riga"
 # The words of what is typed, none of which is to be anywhere but in the calendar: in the log all of them, in the files the names,
 # which no code of myGlass has by chance.
 PLAN_KEPT = {"Brambilla", "Ottorino"}
@@ -10816,7 +10816,7 @@ def plan_themes():
 # accent. Nothing typed has an accent, nor an apostrophe: `input text` can't type the first, and the second is in the unit tests.
 TIMER, ALARM, CLOCK_ROW, CLOCK_GROUP = "Nuovo timer", "Nuova sveglia", "Timer e sveglie", "Clock"
 FRIEND_CLOCK, FRIEND_ASKS = f"{FRIENDLY}/.Clock", f"{FRIENDLY}/.ClockAsks"
-CLOCK_DETAIL = "Come “timer di 10 minuti”: lo\u00a0avvia Friend, solo se tocchi la riga"
+CLOCK_DETAIL = "Come “timer di 10\u00a0minuti”: lo\u00a0avvia Friend, solo se tocchi la riga"
 # What a clock is given, by the names that Android has: the friend writes them all after what it was given.
 LENGTH, HOUR, MINUTES, SKIP_UI = (f"android.intent.extra.alarm.{name}" for name in ("LENGTH", "HOUR", "MINUTES", "SKIP_UI"))
 # The words that are typed, none of which is to be in what myGlass writes in the log; and of a timer and an alarm, in its files.
