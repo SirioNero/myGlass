@@ -523,7 +523,7 @@
     <string name="search_house_update">Casa: aggiorna %1$s</string>
     <string name="search_house_update_on">Aggiorna %1$s per cercarci</string>
     <string name="search_house_refuses">%1$s non accetta questa myGlass</string>
-    <string name="search_music_detail">Le canzoni del telefono: titolo, artista, album</string>
+    <string name="search_music_detail">Le canzoni del telefono: titolo, artista,\u00A0album</string>
     <string name="search_sms_detail">Chi ti scrive e cosa, da tre lettere in su</string>
     <string name="search_notices_detail">I messaggi nelle notifiche</string>
     <string name="search_files_detail">Per nome e cartella</string>

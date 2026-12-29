@@ -517,7 +517,7 @@
     <string name="search_house_update">House: update %1$s</string>
     <string name="search_house_update_on">Update %1$s to look there</string>
     <string name="search_house_refuses">%1$s does not accept this myGlass</string>
-    <string name="search_music_detail">The songs on the phone: title, artist, album</string>
+    <string name="search_music_detail">The songs on the phone: title, artist,\u00A0album</string>
     <string name="search_sms_detail">Who wrote and what, from three letters on</string>
     <string name="search_notices_detail">The messages in your notifications</string>
     <string name="search_files_detail">By name and folder</string>

@@ -8404,7 +8404,7 @@ BARE_SONG, BARE_MAKER = "Bonaccia", "Zufoli soli"
 NO_WORDS = "Pioggia in prova"
 VOICES = "Intervista in prova.mp3", "Vocale in prova.mp3"
 # What the page that says where to search says of the music, and what of the permission as long as it needs one.
-SONGS_SAID, ALLOW_THERE = "Le canzoni del telefono: titolo, artista, album", "Lo permetti nella pagina di Android"
+SONGS_SAID, ALLOW_THERE = "Le canzoni del telefono: titolo, artista,\u00a0album", "Lo permetti nella pagina di Android"
 # The folder that Android gives the friend for what its chats receive: there is the voice.
 FRIENDS_MEDIA = f"/sdcard/Android/media/{FRIENDLY}/Voice Notes"
 

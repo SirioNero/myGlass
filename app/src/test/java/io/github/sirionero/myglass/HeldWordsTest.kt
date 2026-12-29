@@ -56,6 +56,19 @@ class HeldWordsTest {
     }
 
     @Test
+    fun `under the switch of the music the album goes with the artist, and the sentence after it does not begin with it`() {
+        // On even lines «Le canzoni del telefono: titolo, artista, / album. Lo permetti nella pagina di Android.», at 100% from 393 dp
+        // up, and at 200% “title, artist, / album. Allow it on…”: the album went with what Android asks for. Held, it fits in the
+        // column beside a switch of the narrowest phone (320 dp, less the margins and the switch), with the largest letters.
+        val column = 320f - 2 * 24f - 64f
+        for ((folder, held) in listOf("values" to "artist,\u00A0album", "values-it" to "artista,\u00A0album")) {
+            val detail = texts(folder).getValue("search_music_detail")
+            assertTrue("$folder: $detail", detail.endsWith(" $held"))
+            assertTrue("$folder: «$held.» is ${wide("$held.")} dp, the column $column", wide("$held.") <= column)
+        }
+    }
+
+    @Test
     fun `in what a closed group says, words held together fit beside its arrow on a phone 360 dp wide`() {
         // The words have the page's 24 dp at the start, and at the end 10 to the arrow, which grows with the letters. On a narrower
         // phone «not timers and alarms», one thing, is wider than that. Of the music apps, which have their own names, only what

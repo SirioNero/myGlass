@@ -112,7 +112,12 @@
   Poi «Cosa ricorda» (`search_remembers`): «Tieni la ricerca», «Ultime ricerche», "Più usate", e la frase sulla riservatezza
   16 dp più giù dello spazio fra due blocchi, 32 in tutto, come fra due gruppi: non sembra più una riga delle "Più usate".
   Ogni frase della pagina va a capo a righe pari (`Detail`), come nel disegno; di «Conti, azioni e impostazioni» e «Persone e
-  messaggi» (“People and messages”) l'ultima parola è legata a quella prima (`\u00A0`), e i controlli le cercano così.
+  messaggi» (“People and messages”) l'ultima parola è legata a quella prima (`\u00A0`), e i controlli le cercano così. Così
+  «artista, album» nel dettaglio della Musica (“artist, album”, `HeldWordsTest`; il controllo `music-files` lo cerca così):
+  «album.» andava a capo con la frase di Android, «titolo, artista, / album. Lo permetti…», al 100% da 393 dp in su e in
+  inglese al 200%. Misurato da 320 a 600 dp in sei grandezze, legato non succede più in 676 casi su 1686 (in inglese 1119), e
+  in 94 (258) la riga ne ha una in più, come a 393 dp al 100%: «Le canzoni del telefono: titolo, / artista, album. Lo permetti /
+  nella pagina di Android.».
   Parole legate vanno a capo solo tutte insieme, e una fila più larga della riga Android la spezza dentro una parola, dove la
   riga finisce: tutta legata, «“Show results from the web”» della frase sulla riservatezza (344 dp al 200%) su un telefono da
   360 dp andava a capo «“Show re / sults…». Così quell'etichetta ha un posto solo dove andare a capo, fra le sue due metà
