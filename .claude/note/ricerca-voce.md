@@ -84,19 +84,22 @@ nuovo finché lo fa. Tolto più tardi dalle Impostazioni: il segno se ne va, e l
 - Quello che riprovare non cambia (`Unheard.lasting`) ha nel campo poche parole, e la frase intera con «Apri» sotto «Voce» nella
   pagina (`Stuck`, come dopo un no di Android): il 9 col microfono permesso è un riconoscimento che non vede myGlass (per sapere
   se può ascoltare per un'app la deve vedere; così Parakeetype, a quanto si sa: non provato qui), «Non risponde a myGlass» (dove
-  non c'è posto «Non risponde»), e nella pagina «L’app che ascolta non risponde a myGlass: scegline un’altra nelle impostazioni del
-  telefono.», con «Apri» che porta alla pagina Lingue di Android, dove sotto «Voce» c'è «Input vocale» (Sistema › Lingue da
-  Android 14, `Settings$LanguageSettingsActivity`; «Lingue e immissione» in Android 13), aperta per nome perché da Android 14
-  due pagine rispondono alla stessa azione e Android chiederebbe quale; se non c'è, `ACTION_VOICE_INPUT_SETTINGS`, e se no le
-  Impostazioni. Quell'azione da sola non basta: da Android 13 apre la pagina dell'assistente digitale, che la riga «Input
-  vocale» non l'ha più (visto nel Preview su Android 15: solo «Default digital assistant app»; nei sorgenti di AOSP 13, 14, 15
-  e di oggi la riga è nella pagina delle lingue); il 12 e il 13 sono una lingua che gli manca, sua o da scaricare, «Manca
-  questa lingua» («Manca la lingua»), e nella pagina «All’app che ascolta manca questa lingua: aprila e scaricala.», con «Apri»
-  che apre quell'app (come dall'elenco; se non si apre, la sua pagina di Android). Le misure: col carattere al 100% «Non risponde a myGlass» sta in un campo di 393 dp
-  (216 dp di posto) e non in uno di 360 (183), come «Non ha ascoltato: riprova»; «Manca questa lingua» sta anche a 360; al 200%
-  (16 sp sono 28 dp) le brevi stanno a 393 e 411 dp, e «Non risponde» anche a 360. La pagina lo dice finché non finisce la frase
-  dopo (qualunque cosa dica), non ne ascolta un altro (`Looks`), non si spegne la voce, o non si torna da quello che «Apri» ha
-  aperto: lì si è fatto quello che si poteva, e la frase dopo dirà com'è.
+  non c'è posto «Non risponde»), e nella pagina «L’app che ascolta non risponde a myGlass: scegline un’altra nelle impostazioni
+  del telefono.», con «Apri» che porta alla pagina delle lingue di Android, dove si sceglie «Input vocale»: quella che risponde da
+  sola a `android.settings.LANGUAGE_SETTINGS` (azione che l'SDK non ha tra le sue costanti; `oneFor`), che in Android 16 è Lingue
+  e in Android 17 «Lingua e regione», dove «Input vocale» è un tocco più in là, in «Voce»; dove ne rispondono due, come in Android
+  14 e 15, Lingue per nome (`Settings$LanguageSettingsActivity`), se no «Lingue e immissione» di Android 13; e solo dopo
+  `ACTION_VOICE_INPUT_SETTINGS`, poi le Impostazioni. Quell'azione da sola non basta: da Android 13 apre la pagina dell'assistente
+  digitale, che la riga non l'ha più (nel Preview: su Android 15 «Default digital assistant app» di Settings, su Android 17 quella
+  del permission controller; nei sorgenti di AOSP 13, 14, 15 e 16 la riga è nella pagina delle lingue); e Android 17 non ha più
+  `Settings$LanguageSettingsActivity` (nel log: classe che non c'è). Il 12 e il 13 sono una lingua che gli manca, sua o da
+  scaricare, «Manca questa lingua» («Manca la lingua»), e nella pagina «All’app che ascolta manca questa lingua: aprila e
+  scaricala.», con «Apri» che apre quell'app (come dall'elenco; se non si apre, la sua pagina di Android). Le misure: col
+  carattere al 100% «Non risponde a myGlass» sta in un campo di 393 dp (216 dp di posto) e non in uno di 360 (183), come «Non ha
+  ascoltato: riprova»; «Manca questa lingua» sta anche a 360; al 200% (16 sp sono 28 dp) le brevi stanno a 393 e 411 dp, e «Non
+  risponde» anche a 360. La pagina lo dice finché non finisce la frase dopo (qualunque cosa dica), non ne ascolta un altro
+  (`Looks`), non si spegne la voce, o non si torna da quello che «Apri» ha aperto: lì si è fatto quello che si poteva, e la frase
+  dopo dirà com'è.
 - «Voce» dice «Tocca il microfono nella ricerca, e parla. Ascolta con Friend», col nome dell'app del riconoscimento scelto; dove
   Android non dice quale, o uno che non c'è più, è l'unico che c'è, e con più d'uno niente nome. Sotto, «Il suono va solo a …, una
   frase alla volta, e myGlass non lo tiene.», in righe pari come ogni frase della pagina (`Detail` di `Kit.kt`). Senza riconoscimenti nel

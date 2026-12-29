@@ -11481,7 +11481,7 @@ UNHEARD, BUSY = "Non ho capito", "Occupato: riprova tra poco"
 # a language that it lacks, and Apri opens the app that listens.
 UNSEEN, UNSEEN_SAID = "Non risponde a myGlass", "L’app che ascolta non risponde a myGlass: scegline un’altra nelle impostazioni del\u00a0telefono."
 NO_LANGUAGE, NO_LANGUAGE_SAID = "Manca questa lingua", "All’app che ascolta manca questa lingua: aprila e\u00a0scaricala."
-VOICE_INPUT, EARS_UNSEEN, EARS_NO_LANGUAGE = "Voice input", 9, 13
+VOICE_INPUT, SPEECH, EARS_UNSEEN, EARS_NO_LANGUAGE = "Voice input", "Speech", 9, 13
 # What the ears say: the words of a note (JOT, of the notes, further on); those that typing stops; those heard as soon as the search
 # opens; and the note as Whisper writes it, with a capital and the full stop, which the field does not keep (spoken in Hearing.kt). None
 # of them is to be in what myGlass writes in the log, nor in a file of it but that of the recent searches.
@@ -11841,8 +11841,8 @@ def voice_mend():
     """Of a sentence that the ears end with error 9, though the microphone is allowed, as a recognition that doesn't see myGlass, the
     empty field says Non risponde a myGlass, and the page says all of it under Voce, with Apri; once a sentence has brought words it
     says nothing of it any more. Again, and Apri opens Android's page of the languages, which has Voice input, where another one is
-    chosen (not that of the digital assistant, which Android opens for the voice input, and which has not had it since Android 13);
-    back, the page is there, without it. Of a sentence in a language that the ears lack, 13, the field says Manca questa lingua, and Apri opens the app
+    chosen (not that of the digital assistant, which Android opens for the voice input, and which has not had it since Android 13); from
+    Android 17 that is Language & region, and Voice input is in its Speech. Back, the page is there, without it. Of a sentence in a language that the ears lack, 13, the field says Manca questa lingua, and Apri opens the app
     that listens, the friend; back, the same."""
     said = []
     for error, few, all_of_it, opens, name in ((EARS_UNSEEN, UNSEEN, UNSEEN_SAID, "com.android.settings", "unseen"),
@@ -11882,15 +11882,25 @@ def voice_mend():
                 break
         else:
             raise Wrong(f"Apri, after error {error}, opened nothing. On the screen: {words()}")
+        page, under = front_page(), False
+        if error == EARS_UNSEEN and front() == opens and on_screen(lambda: find(VOICE_INPUT) or find(SPEECH), 15) and not find(VOICE_INPUT):
+            # From Android 17 the page of the languages is Language & region, and Voice input is in its Speech: a touch more.
+            picture(f"voice-mend-{name}-opened")
+            tap(SPEECH)
+            under = True
         if front() != opens or error == EARS_UNSEEN and not wait(VOICE_INPUT, within=15):
             where = f" {languages_pages()}" if error == EARS_UNSEEN else ""
-            raise Wrong(f"Apri, after error {error}, opened {front_page()}, and not a page of {opens} with {VOICE_INPUT if error == EARS_UNSEEN else 'its app'}. On the screen: {words()}.{where}")
-        picture(f"voice-mend-{name}-opened")
+            raise Wrong(f"Apri, after error {error}, opened {page}{f', and {SPEECH} there' if under else ''}, and not a page of {opens} with {VOICE_INPUT if error == EARS_UNSEEN else 'its app'}. On the screen: {words()}.{where}")
+        picture(f"voice-mend-{name}-{'speech' if under else 'opened'}")
+        if under:
+            touch("keyevent", "KEYCODE_BACK")
+            if not on_screen(lambda: find(SPEECH) and not find(VOICE_INPUT), 10):
+                raise Wrong(f"back from {SPEECH}, the page of the languages is not there. On the screen: {words()}")
         back_from(opens)
         if not wait(VOICE, within=20) or find(all_of_it):
             raise Wrong(f"back from {opens}, the page of the search is not there, or it still says {all_of_it!r}. On the screen: {words()}")
         back_to_search()
-        said.append(f"{error}: {few}, and Apri opened {opens}")
+        said.append(f"{error}: {few}, and Apri opened {page}{f', with {VOICE_INPUT} under {SPEECH}' if under else ''}")
     return "; ".join(said)
 
 
@@ -22785,7 +22795,7 @@ STEPS = [
     group("voice-more", OPENED, A_JOT, VOICE_ON),
     ("voice-leaving", "the page of the search opened over it, and the Home button, stop it while it listens, and nothing comes; from its button again it does not listen by itself", voice_leaving),
     ("voice-unheard", "of a sentence with no words the empty field says Non ho capito, or Occupato where the ears are busy; in the silence it stops and says nothing; where the ears say no more, as Whisper of a sentence that it writes as nothing, Non ho capito once they have been quiet for a minute", voice_unheard),
-    ("voice-mend", "of a sentence refused for a reason that asking again doesn't change the field says a few words, and the page all of it under Voce, with Apri, until a sentence brings words: error 9 with the microphone allowed, Non risponde a myGlass, and Apri opens Android's page of the languages, with Voice input; 13, Manca questa lingua, and Apri opens the app that listens", voice_mend),
+    ("voice-mend", "of a sentence refused for a reason that asking again doesn't change the field says a few words, and the page all of it under Voce, with Apri, until a sentence brings words: error 9 with the microphone allowed, Non risponde a myGlass, and Apri opens Android's page of the languages, with Voice input (from Android 17 in its Speech); 13, Manca questa lingua, and Apri opens the app that listens", voice_mend),
     ("voice-recent", "a recent search touched while it listens stops it, and its words count: what the ears were still to say never comes", voice_recent),
     ("voice-at-once", "Ascolta appena apro Cerca has the search listen as soon as it opens from its button, with no touch, and the words come in the field; not back from a page of Android under the page, nor from the page, nor with the list of the apps, nor under a finger that pulls the Home down and does not let it open; once it does, it listens", voice_at_once),
     ("voice-more-quiet", "nor is anything of them there after those sentences", voice_quiet),
