@@ -189,6 +189,11 @@ class NoteDoorTest {
         assertEquals(listOf(NotesSays.Shut), notesSays(null, NoteHouse.Shut, copied = false))
         assertEquals(listOf(NotesSays.Update), notesSays(null, NoteHouse.Update, copied = false))
         assertEquals(listOf(NotesSays.Nowhere), notesSays(null, NoteHouse.Lists, copied = false))
+        // The house gave its lists, and has none: that one is made there, where nothing chosen was to say why there is none.
+        assertEquals(listOf(NotesSays.NoLists), notesSays(null, NoteHouse.Lists, copied = false, listless = true))
+        assertEquals(listOf(NotesSays.App), notesSays(app, NoteHouse.Lists, copied = false, listless = true))
+        assertEquals(listOf(NotesSays.Copied), notesSays(null, NoteHouse.Lists, copied = true, listless = true))
+        assertEquals(listOf(NotesSays.Nowhere), notesSays(null, NoteHouse.None, copied = false, listless = true))
         assertEquals(listOf(NotesSays.Copied, NotesSays.Shut), notesSays(null, NoteHouse.Shut, copied = true))
         assertEquals(listOf(NotesSays.Copied), notesSays(null, NoteHouse.Lists, copied = true))
         // The house does not let myGlass in, or is not ready: nothing of a switch for notes, which is not what is to change first.

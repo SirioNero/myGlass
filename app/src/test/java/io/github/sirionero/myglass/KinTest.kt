@@ -16,6 +16,7 @@ import io.github.sirionero.myglass.search.after
 import io.github.sirionero.myglass.search.carCan
 import io.github.sirionero.myglass.search.carService
 import io.github.sirionero.myglass.search.carState
+import io.github.sirionero.myglass.search.cardRound
 import io.github.sirionero.myglass.search.houseCan
 import io.github.sirionero.myglass.search.kinTrusted
 import io.github.sirionero.myglass.search.mayCome
@@ -29,13 +30,13 @@ import io.github.sirionero.myglass.search.turns
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.along
 import io.github.sirionero.myglass.ui.reaches
+import java.io.File
+import kotlin.math.ceil
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import kotlin.math.ceil
 
 /** "Found myCar": the apps of the same author that can answer in the search, and when the card over the Home offers to add them. */
 class KinTest {
@@ -217,5 +218,13 @@ class KinTest {
         assertEquals(ServiceMark.App, serviceMark(own = true, door = false))
         assertEquals(ServiceMark.Door, serviceMark(own = false, door = true))
         assertEquals(ServiceMark.Letter, serviceMark(own = false, door = false))
+    }
+
+    @Test
+    fun `the corners of the card follow those of the screen, as far in as the card is, and are never less round than the pane of the results`() {
+        assertEquals(32.4f, cardRound(45f, 12.6f, 24f), 0.001f)
+        assertEquals(24f, cardRound(30f, 12.6f, 24f), 0.001f)
+        assertEquals(24f, cardRound(0f, 12.6f, 24f), 0.001f)
+        assertEquals(24f, cardRound(null, 12.6f, 24f), 0.001f)
     }
 }

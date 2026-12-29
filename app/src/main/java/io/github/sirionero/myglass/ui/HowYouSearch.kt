@@ -9,7 +9,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.LineBreak
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.search.Ears
@@ -17,9 +16,6 @@ import io.github.sirionero.myglass.search.Sources
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-/** Where the sound goes, under the switches: in lines of a length, as the details of the lines over it (Detail, in Kit.kt). */
-private val Sound = Type.Small.copy(lineBreak = LineBreak.Heading)
 
 /**
  * How one searches, at the top of the page "Search" (design-search-page.md, §1): with the voice too, which listens with the recognition
@@ -66,7 +62,7 @@ internal fun HowYouSearch(sources: Sources) {
             }
         }
         if (recognition != null) {
-            Say(if (name != null) stringResource(R.string.search_voice_sound, name) else stringResource(R.string.search_voice_sound_any), Sound, theme.soft)
+            Say(if (name != null) stringResource(R.string.search_voice_sound, name) else stringResource(R.string.search_voice_sound_any), Detail, theme.soft)
         }
     }
 }

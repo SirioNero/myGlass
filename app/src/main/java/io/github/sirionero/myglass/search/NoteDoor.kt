@@ -196,6 +196,9 @@ internal enum class NotesSays {
     /** That there is no row more. */
     Nowhere,
 
+    /** That the house has no list yet, where its lists are allowed, and that one is made there. */
+    NoLists,
+
     /** Where the house is to allow its lists, and the chip that opens it. */
     Shut,
 
@@ -206,9 +209,10 @@ internal enum class NotesSays {
 /**
  * What the page says under the chips, where notes go to [place], as the [house] is and whether a copy brought a choice ([copied]): what
  * the copy had, and one sentence for where notes go. Of a list that the house does not let them be written in it says where that
- * changes, and not what a touch would do there.
+ * changes, and not what a touch would do there. Where they go nowhere, and the house gave its lists and has none ([listless]), that
+ * there is none yet: no list among the chips, and "No extra row" said nothing of why.
  */
-internal fun notesSays(place: Place?, house: NoteHouse, copied: Boolean): List<NotesSays> {
+internal fun notesSays(place: Place?, house: NoteHouse, copied: Boolean, listless: Boolean = false): List<NotesSays> {
     val lists = when (house) {
         NoteHouse.Shut -> NotesSays.Shut
         NoteHouse.Update -> NotesSays.Update
@@ -224,7 +228,7 @@ internal fun notesSays(place: Place?, house: NoteHouse, copied: Boolean): List<N
                 NoteHouse.None, NoteHouse.Lists -> NotesSays.List
             }
             is Place.App -> NotesSays.App
-            null -> NotesSays.Nowhere.takeIf { lists == null && !copied }
+            null -> (if (listless && house == NoteHouse.Lists) NotesSays.NoLists else NotesSays.Nowhere).takeIf { lists == null && !copied }
         },
         lists.takeIf { place !is Place.Listed },
     )

@@ -1398,7 +1398,12 @@ family() {
   show --es theme light --es found car --el found_at 600 --es found_done 1; shot family-done 3; card_away
   adb shell "settings put system font_scale 2.0"; sleep 3
   show --es theme light --es found car --el found_at 600; shot family-200 4; card_away
-  show --es theme light --es found car,house,music --el found_at 600; shot family-three-200 4; card_away
+  show --es theme light --es found car,house,music --el found_at 600; shot family-three-200 4
+  # The three of them make it as long as it gets: what it says scrolls, and its yes and its no stay in sight under it, as it comes.
+  for said in "Aggiungi alla ricerca" "Non ora"; do
+    ui has "$said" >> $out/family.txt || echo "::warning title=family-three-200::$said is not in sight on the card of the three apps, with letters at 200%"
+  done
+  card_away
   adb shell "settings put system font_scale 1.0"; sleep 3
   # With Android's animations off it is there at once, as it ends: the time is not stopped here.
   adb shell settings put global animator_duration_scale 0
