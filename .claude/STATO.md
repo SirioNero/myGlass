@@ -20,7 +20,8 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
      2,4 s. Il testo per il coordinatore di myCar è `note/per-mycar.md`, dato all'utente. Intanto: myCar in inglese, o Spotify al posto di myCar
      nella pagina «Ricerca». In myGlass, **nella 1.0, senza 0.9.1** (l'utente, qui sotto): «Tutti i risultati in Spotify» già dal tocco, un secondo tocco che
      non ricomincia, l'attesa che dice myCar, e per il `no_answer` della porta una frase vera invece di «non ha risposto in tempo». **In
-     lavoro** su `feature/songs-help` (wf_dd56790f-9dd, da `main` 1ca560c3).
+     `main`** (4c112d2b, 29 dicembre 14:55 UTC): «Chiedo a Spotify con myCar…», «myCar non ha trovato risposta in Spotify», «myCar non ha
+     risposto in tempo».
    - **La voce di myCar**: in italiano scrive solo Parakeet multilingue (640 MB), quasi mai già caricato; Kroko sa solo l'inglese. Testo per il suo
      coordinatore; per l'utente, scaricare Parakeet multilingue o usare Whisper col riconoscimento del telefono.
    - **La voce di myGlass** (1.0): ascolta col riconoscimento scelto in Android (Whisper da F-Droid, «small» o «base», lingua Italiano; o Parakeetype).
@@ -49,8 +50,8 @@ Tre, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` og
   errori 9, 12 e 13, via le frasi che Whisper inventa nel silenzio, le prove con le frasi come le scrivono i riconoscimenti, le note (myCar non è un
   orecchio per myGlass). Fatto e ricontrollato a e29f4e40 (Build 52533940449 verde, Preview 52535157844 con 15 e 52535161011 con 17, 18 ok
   ciascuna; le corse intere 52516149762 e 52516161242, 48 ok): «si può unire»; un secondo giro per tre ritocchi di chi guarda.
-- **I brani con myCar** (`feature/songs-help`, wf_dd56790f-9dd): fatto (Build verde, 33 ok con 15 e con 17), riletto, guardato e corretto; si
-  ricontrolla.
+- **I brani con myCar** (`feature/songs-help`, wf_dd56790f-9dd): **in `main`** (4c112d2b, 29 dicembre 14:55 UTC). Prima: Build 52537820526
+  verde, Preview 52538130056 (15) e 52538143928 (17) con 33 ok a 17d67eff; riletto e guardato due volte: «si può unire».
 - **Le giornate piene** (`feature/full-days`, n. 3): dal disegno di `design-full-days.md` (1784272a), con le due scelte a cui l'utente ha detto sì
   (qui sotto). **In `main`** (1b9fb891, 29 dicembre 11:52 UTC; Build 52514809140 verde). Prima: a c45179b5, con `main` dentro, Build 52502001773 verde, Preview 52502047061
   (15) con 45 ok e 52502058418 (17) con 44 ok e `plan-card` «not seen» (da solo di nuovo, 52508606116: 5 ok); riletta e guardata tre volte prima
@@ -205,6 +206,10 @@ minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
   `events-beyond` di prima (ora 183 s con 15 e 224 con 17). La foto di fine controllo `events-beyond.png` è nera: dopo `start_with(first)` non si
   aspetta la Home. `plan-card` con Android 17 va e viene (FAIL sul ramo dell'orologio, «not seen» sulle giornate): `words()` taglia a 30 lettere,
   e il messaggio di `plan_card` dovrebbe dire il testo intero del campo. I rami `feature/full-days-17-try` e il suo `ci/…` si possono cancellare.
+- Dai brani con myCar (29 dicembre): `car-songs` con Android 15 ha preso 774 s, sopra i 720 (`car-rows` vuole circa 115 s dal 28 dicembre): da
+  dividere. Sul telefono vero: «Tutti i risultati in Spotify» mentre si aspetta apre `spotify:search:…`; se Spotify lo apre sui risultati o su una
+  ricerca vuota non si è potuto provare. La frase del `no_answer` con un nome lungo («…in SoundCloud») al 200% può andare su tre righe: non
+  fotografata.
 
 - `house-on` su Android 17 conta un aggiornamento in più su una macchina lenta. I gruppi `search` (fino a 889 s), `sources-seen` (821 s),
   `house-trust` (728 s), `apps-widgets` e `apps-sizes` passano i 720 s di `ROOM`. La descrizione di `only` in `preview.yml` non nomina i

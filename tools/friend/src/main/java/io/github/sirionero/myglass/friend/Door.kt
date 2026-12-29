@@ -145,6 +145,9 @@ class Door : ContentProvider() {
                 Process.killProcess(Process.myPid())
             }
             "sign_in", "no_answer", "driving" -> return error(way)
+            // As the door of myCar 0.8.5, which can't read the page of Spotify in Italian and says so after 2.4 s: here after 12, for
+            // the pictures of the wait before it.
+            "gives_up" -> return if (!waits(12_000)) error("stopped", withPage = false) else error("no_answer")
             "offline" -> return if (!waits(1_500)) error("stopped", withPage = false) else error("offline")
             "off" -> {
                 offOnce = true
@@ -241,11 +244,14 @@ class Door : ContentProvider() {
         const val KEPT = "door"
         const val STATE = "state"
 
-        /** What the door answers, by the words: slow, mute, dying, at another host, with long titles, ten, none, and each error. */
+        /**
+         * What the door answers, by the words: slow, mute, dying, at another host, with long titles, ten, none, each error, and no
+         * answer after a while.
+         */
         val WAYS = mapOf(
             "tramontana" to "slow", "scirocco" to "mute", "libeccio" to "dies", "grecale" to "elsewhere", "ponente" to "long",
             "levante" to "ten", "bonaccia" to "none", "accesso" to "sign_in", "senza rete" to "offline", "nessuna" to "no_answer",
-            "in auto" to "driving", "spenta" to "off", "sconosciuta" to "unknown",
+            "in auto" to "driving", "spenta" to "off", "sconosciuta" to "unknown", "garbino" to "gives_up",
         )
 
         /** Its songs, which nobody has written: the words that are typed are never among them. */

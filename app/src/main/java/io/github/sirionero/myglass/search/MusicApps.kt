@@ -213,16 +213,21 @@ internal class MusicApps(
 
     /**
      * Asks the [service] of myCar for [words], with a touch on the row of [app]: a question at a time, as its door takes them, and
-     * one that is still asked is let go. Its songs come under the row, with their covers, which myCar gives; or the row says why
-     * not. myCar not ready, or without the service: it is asked again what it answers for, and the row is what that says. Stopped:
-     * nothing. One that opens on its results ([Manner.Opens]) opens the page that the door says, at once, with [opens].
+     * one that is still asked for another row is let go. The same row touched again while it is asked, or with its songs under it,
+     * for the same words, asks nothing ([asksDoor]): the wait goes on, and what came stays. Its songs come under the row, with their
+     * covers, which myCar gives; or the row says why not. myCar not ready, or without the service: it is asked again what it answers
+     * for, and the rows are what that says. Then, and stopped, the row says again what it said before its touch, and what came under
+     * it from the touch stays ([allShown]): also for the one let go by another row. One that opens on its results ([Manner.Opens])
+     * opens the page that the door says, at once, with [opens].
      */
     private fun askCar(app: PlayerApp, service: CarService, words: String, opens: (page: String) -> Unit) {
         val family = Family.there ?: return
-        val asked = times.incrementAndGet()
         synchronized(answering) {
-            // The one asked before, of another row, is stopped by this one at the door: its row is again as before its touch.
-            carAsked?.let { (key, old) -> if (key != app.key) said.update { now -> now.filter { it.app != key || it.asked != old || it.heard != Heard.Asking } } }
+            if (!said.value.asksDoor(app.key, words, service.answers)) return
+            val asked = times.incrementAndGet()
+            // The one asked before, of another row, is stopped by this one at the door: its row says again what it said before its
+            // touch, and what came under it from the touch stays, as gone it would have this row come up under the finger (stopped).
+            carAsked?.let { (key, old) -> if (key != app.key) said.update { it.stopped(key, old) } }
             said.update { it.with(words, app.key, Heard.Asking, asked) }
             carAsked = app.key to asked
             carAsking?.cancel()
@@ -233,17 +238,20 @@ internal class MusicApps(
                 val trouble = answer?.trouble
                 if (door == null || trouble?.hellosAgain == true) family.helloAgain()
                 synchronized(answering) {
-                    if (!said.value.awaits(app.key, asked)) return@launch
+                    // Only for a question that is still asked: one let go meanwhile has its row as before its touch already.
+                    if (!said.value.stillAsked(app.key, asked)) return@launch
                     if (carAsked?.second == asked) carAsked = null
                     val heard = carHeard(answer)
                     val page = answer?.page
                     when {
-                        // What it said is not for this row any more, or nothing at all: the row is again as before the touch.
-                        door == null || trouble?.hellosAgain == true || trouble == CarTrouble.Stopped -> said.update { now -> now.filter { it.app != app.key || it.asked != asked } }
+                        // Without its door myCar is gone, and so are its rows once it is asked again: this one is as before the touch.
+                        door == null -> said.update { now -> now.filter { it.app != app.key || it.asked != asked } }
                         !service.answers && heard is Heard.Songs && page != null -> {
                             said.update { now -> now.filter { it.app != app.key || it.asked != asked } }
                             context.mainExecutor.execute { opens(page) }
                         }
+                        // Its songs, an error, nothing in time; or nothing for this row, a stop, myCar off or not knowing the service:
+                        // then the row says again what it said before the touch, and what came under it from the touch stays (allShown).
                         else -> {
                             said.update { it.answered(app.key, asked, heard) }
                             if (heard is Heard.Songs) covers.read(Kin.Car.app, heard.songs.mapNotNull { it.cover }, CAR_COVER_TIME, "*/*")

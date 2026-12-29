@@ -232,9 +232,11 @@
     <string name="find_player_play">Ascolta in %1$s</string>
     <string name="find_player_answers_car">Le canzoni arrivano qui, con %1$s</string>
     <string name="find_video_answers_car">I video arrivano qui, con %1$s</string>
+    <string name="find_car_asking">Chiedo a\u00A0%1$s con\u00A0%2$s…</string>
     <string name="find_car_all">Tutti i risultati in\u00A0%1$s</string>
     <string name="find_car_sign_in">%1$s chiede l’accesso: si fa in\u00A0%2$s, in\u00A0Musica</string>
     <string name="find_car_offline">Il telefono è senza rete</string>
+    <string name="find_car_no_answer">%1$s non ha trovato risposta in\u00A0%2$s</string>
     <string name="find_car_driving">%1$s è in auto, e adesso non cerca</string>
     <string name="player_refused">Non si lascia cercare</string>
     <string name="find_also_files">Cerca anche tra file e musica</string>
