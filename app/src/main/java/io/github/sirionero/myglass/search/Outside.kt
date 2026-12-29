@@ -38,20 +38,24 @@ internal fun Context.opensPage(action: String = Settings.ACTION_APPLICATION_DETA
 /** Android's own settings: who has its pages. */
 private const val SETTINGS = "com.android.settings"
 
+/** What opens Android's page of the languages, where it has one only: not among the actions of the SDK, and answered from Android 14. */
+private const val LANGUAGE_SETTINGS = "android.settings.LANGUAGE_SETTINGS"
+
 /**
- * Its pages of the languages, where the recognition that listens is chosen, "Voice input" under "Speech": "Languages" from Android 14,
- * "Languages & input" in Android 13. Each is opened by its name: from Android 14 both answer to the same action, and Android would
- * first ask which one.
+ * Android's pages of the languages, where the recognition that listens is chosen, "Voice input" under "Speech": "Languages" from
+ * Android 14, "Languages & input" in Android 13. Opened by their names where two answer to [LANGUAGE_SETTINGS], as in Android 14
+ * and 15, and Android would first ask which one.
  */
 private val LANGUAGES = listOf("$SETTINGS.Settings\$LanguageSettingsActivity", "$SETTINGS.Settings\$LanguageAndInputSettingsActivity")
 
 /**
  * Opens Android's page where the recognition that listens is chosen ("Voice input"), or else its settings. The page that Android
  * opens for the voice input (ACTION_VOICE_INPUT_SETTINGS) is that of the digital assistant, which has not had that row since Android
- * 13: it comes only where neither page of the languages is.
+ * 13: it comes only where no page of the languages is.
  */
 internal fun Context.opensVoiceInput(): Boolean =
-    LANGUAGES.any { opens(Intent().setClassName(SETTINGS, it)) } || opens(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) || opens(Intent(Settings.ACTION_SETTINGS))
+    (packageManager.oneFor(Intent(LANGUAGE_SETTINGS)) != null && opens(Intent(LANGUAGE_SETTINGS))) ||
+        LANGUAGES.any { opens(Intent().setClassName(SETTINGS, it)) } || opens(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) || opens(Intent(Settings.ACTION_SETTINGS))
 
 /** Opens the [app] of this package, as from the list of the apps, or else Android's page of it. */
 internal fun Context.opensApp(app: String): Boolean =

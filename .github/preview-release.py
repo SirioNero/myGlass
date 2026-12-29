@@ -11827,6 +11827,16 @@ def unheard_for(error):
         raise Wrong(f"a touch on {SPEAK} did not ask the phone to listen. On the screen: {words()}")
 
 
+def languages_pages():
+    """Where this Android has its pages of the languages and of the voice input: the activities that answer to their actions, and those
+    of the settings named so. Said where Apri does not reach Voice input, which moves from one Android to the next."""
+    answer = {action: [line.strip() for line in adb("shell", "cmd", "package", "query-activities", "--brief", "-a", f"android.settings.{action}").splitlines() if "/" in line]
+              for action in ("LANGUAGE_SETTINGS", "VOICE_INPUT_SETTINGS", "LOCALE_SETTINGS")}
+    named = sorted({found for package in ("com.android.settings", "com.android.permissioncontroller")
+                    for found in re.findall(rf"{re.escape(package)}/[\w.$]*(?:Language|Voice|Speech|Locale|Recogni|Assist)[\w.$]*", adb("shell", "dumpsys", "package", package))})
+    return f"Answered: {answer}; named: {named}"
+
+
 def voice_mend():
     """Of a sentence that the ears end with error 9, though the microphone is allowed, as a recognition that doesn't see myGlass, the
     empty field says Non risponde a myGlass, and the page says all of it under Voce, with Apri; once a sentence has brought words it
@@ -11868,12 +11878,13 @@ def voice_mend():
                 raise Wrong(f"after error {error} again the page does not say {all_of_it!r}. On the screen: {words()}")
         for _ in range(2):
             tap("Apri")
-            if until(lambda: front() == opens, 15):
+            if until(lambda: front() not in (APP, None), 15):
                 break
         else:
-            raise Wrong(f"Apri, after error {error}, did not open {opens}. In front: {front()}. On the screen: {words()}")
-        if error == EARS_UNSEEN and not wait(VOICE_INPUT, within=15):
-            raise Wrong(f"Apri, after error {error}, opened a page of Android without {VOICE_INPUT}. On the screen: {words()}")
+            raise Wrong(f"Apri, after error {error}, opened nothing. On the screen: {words()}")
+        if front() != opens or error == EARS_UNSEEN and not wait(VOICE_INPUT, within=15):
+            where = f" {languages_pages()}" if error == EARS_UNSEEN else ""
+            raise Wrong(f"Apri, after error {error}, opened {front_page()}, and not a page of {opens} with {VOICE_INPUT if error == EARS_UNSEEN else 'its app'}. On the screen: {words()}.{where}")
         picture(f"voice-mend-{name}-opened")
         back_from(opens)
         if not wait(VOICE, within=20) or find(all_of_it):
