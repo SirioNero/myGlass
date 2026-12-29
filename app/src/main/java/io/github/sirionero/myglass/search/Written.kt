@@ -395,8 +395,11 @@ private val EARLY_WORDS = setOf("volo", "aereo", "treno", "partenza", "sveglia",
  */
 internal val WOKEN = setOf("me", "us", "up")
 
-/** Whose the alarm is, which is nobody to wake either: «set my alarm at 7», «metti la mia sveglia alle 7», «metti le mie sveglie». */
-internal val MINE = setOf("my", "mia", "mie")
+/**
+ * Whose the alarm or the timer is, which is nobody to wake either: «set my alarm at 7», «metti la mia sveglia alle 7», «metti le mie
+ * sveglie», «metti il mio timer di 10 minuti», «set my timer for 10 minutes».
+ */
+internal val MINE = setOf("my", "mia", "mie", "mio", "miei")
 
 /**
  * «sveglie» and «alarms» leave early only where all the title is of an alarm, with what sets it, how early, for whom, whose and the little

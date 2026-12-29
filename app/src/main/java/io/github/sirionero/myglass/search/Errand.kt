@@ -118,7 +118,7 @@ private val THEN = setOf("e", "ed", "and", "poi", "then")
 /** The words that begin an order: after [THEN], or after a sign that ends a part of the sentence, another one begins. */
 private val ORDERS = (
     "accendi accendere spegni spegnere apri aprire chiudi chiudere turn switch open close metti imposta attiva avvia punta set start " +
-        "svegliami svegliarmi wake dov dove where"
+        "mettimi impostami attivami avviami svegliami svegliarmi wake dov dove where"
     ).split(' ').toHashSet()
 
 /** Whether the [words] give two orders: then the sentence asks nothing, as nobody can tell which one is meant. */
@@ -179,9 +179,10 @@ private fun turn(text: String, words: List<Word>): Errand.Turn? {
 
 // 3. A timer.
 
-/** What may set a timer, before it. */
+/** What may set a timer, before it; and for whom, «mettimi», «set me», «set up». */
 private val TIMER_VERBS = listOf(
-    listOf("fai", "partire"), listOf("attiva"), listOf("imposta"), listOf("metti"), listOf("avvia"), listOf("set"), listOf("start"),
+    listOf("fai", "partire"), listOf("attiva"), listOf("imposta"), listOf("metti"), listOf("avvia"), listOf("attivami"), listOf("impostami"),
+    listOf("mettimi"), listOf("avviami"), listOf("set"), listOf("start"),
 )
 
 /** What may be between «timer» and how long: «timer di 10 minuti», «timer da 5 min», «metti il timer a mezz'ora», «for 10 minutes». */
@@ -189,12 +190,16 @@ private val TIMER_LINKS = setOf("di", "da", "per", "a", "for", "of")
 
 /**
  * «timer di 10 minuti», «attiva un timer di dieci minuti», «imposta un timer da 5 min», «metti il timer a mezz'ora», «timer 1 ora e
- * 20», «set a timer for 10 minutes», «set a 5 minute timer». How long is all the rest ([lengthOf]): «timer di 10 minuti per la pasta»
- * has a label, which is for later, and «timer alle 15» an hour, and no length.
+ * 20», «set a timer for 10 minutes», «set a 5 minute timer». As for an alarm, who it is for and whose may be between what sets it and
+ * its word: «mettimi un timer di 10 minuti», «set me a timer», «set up a timer», «set my timer», «metti il mio timer» ([WOKEN],
+ * [MINE]). How long is all the rest ([lengthOf]): «timer di 10 minuti per la pasta» has a label, which is for later, and «timer alle
+ * 15» an hour, and no length.
  */
 private fun timer(text: String, words: List<Word>): Errand.Timer? {
     var k = TIMER_VERBS.firstOrNull { opens(words, it) }?.size ?: 0
+    if (k > 0) while (k < words.size && words[k].plain in WOKEN) k++
     if (k < words.size && words[k].plain in ARTICLES) k++
+    if (k < words.size && words[k].plain in MINE) k++
     if (k >= words.size) return null
     if (words[k].plain == "timer") {
         var at = k + 1
@@ -214,8 +219,8 @@ internal val WAKING = setOf("sveglia", "sveglie", "svegliami", "svegliarmi", "sv
 
 /**
  * What may be in the title of an alarm, beside the words that wake, and the little ones: «metti la sveglia», «wake me up», «set me up an
- * alarm» ([WOKEN]), «set my alarm», «metti la mia sveglia» ([MINE]), «sveglia presto domani alle 6», «sveglia molto presto», «svegliami
- * prestissimo» ([EARLY_ALARM]).
+ * alarm» ([WOKEN]), «set my alarm», «metti la mia sveglia» ([MINE], only before the word that wakes: «sveglia per i miei» is somebody
+ * else's), «sveglia presto domani alle 6», «sveglia molto presto», «svegliami prestissimo» ([EARLY_ALARM]).
  */
 private val OF_AN_ALARM = SETS + EARLY_ALARM + WOKEN + MINE
 
@@ -236,7 +241,9 @@ private fun alarm(text: String, words: List<Word>, at: Long, zone: ZoneId, local
     if (written.by != Clue.Hour || written.every != null || written.end != null || written.lasts != null || written.last != written.first) return null
     if (written.secondTime) return null
     val title = wordsOf(written.title).split(' ').filter { it.isNotEmpty() }
-    if (title.none { it in WAKING } || title.any { it !in WAKING && it !in OF_AN_ALARM && it !in LITTLE_WORDS } || !written.alarm) return null
+    val wakes = title.indexOfFirst { it in WAKING }
+    if (wakes < 0 || title.any { it !in WAKING && it !in OF_AN_ALARM && it !in LITTLE_WORDS } || !written.alarm) return null
+    if (title.drop(wakes).any { it in MINE }) return null
     val time = LocalTime.of(begin.hour, begin.minute)
     return Errand.Alarm(written.first, time).takeIf { it.day == ringsOn(time, at, zone) }
 }

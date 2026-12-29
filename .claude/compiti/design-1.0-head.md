@@ -36,16 +36,18 @@ the porch light off».
 Non valgono: «accendi» da solo · «apri il mare» (niente con quel nome) · «accendi la luce alle 8» (X non è una cosa: resta «Nuovo
 impegno», come oggi) · «spegnimento automatico» · «apri il cancello» (si vede, senza tasto: myGlass non apre mai quello che fa entrare).
 
-**3. Timer**: `[attiva | imposta | metti | avvia | fai partire] [un | il] timer [di | da | per | a] D`; `[set | start] [a] timer [for] D`
-e `[set | start] [a] D timer`. D: un numero (in cifre, o a parole come le legge `Written`, più «sessanta», «novanta», «sixty», «ninety»)
+**3. Timer**: `[attiva | imposta | metti | avvia | fai partire | attivami | impostami | mettimi | avviami] [un | il] [mio] timer [di |
+da | per | a] D`; `[set | start] [me | up] [a | my] timer [for] D` e `[set | start] [me | up] [a] D timer`. D: un numero (in cifre, o a parole come le legge `Written`, più «sessanta», «novanta», «sixty», «ninety»)
 con `secondi | secondo | sec | minuti | minuto | min | ore | ora | h` (`seconds | second | sec | secs | minutes | minute | min | mins |
 hours | hour | hr | hrs`), anche due o tre di fila («1 ora e 20 minuti», «1 ora e 20», «2 minuti e 30 secondi»); o «mezz'ora», «un
 quarto d'ora», «un'ora e mezza», «half an hour», «an hour and a half», «1h30», «1,5 ore». Da 1 secondo a 24 ore (`EXTRA_LENGTH`).
 Valgono: «timer di 10 minuti» · «attiva un timer di dieci minuti» · «Attiva un timer di 10 minuti.» · «imposta un timer da 5 min» ·
 «metti il timer a mezz'ora» · «timer 1 ora e 20» · «timer di 90 secondi» · «set a timer for 10 minutes» · «set a 5 minute timer» ·
-«timer for half an hour».
+«timer for half an hour» · «set me a timer for 10 minutes» · «start me a timer for 10 minutes» · «set up a timer for 10 minutes» ·
+«set my timer for 10 minutes» · «mettimi un timer di 10 minuti» · «impostami un timer di 5 minuti» · «metti il mio timer di 10 minuti».
 Non valgono: «timer» (le azioni dell'Orologio, come oggi) · «timer alle 15» (un'ora, non quanto) · «timer di 10 minuti per la pasta»
-(l'etichetta è per dopo) · «comprare un timer da cucina» · «timer di 25 ore».
+(l'etichetta è per dopo) · «comprare un timer da cucina» · «timer di 25 ore» · «set a timer for 7» (un numero solo non è quanto) ·
+«metti il mio timer alle 8», «set my timer at 8» (un'ora: niente, e nemmeno un «Nuovo impegno»).
 
 **4. Sveglia**: quello che `writtenIn` legge con un'ora (`Clue.Hour`, anche «tra 20 minuti»), senza ripetizione né fine, col titolo
 fatto solo di parole della sveglia (`SETS`, `ALARMS`, «wake», «me», «up», «us», «my», «mia», «mie», «presto», «molto», «prestissimo», «early», «very», e le parolette di `LITTLE`; anche tra chi la mette e la sua parola, «set me an alarm», «set up an alarm», «set my alarm», «metti la mia sveglia»; le parole gentili ai capi non sono un nome), e il cui momento è il primo a

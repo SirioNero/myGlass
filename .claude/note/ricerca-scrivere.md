@@ -141,8 +141,12 @@
   Oltre 200 segni (`LONGEST_WRITTEN`) niente, e niente con due ordini, che nessuno sa quale sia: una parola che comanda dopo
   «e», «ed», «poi», «and», «then» o dopo un segno («accendi la luce e spegni la tv», «dov'è Anna? Accendi la luce»). La X è il
   resto, senza l'articolo in testa; un articolo o una parolina da sola non è una X («dov'è il», «where to eat»).
-- **Timer**: `[attiva | imposta | metti | avvia | fai partire] [un | il] timer [di | da | per | a] D`, `[set | start] [a] timer
-  [for | of] D`, `[set | start] [a] D timer`. D è tutto il resto, letto da `lengthOf` in `Written.kt` (`Reading.span`, coi suoi
+- **Timer**: `[attiva | imposta | metti | avvia | fai partire | attivami | impostami | mettimi | avviami] [un | il] [mio] timer [di |
+  da | per | a] D`, `[set | start] [me | up] [a | my] timer [for | of] D`, `[set | start] [me | up] [a] D timer`: come per la
+  sveglia, tra chi lo mette e la sua parola ci possono essere per chi e di chi (`WOKEN`, `MINE`, con «mio» e «miei»: «set me a
+  timer», «set up a timer», «set my timer», «metti il mio timer»). «metti il mio timer alle 8» e «set my timer at 8» non sono
+  niente, e nemmeno un impegno (`Written.alarm`); «mio» e «miei» contano per la sveglia solo prima della sua parola: «sveglia per i
+  miei alle 7» è la sveglia di altri, e non ha scheda, come «sveglia Anna». D è tutto il resto, letto da `lengthOf` in `Written.kt` (`Reading.span`, coi suoi
   `count` e `quantity`, non copiati; i secondi, e «sessanta», «novanta», «sixty», «ninety», solo lì): uno o più pezzi, ognuno di
   un'unità più piccola di quello prima, con «e», «and», la virgola o niente in mezzo, l'ultimo anche un numero solo dell'unità
   dopo («1 ora e 20», «2 minuti e 30»); «mezz'ora», «un quarto d'ora», «tre quarti d'ora», «un'ora e mezza», «half an hour», «an

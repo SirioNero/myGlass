@@ -90,6 +90,11 @@ class ErrandPhrasesTest {
             "timer di 1 ora, 20 minuti e 30 secondi" to "timer 4830", "timer di cinque minuti" to "timer 300", "timer di venti minuti" to "timer 1200",
             "timer di quaranta minuti" to "timer 2400", "set a timer for ten minutes" to "timer 600", "timer di 10 minuti." to "timer 600", "10 minute timer" to "timer 600",
             "a 10-minute timer" to "timer 600", "imposta un timer di 2 minuti e 30" to "timer 150",
+            // Who it is for and whose, between what sets it and its word, as for an alarm.
+            "set me a timer for 10 minutes" to "timer 600", "start me a timer for 10 minutes" to "timer 600", "set up a timer for 10 minutes" to "timer 600",
+            "set my timer for 10 minutes" to "timer 600", "mettimi un timer di 10 minuti" to "timer 600", "impostami un timer di 5 minuti" to "timer 300",
+            "metti il mio timer di 10 minuti" to "timer 600", "avviami un timer di 3 minuti" to "timer 180", "attivami un timer di 20 minuti" to "timer 1200",
+            "set me up a timer for 5 minutes" to "timer 300", "start me a 10 minute timer" to "timer 600", "Mettimi un timer di 10 minuti." to "timer 600",
             // As Whisper, myCar and Home Assistant wrote it.
             "Attiva un timer di 10 minuti." to "timer 600", "attiva un timer di 10 minuti" to "timer 600",
         ),
@@ -142,10 +147,11 @@ class ErrandPhrasesTest {
             "aperitivo stasera" to "-", "chiusura negozi" to "-", "timeriffic" to "-", "svegliarsi presto" to "-",
             // A timer with an hour, a label, something to buy, more than a day.
             "timer alle 15" to "-", "timer di 10 minuti per la pasta" to "-", "comprare un timer da cucina" to "-", "timer di 25 ore" to "-",
-            "set a timer for 7" to "-",
+            "set a timer for 7" to "-", "metti il mio timer alle 8" to "-", "set my timer at 8" to "-", "mettimi un timer alle 8" to "-",
             // An alarm on another day, that repeats, something to do, who is to be woken, with a label.
             "sveglia giovedì alle 7" to "-", "sveglia ogni giorno alle 7" to "-", "comprare una sveglia domani alle 15" to "-", "sveglia Anna alle 7" to "-",
             "sveglia la nonna alle 7" to "-", "sveglia per la palestra alle 7" to "-", "sveglia Anna alle 7 grazie" to "-", "timer forno alle 8" to "-",
+            "sveglia per i miei alle 7" to "-",
             // Two orders.
             "accendi la luce e spegni la tv" to "-", "dov'è Anna e accendi la luce" to "-",
             // What Whisper and espeak made of the words: nothing.
@@ -167,6 +173,8 @@ class ErrandPhrasesTest {
             "sveglia molto presto domani alle 6", "svegliami prestissimo domani alle 6", "svegliami alle 7 grazie", "metti la sveglia alle 7 grazie",
             "svegliami alle 7, thank you", "set me an alarm for 7am", "set up an alarm at 7", "set me up an alarm at 7", "set my alarm at 7",
             "metti la mia sveglia alle 7", "set up alarms at 6",
+            // A timer at an hour is no timer, nor an event called «Metti il mio timer».
+            "metti il mio timer alle 8", "set my timer at 8", "mettimi un timer alle 8", "avviami un timer alle 8", "attivami un timer alle 8",
         )) assertFalse(typed, written(typed)?.shown == true)
         for (typed in listOf(
             "sveglia Anna alle 7", "sveglia la nonna alle 7", "comprare una sveglia domani alle 15", "accendi la luce alle 8", "Dentista martedì alle 15.",

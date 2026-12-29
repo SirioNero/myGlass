@@ -50,7 +50,7 @@ private val ARTICLES = setOf("il", "lo", "la", "i", "gli", "le", "l", "un", "uno
 private val ALARMS = "sveglia sveglie svegliami svegliarmi svegliaci timer timers alarm alarms countdown".split(' ').toHashSet()
 
 /** What may be before those, with the articles: what sets an alarm or a timer. «comprare una sveglia» is something to do. */
-internal val SETS = "metti mettimi imposta impostami punta puntami attiva avvia programma set start".split(' ').toHashSet()
+internal val SETS = "metti mettimi imposta impostami punta puntami attiva attivami avvia avviami programma set start".split(' ').toHashSet()
 
 /**
  * What may come after the word of an alarm and is nobody's name: «sveglia presto domani alle 6», «sveglia molto presto», «svegliami
