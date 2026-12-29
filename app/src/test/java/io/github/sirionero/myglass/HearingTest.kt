@@ -28,10 +28,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * The ears of the search (Hearing.kt): when they listen, when they stop, what of what they hear is shown and what is written, and
- * what the field says when a sentence brings no words. The phone listens, with the recognition chosen in its settings.
+ * what the field says when a sentence brings no words. The phone listens, with the recognition chosen in its settings; one file of
+ * myGlass talks with it, Ears.kt, and none records anything itself.
  */
 class HearingTest {
     private val still = Hearing.Still()
@@ -183,5 +185,35 @@ class HearingTest {
         assertFalse(notAllowed(on = true, allowed = false, asking = true))
         assertFalse(notAllowed(on = false, allowed = false, asking = false))
         assertFalse(notAllowed(on = true, allowed = true, asking = false))
+    }
+
+    /** What talks with the ears of the phone, or records sound: in the classes of Android. */
+    private val ears = Regex("""\bandroid\.speech\b|\bSpeechRecognizer\b|\bRecognitionListener\b|\bRecognizerIntent\b|\bRecognitionService\b|\bAudioRecord\b|\bMediaRecorder\b|\bAudioSource\b""")
+
+    @Test
+    fun `only one file talks with the ears of the phone, and nothing records sound`() {
+        val code = File("src/main/java").walk().filter { it.extension == "kt" || it.extension == "java" }.toList()
+        val found = code.filter { file ->
+            file.useLines { lines -> lines.any { line -> line.trimStart().let { !it.startsWith("*") && !it.startsWith("/*") && !it.startsWith("//") } && ears.containsMatchIn(line) } }
+        }
+        assertEquals(listOf("Ears.kt"), found.map { it.name })
+        val text = found.single().readText()
+        assertTrue(found.single().path.replace('\\', '/').endsWith("io/github/sirionero/myglass/search/Ears.kt"))
+        for (never in listOf("AudioRecord", "MediaRecorder", "EXTRA_AUDIO_SOURCE")) assertFalse(never, never in text)
+        // The sound that the phone could give is let go as it comes.
+        assertTrue("override fun onBufferReceived(buffer: ByteArray?) {}" in text)
+        // The sound that it hears is never asked for; and in the log there are only numbers and names of errors, never the words.
+        for (line in text.lines().filter { "Log." in it }) {
+            assertTrue(line, "\$error" in line || "javaClass.simpleName" in line)
+            for (no in listOf("results", "words", "partial", "heard")) assertFalse(line, no in line.substringAfter("Log."))
+        }
+    }
+
+    @Test
+    fun `the microphone is asked of Android once, and whoever listens is only seen`() {
+        val manifest = File("src/main/AndroidManifest.xml").readText()
+        assertEquals(1, Regex("""android\.permission\.RECORD_AUDIO\b""").findAll(manifest).count())
+        assertTrue("""<action android:name="android.speech.RecognitionService" />""" in manifest)
+        for (no in listOf("CAPTURE_AUDIO_OUTPUT", "MODIFY_AUDIO_SETTINGS", "FOREGROUND_SERVICE_MICROPHONE", "BIND_VOICE_INTERACTION")) assertFalse(no, no in manifest)
     }
 }

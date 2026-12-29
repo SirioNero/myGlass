@@ -6,6 +6,15 @@
     <string name="search">Cerca</string>
     <string name="search_apps">Cerca un’app</string>
     <string name="search_all">Cerca app e altro</string>
+    <!-- The voice in the field of the search (search/Voice.kt): the name of its sign, which TalkBack says, and what the empty field says. -->
+    <string name="voice_speak">Parla</string>
+    <string name="voice_stop">Smetti di ascoltare</string>
+    <string name="voice_listening">Ti ascolto</string>
+    <string name="voice_unheard">Non ho capito</string>
+    <string name="voice_busy">Occupato: riprova tra poco</string>
+    <string name="voice_busy_brief">Occupato</string>
+    <string name="voice_failed">Non ha ascoltato: riprova</string>
+    <string name="voice_failed_brief">Riprova</string>
     <string name="close">Chiudi</string>
     <string name="cancel">Annulla</string>
     <string name="save">Salva</string>
@@ -461,6 +470,17 @@
     <string name="search_options_open">Impostazioni della ricerca</string>
     <string name="search_options">Ricerca</string>
     <string name="search_options_detail">App, chat, persone, musica, file, web</string>
+    <!-- How you search, at the top of the page (ui/HowYouSearch.kt): %1$s is the name of the app that listens. -->
+    <string name="search_how">Come cerchi</string>
+    <string name="search_voice">Voce</string>
+    <string name="search_voice_detail">Tocca il microfono nella ricerca, e parla. Ascolta con %1$s</string>
+    <string name="search_voice_detail_any">Tocca il microfono nella ricerca, e parla</string>
+    <string name="search_voice_none">Serve un’app che scrive quello che dici: nel telefono non c’è.</string>
+    <string name="search_voice_stuck">Se Android non te lo chiede più: nella pagina dell’app tocca “Autorizzazioni”, poi “Microfono”, e “Consenti solo mentre l’app è\u00A0in\u00A0uso”.</string>
+    <string name="search_listen_at_once">Ascolta appena apro Cerca</string>
+    <string name="search_listen_at_once_detail">Senza toccare il microfono</string>
+    <string name="search_voice_sound">Il suono va solo a %1$s, una frase alla volta, e myGlass non lo tiene.</string>
+    <string name="search_voice_sound_any">Il suono va solo al riconoscimento vocale scelto nel telefono, una frase alla volta, e myGlass non lo tiene.</string>
     <string name="search_finds">Cosa trova</string>
     <string name="search_finds_detail">Le app ci sono sempre. Il resto, se vuoi.</string>
     <string name="search_actions_detail">Una nuova scheda, un nuovo messaggio</string>

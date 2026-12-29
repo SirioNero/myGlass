@@ -34,6 +34,14 @@ data class Choices(
      * this, and never the searches.
      */
     val recent: Int = RECENT_FIRST,
+    /**
+     * Whether the field of the search has the sign of the microphone, which listens to a sentence with the recognition chosen on the
+     * phone (Hearing.kt): off until somebody turns it on, and only then Android asks for the microphone. Where it is not allowed, as on
+     * the phone that a copy goes to, it is on and refused ([Sources.voiceRefused]).
+     */
+    val voice: Boolean = false,
+    /** Whether, with the voice on and allowed, the search alone listens as soon as it opens, without a touch on the sign: off at first. */
+    val listenAtOnce: Boolean = false,
 ) {
     /**
      * Whether somebody wants it. One that is not written is off, but for those that are on [FROM_THE_START], and for two that

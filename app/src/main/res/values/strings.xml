@@ -6,6 +6,15 @@
     <string name="search">Search</string>
     <string name="search_apps">Search apps</string>
     <string name="search_all">Search apps and more</string>
+    <!-- The voice in the field of the search (search/Voice.kt): the name of its sign, which TalkBack says, and what the empty field says. -->
+    <string name="voice_speak">Speak</string>
+    <string name="voice_stop">Stop listening</string>
+    <string name="voice_listening">I’m listening</string>
+    <string name="voice_unheard">I didn’t understand</string>
+    <string name="voice_busy">Busy: try again in a moment</string>
+    <string name="voice_busy_brief">Busy</string>
+    <string name="voice_failed">It didn’t listen: try again</string>
+    <string name="voice_failed_brief">Try again</string>
     <string name="close">Close</string>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>
@@ -455,6 +464,17 @@
     <string name="search_options_open">Search settings</string>
     <string name="search_options">Search settings</string>
     <string name="search_options_detail">Apps, chats, people, music, files, the web</string>
+    <!-- How you search, at the top of the page (ui/HowYouSearch.kt): %1$s is the name of the app that listens. -->
+    <string name="search_how">How you search</string>
+    <string name="search_voice">Voice</string>
+    <string name="search_voice_detail">Tap the microphone in search, and speak. Listens with %1$s</string>
+    <string name="search_voice_detail_any">Tap the microphone in search, and speak</string>
+    <string name="search_voice_none">It needs an app that writes what you say: this phone has none.</string>
+    <string name="search_voice_stuck">If Android no longer asks you: on the page of the app tap “Permissions”, then “Microphone”, and “Allow only while using the\u00A0app”.</string>
+    <string name="search_listen_at_once">Listen as soon as I open Search</string>
+    <string name="search_listen_at_once_detail">Without tapping the microphone</string>
+    <string name="search_voice_sound">The sound goes only to %1$s, one sentence at a time, and myGlass doesn’t keep it.</string>
+    <string name="search_voice_sound_any">The sound goes only to the voice recognition chosen on the phone, one sentence at a time, and myGlass doesn’t keep it.</string>
     <string name="search_finds">What it finds</string>
     <string name="search_finds_detail">Your apps are always there. The rest, if you want.</string>
     <string name="search_actions_detail">A new tab, a new message</string>

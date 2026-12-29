@@ -1,0 +1,190 @@
+package io.github.sirionero.myglass.search
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.ui.FieldSign
+import io.github.sirionero.myglass.ui.LocalTheme
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.collectLatest
+
+/** How much larger than itself the sign of the microphone is drawn where the voice is loudest. */
+private const val BREATH = 0.22f
+
+/**
+ * The voice of the search of one Home (Hearing.kt): whether its field has the sign of the microphone, what the ears do, and what they
+ * hear, which [write] puts in the field as if it had been typed. Whether it is on and allowed [sources] say; who listens, [ears].
+ */
+@Stable
+internal class Voice(private val ears: Ears, private val sources: Sources, private val write: (String) -> Unit) {
+    /** Who listens on this phone, as Android said when the search last opened, or the Home came back. */
+    var recognition by mutableStateOf<Recognition?>(null)
+        private set
+
+    var hearing by mutableStateOf<Hearing>(Hearing.Still())
+        private set
+
+    /** How loud what it hears is, from 0 to 1 ([loudness]): only the drawing of the sign reads it, and nothing is laid out again for it. */
+    val loud = mutableFloatStateOf(0f)
+
+    private var sentences = 0
+
+    /** Whether the field has the sign of the microphone ([hears]). */
+    val ready: Boolean get() = hears(sources.choices.voice, sources.voiceAllowed, recognition)
+
+    val listening: Boolean get() = hearing is Hearing.Listening
+
+    /** Who listens is asked of Android where the voice is on, as the search opens and each time it is in front again: it may have changed. */
+    fun look() {
+        recognition = if (sources.choices.voice) ears.recognition() else null
+    }
+
+    fun touched() {
+        if (ready || listening) hearing = hearing.touched(++sentences)
+    }
+
+    /** The search has opened, [alone] or with all the apps, with what is [written] in it: only the search alone listens at once, and only if asked to. */
+    fun opened(written: String, alone: Boolean) {
+        look()
+        hearing = hearing.opened(alone && ready && sources.choices.listenAtOnce, written, ++sentences)
+    }
+
+    fun wrote() {
+        hearing = hearing.wrote()
+    }
+
+    fun left() {
+        hearing = hearing.left()
+    }
+
+    /** What the phone says goes to the [sentence] that it is said of. */
+    private fun heard(sentence: Int) = object : Listened {
+        override fun partly(words: List<String>?) {
+            hearing = hearing.partly(sentence, words)
+        }
+
+        override fun ended(words: List<String>?) {
+            val heard = hearing.ended(sentence, words)
+            hearing = heard.now
+            heard.words?.let(write)
+        }
+
+        override fun failed(error: Int) {
+            // Android may have taken the microphone back meanwhile, or what listens may have gone: then the sign goes, and the page says why.
+            sources.lookAtMicrophone()
+            hearing = hearing.failed(sentence, error, sources.voiceAllowed)
+            look()
+        }
+
+        override fun level(loud: Float) {
+            this@Voice.loud.floatValue = loud
+        }
+    }
+
+    /** While it listens to a sentence the phone is asked once to listen, and stops as soon as that is over, for whatever reason. */
+    @Composable
+    fun Listens() {
+        val sentence = (hearing as? Hearing.Listening)?.sentence ?: return
+        LaunchedEffect(sentence) {
+            val stop = ears.listen(heard(sentence))
+            try {
+                awaitCancellation()
+            } finally {
+                stop()
+                loud.floatValue = 0f
+            }
+        }
+    }
+}
+
+/**
+ * The voice of the search that [searching] is: it listens only while that is in front, with nothing over it, and the Home in its window;
+ * what it hears goes to [write].
+ */
+@Composable
+internal fun rememberVoice(searching: Searching, write: (String) -> Unit): Voice {
+    val context = LocalContext.current
+    val writes by rememberUpdatedState(write)
+    val voice = remember(context, searching) { Voice(Ears(context), searching.sources) { writes(it) } }
+    val window = LocalWindowInfo.current
+    LaunchedEffect(voice) {
+        // Once it is in front again, as after the page "Search", where the voice may have been turned on, Android is asked who listens.
+        snapshotFlow { searching.covered || !window.isWindowFocused }.collect { away -> if (away) voice.left() else voice.look() }
+    }
+    LifecycleResumeEffect(voice) { onPauseOrDispose { voice.left() } }
+    voice.Listens()
+    return voice
+}
+
+/**
+ * The signs at the end of the empty field: the microphone, where the voice is on, and then [more]. While it listens the microphone has
+ * the accent, and breathes with the voice: in its drawing only, which nothing else follows.
+ */
+@Composable
+internal fun VoiceSigns(voice: Voice, more: @Composable () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
+    if (voice.ready || voice.listening) {
+        val listening = voice.listening
+        val accent = LocalTheme.current.accent
+        val breath = remember { Animatable(0f) }
+        LaunchedEffect(listening) {
+            if (!listening) return@LaunchedEffect breath.snapTo(0f)
+            snapshotFlow { voice.loud.floatValue }.collectLatest { breath.animateTo(it, tween(120)) }
+        }
+        FieldSign(stringResource(if (listening) R.string.voice_stop else R.string.voice_speak), voice::touched) { ink ->
+            MarkIcon(
+                Mark.Microphone,
+                if (listening) accent else ink,
+                Modifier.graphicsLayer {
+                    val larger = 1f + BREATH * breath.value
+                    scaleX = larger
+                    scaleY = larger
+                },
+                size = 20.dp,
+            )
+        }
+    }
+    more()
+}
+
+/** What the empty field says: that it listens, what it has heard so far, or why it heard nothing; or else what it [usually] says. */
+@Composable
+internal fun Voice.hint(usually: String): String = when (val now = hearing) {
+    is Hearing.Listening -> now.heard.ifEmpty { stringResource(R.string.voice_listening) }
+    is Hearing.Still -> when (now.said) {
+        null -> usually
+        Unheard.NotUnderstood -> stringResource(R.string.voice_unheard)
+        Unheard.Busy -> stringResource(R.string.voice_busy)
+        Unheard.Failed -> stringResource(R.string.voice_failed)
+    }
+}
+
+/** The same, where large letters leave no room for it: of what it has heard, the last words. */
+@Composable
+internal fun Voice.brief(usually: String): String = when (val now = hearing) {
+    is Hearing.Listening -> if (now.heard.isEmpty()) stringResource(R.string.voice_listening) else lastWords(now.heard)
+    is Hearing.Still -> when (now.said) {
+        null -> usually
+        Unheard.NotUnderstood -> stringResource(R.string.voice_unheard)
+        Unheard.Busy -> stringResource(R.string.voice_busy_brief)
+        Unheard.Failed -> stringResource(R.string.voice_failed_brief)
+    }
+}

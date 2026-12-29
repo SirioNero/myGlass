@@ -126,10 +126,14 @@ import io.github.sirionero.myglass.search.RecentSearches
 import io.github.sirionero.myglass.search.SearchOptions
 import io.github.sirionero.myglass.search.SearchPages
 import io.github.sirionero.myglass.search.SearchResults
+import io.github.sirionero.myglass.search.VoiceSigns
 import io.github.sirionero.myglass.search.behindPages
+import io.github.sirionero.myglass.search.brief
+import io.github.sirionero.myglass.search.hint
 import io.github.sirionero.myglass.search.keyboardAway
 import io.github.sirionero.myglass.search.readAhead
 import io.github.sirionero.myglass.search.rememberSearching
+import io.github.sirionero.myglass.search.rememberVoice
 import io.github.sirionero.myglass.search.underPages
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.Field
@@ -218,6 +222,8 @@ fun Library(
             sheet.reopen(alone, type)
         },
     ) { hands.launch(it, null) }
+    // What the voice hears is in the field as if it had been typed, with the caret after it (search/Voice.kt).
+    val voice = rememberVoice(searching) { query = TextFieldValue(it, TextRange(it.length)) }
     val away = behindPages(searching)
     LaunchedEffect(sheet) { snapshotFlow { sheet.typing }.collect { if (it) focus.requestFocus() } }
     LaunchedEffect(sheet) {
@@ -258,6 +264,7 @@ fun Library(
         val keeping = searching.search.keeping
         var was: Boolean? = null
         snapshotFlow { if (sheet.out) sheet.focus else null }.collect { now ->
+            if (now != was) voice.left()
             if (was == true && now != true) keeping.leave(searching.leave(query.text))
             if (now == null || was != null && now != was) query = TextFieldValue()
             // What myCar answers for is taken for the search that opens: in it, no row changes what it does under a finger.
@@ -269,6 +276,7 @@ fun Library(
                     query = TextFieldValue(left.words, TextRange(0, left.words.length))
                 }
             }
+            if (now != null && now != was) voice.opened(query.text, alone = now)
             was = now
             if (now == null) {
                 // Only asked for: a finger that is still scrolling them, when a key closes the list, would refuse
@@ -370,13 +378,13 @@ fun Library(
                 SideEffect { travel.written = !empty }
                 Field(
                     query,
-                    stringResource(R.string.search_all),
+                    voice.hint(stringResource(R.string.search_all)),
                     Modifier
                         // Closed, it can't be written in, whoever asks.
                         .focusProperties { canFocus = sheet.wanted }
                         .focusRequester(focus)
                         .onFocusChanged { caret.value = it.isFocused },
-                    brief = stringResource(R.string.search),
+                    brief = voice.brief(stringResource(R.string.search)),
                     glyph = Glyph.Search,
                     keyboard = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Go),
                     actions = KeyboardActions(onGo = {
@@ -390,10 +398,14 @@ fun Library(
                     words = Modifier.wordsOf(travel),
                     signs = {
                         Box(Modifier.endOf(travel)) {
-                            if (query.text.isEmpty()) SearchOptions(searching) else FieldSign(stringResource(R.string.search_clear), { clear() }) { GlyphIcon(Glyph.Close, it, size = 17.dp) }
+                            if (query.text.isEmpty()) VoiceSigns(voice) { SearchOptions(searching) } else FieldSign(stringResource(R.string.search_clear), { clear() }) { GlyphIcon(Glyph.Close, it, size = 17.dp) }
                         }
                     },
-                ) { query = it }
+                ) {
+                    // Who writes stops the voice, and what is written counts.
+                    if (it.text != query.text) voice.wrote()
+                    query = it
+                }
             }
         }
     }
