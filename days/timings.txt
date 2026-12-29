@@ -1,0 +1,11 @@
+days
+     81 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     20 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     98 s  before its checks, the calendar has the full days of the drawings, the clock is at 10:41 of their Monday in Rome, and the search is allowed to look there, and does
+     36 s  days-tomorrow
+     56 s  days-coming
+     53 s  days-right-to-left
+      4 s  days-quiet
+      4 s  the logs, at the end
+    297 s  all of days: 903 s before the 1200 s after which no other check starts
