@@ -22394,11 +22394,12 @@ STEPS = [
     group("days", OPENED, FULL_DAY),
     ("days-tomorrow", "«domani» of a full day has under its name the line «Tutto il giorno» with the three of the whole day and how many, the card of the first with its hours, two rows with theirs and Mostra altri; the line opens those three under it and closes them, moving nothing over it", days_tomorrow),
     ("days-coming", "«impegni» has OGGI with its line, the card of what goes on, two rows and Mostra altri; opened, DOMANI and MERCOLEDÌ 30, each with its line and its own by their hours", days_coming),
+    # Here and not in days-seen, which with it took 756 s with Android 17, more than ROOM.
+    ("days-right-to-left", "in Hebrew, from the right, «impegni» of a full day, closed and with its line open: TODAY on the right, and the line of colour of «All day» on the right too, in the column of those of the card and of the rows", days_from_the_right),
     # The last one: it is about all that was typed and found before it.
     ("days-quiet", "nothing of the full days is in what myGlass wrote in the log, nor in its files, but the words typed among the recent searches", days_quiet),
     group("days-seen", OPENED, FULL_DAY),
     ("days-themes", "pictures of «domani» and «impegni» of a full day, closed and open: light over a dark photo and dark, with letters at 100% and at 200%, and paper and Monokai", days_themes),
-    ("days-right-to-left", "in Hebrew, from the right, «impegni» of a full day, closed and with its line open: TODAY on the right, and the line of colour of «All day» on the right too, in the column of those of the card and of the rows", days_from_the_right),
     group("days-agenda", OPENED, FULL_AGENDAS),
     ("days-agenda-photo", "light over a dark photo, as the drawings are, at 100% and at 200%, the widget of the events in 4×4, 4×2, 2×2, 2×1 and 1×2 says today, its line, as many of today's six as the design has room for and how many others; pictures of both pages", lambda: days_agenda(DAYS_LOOKS[0::2], exact=True)),
     ("days-agenda-dark", "the same in dark, where the widget may be on its glass, with smaller letters: today, its line, the first of today's, as many as it has room for, and how many others", lambda: days_agenda(DAYS_LOOKS[1::2], exact=False)),
