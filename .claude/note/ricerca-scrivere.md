@@ -154,7 +154,8 @@
   e mezza», «mezzo minuto», «half an hour», «an hour and a half», «a quarter of an hour», «three quarters of an hour», «half a
   minute», «1h30», «1,5 ore», «a 10-minute timer»; e come lo scrive un orologio, la lettera attaccata al numero (`SHORT_UNITS`:
   «10m», «2h 30m», «2h30m», «1h», «90s», «5m30s»; anche «10mi» e «90se», perché la scheda arrivi alla prima lettera e resti mentre
-  si scrive «10minuti»), mai staccata («10 m» sono metri). Da 1 secondo a 24 ore, a secondi interi.
+  si scrive «10minuti»; e in fondo un numero attaccato alla lettera di prima, dell'unità dopo, perché resti mentre si scrive
+  «1m30s»: «1m3» è un minuto e 3 secondi, «1m30» uno e mezzo, «2h15» due ore e un quarto), mai staccata («10 m» sono metri). Da 1 secondo a 24 ore, a secondi interi.
   «timer alle 15» (un'ora) e «timer di 10 minuti per la pasta» (l'etichetta, per dopo) non sono niente.
 - **Sveglia**: una parola che sveglia (sveglia, sveglie, svegliami, svegliarmi, svegliaci, alarm, alarms, wake) e quello che
   `writtenIn` legge con un'ora (`Clue.Hour`, anche «tra 20 minuti»), senza ripetizione, fine o durata, di un giorno solo, col

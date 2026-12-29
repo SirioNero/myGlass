@@ -990,14 +990,18 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean, alarm: Boolea
         return if (unit == Stretch.Minute) Read(0.5 to 60L, at + 1) else null
     }
 
-    /** «1 ora e 20», «2 minuti e 30»: a number alone, of the unit that comes [after] the one before it. */
+    /**
+     * «1 ora e 20», «2 minuti e 30»: a number alone, of the unit that comes [after] the one before it. Also joined to the letter of
+     * that unit, while its own letter is still to come, «1m3», «1m30» before «1m30s»: [span] takes it only at the end.
+     */
     private fun bare(k: Int, after: Long): Read<Pair<Double, Long>>? {
         val unit = when (after) {
             3600L -> 60L
             60L -> 1L
             else -> return null
         }
-        val n = much(k) ?: return null
+        val glued = number(k) != null && !t[k].spaced && word(k - 1)?.let { it in SHORT_UNITS } == true
+        val n = (if (glued) number(k)?.value?.let { Read(it.toDouble(), k + 1) } else null) ?: much(k) ?: return null
         return Read(n.value to unit, n.next)
     }
 

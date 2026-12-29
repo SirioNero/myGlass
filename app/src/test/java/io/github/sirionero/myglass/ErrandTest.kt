@@ -255,6 +255,17 @@ class ErrandTest {
         // Joined to the number, from its first letter.
         from("timer 10minuti", "10m", "timer 600")
         from("timer 90secondi", "90s", "timer 90")
+        // All joined, as a clock writes it: the number after the letter of a unit is of the next one while its own letter is still
+        // to come, so the card stays at each digit, «1m3» a minute and three seconds, «1m30» a minute and a half, as «1m30s».
+        for ((typed, first) in listOf("timer 1m30s" to "1m", "timer 2m15s" to "2m", "set a timer for 3m30s" to "3m", "timer 2h15m30s" to "2h")) {
+            for (end in typed.indexOf(first) + first.length..typed.length) assertTrue(typed.take(end), said(typed.take(end)).startsWith("timer "))
+        }
+        check(
+            "timer 1m3" to "timer 63", "timer 1m30" to "timer 90", "timer 1m30s" to "timer 90", "timer 2h1" to "timer 7260", "timer 2h15" to "timer 8100",
+            "timer 2h15m3" to "timer 8103", "timer 2h15m30" to "timer 8130", "timer 2h15m30s" to "timer 8130", "set a timer for 3m3" to "timer 183",
+        )
+        // Spaced, as before; and a number joined to what is no unit is nothing.
+        check("timer 5m 3" to "timer 303", "timer 5m 30" to "timer 330", "timer 1x3" to "-", "timer 1m3x" to "-")
         // A piece that can be another word is nothing, as it was.
         check("timer di 10 m" to "-", "timer di 10 mi" to "-", "timer di 30 se" to "-")
     }
