@@ -421,8 +421,8 @@
     (`nothing_told` e `kept_nowhere`; di myCar solo i servizi in `no_backup/car.json`).
   - `car-songs-bad`: `car-fails` (accesso, senza rete, nessuna risposta, in auto: ognuno la sua frase sopra «Tutti i
     risultati», e per `no_answer` «myCar non ha trovato risposta in SoundCloud»; foto `car-fails-*`), `car-stop` (una lettera in più e la ricerca chiusa fermano la domanda, che Friend tiene 13 s
-    e poi risponde da sé: se risponde prima della lettera è `not seen`; senza risposta in 15 s «non ha risposto in tempo» e
-    `stop`; myCar che muore, myGlass resta), `car-odd` (canzone e pagina di un altro host come niente, titoli di 200 lettere
+    e poi risponde da sé: se risponde prima della lettera è `not seen`; senza risposta in 15 s «myCar non ha risposto in tempo»,
+    non «SoundCloud…», e `stop`; myCar che muore, la stessa frase, e myGlass resta), `car-odd` (canzone e pagina di un altro host come niente, titoli di 200 lettere
     tagliati, dieci canzoni, nessuna), `car-off` (`off` e `unknown` rifanno `hello`; senza il suo Spotify Friend non ha più la
     riga), `car-bad-quiet`, `car-away` (senza myCar niente righe e niente tenuto).
   - `car-songs-seen`: `car-seen` (foto `car-seen-<look>-rows` e `-found` sotto Chiaro sopra la foto scura, Scuro, Carta e coi
@@ -431,10 +431,15 @@
     once»; foto `car-page-english-row`). Sta qui perché in `car-songs` il gruppo passava i 12 minuti (757 s con Android 17, il 29
     dicembre 2026).
   - `car-songs-wait`: `car-wait` (la riga di Friend, l'app dello Spotify di myCar, che ha una ricerca sua: dal tocco «Chiedo a
-    Friend con myCar…» e subito sotto «Tutti i risultati in Friend», che prima non c'era; un secondo tocco non chiede di nuovo e
-    non ferma: una sola domanda, nessuno `stop`, e se l'amica ha già risposto è `not seen`; le canzoni arrivano sopra «Tutti i
-    risultati», foto `car-wait-songs`, e un tocco sulla riga allora non chiede niente e restano; con «nessuna» «myCar non ha
-    trovato risposta in Friend» sopra «Tutti i risultati», e un tocco chiede di nuovo, una volta), `car-wait-seen` (foto
+    Friend con myCar…» e subito sotto «Tutti i risultati in Friend», che prima non c'era; con «garbino» toccato un secondo dopo
+    apre la ricerca dell'amica con le parole («Searched: garbino», l'amica davanti) e la domanda ha il suo `stop` quando la ricerca
+    se ne va, e se l'amica ha già rinunciato è `not seen`; con «tramontana» SoundCloud, la riga sotto, toccato mentre si aspetta
+    Friend non si muove, e Friend torna a «Le canzoni arrivano qui, con myCar» sopra «Tutti i risultati», che resta, foto
+    `car-wait-other`; Friend toccata di nuovo richiede, e SoundCloud torna com'era, dov'era; poi due tocchi a un secondo l'uno
+    dall'altro non chiedono di nuovo e non fermano: tre domande in tutto (Spotify, SoundCloud, Spotify), nessuno `stop`, e se
+    l'amica ha già risposto è `not seen`; le canzoni arrivano sopra «Tutti i risultati», foto `car-wait-songs`, la riga allora è
+    disattivata per chi si fa leggere lo schermo (`enabled="false"`), e due tocchi non chiedono niente e restano; con «nessuna»
+    «myCar non ha trovato risposta in Friend» sopra «Tutti i risultati», e un tocco chiede di nuovo, una volta), `car-wait-seen` (foto
     `car-wait-<look>-asking` e `-no-answer`, e le stesse con `-english`, sotto Chiaro sopra la foto scura, Scuro e sopra la foto
     coi caratteri al 200%: per «garbino» l'amica aspetta 12 s e poi dice `no_answer`, come la porta di myCar 0.8.5 dopo 2,4 s; se
     risponde prima della foto dell'attesa è `not seen`), `car-wait-quiet`.
