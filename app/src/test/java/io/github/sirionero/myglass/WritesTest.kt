@@ -66,15 +66,26 @@ class WritesTest {
     @Test
     fun `a sentence of the house is no note, and a thing to do with its verb is one`() {
         val at = 1_798_491_600_000L
-        fun jots(typed: String, now: List<Section<String>> = emptyList()) = mayJot(typed, now, errandIn(typed, at, ZoneId.of("Europe/Rome"), Locale.ITALY))
-        // What the head of the voice understood as said to the house, as it is said and as it is asked: no row, as for a timer.
+        val house = setOf(Group.House, Group.Jot)
+        fun jots(typed: String, now: List<Section<String>> = emptyList(), on: Set<Group> = house) =
+            mayJot(typed, now, errandIn(typed, at, ZoneId.of("Europe/Rome"), Locale.ITALY), on)
+        // What the head of the voice understood as said to the house, as it is said and as it is asked: no row, as for a timer. So a
+        // song that is said as one, with the house on (the art director, 29 December 2026).
         for (typed in listOf(
             "Ehi, mi accendi la luce della veranda?", "Accendi la luce della veranda.", "accendi la luce veranda", "spegni la lampada isola",
             "Puoi aprire il garage?", "chiudi la tenda", "Hey, can you turn on luce veranda?", "Turn on luce veranda.", "turn the porch light off",
+            "Chiudi gli occhi",
         )) assertFalse(typed, jots(typed))
-        // A thing to do, written as notes are, and the rest of always.
-        for (typed in listOf("aprire un conto in banca", "chiudere il gas prima di uscire", "accendere il forno alle 18", "comprare il latte", "dentista domani alle 15"))
-            assertTrue(typed, jots(typed))
+        // A thing to do, written as notes are, also after what a voice says first; and the rest of always, who is where too.
+        for (typed in listOf(
+            "aprire un conto in banca", "chiudere il gas prima di uscire", "accendere il forno alle 18", "comprare il latte", "dentista domani alle 15",
+            "Ehi, aprire un conto", "Ok, chiudere il gas prima di uscire", "dov'è Anna", "Dov'è l'amore",
+        )) assertTrue(typed, jots(typed))
+        // Without the house no row of it comes, and a sentence taken so loses nothing.
+        for (typed in listOf(
+            "Chiudi gli occhi", "Chiudi la valigia", "Chiudi il gas prima di uscire", "Apri la posta", "Close the deal", "Accendi la luce della veranda.",
+            "dov'è Anna",
+        )) assertTrue(typed, jots(typed, on = setOf(Group.Jot)))
         // And as before, under an app, a sum, a clock, or for one word.
         assertFalse(jots("aprire un conto in banca", listOf(section(Group.Apps, "a"))))
         assertFalse(jots("timer di 10 minuti", listOf(section(Group.Clock, "t"))))

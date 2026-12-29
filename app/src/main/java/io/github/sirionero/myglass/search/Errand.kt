@@ -10,8 +10,10 @@ import java.util.Locale
  * The head of the voice: four sentences that the search understands, as a voice says them or a hand types them («dov'è Anna»,
  * «accendi la luce in cucina», «timer di 10 minuti», «sveglia alle 7»), in Italian and in English together. Pure, with tests
  * (ErrandTest, ErrandPhrasesTest). What is understood adds to the search, and takes nothing from it: the X of a sentence is looked for
- * also where the sentence says, as if it were typed alone, and the rest is the search of always. The one thing it takes away is under
- * the card of a timer or an alarm, which the words make as sure as a sum: there nothing writes them anywhere.
+ * also where the sentence says, as if it were typed alone, and the rest is the search of always. It takes away only what writes the
+ * words somewhere: all of it under the card of a timer or an alarm, which the words make as sure as a sum, and the row of a note under
+ * a sentence of the house, with the house on (mayJot in Writes.kt), where it would only say no to what nobody asked. Without the house
+ * a sentence taken so, «Chiudi gli occhi», loses nothing.
  *
  * Nothing is done by itself. What a sentence asks is done only by a finger on its row, never by "Go", which a keyboard that listens
  * may press with nobody looking; before that touch nothing of it leaves, and after it the clock receives only numbers. The rules are in
@@ -53,6 +55,16 @@ fun errandIn(typed: String, at: Long, zone: ZoneId, locale: Locale): Errand? {
     val opening = openingOf(words)
     if (opening > 0) errandOf(typed, polite(words.drop(opening)) { it.plain }, at, zone, locale)?.let { return it }
     return errandOf(typed, words, at, zone, locale)
+}
+
+/**
+ * The first word of what [typed] asks, as it is compared: after what is said for kindness at its start, and after what a voice says
+ * before it ([openingOf]), as [errandIn] reads a sentence of the house. «Ehi, aprire un conto» is «aprire»; for the row of a note
+ * (Writes.kt).
+ */
+internal fun firstAsked(typed: String): String? {
+    val words = polite(piecesOf(typed)) { it.plain }
+    return polite(words.drop(openingOf(words))) { it.plain }.firstOrNull()?.plain
 }
 
 /** What these [words] of [typed] ask, all of them. */

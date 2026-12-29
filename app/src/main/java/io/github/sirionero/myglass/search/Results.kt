@@ -268,7 +268,7 @@ fun SearchResults(
     val (late, lateOrder) = arrived(within.late, order.was)
     // Who has never said where notes go is offered to choose, where there could be a row for them and there is somewhere to choose.
     val notesGo by search.notes.offers.collectAsStateWithLifecycle()
-    val jotOffered = notesGo && chosen.notes == null && Group.Jot.name !in chosen.quiet && mayJot(tail.of, now, errand)
+    val jotOffered = notesGo && chosen.notes == null && Group.Jot.name !in chosen.quiet && mayJot(tail.of, now, errand, on)
     val offered = offers(tail.of) { if (it == Group.Jot) jotOffered else sources.offers(it) }
     // And last the music apps, where one lets itself be searched, none is on, and the words may go to one.
     val wordsGo = remember(tail.of, on, clocks, rang) { search.canSend(tail.of, on, writtenAt) }
