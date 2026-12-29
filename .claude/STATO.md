@@ -10,20 +10,31 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
 
 1. ~~Chiudere la 0.9.0~~: fatto (qui sotto).
 2. **Quello che l'utente dice della 0.9.0** appena la usa: viene prima di tutto. Un guasto esce con una 0.9.1, da `release/v0.9.0`.
+   **Detto il 29 dicembre, 06:20 UTC**, con myGlass 0.9.0 e myCar 0.8.5-alpha sul telefono: «la ricerca non funziona bene passando per myCar, va come in
+   timeout, non è veloce. È istantanea senza passare per myCar, e poi non è come la immaginavo, pensavo che passando per myCar venissero i risultati
+   direttamente sotto»; e della voce: «per l'inglese non ci sono problemi penso, ma con l'italiano su myCar non va bene». Si capisce prima (Workflow
+   wf_1cbef062-574: tre letture senza scrivere, ognuna riletta da chi prova a smentirla), poi una 0.9.1 se il rimedio è in myGlass, un testo per il
+   coordinatore di myCar se è lì.
 3. **I lavori che aspettano**: `compiti/next-1.0.md`, cinque, in ordine (la voce per prima). Quello che è rimasto di piccolo è in `compiti/after-0.9.md`.
 
-### Le squadre di adesso (28 dicembre, 23:37 UTC)
+### Le squadre di adesso (29 dicembre, 06:10 UTC)
 
 Quattro, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti). Nessuna unisce in `main`: lo fa il coordinatore.
 - **La testa della voce** (`feature/voice-words`, next-1.0 n. 1): scritta, provata con Android 15 e 17, riletta e guardata, corretta (6a477385, `SET_ALARM`
-  nel manifest e in `apk_guard.txt`). Ultimi tre ritocchi chiesti dal revisore (frasi che in `main` non davano niente e ora un impegno sbagliato; un a capo),
-  poi una rilettura e il direttore artistico su tutte le foto: poi in `main`.
+  nel manifest e in `apk_guard.txt`). I tre ritocchi sono fatti, riletti e guardati (2ebc6260, verde con 15 e 17); il secondo giro corregge un tasto che
+  torna dopo essere sparito («Tocca ancora» rimasto, e un tocco solo che bastava) e gli a capo al 200%. Poi in `main`.
 - **Le orecchie** (`feature/voice-ears`, nato da `feature/voice-words`, n. 2): prima il punto 52 di `after-0.9.md`, poi il microfono nel campo, `RECORD_AUDIO`
   chiesto solo accendendo «Voce», «Come cerchi» in cima alla pagina «Ricerca» (un file suo, una riga sopra «Cosa trova»), un riconoscitore finto nella Preview.
-- **Le giornate piene** (`feature/full-days`, n. 3): dal disegno di `design-full-days.md` (1784272a). Le sue due scelte aspettano il sì dell'utente: intanto
-  si fa come risponde il disegno, e non si unisce prima della risposta.
+- **Le giornate piene** (`feature/full-days`, n. 3): dal disegno di `design-full-days.md` (1784272a), con le due scelte come le consiglia: l'utente
+  ha detto sì (qui sotto). Scritte e provate; si rileggono e si guardano.
 - **La pagina «Ricerca» e la scheda «Ho trovato myCar»** (`feature/search-page`, n. 5, prima parte): dal disegno confermato.
 Poi le foto della pagina su GitHub (n. 4), dal codice della 1.0 finito, e la 1.0.0.
+
+**Risposte dell'utente, 29 dicembre 06:00 UTC** («Ok» a «Giornate piene e sveglia di notte: va bene come ti consiglio?»):
+- **La sveglia di notte**: con 1, 2 o 3 e niente che dica mattina o pomeriggio, la sveglia prende **la prima che viene**, le 3 o le 15: «svegliami
+  alle 3» alle 23 dà le 03:00, alle 10 le 15:00. Solo per la sveglia: un impegno alle 3 resta alle 15. Si scrive dopo che la testa è in `main`, su un ramo
+  suo, con le prove e `design-1.0-head.md` (riga «da 1 a 3 pomeriggio»).
+- **Le giornate piene**: nella ricerca la riga «Tutto il giorno» sta sopra la scheda; nel widget solo i nomi e «+N».
 
 ### Cosa è uscito
 
@@ -33,8 +44,11 @@ Poi le foto della pagina su GitHub (n. 4), dal codice della 1.0 finito, e la 1.0
 - **Xonos 0.1.60**, unita dall'utente alle 18:07 UTC (`main` 151a5f63): la pubblica la corsa 52354623794. Se è riuscita: la Release v0.1.60 ha `Xonos.apk`, certificato
   `18ef3fc3…c836`. Le canzoni al primo tocco, e l'attesa di Spotify quando Music Assistant è appena partito.
 - **Plancia 0.1.68** (081e7966, 17:15 UTC): il codice della 0.1.65 (la porta che scrive negli elenchi), con la licenza AGPL-3.0 e l'APK consigliato.
-- **myCar**: l'ultima uscita è la 0.8.4-alpha. La porta per le canzoni dentro myGlass è nella 0.8.5-alpha2 (`release/v0.8.5-alpha2`), che prepara **un altro coordinatore**, quello
-  di myCar: detto dall'utente alle 16:40 UTC, da qui non se ne prepara un'altra e si parte da quel ramo.
+- **myCar 0.8.5-alpha**, pubblicata dall'utente come pre-release (detto il 29 dicembre alle 06:10 UTC): tag `v0.8.5-alpha` = a49b86ef = `release/v0.8.5-alpha2`,
+  che contiene la porta per myGlass di `release/v0.8.5-alpha` (a5fbab94), con anteprime, Roger, microfono e la nuova Home. La prepara **un altro coordinatore**,
+  quello di myCar. Guardato da qui l'APK della pagina (`myCar-release.apk`, SHA-256 `59ba8587…3ed1`): 0.8.5-alpha, versionCode 61, il certificato di myGlass
+  (`e477a479…cc31`), la porta `GlassDoor` con l'azione `io.github.sirionero.myglass.MEDIA` e il patto 1, quello di `CAR_PACT`: myGlass 0.9.0 la vede. Con le
+  due sul telefono si prova per davvero la scheda «Ho trovato myCar» e i brani sotto «Cerca “…” in Spotify».
 
 ### La 0.9.0 è chiusa (28 dicembre, 18:55 UTC)
 
@@ -124,12 +138,9 @@ minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
   l'utente, dal link `compare/main...claude/myglass-ricerca`, e la versione si alza prima a mano. Da chiedergli allora: se chiude Xonos
   o myCar e sale in auto molto più tardi, il menu aspetta che il server si fermi e riparta.
 - **myCar** (`SirioNero/MyCar`, pubblico, AGPL-3.0; il suo `CLAUDE.md` si legge per primo): le modifiche le scrive solo **Fable 5.2**, regola dell'utente per quel progetto; si lavora su un ramo `claude/…`, e a unire è l'utente.
-  La porta per la ricerca di myGlass è in `release/v0.8.5-alpha2`, preparata dal coordinatore di myCar.
+  La porta per la ricerca di myGlass è uscita con myCar 0.8.5-alpha (pre-release del 29 dicembre, `release/v0.8.5-alpha2`).
 
 ## Da chiedere all'utente, quando capita (niente ferma i lavori)
-
-- **Chiesto il 28 dicembre, 23:45 UTC**: una sveglia scritta di notte con 1, 2 o 3 («svegliami alle 3» alle 23) oggi va alle 15 del giorno dopo, come dice
-  `design-1.0-head.md`; meglio le 3 di notte (la prima a venire), o nessuna scheda? E le due scelte delle giornate piene, col foglio `per-utente.png`.
 
 - Tre foto del telefono: la Home, la Home di sera col tema scuro, la pagina Misure dopo un po' d'uso. **I 582 MB di immagini visti con
   la 0.3.0 non sono né spiegati né riprodotti**: ora quella pagina dice dove vanno.
