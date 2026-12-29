@@ -144,6 +144,27 @@
   Oltre 200 segni (`LONGEST_WRITTEN`) niente, e niente con due ordini, che nessuno sa quale sia: una parola che comanda dopo
   «e», «ed», «poi», «and», «then» o dopo un segno («accendi la luce e spegni la tv», «dov'è Anna? Accendi la luce»). La X è il
   resto, senza l'articolo in testa; un articolo o una parolina da sola non è una X («dov'è il», «where to eat»).
+- **Come le chiede una voce** (29 dicembre 2026; `ErrandPhrasesTest`, «as a voice asks them» e «what a voice says before them»): le
+  parole che una voce dice prima (`OPENINGS` in `Errand.kt`: «ehi», «ok», «okay», «senti», «ascolta», «allora», «dai», «bene», «va
+  bene», «ecco», «ciao», «scusa», «perfetto», «sì», «no», «ehm», «eh», «hey», «hi», «so», «well», «alright», «all right», «yes»,
+  «listen», «um», «uh», anche più d'una) non contano dove il resto è una delle quattro: «Ehi, accendi la luce in cucina», «Ok, spegni
+  la tv», «Senti, dov'è Anna?», «Hey, turn on the kitchen light», «Ok, set a timer for 10 minutes». Dove il resto non lo è, la frase
+  resta com'è e si cerca come sempre: «Ehi», «Senti», «Ok», «Hey Jude», «Ok Google», «Senti chi parla» non chiedono niente, e chi si
+  chiama Ok o Senti si trova («dov'è Ok?», «accendi Senti»). Come si chiedono: la casa con «puoi», «potresti», «mi/ci puoi», «mi/ci
+  potresti», «can/could/would/will you» davanti al verbo all'infinito o com'è («Puoi accendere la luce in cucina?», «Potresti
+  spegnere la luce?», «Can you turn off the TV?»), e con «mi» o «ci» davanti al verbo detto a chi lo fa («Mi accendi la luce in
+  cucina?», «Mi spegni la tv?», «Ci chiudi le persiane?»); dov'è con «sai», «mi dici», «dimmi», «mi sai dire», «sapresti/puoi/
+  potresti dirmi», «tell me», «can/could you tell me», «do you know» davanti, e in inglese «is» o «are» in fondo («Sai dov'è
+  Anna?», «Mi dici dov'è Anna?», «Dimmi dov'è Anna», «Could you tell me where Anna is?», «Do you know where Anna is?»); un timer e
+  una sveglia anche con «fammi», «mi fai», «mi faresti», «mi metteresti», «crea», «nuovo», e voluti (`WANTS`: «vorrei», «voglio», «mi
+  serve», «mi servirebbe», «I need», «I want», «I'd like», «can I get», «could I have»): «Fammi un timer di 10 minuti», «Mi fai un
+  timer di 5 minuti?», «Vorrei una sveglia alle 7», «I need a timer for 10 minutes», «Can I get an alarm at 7?». Due ordini restano
+  niente anche chiesti («Puoi accendere la luce e spegnere la tv?», «Mi accendi la luce e mi spegni la tv?»). Restano fuori, e si
+  cercano come sempre: «Mi metti in contatto con Anna» e «Sai che ore sono?» (non sono una delle quattro, e non scrivono un impegno),
+  «Dimmi di accendere la luce», il condizionale dei verbi della casa («Mi spegneresti la luce?»), e chi è chiamato per nome prima
+  della virgola («Senti Luca, accendi la luce», «Ok Google, svegliami alle 7»: non è detto a myGlass). Cose strane ma innocue: «Sai
+  accendere la luce?» ha la riga della luce con «Accendi», che parte solo con un dito; «Mi dici dove sei?» cerca «sei» tra le
+  persone, come «dove sei» da sempre.
 - **Timer**: `[attiva | imposta | metti | avvia | fai partire | attivami | impostami | mettimi | avviami] [un | il] [mio] timer [di |
   da | per | a] D`, `[set | start] [me | up] [a | my] timer [for | of] D`, `[set | start] [me | up] [a] D timer`: come per la
   sveglia, tra chi lo mette e la sua parola ci possono essere per chi e di chi (`WOKEN`, `MINE`, con «mio» e «miei»: «set me a
@@ -241,8 +262,22 @@
   puntare la sveglia alle 22», «comprare una sveglia», dove non la si mette; «ti svegli alle 7?» e «mi fai una torta alle 7?» non
   la chiedono. «svegliarci» è come «svegliarmi»: «puoi svegliarci alle 7?», «potresti svegliarci alle 6?» sono la sveglia. Un «wake»
   che non sveglia nessuno non la fa nemmeno chiesto, che le sue 6 sono del pomeriggio: «can you wake at 6» non dà niente (in
-  `alarm` di `Errand.kt` conta la prima parola che sveglia qualcuno). Non le capisce ancora: «mi svegli alle 7?» non dà nessuna
-  scheda, e se debba essere una sveglia lo decide l'utente; «ci puoi svegliare alle 7?» niente, mentre «puoi svegliarci» sì.
+  `alarm` di `Errand.kt` conta la prima parola che sveglia qualcuno). Dalla revisione dell'orologio del 29 dicembre 2026: «Mi svegli
+  alle 7?», «Ci svegli alle 7?», «Mi sveglieresti alle 7?», «Ci sveglieresti alle 6?» (alle 6, non alle 18) sono la sveglia (`woken`:
+  come «svegliami», «svegliaci»), e così il condizionale di chi la mette («Mi metteresti la sveglia alle 7?», «Mi imposteresti una
+  sveglia alle 7?», «Mi faresti la sveglia alle 7?»), «ci puoi svegliare alle 7?», altri verbi (`SETS`: «crea», «aggiungi»,
+  «fissa», «fammi», «programmami», «create», «add», «make»: «Crea una sveglia alle 7», «Add an alarm at 7»), «nuova» o «new» davanti
+  alla sua parola (`FRESH`: «Nuova sveglia alle 7», «New alarm at 7»), e voluta (`WANTS`). Con le parole gentili in mezzo e chi la
+  chiede a un altro («can you please wake Anna at 7?», «could you please wake the kids at 7?») nessuna scheda e nessun impegno, come
+  con una parola che è un impegno da sola, dopo che sveglia («Mi svegli per la riunione alle 7?», «Mi fai la sveglia per la palestra
+  alle 7?», «Ci svegli per la cena alle 7?»). Le parole che una voce dice prima e dopo non fanno un impegno (`unopened` in `Errand.kt`,
+  `OPENINGS` e `CLOSINGS`): «Allora, svegliami alle 7», «Va bene, svegliami alle 7», «Svegliami alle 7, va bene?», «Svegliami alle 7
+  allora», «Hey, wake me up at 7» sono la sveglia; «Mamma, svegliami alle 7», «Ehi Luca, svegliami alle 7», «Mom, wake me up at 7»
+  (detta a un altro, prima della virgola) e «Svegliami alle 7 che ho il treno» (`BECAUSE`: il perché) nessuna scheda e nessun
+  impegno. Restano impegni «ti svegli alle 7?», «mi fai una torta alle 7?», «svegliami Luca alle 6», «sveglia Anna alle 7»,
+  «Comprare una sveglia nuova alle 15», «Riparare la sveglia domani alle 15», «Ricordami di puntare la sveglia alle 22», «Buy an
+  alarm clock tomorrow at 3pm», «Devo svegliarmi alle 7», «I need to wake up at 7» (`PlanTest`). Senza virgola «Ok Google
+  svegliami alle 7» è ancora un impegno, come prima.
 - Sull'APK la provano `head` (l'amica come orologio che non chiede permessi, e che dice tutto quello che le arriva; come uno che
   vuole un permesso suo, che myGlass non chiede mai, e si apre e basta; l'orologio dell'emulatore, che vuole `SET_ALARM` e avvia il
   timer), `head-house` (la casa dell'amica, l'accento, l'attesa, la riga della pagina),
@@ -276,6 +311,12 @@
   «3-10 agosto», «3 agosto - 10 agosto», «from Dec 28 to Jan
   3», «da lunedì a venerdì». Quanto dura: «per due ore», «per 90 minuti», «per 1h30», «for an hour and a half», «per due
   settimane da lunedì». Da adesso: «tra due ore», «fra 10 minuti», «tra mezz'ora», «in half an hour». «tutto il giorno», «all day».
+  Da adesso e quanto dura, anche con i minuti dopo le ore e i quarti d'ora (`amount` in `Written.kt`, 29 dicembre 2026): «tra
+  un'ora e un quarto», «tra 1 ora e 20 minuti», «tra un'ora e venti», «tra 2 ore e tre quarti», «in an hour and twenty minutes»,
+  «for an hour and a quarter», «tra un quarto d'ora», «tra tre quarti d'ora», «in a quarter of an hour», e «Svegliami tra un quarto
+  d'ora» è la sveglia. Prima «chiamare Luca tra un'ora e un quarto» era «Chiamare Luca e un quarto» un'ora dopo, e «per un'ora e un
+  quarto» durava un'ora. Dove dopo le ore «e» porta quello che potrebbero essere i loro minuti e non lo è («cena tra un'ora e 20
+  persone», «tra un'ora e un po'», «tra un'ora e 90 minuti»), niente: meglio che una scheda con l'ora sbagliata.
 - Ripetizioni: «ogni lunedì», «ogni lunedì e giovedì», «tutti i martedì», «tutte le domeniche», «il lunedì» e «il martedì e il
   giovedì» (in italiano è un'abitudine, anche con un'ora: «il giovedì 16:30»; non «il lunedì 18», «il lunedì di Pasqua», «il
   lunedì dopo»), «ogni giorno», «ogni due
