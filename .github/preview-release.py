@@ -11253,8 +11253,8 @@ def head_english(name):
 
 
 def head_confirm(name):
-    """A touch on Spegni of the plug, which asks for another one: the picture as it says Conferma, and none comes; then it says Spegni
-    again, and nothing was turned off."""
+    """A touch on Spegni of the plug, which asks for another one: the picture as it says Conferma, with Tocca ancora under the name,
+    and none comes; then it says Spegni again, and nothing was turned off."""
     done = told_to_do()
     touch("tap", *centre(need_push(PLUG, "Spegni")))
     as_it_comes(f"head-themes-{name}-plug-confirm", 1.2)

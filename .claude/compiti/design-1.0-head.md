@@ -69,7 +69,8 @@ contatti, con la riga di sempre: di loro myGlass non sa dove siano, e non lo dic
 **Casa**: nessuna riga nuova; quelle di oggi per X, e **una sola ha il tasto nell'accento** (`theme.own.accent`, la parola in
 `onAccent`, come «Conferma»): la prima, nell'ordine in cui arrivano, il cui tasto dice il verbo chiesto. Ce l'ha finché il suo tasto
 lo dice, e non passa a un'altra. Misure di oggi: 40 dp disegnato, 48 per il dito, largo quanto la sua parola più larga. Una luce già
-accesa ha «Spegni» grigio e dice «Accesa». Prese e clima: «Accendi» nell'accento, poi «Conferma». X che è una stanza dà la sua plancia,
+accesa ha «Spegni» grigio e dice «Accesa». Prese e clima: «Accendi» nell'accento, poi «Conferma», e sotto il nome «Tocca ancora» al
+posto dello stato (dalle foto del 29 dicembre: nello stesso accento «Conferma» era solo un'altra parola). X che è una stanza dà la sua plancia,
 senza accento. Al 200% il tasto va sotto (`narrowHouse`), uguale. Vai su una cosa abbassa la tastiera; TalkBack come oggi («Accendi,
 Luce cucina», stanza e stato).
 

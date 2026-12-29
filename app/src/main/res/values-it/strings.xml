@@ -254,6 +254,7 @@
     <string name="find_also_house">Cerca anche in casa</string>
     <string name="find_allow_app">Lo permetti in %1$s</string>
     <string name="house_confirm">Conferma</string>
+    <string name="house_again">Tocca ancora</string>
     <string name="house_button">%1$s, %2$s</string>
     <string name="house_at">Com’era alle %1$s</string>
     <string name="house_on_day">Com’era il %1$s</string>
