@@ -12,18 +12,24 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
 2. **Quello che l'utente dice della 0.9.0** appena la usa: viene prima di tutto. Un guasto esce con una 0.9.1, da `release/v0.9.0`.
 3. **I lavori che aspettano**: `compiti/next-1.0.md`, cinque, in ordine (la voce per prima). Quello che è rimasto di piccolo è in `compiti/after-0.9.md`.
 
-### Le squadre di adesso (28 dicembre, 23:37 UTC)
+### Le squadre di adesso (29 dicembre, 06:10 UTC)
 
 Quattro, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti). Nessuna unisce in `main`: lo fa il coordinatore.
 - **La testa della voce** (`feature/voice-words`, next-1.0 n. 1): scritta, provata con Android 15 e 17, riletta e guardata, corretta (6a477385, `SET_ALARM`
-  nel manifest e in `apk_guard.txt`). Ultimi tre ritocchi chiesti dal revisore (frasi che in `main` non davano niente e ora un impegno sbagliato; un a capo),
-  poi una rilettura e il direttore artistico su tutte le foto: poi in `main`.
+  nel manifest e in `apk_guard.txt`). I tre ritocchi sono fatti, riletti e guardati (2ebc6260, verde con 15 e 17); il secondo giro corregge un tasto che
+  torna dopo essere sparito («Tocca ancora» rimasto, e un tocco solo che bastava) e gli a capo al 200%. Poi in `main`.
 - **Le orecchie** (`feature/voice-ears`, nato da `feature/voice-words`, n. 2): prima il punto 52 di `after-0.9.md`, poi il microfono nel campo, `RECORD_AUDIO`
   chiesto solo accendendo «Voce», «Come cerchi» in cima alla pagina «Ricerca» (un file suo, una riga sopra «Cosa trova»), un riconoscitore finto nella Preview.
-- **Le giornate piene** (`feature/full-days`, n. 3): dal disegno di `design-full-days.md` (1784272a). Le sue due scelte aspettano il sì dell'utente: intanto
-  si fa come risponde il disegno, e non si unisce prima della risposta.
+- **Le giornate piene** (`feature/full-days`, n. 3): dal disegno di `design-full-days.md` (1784272a), con le due scelte come le consiglia: l'utente
+  ha detto sì (qui sotto). Scritte e provate; si rileggono e si guardano.
 - **La pagina «Ricerca» e la scheda «Ho trovato myCar»** (`feature/search-page`, n. 5, prima parte): dal disegno confermato.
 Poi le foto della pagina su GitHub (n. 4), dal codice della 1.0 finito, e la 1.0.0.
+
+**Risposte dell'utente, 29 dicembre 06:00 UTC** («Ok» a «Giornate piene e sveglia di notte: va bene come ti consiglio?»):
+- **La sveglia di notte**: con 1, 2 o 3 e niente che dica mattina o pomeriggio, la sveglia prende **la prima che viene**, le 3 o le 15: «svegliami
+  alle 3» alle 23 dà le 03:00, alle 10 le 15:00. Solo per la sveglia: un impegno alle 3 resta alle 15. Si scrive dopo che la testa è in `main`, su un ramo
+  suo, con le prove e `design-1.0-head.md` (riga «da 1 a 3 pomeriggio»).
+- **Le giornate piene**: nella ricerca la riga «Tutto il giorno» sta sopra la scheda; nel widget solo i nomi e «+N».
 
 ### Cosa è uscito
 
@@ -127,9 +133,6 @@ minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
   La porta per la ricerca di myGlass è in `release/v0.8.5-alpha2`, preparata dal coordinatore di myCar.
 
 ## Da chiedere all'utente, quando capita (niente ferma i lavori)
-
-- **Chiesto il 28 dicembre, 23:45 UTC**: una sveglia scritta di notte con 1, 2 o 3 («svegliami alle 3» alle 23) oggi va alle 15 del giorno dopo, come dice
-  `design-1.0-head.md`; meglio le 3 di notte (la prima a venire), o nessuna scheda? E le due scelte delle giornate piene, col foglio `per-utente.png`.
 
 - Tre foto del telefono: la Home, la Home di sera col tema scuro, la pagina Misure dopo un po' d'uso. **I 582 MB di immagini visti con
   la 0.3.0 non sono né spiegati né riprodotti**: ora quella pagina dice dove vanno.
