@@ -14,12 +14,17 @@ sue Impostazioni (Whisper, su GrapheneOS). myGlass non ha un riconoscitore suo e
 - `search/Ears.kt` è **il solo file che parla con `SpeechRecognizer`** e con i riconoscimenti, come `Web.kt` con la rete: quali
   ci sono (`queryIntentServices` di `RecognitionService`, con le `<queries>` del manifest), quale è scelto
   (`voice_recognition_service`, che Android lascia leggere; dentro `runCatching`), e il nome della sua app (`told`, 40 segni).
+  Chi ascolta si chiede lontano dal main thread (`Looks` in `Voice.kt`, con `Dispatchers.IO`): il binder del package manager e i nomi
+  delle app, che la prima volta si leggono dalle loro risorse, non stanno nel fotogramma in cui la ricerca o la Home si muovono.
   Una frase: `RecognizerIntent` a testo libero, parole a metà, una sola risposta, `PREFER_OFFLINE`, e niente lingua (decide il
   riconoscimento). `onBufferReceived` è vuoto: il suono non arriva mai a myGlass, che riceve solo testo. Nel log solo il numero
   dell'errore. `HearingTest` guarda che `android.speech`, `AudioRecord` e `MediaRecorder` non siano in nessun altro file.
 - `search/Voice.kt`: lo stato in Compose (`rememberVoice`), il segno (`VoiceSigns`), quello che dice il campo vuoto (`hint`,
-  `brief`). `home/Library.kt` lo chiama: `opened` quando la ricerca si apre, `left` quando si chiude o diventa l'elenco, `wrote`
-  quando cambia il testo, e la frase finita scrive nel campo col cursore in fondo.
+  `brief`). `home/Library.kt` lo chiama: `opened` quando la ricerca si apre (con `back` se torna da una pagina di Android, come
+  l'aveva lasciata: lo segna `again` quando trova lo `Sheet` chiuso), `left` quando si chiude o diventa l'elenco, `wrote` appena nel
+  campo c'è qualcosa, chiunque l'abbia scritto (un flusso solo su `query`), e la frase finita scrive nel campo col cursore in fondo.
+  Chi ascolta lo chiede ad Android `look`, quando la Home torna davanti (`LifecycleResumeEffect`) e dopo un errore, e `Looks` quando
+  la voce si accende; all'apertura la ricerca guarda solo il microfono (`lookAtMicrophone`), e il segno tiene l'ultima risposta.
 - `ui/HowYouSearch.kt`: «Come cerchi», in cima alla pagina "Ricerca", sopra «Cosa trova» (una riga in `SearchScreen.kt`).
 - Il permesso sta in `Sources`, come gli SMS (`turnVoice`, `voiceAllowed`, `voiceRefused`); la scelta in `Choices` (`voice`,
   `listenAtOnce`, spente all'inizio e quindi assenti in `search.json`).
@@ -36,10 +41,17 @@ nuovo finché lo fa. Tolto più tardi dalle Impostazioni: il segno se ne va, e l
 
 - Ascolta solo con la ricerca aperta, una frase alla volta: dopo un tocco sul segno, o da sola con «Ascolta appena apro Cerca»
   (spenta all'inizio, c'è solo con la voce accesa e permessa), quando la ricerca si apre dal suo tasto col campo vuoto. Non
-  quando si tira su l'elenco delle app, non tornando dalla pagina "Ricerca", non con una ricerca tenuta che torna con le sue parole.
-- Smette con un tocco sul segno (e di quella frase non resta niente), con una lettera (`wrote`: vale quello che si scrive), quando
-  la ricerca si chiude, quando qualcosa la copre o la finestra perde il primo piano o l'attività va in pausa (`left`), nel silenzio
-  (errore 6, senza dire niente), e a frase finita.
+  quando si tira su l'elenco delle app, non tornando dalla pagina "Ricerca", non con una ricerca tenuta che torna con le sue parole,
+  e non tornando da una pagina di Android (`back` in `Hearing.opened`): quella che un posto o «Apri» della pagina "Ricerca" ha
+  aperto, e Indietro riporta alla pagina, con la ricerca riaperta sotto, com'era, da nessuno.
+- È una regola di stato, non di passaggi (`Listens(free)`): ascolta solo finché la ricerca c'è (aperta, o mentre si apre, o in mano a
+  un dito: `there` in `Library.kt`), niente la copre (la pagina "Ricerca", il menu di una riga o di un'app, il calendario che manca) e
+  la finestra ha i tasti. Quello che non è così dall'inizio non chiede niente al telefono; appena non è più così la frase smette.
+  Così anche quando un'altra densità rifà lo `Sheet`, chiuso: il flusso di `Library` riparte da `null`, e senza la regola il
+  microfono restava aperto con la Home, e la frase andava nel campo chiuso.
+- Smette con un tocco sul segno (e di quella frase non resta niente), con qualunque cosa che scriva nel campo (`wrote`: vale quello
+  che si scrive; una lettera, una ricerca recente, una parola offerta dal web), quando la ricerca si chiude, quando qualcosa la copre
+  o la finestra perde il primo piano o l'attività va in pausa (`left`), nel silenzio (errore 6, senza dire niente), e a frase finita.
 - Dopo una frase non parte niente da solo: le parole sono nel campo come scritte e la ricerca risponde nello stesso fotogramma (la
   riga della nota c'è dal primo, `withJot` in `ricerca.md`); la fa un dito sulla sua riga, o Vai.
 
@@ -52,22 +64,36 @@ nuovo finché lo fa. Tolto più tardi dalle Impostazioni: il segno se ne va, e l
   (`loudness`), solo nel disegno, e nient'altro si ricompone. Chi si fa leggere lo schermo lo sente come «Parla», e mentre ascolta
   «Smetti di ascoltare».
 - Il campo vuoto dice «Ti ascolto», poi le parole capite fin lì al posto del suggerimento; dove non c'è posto (`brief`) le ultime
-  tre, dopo «…». Di una frase senza parole: «Non ho capito» (errore 7), «Occupato: riprova tra poco» (8 e 10), «Non ha ascoltato:
+  tre, dopo «…». Mentre ascolta il campo non ha il cursore, e il suggerimento non è spostato di `FIELD_HINT` (`listening` di `Field`):
+  le parole sono già dove verranno scritte, e a frase finita cambia solo il colore, col cursore che arriva in fondo. Prima la riga
+  faceva un passo di 3 dp a sinistra proprio mentre diventava scritta. Di una frase senza parole: «Non ho capito» (errore 7), «Occupato: riprova tra poco» (8 e 10), «Non ha ascoltato:
   riprova» (gli altri, e il 9 col microfono permesso: è il riconoscimento che non vede myGlass); nel silenzio e col 9 senza
   microfono niente, e la pagina dice perché. La prima lettera lo toglie.
 - «Voce» dice «Tocca il microfono nella ricerca, e parla. Ascolta con Friend», col nome dell'app del riconoscimento scelto; dove
   Android non dice quale, o uno che non c'è più, è l'unico che c'è, e con più d'uno niente nome. Sotto, «Il suono va solo a …, una
-  frase alla volta, e myGlass non lo tiene.» Senza riconoscimenti nel telefono non c'è l'interruttore: una riga dice cosa manca, e
+  frase alla volta, e myGlass non lo tiene.», in righe pari come i dettagli sopra (`LineBreak.Heading`, il `Detail` di `Kit.kt`). Senza riconoscimenti nel telefono non c'è l'interruttore: una riga dice cosa manca, e
   il segno non c'è.
 
 ## Quello che si dice
 
 Il suono non passa da myGlass. Le parole sono come scritte, e vanno solo dove va quello che si scrive (le ultime ricerche, se
-arrivano a qualcosa): mai nel log (`voice-quiet` nella Preview), né in un file, né a un'altra app per conto loro.
+arrivano a qualcosa): mai nel log (`voice-quiet` nella Preview), né in un file, né a un'altra app per conto loro. Whisper scrive
+con la maiuscola e il punto in fondo («Comprare il latte.»): il punto che chiude la frase va via (`spoken`, come in fondo al titolo
+di un impegno, `ricerca-scrivere.md`: non i puntini, né quello di «dott.» o di un'iniziale, con le stesse parole di `Written.kt`,
+che `HearingTest` guarda), e il campo, la riga della nota e le ultime ricerche hanno le parole di una ricerca. La maiuscola resta.
+
+## Whisper, dal suo sorgente
+
+Letto in `WhisperRecognitionService.java` (whisperIME, 29 dicembre 2026), non visto su un telefono: quando comincia a registrare
+dice `beginningOfSpeech` e `rmsChanged(10)`, poi niente fino al silenzio, quando dice `rmsChanged(-20)` e scrive, con un suo avviso
+«Processing» in basso; a parole scritte dice `endOfSpeech` e subito dopo `results`, senza parole a metà. Così il segno resta grande
+(il volume al massimo) finché registra, e torna com'è mentre scrive; uno stato «Scrivo…» su `onEndOfSpeech` con Whisper non si
+vedrebbe mai, e non c'è. Senza il microfono dice l'errore 9, nel silenzio il 6, e la lingua è quella delle sue impostazioni.
 
 ## Le prove
 
-`HearingTest` (le regole, i numeri degli errori uguali a quelli di Android, il solo `Ears.kt`, il manifest), `SearchPlayersTest`
+`HearingTest` (le regole, anche quella della pagina di Android e del punto in fondo, i numeri degli errori uguali a quelli di Android,
+il solo `Ears.kt`, il manifest), `SearchPlayersTest`
 (la riga della nota dal primo fotogramma). Nella Preview l'amica è il riconoscimento del telefono (`tools/friend`, `Hears.kt`):
 non sente niente e dice di ogni frase quello che il controllo le ha detto col `Writer` (`hears`: le parole, quanto dura ognuna,
 l'errore con cui finire), una parola in più a ogni passo e poi tutte; si accende con `pm enable` e si sceglie con
