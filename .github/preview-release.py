@@ -23397,7 +23397,7 @@ PAGE_SAYS = {
         "locale": "en-US", "search": "Search", "field": "Search apps and more",
         # Each search, with what is typed first and then; and what has to be there before its last picture.
         "searches": (("cal", "c", "ca"), ("kitchen", "k", "kit"), ("tomorrow", "t", "tom"), ("pier", "p", "pie"),
-                     ("3.5 km in miles", "3", "3.5"), ("headphones", "h", "he")),
+                     ("3.5 km in miles", "3", "3.5"), ("headphones", "h", "head")),
         "found": ((PAGE_PERSON, "Calendar 2027.png", "Call notes.txt"), ("Kitchen",), ("Ottavio's birthday", "Dentist", "Dinner with friends"),
                   ("Waiting at the pier with dinner", "regatta"), ("2.1748",), ("Bluetooth",)),
         "files": (("Pictures", "Calendar 2027.png"), ("Documents", "Call notes.txt")),
@@ -23418,7 +23418,8 @@ PAGE_SAYS = {
                      ("3,5 km in miglia", "3", "3,5"), ("cuffie", "c", "cuf")),
         "found": ((PAGE_PERSON, "Calendario 2027.png", "Calcolo bolletta.txt"), ("Cucina",), ("Compleanno di Ottavio", "Dentista", "Cena con gli amici"),
                   ("Ti aspetto al pontile", "regata"), ("2,1748",), ("Bluetooth",)),
-        "files": (("Pictures", "Calendario 2027.png"), ("Documents", "Calcolo bolletta.txt")),
+        # Not in Documents, which «do» of domani would find it by.
+        "files": (("Pictures", "Calendario 2027.png"), ("Bollette", "Calcolo bolletta.txt")),
         "events": (("Dentista", "Studio Rossi", 12.5, 13), ("Cena con gli amici", None, 20.5, 23)), "birthday": "Compleanno di Ottavio",
         "texts": {"055123456": "Ti aspetto al pontile per cena", "5550101": "Al pontile dopo la regata"},
         "room": "cucina", "lamp": "Lampada isola", "tiles": ("Radiolina", "Termometro"), "brightness": "Luminosità",
@@ -23469,24 +23470,47 @@ def page_png(raw):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(rows, 6)) + chunk(b"IEND", b"")
 
 
-def page_snap(name, still_below=0, within=20, least=1.5):
+def page_snap(name, still_below=0, within=20, least=1.5, caret=None):
     """A picture, once all that is under [still_below], in pixels, is as it was a moment before: over it there may be a caret
-    that blinks. Taken after [least] seconds anyway, and after [within] whatever it is."""
+    that blinks. Taken after [least] seconds anyway, and after [within] whatever it is. Where it may blink in a [caret] box, the
+    picture is one of a moment when it is off: none is to be in the pictures of the page. The looks are a little apart from one
+    another, so that they don't all come at the same moment of its blink."""
     global seen
     time.sleep(least)
     last, end = None, time.monotonic() + within
-    while True:
+    for look in itertools.count():
         raw = adb("exec-out", "screencap", binary=True)
         if len(raw) < 1000:
             raise Unseen("the emulator gives no picture")
         wide, high = struct.unpack("<II", raw[:8])
         part = raw[len(raw) - (high - still_below) * wide * 4:]
-        if part == last or time.monotonic() > end:
+        lit = caret is not None and page_caret(raw, caret)
+        if (part == last and not lit) or time.monotonic() > end:
             break
         last = part
-        time.sleep(0.6)
+        time.sleep(0.6 + 0.2 * (look % 3))
+    if lit:
+        raise Unseen(f"the caret was there in each picture of {name}, for {within} s")
     (OUT / f"{name}.png").write_bytes(page_png(raw))
     seen = None
+
+
+def page_caret(raw, box):
+    """Whether a screencap has the caret in that box: points of the accent of the Light theme, of which a caret is made, where the
+    words of the field are, and nothing else of that colour."""
+    wide, high = struct.unpack("<II", raw[:8])
+    start, (left, top, right, bottom) = len(raw) - wide * high * 4, box
+    for y in range(top, bottom, 2):
+        row = raw[start + (y * wide + left) * 4:start + (y * wide + right) * 4]
+        if any(row[x + 2] > 170 and row[x] < 90 and row[x + 1] < 150 for x in range(0, len(row), 4)):
+            return True
+    return False
+
+
+def page_words(field, end=None):
+    """Where the caret of the [field] may be: from where its words begin to the X at its end, or to [end] pixels from its left, before the
+    signs that an empty field has; not over and under its letters."""
+    return field[0] + 100, field[1] + 30, (field[0] + end) if end else (field[2] - 150), field[3] - 30
 
 
 def page_boxes(name):
@@ -23570,12 +23594,14 @@ def page_ready(lang, house=False, things=False, home_too=False):
 
 
 def page_files(said):
-    """The two files of the pictures, in the folders that a person has them in."""
+    """The two files of the pictures, in the folders that a person has them in, both of today on the clock of the phone: one that is
+    pushed has the time of the machine, a day or more after it."""
     for folder, name in said["files"]:
         if name.endswith(".png"):
             with tempfile.TemporaryDirectory() as made:
                 flat_picture(Path(made) / "picture.png", 640, 480, [(MOST, 60), (REST, 40)])
                 adb("push", str(Path(made) / "picture.png"), f"/sdcard/{folder}/{name}")
+            adb("shell", f"touch {shlex.quote(f'/sdcard/{folder}/{name}')}")
         else:
             adb("shell", f"mkdir -p /sdcard/{folder}; cat > {shlex.quote(f'/sdcard/{folder}/{name}')}", input="Notes\n")
     adb("shell", "content call --uri content://media --method scan_volume --arg external_primary")
@@ -23626,8 +23652,8 @@ def page_search(lang):
     page_wears(said, "light")
     page_still()
     field = page_open(said)
-    below = field[3] + 4
-    page_snap(f"readme-search-{lang}-empty", below, least=3)
+    below, caret = field[3] + 4, page_words(field)
+    page_snap(f"readme-search-{lang}-empty", below, least=3, caret=caret)
     done = []
     for at, ((whole, first, then), found) in enumerate(zip(said["searches"], said["found"]), 1):
         for again in (False, True):
@@ -23638,9 +23664,9 @@ def page_search(lang):
             type_in(first)
             page_snap(f"{name}-1", below)
             type_in(then[len(first):])
-            page_snap(f"{name}-2", below)
+            page_snap(f"{name}-2", below, caret=caret)
             type_in(whole[len(then):])
-            page_snap(f"{name}-3", below, within=30, least=6 if again else 4)
+            page_snap(f"{name}-3", below, within=30, least=6 if again else 4, caret=caret)
             begin_to_scroll(field)
             if on_screen(lambda: page_shows(whole, *found), 20):
                 break
@@ -23665,18 +23691,17 @@ def page_voice(said, lang):
     as Whisper is on GrapheneOS (voice_on): the empty field with the sign of the microphone over the apps opened more, and no recent
     search; a touch on it, and the field says that it listens, with the sign in the accent; then the sentence as Whisper writes it,
     which the field has without the full stop, with the card of the timer, which the clock of the emulator starts. Each picture is
-    taken without the keyboard, and so without the caret and with no word underlined: it goes before the first, and after the last."""
+    taken without the caret, and with no word underlined: the last one once the keyboard has gone, which takes the caret with it."""
     voice_on()
     page_still()
     field = page_open(said)
-    below = field[3] + 4
-    begin_to_scroll(field)
+    # Up to the sign of the microphone, which is in the accent while it listens.
+    below, caret = field[3] + 4, page_words(field, 600)
     if not on_screen(lambda: find(said["speak"]), 15):
         raise Unseen(f"with the voice on the empty field has no sign of the microphone. On the screen: {words()}")
     if page_shows(said["recent"]):
         raise Unseen(f"the empty field has recent searches over the apps opened more, which the searches before were not to leave. On the screen: {words()}")
-    keys = ["down" if not writing() else "up"]
-    page_snap(f"readme-voice-{lang}-1", below, least=3)
+    page_snap(f"readme-voice-{lang}-1", below, least=3, caret=caret)
     ears_say(said["heard"], step=PAGE_WORD)
     asked, gave = ears_said("are asked to listen"), ears_said("give the")
     for _ in range(2):
@@ -23687,8 +23712,7 @@ def page_voice(said, lang):
         raise Unseen(f"a touch on {said['speak']} did not ask the phone to listen. On the screen: {words()}")
     if not on_screen(lambda: find(said["listening"]) and find(said["stop"]), 6):
         raise Unseen(f"the phone listens, and the field does not say {said['listening']}. On the screen: {words()}")
-    keys.append("down" if not writing() else "up")
-    page_snap(f"readme-voice-{lang}-2", below, within=3, least=0.5)
+    page_snap(f"readme-voice-{lang}-2", below, within=4, least=0.5, caret=caret)
     if not find(said["listening"]):
         raise Unseen(f"the first word came before the picture of {said['listening']}, which is then not of that. On the screen: {words()}")
     typed = said["heard"].rstrip(".")
@@ -23696,14 +23720,13 @@ def page_voice(said, lang):
         raise Unseen(f"the ears of the friend were to say «{said['heard']}», and did not")
     if not on_screen(lambda: find(typed) and page_shows(*said["card"]), 20):
         raise Unseen(f"«{said['heard']}», as the ears said it, did not bring the card of the timer in the field. On the screen: {words()}")
-    keys.append("down" if not writing() else "up")
     if writing():
         begin_to_scroll(field)
     if not on_screen(lambda: find(typed) and page_shows(*said["card"], said["web"]) and not page_shows("Friend"), 20):
         raise Unseen(f"the card of the timer is not that of the clock of the emulator, or the web is not under it. On the screen: {words()}")
     page_snap(f"readme-voice-{lang}-3", below, within=30, least=4)
     page_boxes(f"readme-voice-{lang}-3")
-    return f"«{typed}», the keyboard {'/'.join(keys)}"
+    return f"«{typed}»"
 
 
 def page_house(lang):
