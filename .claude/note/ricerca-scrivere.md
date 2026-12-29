@@ -108,12 +108,20 @@
 - «Nuovi impegni» nella pagina "Ricerca", prima di "Sul web": accesa dall'inizio (`FROM_THE_START`), in `search.json` col nome
   `Plan`, e quindi nella copia; sotto dice chi la apre, con le parole della scheda («Come “dentista martedì alle 15”: si apre in
   Calendario, già riempito, solo se tocchi la riga»; senza un nome «nel calendario»: `PlanTest`). Non vanno a capo (U+00A0) le
-  parole che stanno insieme: «martedì alle 15», «si apre», «in Calendario» («nel calendario»), «già riempito»; in inglese «at 3pm»,
-  «in Calendar» («in the calendar»), «filled in». Con «in Calendario» legato e «alle 15» no, «15”:» apriva la seconda riga; con
-  quelle due sole, «già» restava in fondo alla seconda, da solo. `LineBreak.Heading` vuole le righe pari: con Calendario sono tre,
-  «Come “dentista martedì alle 15”:», «si apre in Calendario,», «già riempito, solo se tocchi la riga» (`head-off-page`, con Android
-  15 e 17); con «Friend» due (`plan-off-page`). Lo stesso in «Timer e sveglie»: «10 minuti», «lo avvia», «si apre»; con le lettere
-  grandi il doppio e in inglese le foto sono di `head-seen-more` e `head-seen` (`prove-controlli.md`). Spenta, la scheda non c'è.
+  parole che stanno insieme: «martedì alle 15», «si apre», «in Calendario» («nel calendario»), «già riempito», «solo se tocchi»;
+  in inglese «at 3pm», «in Calendar» («in the calendar»), «filled in», «only if you tap». Con «in Calendario» legato e «alle 15»
+  no, «15”:» apriva la seconda riga; con quelle due sole, «già» restava in fondo alla seconda, da solo. `LineBreak.Heading` vuole
+  le righe pari: con Calendario sono tre, «Come “dentista martedì alle 15”:», «si apre in Calendario,», «già riempito, solo se
+  tocchi la riga» (`head-off-page`, con Android 15 e 17); con «Friend» due (`plan-off-page`). Lo stesso in «Timer e sveglie»: «di
+  10 minuti», «lo avvia», «si apre», «lo avvii», «solo se tocchi»; in inglese «10 minute timer», «Clock starts it» (chi lo avvia
+  con quello che fa), «opens Clock», «only if you tap». Con le lettere grandi il doppio, senza «solo se» e «di 10» legati, «solo»
+  e «di» restavano da soli in fondo a una riga («Come “timer di / 10 minuti”: lo avvia / Friend, solo se / tocchi la riga»); ora
+  «Come “timer / di 10 minuti”: / lo avvia Friend, / solo se tocchi la riga», e «Nuovi impegni» «Come “dentista / martedì alle
+  15”: / si apre in Calendario, / già riempito, / solo se tocchi la riga». In inglese, senza «Clock starts it» legato, «Clock»
+  restava in fondo alla prima riga; ora «Like “10 minute timer”: / Clock starts it, only if you tap the row», e da 130% «… /
+  Clock starts it, / only if you tap the row». «Like» resta staccato: «Like “10 minute timer”:» tutto legato, al 200%, è più
+  largo della colonna di un telefono di 360 dp. Le foto: con le lettere grandi il doppio `head-seen-more` (anche in inglese), in
+  inglese `head-seen` (`prove-controlli.md`). Spenta, la scheda non c'è.
 - Sull'APK la provano `plan` (l'amica come calendario, che dice tutto quello che le arriva), `plan-seen` (le foto), `plan-more`
   (due tocchi svelti, una pagina) e, solo col nome, `apps-calendars` (i calendari veri): `prove-controlli.md`.
 

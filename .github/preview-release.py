@@ -10510,7 +10510,7 @@ def events_past_themes():
 # calendar of the emulators, and in apps-calendars the real ones. Nothing that is typed has an accent, which `input text` can't
 # type: Written reads «martedi» as «martedì».
 PLAN, PLAN_ROW, PLAN_GROUP = "Nuovo impegno", "Nuovi impegni", "Plan"
-PLAN_DETAIL = "Come “dentista martedì\u00a0alle\u00a015”: si\u00a0apre in\u00a0Friend, già\u00a0riempito, solo se tocchi la riga"
+PLAN_DETAIL = "Come “dentista martedì\u00a0alle\u00a015”: si\u00a0apre in\u00a0Friend, già\u00a0riempito, solo\u00a0se\u00a0tocchi la riga"
 # The words of what is typed, none of which is to be anywhere but in the calendar: in the log all of them, in the files the names,
 # which no code of myGlass has by chance.
 PLAN_KEPT = {"Brambilla", "Ottorino"}
@@ -10816,7 +10816,7 @@ def plan_themes():
 # accent. Nothing typed has an accent, nor an apostrophe: `input text` can't type the first, and the second is in the unit tests.
 TIMER, ALARM, CLOCK_ROW, CLOCK_GROUP = "Nuovo timer", "Nuova sveglia", "Timer e sveglie", "Clock"
 FRIEND_CLOCK, FRIEND_ASKS = f"{FRIENDLY}/.Clock", f"{FRIENDLY}/.ClockAsks"
-CLOCK_DETAIL = "Come “timer di 10\u00a0minuti”: lo\u00a0avvia Friend, solo se tocchi la riga"
+CLOCK_DETAIL = "Come “timer di\u00a010\u00a0minuti”: lo\u00a0avvia Friend, solo\u00a0se\u00a0tocchi la riga"
 # What a clock is given, by the names that Android has: the friend writes them all after what it was given.
 LENGTH, HOUR, MINUTES, SKIP_UI = (f"android.intent.extra.alarm.{name}" for name in ("LENGTH", "HOUR", "MINUTES", "SKIP_UI"))
 # The words that are typed, none of which is to be in what myGlass writes in the log; and of a timer and an alarm, in its files.
@@ -11176,11 +11176,12 @@ def head_off():
 # with letters twice as large, and Carta, whose accent is red: there Accendi is not to read as the Conferma of the 0.9.0. What each
 # kind types, and what is to be on the screen then. The plug, which is on, is turned off with two touches: the picture after the
 # first has its Conferma, which is to read as a step of its own after Spegni, both in the accent. The page is that of the search, at
-# its rows of a new event and of a clock, with letters twice as large; in English, the card of a timer and that page.
+# its rows of a new event and of a clock, with letters twice as large; in English, the card of a timer and that page, with letters
+# as Android has them and twice as large, where a word of what goes together may be the one left at the end of a line.
 HEAD_LOOKS = (("light", "light", None, 1.0, ("timer", "alarm", "asks", "house", "where", "english")),
               ("light-on-a-dark-photo", "light", "night.png", 1.0, ("timer", "house")),
               ("dark", "dark", None, 1.0, ("alarm", "house", "plug")),
-              ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house", "plug", "page")),
+              ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house", "plug", "page", "english")),
               (PAPER, PAPER, None, 1.0, ("house", "plug", "timer")))
 HEAD_KINDS = {
     "timer": ("timer 1 ora e 30", lambda: clock_said(TIMER)),
@@ -11192,8 +11193,8 @@ HEAD_KINDS = {
 }
 # The rows of the page of the search that the pictures are of, and how what they say begins, whatever app opens a new event; the
 # same in English, with what is typed there for the card of a timer, and the names of the page.
-HEAD_PAGE = (PLAN_ROW, CLOCK_ROW), ("Come “dentista martedì\u00a0alle\u00a015”: si\u00a0apre ", "Come “timer di 10\u00a0minuti”: ")
-HEAD_PAGE_EN = ("New events", "Timers and alarms"), ("Like “dentist on Tuesday at\u00a03pm”: opens in\u00a0", "Like “10 minute timer”: ")
+HEAD_PAGE = (PLAN_ROW, CLOCK_ROW), ("Come “dentista martedì\u00a0alle\u00a015”: si\u00a0apre ", "Come “timer di\u00a010\u00a0minuti”: ")
+HEAD_PAGE_EN = ("New events", "Timers and alarms"), ("Like “dentist on Tuesday at\u00a03pm”: opens in\u00a0", "Like “10\u00a0minute\u00a0timer”: ")
 HEAD_TIMER_EN, TIMER_EN, OPTIONS_EN, FINDS_EN, CLOSE_EN = "10 minute timer", "New timer", "Search settings", "What it finds", "Close"
 
 
