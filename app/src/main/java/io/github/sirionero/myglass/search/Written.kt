@@ -95,18 +95,22 @@ const val LONGEST_WRITTEN = 200
  * The event written in [typed], at [now] on the clock of the phone ([zone]); null where there is none. [locale] says only in which
  * order a day and a month are written in numbers («12/1»): in that of its country. The words are those of Italian and of English
  * together, whatever the language, with or without accents and capitals. A text longer than [longest] is not read.
+ *
+ * Read as an [alarm] (Errand.kt), what is said after the words that wake is read as the clock that sets it hears it: «set an alarm for
+ * 7» is at 7, and an hour from 1 to 3 with nothing else is the first of the night and of the afternoon to come ([readings]); an hour
+ * that the clock skips that night is none.
  */
-fun writtenIn(typed: String, now: Long, zone: ZoneId, locale: Locale, longest: Int = LONGEST_WRITTEN): Written? {
+fun writtenIn(typed: String, now: Long, zone: ZoneId, locale: Locale, longest: Int = LONGEST_WRITTEN, alarm: Boolean = false): Written? {
     if (typed.length > longest) return null
     val tokens = tokens(typed)
     if (tokens.isEmpty()) return null
-    val reading = Reading(tokens, monthFirst(locale))
+    val reading = Reading(tokens, monthFirst(locale), alarm)
     val heard = reading.heard() ?: return null
     if (heard.clash || !heard.strong) return null
     val title = title(typed, tokens, reading.taken) ?: return null
     // Of an hour with no day the day is today or tomorrow: where what is left looks like a day that was not read, better nothing.
     if (heard.dayless && reading.daylike()) return null
-    return heard.at(title, hint(tokens, reading.taken), early(tokens, reading.taken), Instant.ofEpochMilli(now).atZone(zone), zone)
+    return heard.at(title, hint(tokens, reading.taken), early(tokens, reading.taken), Instant.ofEpochMilli(now).atZone(zone), zone, alarm)
 }
 
 /**
@@ -369,8 +373,14 @@ private val PRICED = setOf("costa", "costano", "costo", "prezzo", "price", "cost
 /** The seconds, that only a timer has: «90 secondi», «30 sec»; and, as of the minutes, what is still being typed after «sec». */
 private val SECOND_WORDS = setOf("secondi", "secondo", "sec", "secs", "seconds", "second", "seco", "secon")
 
-/** The quarters of an hour of a timer: «un quarto d'ora», «tre quarti d'ora», «a quarter of an hour». */
+/** The quarters of an hour of a timer: «un quarto d'ora», «tre quarti d'ora», «a quarter of an hour», «un'ora e un quarto». */
 private val QUARTERS = setOf("quarto", "quarti", "quarter", "quarters")
+
+/**
+ * The units of a timer as a clock writes them, a letter joined to the number: «10m», «2h 30m», «90s»; and what is still being typed
+ * of «10min» and «90sec», so the card stays from the first letter. Spaced, «10 m» is metres, and nothing.
+ */
+private val SHORT_UNITS = mapOf("h" to 3600L, "m" to 60L, "mi" to 60L, "s" to 1L, "se" to 1L)
 
 /** The numbers that a timer says as words beyond those of [NUMBER_WORDS]: «novanta secondi», «sixty seconds». */
 private val TIMER_NUMBERS = mapOf("sessanta" to 60, "novanta" to 90, "sixty" to 60, "ninety" to 90)
@@ -382,7 +392,7 @@ const val LONGEST_TIMER = 86_400L
  * What leaves early: of these, an hour from 4 to 7 with nothing else is of the morning («volo alle 6», «aereo alle 6», «alarm at 5»),
  * and so it is with the words that wake somebody («svegliami alle 6»).
  */
-private val EARLY_WORDS = setOf("volo", "aereo", "treno", "partenza", "sveglia", "svegliami", "svegliarmi", "svegliaci", "flight", "train", "alarm")
+private val EARLY_WORDS = setOf("volo", "aereo", "treno", "partenza", "sveglia", "svegliami", "svegliarmi", "svegliaci", "svegliarci", "svegliare", "flight", "train", "alarm")
 
 /**
  * «wake» leaves early only where it wakes somebody, as an alarm does: «wake me up at 6:30», «wake us at 5». A wake for somebody who has
@@ -391,8 +401,11 @@ private val EARLY_WORDS = setOf("volo", "aereo", "treno", "partenza", "sveglia",
  */
 internal val WOKEN = setOf("me", "us", "up")
 
-/** Whose the alarm is, which is nobody to wake either: «set my alarm at 7», «metti la mia sveglia alle 7», «metti le mie sveglie». */
-internal val MINE = setOf("my", "mia", "mie")
+/**
+ * Whose the alarm or the timer is, which is nobody to wake either: «set my alarm at 7», «metti la mia sveglia alle 7», «metti le mie
+ * sveglie», «metti il mio timer di 10 minuti», «set my timer for 10 minutes».
+ */
+internal val MINE = setOf("my", "mia", "mie", "mio", "miei")
 
 /**
  * «sveglie» and «alarms» leave early only where all the title is of an alarm, with what sets it, how early, for whom, whose and the little
@@ -626,11 +639,17 @@ private class Collected {
     }
 }
 
-/** The pieces of what is typed ([t]), read from the first to the last, once; [monthFirst] as [monthFirst] says. */
-private class Reading(val t: List<Token>, val monthFirst: Boolean) {
+/**
+ * The pieces of what is typed ([t]), read from the first to the last, once; [monthFirst] as [monthFirst] says; of an [alarm] as [writtenIn]
+ * says.
+ */
+private class Reading(val t: List<Token>, val monthFirst: Boolean, alarm: Boolean = false) {
     /** The pieces that say when: what is left is the title. */
     val taken = BooleanArray(t.size)
     private val heard = Collected()
+
+    /** Of an alarm, the first of the words that wake (Errand.kt): after it «for» says an hour, «set an alarm for 7». */
+    private val wakes = if (alarm) t.indexOfFirst { it.kind == Shape.Word && it.plain in WAKING } else -1
 
     /**
      * Whether the words leave early, «treno», «volo», or wake somebody, «wake me up», «metti le sveglie»: then «7.10» is an hour. The
@@ -884,9 +903,10 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     /**
      * How long a timer is to run, from [j]: one amount or more, each of a smaller unit than the one before it, with «e», «and», a comma
      * or nothing between them («1 ora e 20 minuti», «2 minutes 30 seconds»), of which the last may be a number alone, of the unit that
-     * comes after the one before it («1 ora e 20», «2 minuti e 30»); «mezz'ora», «un quarto d'ora», «un'ora e mezza», «half an hour»,
-     * «an hour and a half», «1h30», «1,5 ore», «a 10-minute timer». In seconds, and where it ends. Only a timer has seconds: an event
-     * knows none ([quantity]).
+     * comes after the one before it («1 ora e 20», «2 minuti e 30»), or after the hours quarters of an hour («un'ora e un quarto», «an
+     * hour and three quarters»); «mezz'ora», «un quarto d'ora», «un'ora e mezza», «mezzo minuto», «half an hour», «an hour and a half»,
+     * «half a minute», «1h30», «1,5 ore», «2h 30m», «90s», «a 10-minute timer». In seconds, and where it ends. Only a timer has seconds:
+     * an event knows none ([quantity]).
      */
     fun span(j: Int): Read<Double>? {
         var k = j
@@ -895,7 +915,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         while (k < t.size) {
             val apart = k > j && (wordIn(k, AND) || sign(k) == ",")
             val at = if (apart) k + 1 else k
-            val amount = stint(at) ?: bare(at, smallest)?.takeIf { it.next == t.size } ?: break
+            val amount = stint(at) ?: quartersAfter(at, smallest) ?: bare(at, smallest)?.takeIf { it.next == t.size } ?: break
             val (much, unit) = amount.value
             if (unit >= smallest) return null
             seconds += much * unit
@@ -908,6 +928,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
     /** One amount of a timer from [k]: how many, and the seconds of its unit. */
     private fun stint(k: Int): Read<Pair<Double, Long>>? {
         quarters(k)?.let { return it }
+        halfMinute(k)?.let { return it }
+        short(k)?.let { return it }
         much(k)?.let { n ->
             var u = n.next
             // «a 10-minute timer»
@@ -935,14 +957,51 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         return Read(many * 15 to 60L, next)
     }
 
-    /** «1 ora e 20», «2 minuti e 30»: a number alone, of the unit that comes [after] the one before it. */
+    /** «un'ora e un quarto», «2 ore e tre quarti», «an hour and a quarter»: after the hours ([after]), from one to three quarters of one. */
+    private fun quartersAfter(k: Int, after: Long): Read<Pair<Double, Long>>? {
+        if (after != 3600L) return null
+        val n = count(k)
+        val at = if (n != null && wordIn(n.next, QUARTERS)) n.next else if (wordIn(k, QUARTERS)) k else return null
+        val many = if (at == k) 1.0 else n!!.value
+        return if (many in setOf(1.0, 2.0, 3.0)) Read(many * 15 to 60L, at + 1) else null
+    }
+
+    /**
+     * As a clock writes it, its letter joined to the number: «10m», «2h 30m», «90s», and the next one joined to the letter before it,
+     * «2h30m», «5m30s». «1h30» is read as an event reads it ([quantity]).
+     */
+    private fun short(k: Int): Read<Pair<Double, Long>>? {
+        val n = number(k)?.value ?: return null
+        val unit = SHORT_UNITS[word(k + 1)]?.takeIf { joined(k + 1) } ?: return null
+        if (unit == 3600L && number(k + 2) != null && joined(k + 2) && !(joined(k + 3) && word(k + 3)?.let { it in SHORT_UNITS } == true)) return null
+        val glued = !t[k].spaced && word(k - 1)?.let { it in SHORT_UNITS } == true
+        if (!glued && !freeBefore(k)) return null
+        return Read(n.toDouble() to unit, k + 2)
+    }
+
+    /** «mezzo minuto», «half a minute», «half minute»: thirty seconds. */
+    private fun halfMinute(k: Int): Read<Pair<Double, Long>>? {
+        val at = when {
+            isWord(k, "mezzo") -> k + 1
+            isWord(k, "half") -> if (wordIn(k + 1, ONE)) k + 2 else k + 1
+            else -> return null
+        }
+        val unit = word(at)?.let { UNITS_IT[it] ?: UNITS_EN[it] }
+        return if (unit == Stretch.Minute) Read(0.5 to 60L, at + 1) else null
+    }
+
+    /**
+     * «1 ora e 20», «2 minuti e 30»: a number alone, of the unit that comes [after] the one before it. Also joined to the letter of
+     * that unit, while its own letter is still to come, «1m3», «1m30» before «1m30s»: [span] takes it only at the end.
+     */
     private fun bare(k: Int, after: Long): Read<Pair<Double, Long>>? {
         val unit = when (after) {
             3600L -> 60L
             60L -> 1L
             else -> return null
         }
-        val n = much(k) ?: return null
+        val glued = number(k) != null && !t[k].spaced && word(k - 1)?.let { it in SHORT_UNITS } == true
+        val n = (if (glued) number(k)?.value?.let { Read(it.toDouble(), k + 1) } else null) ?: much(k) ?: return null
         return Read(n.value to unit, n.next)
     }
 
@@ -1171,11 +1230,15 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean) {
         return Match(c.next, AtTime(c.value), strong = j != null || c.formed)
     }
 
-    /** The words that say that an hour comes: «alle», «all'», «ore», «h», «verso le», «entro le», «per le», «at», «@». */
+    /**
+     * The words that say that an hour comes: «alle», «all'», «ore», «h», «verso le», «entro le», «per le», «at», «@»; and «for» after
+     * the words that wake, as a clock hears it: «set an alarm for 7». «dinner for 4», «a table for 2 at 8» are no hour.
+     */
     private fun cue(j: Int): Int? {
         var k = j
         when (word(k)) {
             "alle", "all", "ore", "at", "around", "by", "dalle", "from" -> k++
+            "for" -> if (wakes in 0..<j) k++ else return null
             "h" -> {
                 k++
                 if (sign(k) == ".") k++
@@ -1863,10 +1926,12 @@ private fun Part.allows(minutes: Int): Boolean {
  * The minutes after the midnight that begins the day it is on, at which this hour can be, in the part of the day that is [said], or
  * else that the title [hints] at: «cena alle 8» is in the evening. An hour from 1 to 6 with nothing else is of the afternoon, from 7 to
  * 11 of the morning, and 12 is noon; but where «oggi» is written and the morning is over, from 7 to 11 is of the evening too ([both]):
- * «oggi alle 9» at seven in the evening is at nine. From 4 to 6, of the morning where the title leaves [early] («volo alle 6»). One of
- * the night after midnight is on the next day, but [today] it can still be to come. More than one, the first one first.
+ * «oggi alle 9» at seven in the evening is at nine. From 4 to 6, of the morning where the title leaves [early] («volo alle 6»). Of an
+ * [alarm], from 1 to 3 with nothing else is of the night and of the afternoon, as a clock rings at the first of them to come:
+ * «svegliami alle 3» at eleven in the evening is at three in the night. One of the night after midnight is on the next day, but [today]
+ * it can still be to come. More than one, the first one first.
  */
-private fun Hour.readings(said: Part?, hints: Part?, today: Boolean, both: Boolean = false, early: Boolean = false): IntArray {
+private fun Hour.readings(said: Part?, hints: Part?, today: Boolean, both: Boolean = false, early: Boolean = false, alarm: Boolean = false): IntArray {
     if (midnight) return intArrayOf(1440 + m)
     // «stasera alle 00:30», «sabato sera all'una», «stanotte alle 02:00»: an hour of the small hours, in the evening or the night of the
     // day that is said, is in the night after it; today, it can still be to come
@@ -1881,6 +1946,7 @@ private fun Hour.readings(said: Part?, hints: Part?, today: Boolean, both: Boole
     if (sure) return intArrayOf(h * 60 + m)
     val am = h % 12 * 60 + m
     val pm = am + 720
+    if (alarm && part == null && said == null && h in 1..3) return intArrayOf(am, pm)
     // «alle 3 di notte» is at three in the morning of the day that is said; «sabato notte alle 2», in the night after Saturday
     if (part == Part.Night && h <= 5) return if (today) intArrayOf(am, 1440 + am) else intArrayOf(am)
     // «stanotte alle 3 del mattino» too
@@ -2077,8 +2143,11 @@ private fun nextAmong(days: Set<DayOfWeek>, from: LocalDate): LocalDate {
     return date
 }
 
-/** When the words said, at [now]; null where what they say can't be, or is not enough to say a day. */
-private fun Collected.at(title: String, hint: Part?, early: Boolean, now: ZonedDateTime, zone: ZoneId): Written? {
+/**
+ * When the words said, at [now]; null where what they say can't be, or is not enough to say a day. Of an [alarm], also where its hour is
+ * not on the clock that night, as it jumps: what it would ring at is not sure, and what is written can't be.
+ */
+private fun Collected.at(title: String, hint: Part?, early: Boolean, now: ZonedDateTime, zone: ZoneId, alarm: Boolean = false): Written? {
     val today = now.toLocalDate()
     val clock = now.toLocalDateTime()
     // The week, the month, the year said apart from the day («riunione il mese prossimo alle 10»): of a day, or of how it repeats
@@ -2128,7 +2197,7 @@ private fun Collected.at(title: String, hint: Part?, early: Boolean, now: ZonedD
     }
     var minutes = 0
     if (start != null) {
-        val readings = start.readings(part, hint, today = date == today, both = spec == Day.After(0), early = early)
+        val readings = start.readings(part, hint, today = date == today, both = spec == Day.After(0), early = early, alarm = alarm)
         val ahead = if (date == today) readings.firstOrNull { date.atStartOfDay().plusMinutes(it.toLong()) > clock } else null
         minutes = ahead ?: readings[0]
         if (ahead == null && date == today) {
@@ -2140,7 +2209,7 @@ private fun Collected.at(title: String, hint: Part?, early: Boolean, now: ZonedD
             }
             if (later != null) {
                 date = later
-                minutes = start.readings(part, hint, today = false, early = early)[0]
+                minutes = start.readings(part, hint, today = false, early = early, alarm = alarm)[0]
             }
         }
     }
@@ -2161,6 +2230,7 @@ private fun Collected.at(title: String, hint: Part?, early: Boolean, now: ZonedD
     // year, nothing
     if (apart != null && !apart.stretch.holds(date, today)) return null
     val from = date.atStartOfDay().plusMinutes(minutes.toLong())
+    if (alarm && ZonedDateTime.of(from, zone).toLocalDateTime() != from) return null
     val until = end?.let { date.atStartOfDay().plusMinutes((it.after(minutes) ?: return null).toLong()) }
     return timed(title, from, until, lasts, zone, every, clue)
 }
@@ -2205,11 +2275,12 @@ private fun hint(t: List<Token>, taken: BooleanArray): Part? {
 /**
  * Whether the words of the title leave early: «volo», «treno», «sveglia», «flight»; «wake» where it wakes somebody ([WOKEN]), and
  * «sveglie», «alarms» where all the title is of an alarm ([ALARMS_EARLY]), with the words that say how early ([EARLY_ALARM]), for whom
- * and whose: «metti le sveglie molto presto alle 6», «set up alarms at 6», «set my alarms at 5».
+ * and whose, and as it is asked ([asked]): «metti le sveglie molto presto alle 6», «set up alarms at 6», «set my alarms at 5», «can you
+ * set alarms at 6».
  */
 private fun early(t: List<Token>, taken: BooleanArray): Boolean {
     val title = t.indices.filter { !taken[it] && t[it].kind == Shape.Word }.map { t[it].plain }
-    val alarmed = title.all { it in ALARMS_EARLY || it in SETS || it in LITTLE || it in EARLY_ALARM || it in WOKEN || it in MINE }
+    val alarmed = asked(title) { it }.all { it in ALARMS_EARLY || it in SETS || it in LITTLE || it in EARLY_ALARM || it in WOKEN || it in MINE }
     return title.indices.any { i ->
         val word = title[i]
         word in EARLY_WORDS || word == "wake" && title.getOrNull(i + 1) in WOKEN || word in ALARMS_EARLY && alarmed
@@ -2222,6 +2293,9 @@ private val SEPARATORS = setOf(",", ";", ":", "-", "–", "—", "·", "|", "/",
 private val CLOSING = setOf(",", ".", ";", ":", "!", "?", ")", "]", "}", "…", "»", "”")
 private val OPENING = setOf("(", "[", "{", "«", "“", "¿", "¡")
 private val BRACKETS = mapOf("(" to ")", "[" to "]", "{" to "}", "«" to "»", "“" to "”")
+
+/** The signs that end a sentence: after what is said for kindness at the start, they go with it, «Per favore. Riunione alle 15». */
+private val ENDS = setOf(".", "!", "?", "…")
 
 /** The words that a dot shortens, which keep it at the end of a title: «visita dal dott.». */
 private val SHORTENED = setOf("dott", "dr", "prof", "sig", "sigg", "ing", "avv", "arch", "geom", "rag", "ecc", "etc", "mr", "mrs", "ms", "st", "jr", "sr", "vs")
@@ -2267,13 +2341,18 @@ private fun title(text: String, t: List<Token>, taken: BooleanArray): String? {
             Shape.Number -> true
         }
     }
-    // The separators at the two ends go, and at the end that full stop.
+    // The separators at the two ends go, and at the end that full stop. At the start so do the signs that end a sentence, with a space
+    // after them, as a voice writes what says when before the rest: «Domani alle 15. Dentista.», «Stasera alle 20! Cena con Anna.».
+    // Not those of a name: «.NET meetup».
     var first = 0
     while (first < kept.size && separator(kept[first])) first++
+    var past = first
+    while (past < kept.size && (separator(kept[past]) || t[kept[past]].plain in ENDS)) past++
+    if (past < kept.size && t[kept[past]].spaced) first = past
     var last = kept.lastIndex
     while (last >= first && (separator(kept[last]) || stop(kept[last]))) last--
     if (first > last) return null
-    val worthy = (first..last).any {
+    fun worthy(from: Int, to: Int) = (from..to).any {
         val k = t[kept[it]]
         when (k.kind) {
             Shape.Word -> k.plain !in LITTLE && k.plain !in SEARCH_WORDS
@@ -2281,7 +2360,42 @@ private fun title(text: String, t: List<Token>, taken: BooleanArray): String? {
             Shape.Sign -> Character.getType(k.plain.codePointAt(0)) == Character.OTHER_SYMBOL.toInt()
         }
     }
-    if (!worthy) return null
+    if (!worthy(first, last)) return null
+    // What is said for kindness at the two ends is no part of it (Errand.kt), where something worthy is left: «sveglia Anna alle 7
+    // grazie», «dentista martedì alle 15 per favore», «please dinner with Sam at 8». At the end only where what says when, or a sign,
+    // keeps it apart from the rest: «viaggio per piacere», «Santa Maria delle Grazie», «party to say thank you» keep theirs. At the start
+    // not where a name begins with it, its word and the next one with their capitals, or that word again: «Please Like Me», «Please
+    // Please Me»; and with the separators after it, the signs that end its sentence, «Per favore. Riunione», «Please! Dinner».
+    fun plain(from: Int, to: Int) = (from..to).map { t[kept[it]].plain }
+    // Whether the sign at [i] ends a sentence: «!», «?», «…», a full stop, the last of «...».
+    fun ends(i: Int) = t[i].plain in ENDS && (t[i].plain != "." || stop(i) || (!t[i].spaced && t.getOrNull(i - 1)?.plain == "."))
+    // At the end the signs that end their sentence go with them, and only then: «cena alle 20, grazie!»; «Festa!» keeps its own. One
+    // that ends the sentence before them keeps them apart, as a separator does: «Dentista domani alle 15. Grazie.».
+    var bare = last
+    while (bare > first && ends(kept[bare])) bare--
+    val tail = politeAtEnd(plain(first, bare))
+    if (tail in 1..bare - first) {
+        val from = bare - tail + 1
+        // Each word with its capital, and no sentence that ends before them, they are a name, as at the start: «cinema alle 21 Thank
+        // You», «spettacolo alle 21 Grazie». Not all in capitals, nor after a full stop, where the capital is the sentence's.
+        val named = !ends(kept[from - 1]) &&
+            (from..bare).all { m -> t[kept[m]].cased && Character.isUpperCase(text.codePointAt(t[kept[m]].from)) }
+        if (!named && (cut[from] || separator(kept[from - 1]) || ends(kept[from - 1]))) {
+            var end = from - 1
+            while (end >= first && (separator(kept[end]) || stop(kept[end]))) end--
+            if (end >= first && worthy(first, end)) last = end
+        }
+    }
+    val head = politeAtStart(plain(first, last))
+    if (head in 1..last - first) {
+        val next = first + head
+        fun capital(m: Int) = t[kept[m]].kind == Shape.Word && Character.isUpperCase(text.codePointAt(t[kept[m]].from))
+        if (!(capital(first) && capital(next)) && politeAtStart(plain(next, last)) == 0) {
+            var start = next
+            while (start <= last && (separator(kept[start]) || t[kept[start]].plain in ENDS)) start++
+            if (start <= last && worthy(start, last)) first = start
+        }
+    }
     val out = StringBuilder()
     for (m in first..last) {
         val k = t[kept[m]]
