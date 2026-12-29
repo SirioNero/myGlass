@@ -14,6 +14,20 @@ package io.github.sirionero.myglass.search
 fun writes(typed: String, now: List<Section<*>>): Boolean =
     words(typed) >= 2 && now.none { (it.group == Group.Apps || it.group == Group.Sums || it.group == Group.Clock) && it.rows.isNotEmpty() }
 
+/**
+ * Whether the row of a note, or the offer to choose where notes go, may be there for what is [typed]: where a row writes ([writes]),
+ * and not where the head of the voice understood a sentence of the house ([errand], read from the words alone, in the same frame as
+ * the letter): «Ehi, mi accendi la luce della veranda?», «Accendi la luce della veranda.», «turn on the porch light» are no note, as
+ * a timer and an alarm are none, and the row would only say no to what nobody asked, «Troppo lungo per Note». What is to be done keeps
+ * it, as it is written in a note, with the verb as it is said of a thing to do ([TO_DO]): «aprire un conto in banca», «chiudere il
+ * gas prima di uscire».
+ */
+fun mayJot(typed: String, now: List<Section<*>>, errand: Errand?): Boolean =
+    writes(typed, now) && (errand !is Errand.Turn || wordsOf(typed).trim().substringBefore(' ') in TO_DO)
+
+/** The verbs of the house as a thing to do is written, the first word: «aprire un conto in banca»; to the phone they are asked. */
+private val TO_DO = setOf("accendere", "spegnere", "aprire", "chiudere")
+
 /** How many words there are in [typed], whatever is between them: no more than two are counted. */
 private fun words(typed: String): Int {
     var words = 0

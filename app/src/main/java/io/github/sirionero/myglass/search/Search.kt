@@ -413,10 +413,10 @@ class Search private constructor(private val context: Context) {
 
     /**
      * What only needs the words that were typed: a new event that they write, the web, in the browser of the phone and in the other
-     * apps that look there, the stores, the row that writes them where notes go, where somebody chose a place for them ([jots]), and
-     * the row that asks the web for its first results. What the phone finds at once is [now]: with an app or a sum there, nothing
-     * writes the words anywhere (writes). The event is read as at the moment the words were written ([at], on the wall clock): «domani»
-     * is the day it was then, also in a search found again after midnight.
+     * apps that look there, the stores, the row that writes them where notes go, where somebody chose a place for them ([jots]) and
+     * the words are no sentence of the house (Writes.kt), and the row that asks the web for its first results. What the phone finds at
+     * once is [now]: with an app or a sum there, nothing writes the words anywhere (writes). The event is read as at the moment the
+     * words were written ([at], on the wall clock): «domani» is the day it was then, also in a search found again after midnight.
      */
     fun last(typed: String, on: Set<Group>, now: List<Section<Found>>, jots: Boolean = false, at: Long = System.currentTimeMillis()): List<Section<Found>> {
         val text = typed.trim()
@@ -425,7 +425,7 @@ class Search private constructor(private val context: Context) {
             Section(Group.Plan, listOfNotNull(newEvent(text, on, now, at))),
             Section(Group.Web, webs.lookingWith(SearchEngine.read(choices.now.value.engine)).mapIndexed { at, one -> Found.Web(text, one.takeIf { at > 0 }) }),
             Section(Group.Stores, stores.all.value.filter { it.asks != Asks.No }.map { Found.InStore(text, it) }),
-            Section(Group.Jot, listOfNotNull(Found.Jot(text).takeIf { jots && writes(typed, now) })),
+            Section(Group.Jot, listOfNotNull(Found.Jot(text).takeIf { jots && mayJot(typed, now, errand(typed, at)) })),
             Section(Group.FromWeb, listOf(Found.FromWeb(text))),
         ).filter { it.group in on && it.rows.isNotEmpty() }
     }

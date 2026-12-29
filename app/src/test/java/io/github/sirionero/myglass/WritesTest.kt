@@ -4,7 +4,9 @@ import io.github.sirionero.myglass.search.Answers
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.Piece
 import io.github.sirionero.myglass.search.Section
+import io.github.sirionero.myglass.search.errandIn
 import io.github.sirionero.myglass.search.gather
+import io.github.sirionero.myglass.search.mayJot
 import io.github.sirionero.myglass.search.ofNow
 import io.github.sirionero.myglass.search.offers
 import io.github.sirionero.myglass.search.pieces
@@ -16,6 +18,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.ZoneId
+import java.util.Locale
 import kotlin.random.Random
 
 /** When the rows that write what is typed somewhere may be there, and how what is made of the words alone goes with a letter. */
@@ -57,6 +61,24 @@ class WritesTest {
         assertTrue(writes(typed, listOf(section(Group.Actions, "n"), section(Group.Chats, "c"), section(Group.Pages, "p"))))
         // A group with nothing in it is no app at the top.
         assertTrue(writes(typed, listOf(section(Group.Apps))))
+    }
+
+    @Test
+    fun `a sentence of the house is no note, and a thing to do with its verb is one`() {
+        val at = 1_798_491_600_000L
+        fun jots(typed: String, now: List<Section<String>> = emptyList()) = mayJot(typed, now, errandIn(typed, at, ZoneId.of("Europe/Rome"), Locale.ITALY))
+        // What the head of the voice understood as said to the house, as it is said and as it is asked: no row, as for a timer.
+        for (typed in listOf(
+            "Ehi, mi accendi la luce della veranda?", "Accendi la luce della veranda.", "accendi la luce veranda", "spegni la lampada isola",
+            "Puoi aprire il garage?", "chiudi la tenda", "Hey, can you turn on luce veranda?", "Turn on luce veranda.", "turn the porch light off",
+        )) assertFalse(typed, jots(typed))
+        // A thing to do, written as notes are, and the rest of always.
+        for (typed in listOf("aprire un conto in banca", "chiudere il gas prima di uscire", "accendere il forno alle 18", "comprare il latte", "dentista domani alle 15"))
+            assertTrue(typed, jots(typed))
+        // And as before, under an app, a sum, a clock, or for one word.
+        assertFalse(jots("aprire un conto in banca", listOf(section(Group.Apps, "a"))))
+        assertFalse(jots("timer di 10 minuti", listOf(section(Group.Clock, "t"))))
+        assertFalse(jots("latte"))
     }
 
     @Test
