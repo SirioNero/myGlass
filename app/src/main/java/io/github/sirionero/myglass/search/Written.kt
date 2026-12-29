@@ -386,14 +386,18 @@ private val EARLY_WORDS = setOf("volo", "aereo", "treno", "partenza", "sveglia",
 
 /**
  * «wake» leaves early only where it wakes somebody, as an alarm does: «wake me up at 6:30», «wake us at 5». A wake for somebody who has
- * died is of the evening, «funeral wake at 6», and so is «wake for grandpa at 5».
+ * died is of the evening, «funeral wake at 6», and so is «wake for grandpa at 5». They are words of an alarm too, before the word of it:
+ * «set me an alarm for 7am», «set up alarms at 6» (Plan.kt, Errand.kt).
  */
-private val WOKEN = setOf("me", "us", "up")
+internal val WOKEN = setOf("me", "us", "up")
+
+/** Whose the alarm is, which is nobody to wake either: «set my alarm at 7», «metti la mia sveglia alle 7», «metti le mie sveglie». */
+internal val MINE = setOf("my", "mia", "mie")
 
 /**
- * «sveglie» and «alarms» leave early only where all the title is of an alarm, with what sets it, how early and the little words: «metti
- * le sveglie alle 6», «alarms at 5», «set alarms very early at 6». Things to do with them are of the afternoon: «check alarms at 5»,
- * «comprare sveglie alle 5».
+ * «sveglie» and «alarms» leave early only where all the title is of an alarm, with what sets it, how early, for whom, whose and the little
+ * words: «metti le sveglie alle 6», «alarms at 5», «set alarms very early at 6», «set up alarms at 6». Things to do with them are of the
+ * afternoon: «check alarms at 5», «comprare sveglie alle 5».
  */
 private val ALARMS_EARLY = setOf("sveglie", "alarms")
 
@@ -2200,12 +2204,12 @@ private fun hint(t: List<Token>, taken: BooleanArray): Part? {
 
 /**
  * Whether the words of the title leave early: «volo», «treno», «sveglia», «flight»; «wake» where it wakes somebody ([WOKEN]), and
- * «sveglie», «alarms» where all the title is of an alarm ([ALARMS_EARLY]), with the words that say how early ([EARLY_ALARM]): «metti
- * le sveglie molto presto alle 6».
+ * «sveglie», «alarms» where all the title is of an alarm ([ALARMS_EARLY]), with the words that say how early ([EARLY_ALARM]), for whom
+ * and whose: «metti le sveglie molto presto alle 6», «set up alarms at 6», «set my alarms at 5».
  */
 private fun early(t: List<Token>, taken: BooleanArray): Boolean {
     val title = t.indices.filter { !taken[it] && t[it].kind == Shape.Word }.map { t[it].plain }
-    val alarmed = title.all { it in ALARMS_EARLY || it in SETS || it in LITTLE || it in EARLY_ALARM }
+    val alarmed = title.all { it in ALARMS_EARLY || it in SETS || it in LITTLE || it in EARLY_ALARM || it in WOKEN || it in MINE }
     return title.indices.any { i ->
         val word = title[i]
         word in EARLY_WORDS || word == "wake" && title.getOrNull(i + 1) in WOKEN || word in ALARMS_EARLY && alarmed

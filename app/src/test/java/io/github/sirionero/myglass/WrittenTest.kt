@@ -141,6 +141,11 @@ class WrittenTest {
         assertEquals("metti le sveglie molto presto | 2027-01-15 06:00", writtenLine("metti le sveglie molto presto alle 6"))
         assertEquals("set alarms early | 2027-01-15 05:00", writtenLine("set alarms early at 5"))
         assertEquals("check alarms early | 2027-01-14 17:00", writtenLine("check alarms early at 5"))
+        // And who they are for, and whose.
+        assertEquals("set up alarms | 2027-01-15 06:00", writtenLine("set up alarms at 6"))
+        assertEquals("set me up alarms | 2027-01-15 06:00", writtenLine("set me up alarms at 6"))
+        assertEquals("set my alarms | 2027-01-15 05:00", writtenLine("set my alarms at 5"))
+        assertEquals("metti le mie sveglie | 2027-01-15 06:00", writtenLine("metti le mie sveglie alle 6"))
         // A wake for somebody who has died is of the evening, and so is what wakes nobody; what is done with the alarms is of the day.
         assertEquals("funeral wake | 2027-01-14 18:00", writtenLine("funeral wake at 6"))
         assertEquals("wake for grandpa | 2027-01-14 17:00", writtenLine("wake for grandpa at 5"))
