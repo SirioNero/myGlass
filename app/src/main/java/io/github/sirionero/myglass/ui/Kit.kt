@@ -787,7 +787,8 @@ internal val FIELD_HINT = 3.dp
 /**
  * Where something is written. At its end there may be [signs], each a [FieldSign]. Where there is no room for the [hint] it is
  * a [brief] one. One that lies [onGlass] has no ground of its own, and whoever moves it can move its sign apart, with
- * [lens], and its [words].
+ * [lens], and its [words]. While it is [listening] its hint is what is heard so far, to be written as it is: those words are where
+ * they will be, and the caret is not there until they are.
  */
 @Composable
 fun Field(
@@ -803,6 +804,7 @@ fun Field(
     lens: Modifier = Modifier,
     words: Modifier = Modifier,
     signs: (@Composable () -> Unit)? = null,
+    listening: Boolean = false,
     change: (TextFieldValue) -> Unit,
 ) {
     val theme = LocalTheme.current
@@ -815,7 +817,7 @@ fun Field(
             change,
             modifier.fillMaxWidth().then(ground),
             textStyle = Type.Body.copy(color = theme.ink),
-            cursorBrush = SolidColor(theme.accent),
+            cursorBrush = SolidColor(if (listening) Color.Transparent else theme.accent),
             singleLine = single,
             keyboardOptions = keyboard,
             keyboardActions = actions,
@@ -827,7 +829,7 @@ fun Field(
                         Spacer(Modifier.width(FIELD_GAP))
                     }
                     Box(Modifier.weight(1f).then(words)) {
-                        if (value.text.isEmpty()) Hint(hint, brief, Modifier.padding(start = FIELD_HINT))
+                        if (value.text.isEmpty()) Hint(hint, brief, if (listening) Modifier else Modifier.padding(start = FIELD_HINT))
                         inner()
                     }
                     signs?.invoke()

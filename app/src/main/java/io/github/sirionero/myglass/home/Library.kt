@@ -414,6 +414,7 @@ fun Library(
                             if (query.text.isEmpty()) VoiceSigns(voice) { SearchOptions(searching) } else FieldSign(stringResource(R.string.search_clear), { clear() }) { GlyphIcon(Glyph.Close, it, size = 17.dp) }
                         }
                     },
+                    listening = voice.listening,
                 ) { query = it }
             }
         }
