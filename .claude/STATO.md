@@ -20,7 +20,8 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
      2,4 s. Il testo per il coordinatore di myCar è `note/per-mycar.md`, dato all'utente. Intanto: myCar in inglese, o Spotify al posto di myCar
      nella pagina «Ricerca». In myGlass, **nella 1.0, senza 0.9.1** (l'utente, qui sotto): «Tutti i risultati in Spotify» già dal tocco, un secondo tocco che
      non ricomincia, l'attesa che dice myCar, e per il `no_answer` della porta una frase vera invece di «non ha risposto in tempo». **In
-     lavoro** su `feature/songs-help` (wf_dd56790f-9dd, da `main` 1ca560c3).
+     `main`** (4c112d2b, 29 dicembre 14:55 UTC): «Chiedo a Spotify con myCar…», «myCar non ha trovato risposta in Spotify», «myCar non ha
+     risposto in tempo».
    - **La voce di myCar**: in italiano scrive solo Parakeet multilingue (640 MB), quasi mai già caricato; Kroko sa solo l'inglese. Testo per il suo
      coordinatore; per l'utente, scaricare Parakeet multilingue o usare Whisper col riconoscimento del telefono.
    - **La voce di myGlass** (1.0): ascolta col riconoscimento scelto in Android (Whisper da F-Droid, «small» o «base», lingua Italiano; o Parakeetype).
@@ -29,7 +30,7 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
      modi di dire si scrivono dopo che l'orologio e le orecchie sono in `main`, perché toccano i loro file.
 3. **I lavori che aspettano**: `compiti/next-1.0.md`, cinque, in ordine (la voce per prima). Quello che è rimasto di piccolo è in `compiti/after-0.9.md`.
 
-### Le squadre di adesso (29 dicembre, 10:00 UTC)
+### Le squadre di adesso (29 dicembre, 14:40 UTC)
 
 Tre, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti). Nessuna unisce in `main`: lo fa il coordinatore.
 - **La testa della voce** (`feature/voice-words`, next-1.0 n. 1): **in `main`** (8aef702d, 29 dicembre 08:37 UTC; Build 52483302969 verde), con
@@ -37,7 +38,9 @@ Tre, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` og
 - **Timer e sveglie come si dicono** (`feature/voice-clock`, da `main` 8aef702d; wf_b981d65d-dee): la sveglia di notte che prende la prima che viene
   (sì dell'utente, qui sotto); il timer detto come la sveglia («mettimi un timer…», «set me a timer…»); «set an alarm for 7» e «sveglia per le 7»;
   le durate dette («un quarto d'ora», «an hour and a quarter»); via le parole gentili dai titoli degli impegni; «and» legato nella riga inglese
-  dell'orologio. Le ultime tre le ha trovate l'ultima rilettura della testa: non fermavano l'unione.
+  dell'orologio. Le ultime tre le ha trovate l'ultima rilettura della testa: non fermavano l'unione. Riletto, guardato e corretto (93e34fb9: Preview
+  verde con 15 e 17, 20 ok): «si può unire»; un secondo giro per due punti piccoli (il titolo che comincia con «.» dopo la data; domande che
+  chiedono una sveglia e danno «Nuovo impegno»).
 - **Le orecchie** (`feature/voice-ears`, nato da `feature/voice-words`, n. 2): **pronte** (c9cfa7cc, 29 dicembre 07:40 UTC): il punto 52, il microfono
   nel campo, `RECORD_AUDIO` chiesto solo accendendo «Voce», «Come cerchi» in cima alla pagina «Ricerca», l'amica che finge di sentire. Build 52465110781
   verde, Preview 52465182316 (15) e 52468268431 (17) con 23 ok ciascuna; riletta e guardata due volte: «si può unire». **Ora incontra la pagina
@@ -45,7 +48,10 @@ Tre, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` og
   `Section` di «Cosa trova» col suo `Block`, come nel ramo `feature/voice-ears-try`); tre ritocchi della pagina («i tuoi impegni» e «nuovi impegni»
   legati, la riga «Musica» al 200%, la descrizione di `only`); e le orecchie più chiare in italiano senza scelte dell'utente: cosa fare con gli
   errori 9, 12 e 13, via le frasi che Whisper inventa nel silenzio, le prove con le frasi come le scrivono i riconoscimenti, le note (myCar non è un
-  orecchio per myGlass). Poi in `main`. Dopo, su un ramo nuovo (l'utente ha detto sì): la lingua detta al riconoscimento e «Puoi…», «Mi metti…», «Ehi…».
+  orecchio per myGlass). Fatto e ricontrollato a e29f4e40 (Build 52533940449 verde, Preview 52535157844 con 15 e 52535161011 con 17, 18 ok
+  ciascuna; le corse intere 52516149762 e 52516161242, 48 ok): «si può unire»; un secondo giro per tre ritocchi di chi guarda.
+- **I brani con myCar** (`feature/songs-help`, wf_dd56790f-9dd): **in `main`** (4c112d2b, 29 dicembre 14:55 UTC). Prima: Build 52537820526
+  verde, Preview 52538130056 (15) e 52538143928 (17) con 33 ok a 17d67eff; riletto e guardato due volte: «si può unire».
 - **Le giornate piene** (`feature/full-days`, n. 3): dal disegno di `design-full-days.md` (1784272a), con le due scelte a cui l'utente ha detto sì
   (qui sotto). **In `main`** (1b9fb891, 29 dicembre 11:52 UTC; Build 52514809140 verde). Prima: a c45179b5, con `main` dentro, Build 52502001773 verde, Preview 52502047061
   (15) con 45 ok e 52502058418 (17) con 44 ok e `plan-card` «not seen» (da solo di nuovo, 52508606116: 5 ok); riletta e guardata tre volte prima
@@ -54,7 +60,12 @@ Tre, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` og
   Build 52493571441 verde). Prima: 46 gruppi verdi a ea20c061 (178 ok con 15 e con 17), 27 a 4c2ad185, e Preview 52484763709 (15) e 52484779168 (17)
   a 84a0f988; riletta e guardata tre volte. La scheda in Chiaro sopra una foto scura è chiara, come dice il §2 del disegno (la tavola la mostrava
   scura): il direttore artistico l'ha tenuta così.
-Poi le foto della pagina su GitHub (n. 4), dal codice della 1.0 finito, e la 1.0.0.
+**L'ordine.** In `main` per prima l'orologio o le orecchie, quella che finisce prima: chi resta unisce `main` nel suo giro (orologio e orecchie
+si scontrano in `HeldWordsTest`, orecchie e brani nella descrizione di `only` in `preview.yml`: si tengono le due parti). Poi, da quel `main`,
+due squadre insieme: **la voce in italiano** (`feature/voice-italian`: la lingua detta al riconoscimento, i modi di dire come «Puoi…», «Mi
+metti…», «Ehi…») e **la pagina su GitHub** (`feature/page-1.0`, n. 4: il direttore artistico sceglie prima le foto; poi i gruppi `readme-…` di
+`try/page-shots-0.9` su `main`, la corsa con 17, il taglio, le parole con il microfono e l'orologio; le foto finali si rifanno quando in `main`
+c'è tutto). Poi la 1.0.0.
 
 **Risposte dell'utente, 29 dicembre 06:00 UTC** («Ok» a «Giornate piene e sveglia di notte: va bene come ti consiglio?»):
 - **La sveglia di notte**: con 1, 2 o 3 e niente che dica mattina o pomeriggio, la sveglia prende **la prima che viene**, le 3 o le 15: «svegliami
@@ -195,6 +206,10 @@ minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
   `events-beyond` di prima (ora 183 s con 15 e 224 con 17). La foto di fine controllo `events-beyond.png` è nera: dopo `start_with(first)` non si
   aspetta la Home. `plan-card` con Android 17 va e viene (FAIL sul ramo dell'orologio, «not seen» sulle giornate): `words()` taglia a 30 lettere,
   e il messaggio di `plan_card` dovrebbe dire il testo intero del campo. I rami `feature/full-days-17-try` e il suo `ci/…` si possono cancellare.
+- Dai brani con myCar (29 dicembre): `car-songs` con Android 15 ha preso 774 s, sopra i 720 (`car-rows` vuole circa 115 s dal 28 dicembre): da
+  dividere. Sul telefono vero: «Tutti i risultati in Spotify» mentre si aspetta apre `spotify:search:…`; se Spotify lo apre sui risultati o su una
+  ricerca vuota non si è potuto provare. La frase del `no_answer` con un nome lungo («…in SoundCloud») al 200% può andare su tre righe: non
+  fotografata.
 
 - `house-on` su Android 17 conta un aggiornamento in più su una macchina lenta. I gruppi `search` (fino a 889 s), `sources-seen` (821 s),
   `house-trust` (728 s), `apps-widgets` e `apps-sizes` passano i 720 s di `ROOM`. La descrizione di `only` in `preview.yml` non nomina i
