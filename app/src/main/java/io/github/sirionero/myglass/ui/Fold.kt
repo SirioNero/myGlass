@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -67,13 +68,19 @@ fun Section(title: String) {
     )
 }
 
-/** The sign of what opens on the spot, turned by so many degrees. It ends where the lines of the page do, and not the square it is drawn in. */
+/**
+ * The sign of what opens on the spot, turned by so many degrees. It ends where the lines of the page do, and not the square it is
+ * drawn in; and it grows with the letters, as a sign beside words does.
+ */
 @Composable
 fun FoldArrow(turned: () -> Float) =
-    GlyphIcon(Glyph.Fold, LocalTheme.current.soft, Modifier.offset(x = 5.5.dp).graphicsLayer { rotationZ = turned() })
+    WordGlyph(Glyph.Fold, LocalTheme.current.soft, 22.dp, modifier = Modifier.offset(x = 5.5.dp * besideWords()).graphicsLayer { rotationZ = turned() })
 
 /** Between it and what is said beside it, which so ends on one line in every row. */
 val FoldGap = 10.dp
+
+/** The title of a group with what is said under it: its lines about as long as each other, as those of what is said. */
+private val Heading = Type.Body.copy(lineBreak = LineBreak.Heading)
 
 /** How long a card takes to open and to close, in milliseconds. */
 private const val FOLDING = 240
@@ -94,26 +101,39 @@ internal val ASIDE = 18.dp
  * so that the page stays short. It opens under the finger, and comes whole into sight. In a list ([Rows]) it is one of its
  * rows, with their letters.
  *
+ * @param under how things are, said under the title instead of beside it, on as many lines as it takes, and only while it is
+ *   closed: it goes as it opens, so that nothing moves under a finger that changes it there, and comes back as it is then
  * @param news a question or an answer that has come into it: it is longer now, and comes whole into sight again. Once:
  *   what else makes the page longer above it, as another theme can, has to be there already
- * @param opened it is open when the page opens. From then on only a touch opens it and closes it
+ * @param opened it is open when the page opens. From then on only a touch opens it and closes it; unless it [follows] what
+ *   says so, and opens again by itself each time that this becomes so, for what has come to wait for a finger in it
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Fold(title: String, now: String? = null, news: Any? = null, opened: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+fun Fold(
+    title: String,
+    now: String? = null,
+    news: Any? = null,
+    opened: Boolean = false,
+    under: String? = null,
+    follows: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val theme = LocalTheme.current
     val scope = rememberCoroutineScope()
     val sight = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
     var open by rememberSaveable(title) { mutableStateOf(opened) }
+    // Not brought into sight, as a touch would: nobody has touched it, and the page stays where it is.
+    if (follows) LaunchedEffect(opened) { if (opened) open = true }
     val turned by animateFloatAsState(if (open) 180f else 0f, tween(FOLDING), label = "fold")
     // The page goes on under Android's bar, where what there is to touch can't be touched.
     val density = LocalDensity.current
-    val under = WindowInsets.navigationBars.getBottom(density) + with(density) { 12.dp.toPx() }
+    val bar = WindowInsets.navigationBars.getBottom(density) + with(density) { 12.dp.toPx() }
     val listed = LocalTouching.current
     val plane = LocalUnder.current == Under.Plane
 
-    suspend fun show() = sight.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + under))
+    suspend fun show() = sight.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + bar))
 
     fun turn() {
         open = !open
@@ -145,11 +165,23 @@ fun Fold(title: String, now: String? = null, news: Any? = null, opened: Boolean 
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(FoldGap),
             ) {
-                // How things are is at the end of the line of the title, or under it where letters are too large for both: then
-                // the row is higher than that, and keeps the room of a Line over and under it.
-                FlowRow(Modifier.weight(1f).padding(vertical = 8.dp), AtBothEnds) {
-                    if (listed) Say(title) else GroupTitle(title)
-                    if (now != null) Say(now, Type.Small, theme.soft, Modifier.align(Alignment.CenterVertically), lines = 1)
+                if (under != null) {
+                    // As a Line with its detail, which goes with the opening and comes back with the closing, in the same time.
+                    Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                        if (listed) Say(title, Heading) else GroupTitle(title)
+                        AnimatedVisibility(
+                            !open,
+                            enter = expandVertically(tween(FOLDING), expandFrom = Alignment.Top) + fadeIn(tween(FOLDING)),
+                            exit = shrinkVertically(tween(FOLDING), shrinkTowards = Alignment.Top) + fadeOut(tween(FOLDING / 2)),
+                        ) { Say(under, Detail, theme.soft, Modifier.padding(top = 2.dp)) }
+                    }
+                } else {
+                    // How things are is at the end of the line of the title, or under it where letters are too large for both: then
+                    // the row is higher than that, and keeps the room of a Line over and under it.
+                    FlowRow(Modifier.weight(1f).padding(vertical = 8.dp), AtBothEnds) {
+                        if (listed) Say(title) else GroupTitle(title)
+                        if (now != null) Say(now, Type.Small, theme.soft, Modifier.align(Alignment.CenterVertically), lines = 1)
+                    }
                 }
                 FoldArrow { turned }
             }
