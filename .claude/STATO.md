@@ -18,13 +18,15 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
      senza brani, in inglese 18 su 19 con 10 brani in 2-5 s. Due cause nella porta di myCar: in italiano Spotify scrive i link «/intl-it/track/…»
      e `read.js` prende solo «/track/» e «/artist/»; con 0 righe, l'iframe reCAPTCHA che la pagina ha sempre gli fa chiudere con no_answer dopo
      2,4 s. Il testo per il coordinatore di myCar è `note/per-mycar.md`, dato all'utente. Intanto: myCar in inglese, o Spotify al posto di myCar
-     nella pagina «Ricerca». In myGlass (1.0, o 0.9.1 se l'utente la vuole): «Tutti i risultati in Spotify» già dal tocco, un secondo tocco che
-     non ricomincia, l'attesa che dice myCar.
+     nella pagina «Ricerca». In myGlass, **nella 1.0, senza 0.9.1** (l'utente, qui sotto): «Tutti i risultati in Spotify» già dal tocco, un secondo tocco che
+     non ricomincia, l'attesa che dice myCar, e per il `no_answer` della porta una frase vera invece di «non ha risposto in tempo». **In
+     lavoro** su `feature/songs-help` (wf_dd56790f-9dd, da `main` 1ca560c3).
    - **La voce di myCar**: in italiano scrive solo Parakeet multilingue (640 MB), quasi mai già caricato; Kroko sa solo l'inglese. Testo per il suo
      coordinatore; per l'utente, scaricare Parakeet multilingue o usare Whisper col riconoscimento del telefono.
    - **La voce di myGlass** (1.0): ascolta col riconoscimento scelto in Android (Whisper da F-Droid, «small» o «base», lingua Italiano; o Parakeetype).
      Da fare nelle orecchie, dopo le due squadre: dire la lingua al riconoscimento (`EXTRA_LANGUAGE`), più modi di dire («Puoi…», «Mi metti…»,
-     «Ehi…»), messaggi chiari quando non ascolta, via le frasi che Whisper inventa nel silenzio. Due scelte chieste all'utente.
+     «Ehi…»), messaggi chiari quando non ascolta, via le frasi che Whisper inventa nel silenzio. L'utente ha detto sì (qui sotto). La lingua e i
+     modi di dire si scrivono dopo che l'orologio e le orecchie sono in `main`, perché toccano i loro file.
 3. **I lavori che aspettano**: `compiti/next-1.0.md`, cinque, in ordine (la voce per prima). Quello che è rimasto di piccolo è in `compiti/after-0.9.md`.
 
 ### Le squadre di adesso (29 dicembre, 10:00 UTC)
@@ -43,9 +45,9 @@ Tre, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` og
   `Section` di «Cosa trova» col suo `Block`, come nel ramo `feature/voice-ears-try`); tre ritocchi della pagina («i tuoi impegni» e «nuovi impegni»
   legati, la riga «Musica» al 200%, la descrizione di `only`); e le orecchie più chiare in italiano senza scelte dell'utente: cosa fare con gli
   errori 9, 12 e 13, via le frasi che Whisper inventa nel silenzio, le prove con le frasi come le scrivono i riconoscimenti, le note (myCar non è un
-  orecchio per myGlass). Poi in `main`. Dopo il sì dell'utente: la lingua detta al riconoscimento e «Puoi…», «Mi metti…», «Ehi…».
+  orecchio per myGlass). Poi in `main`. Dopo, su un ramo nuovo (l'utente ha detto sì): la lingua detta al riconoscimento e «Puoi…», «Mi metti…», «Ehi…».
 - **Le giornate piene** (`feature/full-days`, n. 3): dal disegno di `design-full-days.md` (1784272a), con le due scelte a cui l'utente ha detto sì
-  (qui sotto). **In `main`** (1b9fb891, 29 dicembre 11:52 UTC). Prima: a c45179b5, con `main` dentro, Build 52502001773 verde, Preview 52502047061
+  (qui sotto). **In `main`** (1b9fb891, 29 dicembre 11:52 UTC; Build 52514809140 verde). Prima: a c45179b5, con `main` dentro, Build 52502001773 verde, Preview 52502047061
   (15) con 45 ok e 52502058418 (17) con 44 ok e `plan-card` «not seen» (da solo di nuovo, 52508606116: 5 ok); riletta e guardata tre volte prima
   di `main` e una dopo: «si può unire». La freccia del conto cresce con le lettere anche nella riga «Tutto il giorno».
 - **La pagina «Ricerca» e la scheda «Ho trovato myCar»** (`feature/search-page`, n. 5, prima parte): **in `main`** (0563a105, 29 dicembre 09:42 UTC;
@@ -59,6 +61,13 @@ Poi le foto della pagina su GitHub (n. 4), dal codice della 1.0 finito, e la 1.0
   alle 3» alle 23 dà le 03:00, alle 10 le 15:00. Solo per la sveglia: un impegno alle 3 resta alle 15. Si scrive su `feature/voice-clock`, con le prove e
   `design-1.0-head.md` (riga «da 1 a 3 pomeriggio»).
 - **Le giornate piene**: nella ricerca la riga «Tutto il giorno» sta sopra la scheda; nel widget solo i nomi e «+N».
+
+**Risposte dell'utente, 29 dicembre 12:05 UTC** («Ok» a «Metto i miglioramenti dei brani nella 1.0 invece di fare una 0.9.1, e la voce di myGlass come ti
+ho scritto: va bene?»):
+- **Niente 0.9.1**: il guasto dei brani è in myCar; quello che myGlass fa da parte sua va nella 1.0 (`feature/songs-help`).
+- **La voce di myGlass**, come gli è stato scritto alle 07:29 UTC: dirà al riconoscimento che si parla italiano; capirà più modi di dire, come «Puoi
+  accendere…» o «Mi metti la sveglia…»; dirà chiaro cosa manca quando non sente; scarterà le frasi che Whisper a volte inventa nel silenzio. Le ultime due
+  le fanno già le orecchie (wf_5f021eea-087); le prime due vengono dopo l'orologio e le orecchie.
 
 ### Cosa è uscito
 
