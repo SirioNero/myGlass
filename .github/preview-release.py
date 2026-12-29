@@ -20941,8 +20941,10 @@ GROUP_TITLES = {"Conversazioni": "Chats", "Impostazioni di Android": "Pages", "C
 TOGETHER_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("dark", "dark", None, 1.0), ("light", "light", None, 1.0),
                   ("letters-200", "light", "night.png", 2.0))
 # And those of together-pages, each with whether all of the page is pictured with its groups open: Scuro at 200% has it closed, and
-# with one group open, for the letters of the groups on it.
+# with one group open, for the letters of the groups on it. They are in three groups, each within the time of one: the first two,
+# light and Scuro at 200%, and the page with letters twice as large, which takes as long as two.
 PAGE_LOOKS = tuple((*look, True) for look in TOGETHER_LOOKS) + (("dark-200", "dark", None, 2.0, False),)
+PAGE_LOOKS_MORE, PAGE_LOOKS_LARGE = PAGE_LOOKS[2:3] + PAGE_LOOKS[4:], PAGE_LOOKS[3:4]
 # The new events of together-new, each among the recent searches: where two apps open one and nobody chose; of two hours; one
 # that is already in the calendar, by the words of its title; and one in English.
 NEW_TOGETHER = {"newday": TOGETHER, "hours": "riunione domani dalle 9 alle 11", "both": "cena sabato", "english": "dinner tomorrow at 7:30pm"}
@@ -21942,7 +21944,11 @@ STEPS = [
     ("together-kept", "«dentista» with the row of the events over open and all the songs of a music app shown, closed with Back, comes back from its button with both as they were, and the app is not asked again", together_kept),
     ("together-themes-more", "the same pictures, light, and with letters twice as large", lambda: together_themes(TOGETHER_LOOKS[2:])),
     group("together-page", OPENED, TOGETHER_READY),
-    ("together-pages", "pictures of all of the page of the search, from its top to its end, with all its blocks in use: as it opens, each group of what it finds closed with what it finds and what not under its title, then with one group open and with all of them open; light over a dark photo, dark, light, and with letters twice as large, light over a dark photo and dark", lambda: together_page(PAGE_LOOKS)),
+    ("together-pages", "pictures of all of the page of the search, from its top to its end, with all its blocks in use: as it opens, each group of what it finds closed with what it finds and what not under its title, then with one group open and with all of them open; light over a dark photo, and dark", lambda: together_page(PAGE_LOOKS[:2])),
+    group("together-page-more", OPENED, TOGETHER_READY),
+    ("together-pages-more", "the same pictures, light; and dark with letters twice as large, as the page opens and with one group open", lambda: together_page(PAGE_LOOKS_MORE)),
+    group("together-page-large", OPENED, TOGETHER_READY),
+    ("together-pages-large", "the same pictures with letters twice as large, light over a dark photo, down to the end of the page with all its groups open", lambda: together_page(PAGE_LOOKS_LARGE)),
     group("together-new", OPENED, PAST_EVENTS, NEW_EVENTS_MANY),
     ("together-new-high", "«cena sabato», with events found on four Saturdays to come and two over, has the card of a new event where the order of the groups has it: under the events it ends within 520 dp from the top, with the keyboard", together_new_high),
     ("together-new-themes", "pictures of the card of a new event where two apps open it and nobody chose: of an hour, and under the event that is already in the calendar, light over a dark photo, dark, light, and with letters twice as large; of two hours, and in English", together_new),
