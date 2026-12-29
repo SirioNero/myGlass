@@ -11457,18 +11457,18 @@ def voice_listens():
 def voice_typing():
     """Who types while it listens stops it, and what is typed counts: the phone is told so at the first letter, the sign is the one of a
     field with something in it, the search answers what was typed, and what the ears were still to say never comes."""
-    ears_say(CUT_SHORT, step=4000)
+    ears_say(CUT_SHORT)
     home()
     search_door(SPEAK)
     cancelled, gave = ears_said("are cancelled"), ears_said("give the")
     listens()
     type_in(NOTHING)
     if not until(lambda: ears_said("are cancelled") > cancelled, 15):
-        raise Wrong("letters were typed while it listened, and the phone was not told to stop")
+        raise Wrong(f"letters were typed while it listened, and the phone was not told to stop: the ears gave {ears_said('give the') - gave} sentences meanwhile. On the screen: {words()}")
     if not wait(NOTHING, ON_WEB, within=20):
         raise Wrong(f"what was typed while it listened is not in the field, with what it finds. On the screen: {words()}")
     # The whole sentence, and more.
-    time.sleep(4 * 4 + 6)
+    time.sleep(4 * WORD // 1000 + 4)
     if find(STOP_LISTENING) or find(LISTENING) or starting("lavare") or ears_said("give the") != gave or not find(NOTHING):
         raise Wrong(f"after letters typed the ears still said something in the field, or it listens. On the screen: {words()}")
     picture("voice-typing-stopped")
@@ -11478,22 +11478,22 @@ def voice_typing():
 def voice_leaving():
     """Leaving the search stops it. With the page of the search opened over it while it listens, and with the Home button: each time
     the phone is told so, and nothing comes in the field; from its button again the search does not listen by itself."""
-    ears_say(CUT_SHORT, step=4000)
+    ears_say(CUT_SHORT)
     home()
     search_door(SPEAK)
     cancelled, gave = ears_said("are cancelled"), ears_said("give the")
     listens()
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
     if not until(lambda: ears_said("are cancelled") > cancelled, 15):
-        raise Wrong("the page of the search was opened over it while it listened, and the phone was not told to stop")
+        raise Wrong(f"the page of the search was opened over it while it listened, and the phone was not told to stop: the ears gave {ears_said('give the') - gave} sentences meanwhile")
     back_to_search()
     if find(LISTENING) or find(STOP_LISTENING) or not find(SPEAK):
         raise Wrong(f"back from the page the search listens again by itself. On the screen: {words()}")
     listens()
     go(lambda: touch("keyevent", "KEYCODE_HOME"), "Cerca", fault=Wrong, within=20)
     if not until(lambda: ears_said("are cancelled") > cancelled + 1, 15):
-        raise Wrong("the Home button closed the search while it listened, and the phone was not told to stop")
-    time.sleep(4 * 4 + 6)
+        raise Wrong(f"the Home button closed the search while it listened, and the phone was not told to stop: the ears gave {ears_said('give the') - gave} sentences meanwhile")
+    time.sleep(4 * WORD // 1000 + 4)
     search_door(SPEAK)
     if find(LISTENING) or find(STOP_LISTENING) or starting("lavare") or ears_said("give the") != gave:
         raise Wrong(f"the search, closed while it listened, has something of that sentence, or listens again. On the screen: {words()}")
