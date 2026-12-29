@@ -23144,6 +23144,67 @@ def pictures_down(name, most):
     return most, False
 
 
+def caret_events():
+    """Only on a branch to try: what the accessibility of Android hears while the caret of the search blinks with the keyboard
+    gone, and how often uiautomator then finds the screen at rest; with words that fit, touched to have the handle or not, and
+    with words longer than the field, at 200%."""
+    import collections
+    said = []
+
+    def listen(what, seconds=12):
+        out = adb("shell", f"timeout {seconds} uiautomator events")
+        (OUT / f"caret-events-{what}.txt").write_text(out[:300000])
+        kinds = collections.Counter(re.findall(r"EventType: (\w+)", out))
+        sources = collections.Counter(
+            f"{kind}/{cls}" for kind, cls in re.findall(r"EventType: (\w+);.*?ClassName: ([\w.$]+)", out))
+        return dict(kinds), dict(sources.most_common(4))
+
+    def dumps(n=3):
+        fails, spent = 0, []
+        for _ in range(n):
+            begun = time.monotonic()
+            xml = adb("shell", "rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml 2>&1; cat /sdcard/ui.xml")
+            spent.append(round(time.monotonic() - begun))
+            if "<node" not in xml:
+                fails += 1
+        return fails, spent
+
+    def case(what, typed, touched):
+        search_alone()
+        type_in(typed)
+        time.sleep(3)
+        box = None
+        if not on_screen(lambda: find(typed) or find(CLEAR), 30):
+            said.append(f"{what}: the field not seen")
+            return
+        box = find(typed) or find(CLEAR)
+        if touched:
+            keyboard_up(typed)
+        touch("keyevent", "KEYCODE_ENTER")
+        time.sleep(5)
+        until(lambda: not writing(), 10)
+        kinds, sources = listen(what)
+        fails, spent = dumps()
+        picture(f"caret-events-{what}")
+        said.append(f"{what}: events {kinds} from {sources}, dumps failed {fails} of 3 in {spent} s")
+        begin_to_scroll(box)
+        time.sleep(2)
+        kinds, sources = listen(f"{what}-after")
+        fails, spent = dumps()
+        said.append(f"after the finger: events {kinds} from {sources}, dumps failed {fails} of 3 in {spent} s")
+        go(on(CLEAR), FIELD)
+
+    case("touched", TOGETHER, True)
+    case("typed", TOGETHER, False)
+    adb("shell", "settings put system font_scale 2.0")
+    time.sleep(5)
+    try:
+        case("long-200", "accendi luce veranda", False)
+    finally:
+        adb("shell", "settings put system font_scale 1.0")
+    return "; ".join(said)
+
+
 def together_order():
     """«dentista domani alle 15», from its recent search, has the new event, the note, the rows of the two music apps and the web, in
     the order of the design (Group), with the note right under what the phone finds, over the music (note_order): four words and a
@@ -24016,6 +24077,8 @@ STEPS = [
     ("together-pages-more", "the same pictures, light; and dark with letters twice as large, as the page opens and with one group open", lambda: together_page(PAGE_LOOKS_MORE)),
     group("together-page-large", OPENED, TOGETHER_READY),
     ("together-pages-large", "the same pictures with letters twice as large, light over a dark photo, down to the end of the page with all its groups open", lambda: together_page(PAGE_LOOKS_LARGE)),
+    group("caret-events", OPENED),
+    ("caret-events", "only on a branch to try: what accessibility hears while the caret blinks", caret_events),
     group("together-new", OPENED, PAST_EVENTS, NEW_EVENTS_MANY),
     ("together-new-high", "«cena sabato», with events found on four Saturdays to come and two over, has the card of a new event where the order of the groups has it: under the events it ends within 520 dp from the top, with the keyboard", together_new_high),
     ("together-new-themes", "pictures of the card of a new event where two apps open it and nobody chose: of an hour, and under the event that is already in the calendar, light over a dark photo, dark, light, and with letters twice as large; of two hours, and in English", together_new),
