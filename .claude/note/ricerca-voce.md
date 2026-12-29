@@ -81,8 +81,8 @@ nuovo finché lo fa. Tolto più tardi dalle Impostazioni: il segno se ne va, e l
   microfono niente, e la pagina dice perché. La prima lettera lo toglie.
 - «Voce» dice «Tocca il microfono nella ricerca, e parla. Ascolta con Friend», col nome dell'app del riconoscimento scelto; dove
   Android non dice quale, o uno che non c'è più, è l'unico che c'è, e con più d'uno niente nome. Sotto, «Il suono va solo a …, una
-  frase alla volta, e myGlass non lo tiene.», in righe pari come i dettagli sopra (`LineBreak.Heading`, il `Detail` di `Kit.kt`). Senza riconoscimenti nel telefono non c'è l'interruttore: una riga dice cosa manca, e
-  il segno non c'è.
+  frase alla volta, e myGlass non lo tiene.», in righe pari come ogni frase della pagina (`Detail` di `Kit.kt`). Senza riconoscimenti nel
+  telefono non c'è l'interruttore: una riga dice cosa manca, e il segno non c'è.
 
 ## Quello che si dice
 

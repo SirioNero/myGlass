@@ -118,7 +118,7 @@
   ogni fila legata col carattere dell'app, a 25,5 dp: nella frase sulla riservatezza sta nella riga del telefono più stretto
   (320 dp, 272 di riga), nello stato di un gruppo chiuso accanto alla freccia di uno da 360 (269): più stretto, «not timers and
   alarms», 261 dp, si spezzerebbe.
-  «Come cerchi», la voce, è di `feature/voice-ears`, in un file suo, e va sopra «Cosa trova».
+  «Come cerchi», la voce (`ui/HowYouSearch.kt`, `ricerca-voce.md`), sta fra la riga della famiglia e «Cosa trova», come nel disegno.
 - In cima alla pagina Ricerca (`FamilyRow` in `search/FamilyCard.kt`), finché un'app della famiglia (myCar, Plancia,
   Xonos) è trovata e non aggiunta: le loro icone da 32 dp, una sopra l'altra di 10, con un anello di 2 dp del colore della
   pagina, «Ho trovato myCar, Plancia e Xonos», sotto «Possono rispondere nella ricerca», e la freccia; un tocco riapre la
