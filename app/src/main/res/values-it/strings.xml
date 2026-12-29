@@ -231,6 +231,7 @@
     <string name="find_player_play">Ascolta in %1$s</string>
     <string name="find_player_answers_car">Le canzoni arrivano qui, con %1$s</string>
     <string name="find_video_answers_car">I video arrivano qui, con %1$s</string>
+    <string name="find_car_asking">Chiedo a\u00A0%1$s con\u00A0%2$s…</string>
     <string name="find_car_all">Tutti i risultati in\u00A0%1$s</string>
     <string name="find_car_sign_in">%1$s chiede l’accesso: si fa in\u00A0%2$s, in\u00A0Musica</string>
     <string name="find_car_offline">Il telefono è senza rete</string>

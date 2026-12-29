@@ -456,7 +456,9 @@
     una domanda alla volta: altre parole, un'altra riga o la ricerca che se ne va la fermano (`stop`, mandato solo se ce n'è una
     alla porta, per non svegliare myCar), e la riga torna com'era. La ricerca che se ne va la ferma per la stessa strada delle app,
     quando nessun riquadro mostra più i risultati: `MusicApps.pause` se la ricerca si tiene, se no `drop` (`Keeping.shows`); con
-    un'altra Home che li mostra la domanda resta sua. Si aspetta 15 s (`CAR_ANSWERS`), da un thread per domanda.
+    un'altra Home che li mostra la domanda resta sua. Si aspetta 15 s (`CAR_ANSWERS`), da un thread per domanda. Mentre aspetta la
+    riga dice chi è chiesto, col nome che Android dà a myCar: «Chiedo a Spotify con myCar…» (`find_car_asking`), non «Chiedo a
+    Spotify…» come un'app di musica, perché a Spotify va myCar, nella sua pagina web.
     Un secondo tocco sulla stessa riga, per le stesse parole, non ricomincia (`asksDoor` in `CarSongs.kt`, con test): mentre myCar è
     chiesto la domanda e l'attesa vanno avanti, e la riga dice ancora che chiede (prima ogni tocco fermava la domanda e la rifaceva da
     capo, e chi toccava di nuovo perché non arrivava niente aspettava di più); con le canzoni sotto, o nessuna, non chiede niente e la

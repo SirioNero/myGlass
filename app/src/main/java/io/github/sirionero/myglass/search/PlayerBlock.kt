@@ -132,9 +132,9 @@ internal fun ListenRow(
         else -> stringResource(R.string.find_video_answers)
     }
     val state = when (manner) {
-        Manner.Opens -> if (car != null && heard != null) said(heard, app.label, via, stringResource(R.string.find_player_opens)) else stringResource(R.string.find_player_opens)
+        Manner.Opens -> if (car != null && heard != null) said(heard, app.label, via, stringResource(R.string.find_player_opens), car = true) else stringResource(R.string.find_player_opens)
         Manner.Refuses -> stringResource(R.string.player_refused)
-        Manner.Answers -> said(heard, app.label, via, here)
+        Manner.Answers -> said(heard, app.label, via, here, car = car != null)
     }
     val does = when (manner) {
         Manner.Opens -> stringResource(R.string.find_opens, app.label)
@@ -198,12 +198,13 @@ internal fun ListenRow(
 }
 
 /**
- * What the row of a service of myCar says under its name, once it has [heard] something: as the row of any app while it is asked,
- * when it found nothing or did not answer in time, and the error that myCar said in a sentence of its own; else [here].
+ * What the row of an app says under its name, once it has [heard] something: that it is asked, that it found nothing or did not
+ * answer in time, and for a service of myCar ([car]) the error that myCar said in a sentence of its own; else [here]. While a service
+ * of myCar is asked, who is asked is myCar ([via]), which looks in the page of the service: the row says so.
  */
 @Composable
-private fun said(heard: Heard?, label: String, via: String, here: String): String = when (heard) {
-    Heard.Asking -> stringResource(R.string.find_player_asking, label)
+private fun said(heard: Heard?, label: String, via: String, here: String, car: Boolean): String = when (heard) {
+    Heard.Asking -> if (car) stringResource(R.string.find_car_asking, label, via) else stringResource(R.string.find_player_asking, label)
     Heard.Late -> stringResource(R.string.find_player_late, label)
     is Heard.Songs -> when {
         heard.more -> stringResource(R.string.find_player_more)
