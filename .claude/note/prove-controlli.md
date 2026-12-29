@@ -557,7 +557,9 @@
     degli SMS dell'emulatore non ne mette), `messages-quiet` (niente di quei testi, di chi li ha scritti e di quello che è
     stato cercato è nel log o nei file di myGlass: decidono i byte di una copia dei file letta qui, in UTF-8 e UTF-16;
     `messages-quiet.txt` dice ogni file, cosa c'è attorno a una parola trovata e cosa ha detto `grep`, solo testimone, con
-    una copia accanto dei file dove c'è).
+    una copia accanto dei file dove c'è). Le parole cercate hanno almeno quattro lettere: tre si trovano per caso nei byte di
+    `base.art`, che scrive ART. Il 29 dicembre 2026, con Android 15, «ugo» era lì in mezzo a due suoi numeri (`22 75 67 6f
+    90`, corsa 52435748136); chi scrive il messaggio che nessun altro legge, nell'amica, da allora è Ugolino Prova.
   - `messages-more`, il resto di `messages`, che tutto insieme passava i 12 minuti (905 s con Android 15, il 27 dicembre
     2026). Comincia dove `sms` e `notes` lasciano la ricerca, per la via corta (`messages_on`: gli SMS arrivati, l'amica che
     scrive, il permesso degli SMS e l'accesso alle notifiche dati dalla shell, la ricerca che guarda nei due e non tra le

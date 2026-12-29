@@ -9208,7 +9208,9 @@ def messages_quiet(called="messages-quiet"):
     in the file named as the check that this is ([called].txt), and fails nothing. That file says how grep ended, then each
     file that either found, with its size, whether it is text, the words with where they are and the bytes around them, and a
     copy of it beside; then every file of the copy."""
-    secret = {"molo", "regata", "fornaio", "pontile", "vecchio", "avvelenato", "scade", "faro", "vele", "Olmo", "Elia", "Banca", "Ugo", *TEXTED, LATE[0]}
+    # Each of four letters or more: three are found by chance in the bytes of base.art, which ART writes. On the 29 December 2026,
+    # with Android 15, there «ugo» was the middle of two of its numbers (22 75 67 6f 90): who writes what nobody else reads was Ugo.
+    secret = {"molo", "regata", "fornaio", "pontile", "vecchio", "avvelenato", "scade", "faro", "vele", "Olmo", "Elia", "Banca", "Ugolino", *TEXTED, LATE[0]}
     said = nothing_told(secret)
     copy = "/data/local/tmp/quiet"
     places = {f"{copy}/ce": f"/data/user/0/{APP}", f"{copy}/de": f"/data/user_de/0/{APP}"}
