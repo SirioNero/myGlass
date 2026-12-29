@@ -15,10 +15,16 @@ import java.util.TreeSet
 /** Whether it lasts a whole day or more: all day, on more days ([onMoreDays]), or with its hours for 24 of them at least. */
 fun Event.long(zone: ZoneId): Boolean = allDay || onMoreDays(zone) || until(zone) - from(zone) >= DAY
 
-/** Those of these that are of [day] at [now], on the clock of the phone ([zone]): of that day ([isOn]), and today what goes on too. */
+/**
+ * Those of these that are of [day] at [now], on the clock of the phone ([zone]): of that day ([isOn]), and today what goes on too.
+ * What is further than a day from its midnights is left out by its moments alone, before its days are worked out: what is all day
+ * is written from a midnight of UTC, which no clock has more than a day from its own. Of a year of 6,600 only some twenty are left.
+ */
 fun List<Event>.ofDay(day: LocalDate, now: Long, zone: ZoneId): List<Event> {
     val today = LocalDate.ofInstant(Instant.ofEpochMilli(now), zone)
-    return filter { it.isOn(day, zone) || day == today && it.going(now, zone) }
+    val after = startOf(day, zone) - DAY
+    val before = startOf(day.plusDays(1), zone) + DAY
+    return filter { it.begin < before && maxOf(it.begin, it.end) > after && (it.isOn(day, zone) || day == today && it.going(now, zone)) }
 }
 
 /**

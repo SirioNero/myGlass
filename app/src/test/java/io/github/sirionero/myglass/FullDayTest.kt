@@ -7,7 +7,9 @@ import io.github.sirionero.myglass.events.Every
 import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.events.byTime
 import io.github.sirionero.myglass.events.everyOf
+import io.github.sirionero.myglass.events.firstByTime
 import io.github.sirionero.myglass.events.fullDay
+import io.github.sirionero.myglass.events.going
 import io.github.sirionero.myglass.events.isOn
 import io.github.sirionero.myglass.events.long
 import io.github.sirionero.myglass.events.nextChange
@@ -233,5 +235,38 @@ class FullDayTest {
         // Not even the first with its «+2»: the first, which is cut.
         assertEquals(1, wholeNames(names, room(10)))
         assertEquals(0, wholeNames(emptyList(), room(10)))
+    }
+
+    /**
+     * A day by its moments alone, before its days are worked out, and the first sixty by when they begin alone: what they give is
+     * what the long way gave, every day of two weeks and on the clocks furthest from UTC, with what is all day, what goes past
+     * midnight, what ends as it begins or before, and many that begin together.
+     */
+    @Test
+    fun `the short ways give what the long ones gave, on any clock`() {
+        val random = java.util.Random(28)
+        val first = day("2026-12-21")
+        val all = buildList {
+            for (n in 0 until 400) {
+                val on = first.plusDays(random.nextInt(14).toLong())
+                val begin = utcMidnight(on) + random.nextInt(48) * 30 * 60_000L - 12 * 3_600_000L
+                when (random.nextInt(6)) {
+                    0 -> add(allDay("Tutto $n", "$on", "${on.plusDays(random.nextInt(3).toLong())}"))
+                    1 -> add(Event(++ids, ids, begin, begin - random.nextInt(2) * 60_000L, false, "Niente $n", null, null, null))
+                    else -> add(Event(++ids, ids, begin, begin + (1 + random.nextInt(60)) * 30 * 60_000L, false, "Con le ore $n", null, null, null))
+                }
+            }
+        }.shuffled(random)
+        for (zone in listOf(rome, ZoneId.of("Pacific/Kiritimati"), ZoneId.of("Pacific/Pago_Pago"), ZoneOffset.UTC)) {
+            for (n in 0 until 14) {
+                val day = first.plusDays(n.toLong())
+                for (now in listOf(day.atStartOfDay(zone).toInstant().toEpochMilli() + 10 * 3_600_000L, at("2026-12-28T10:41"))) {
+                    val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+                    val long = all.filter { it.isOn(day, zone) || day == today && it.going(now, zone) }
+                    assertEquals("$zone $day", long, all.ofDay(day, now, zone))
+                }
+            }
+            for (most in listOf(0, 1, 60, 399, 400, 500)) assertEquals("$zone $most", all.byTime(zone).take(most), all.firstByTime(zone, most))
+        }
     }
 }

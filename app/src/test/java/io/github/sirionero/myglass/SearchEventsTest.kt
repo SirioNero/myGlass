@@ -596,7 +596,8 @@ class SearchEventsTest {
             }.min()
         }
         println("search: a year of 6,600 events: " + times.entries.joinToString { (text, ms) -> "«$text» %.2f ms".format(java.util.Locale.ROOT, ms) })
+        // Some 2 ms here at the most, and a tenth of a millisecond for a day; ten times as long would be something else.
         val most = times.values.max()
-        assertTrue("$most ms", most < 100)
+        assertTrue("$most ms", most < 25)
     }
 }

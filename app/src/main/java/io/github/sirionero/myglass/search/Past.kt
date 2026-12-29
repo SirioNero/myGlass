@@ -186,7 +186,8 @@ internal fun eventsPieces(rows: List<Found>, few: Int, all: Boolean, open: Boole
             shown++
             at++
         }
-        val unseen = those.mapTo(HashSet()) { it.seen }.size - seen.size
+        // What is in the line of more days is there each day that it is on, and is one of those not seen once.
+        val unseen = (if (those.any { it is Found.Event && it.lined }) those.mapTo(HashSet()) { it.seen }.size else those.size) - seen.size
         if (at < those.size) {
             add(EventsPiece.More(unseen, plus = left > 0))
         } else if (left > 0) {

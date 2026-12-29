@@ -208,6 +208,18 @@ fun List<Event>.byTime(zone: ZoneId): List<Event> =
     map { it to it.from(zone) }.sortedWith(compareBy<Pair<Event, Long>>({ it.second }, { !it.first.allDay }, { it.first.until(zone) }, { it.first.id })).map { it.first }
 
 /**
+ * The first [most] of these as [byTime] has them, without putting all the others in order: of a year to come, thousands, the search
+ * shows sixty. Which may be among them is known by when each begins alone; only those are put in order.
+ */
+fun List<Event>.firstByTime(zone: ZoneId, most: Int): List<Event> {
+    if (size <= most) return byTime(zone)
+    if (most <= 0) return emptyList()
+    val begins = LongArray(size) { this[it].from(zone) }
+    val last = begins.copyOf().also { it.sort() }[most - 1]
+    return filterIndexed { at, _ -> begins[at] <= last }.byTime(zone).take(most)
+}
+
+/**
  * Of each one that repeats, a time only: the one that is going on at [now], or the next; when none is to come, the last one
  * that was. The others are all there.
  */
