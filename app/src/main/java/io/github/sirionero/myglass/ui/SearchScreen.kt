@@ -108,6 +108,7 @@ private val switches = listOf(
     Triple(Group.Files, R.string.find_files, R.string.search_files_detail),
     Triple(Group.Downloads, R.string.search_downloads, R.string.search_downloads_detail),
     Triple(Group.Plan, R.string.search_new_events, R.string.search_new_events_detail),
+    Triple(Group.Clock, R.string.search_clocks, R.string.search_clocks_detail),
     Triple(Group.Web, R.string.find_web, R.string.search_web_detail),
     Triple(Group.Stores, R.string.find_stores, R.string.search_stores_detail),
     Triple(Group.FromWeb, R.string.search_from_web, R.string.search_from_web_detail),
@@ -413,6 +414,7 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
     val search = context.search
     val stores by search.stores.all.collectAsStateWithLifecycle()
     val newEvents by search.newEvents.app.collectAsStateWithLifecycle()
+    val clocks by search.clocks.apps.collectAsStateWithLifecycle()
     val theme = LocalTheme.current
     val bars = WindowInsets.navigationBars
     val density = LocalDensity.current
@@ -442,13 +444,21 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
                     if (group == Group.House && sources.house == HouseLine.Absent) continue
                     // Without an app that opens a new event there is nothing to turn on, as for a house without its app.
                     if (group == Group.Plan && newEvents == null) continue
+                    // Nor without a clock that sets a timer or an alarm.
+                    val clock = clocks.timer ?: clocks.alarm
+                    if (group == Group.Clock && clock == null) continue
                     if (group != switches.first().first) Hairline()
                     if (group == Group.House) {
                         HouseSwitch(sources, search.keeper.label)
                         continue
                     }
                     // Of a new event, which app opens it.
-                    val finds = if (group != Group.Plan) stringResource(detail) else newEvents?.name?.let { stringResource(detail, it) } ?: stringResource(R.string.search_new_events_detail_any)
+                    val finds = when {
+                        group == Group.Plan -> newEvents?.name?.let { stringResource(detail, it) } ?: stringResource(R.string.search_new_events_detail_any)
+                        // Of a timer, which clock starts it; or that it opens, and is started there, where myGlass may not ask it.
+                        group == Group.Clock && clock != null -> stringResource(if (clock.may) detail else R.string.search_clocks_detail_opens, clock.name)
+                        else -> stringResource(detail)
+                    }
                     val asks = sources.asks(group)
                     val said = when {
                         sources.refused(group) -> stringResource(R.string.search_refused)

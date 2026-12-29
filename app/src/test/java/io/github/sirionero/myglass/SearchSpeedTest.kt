@@ -75,6 +75,19 @@ class SearchSpeedTest {
     }
 
     @Test
+    fun `what the words ask is read in the frame of a letter`() {
+        val phrases = listOf(
+            "dov'è Anna Rossi", "accendi la luce in cucina", "attiva un timer di dieci minuti", "metti la sveglia alle sette e mezza",
+            "set a timer for an hour and a half", "wake me up at 6:30", "Dentista martedì alle 15.", "timer di 1 ora, 20 minuti e 30 secondi",
+        )
+        val letters = phrases.flatMap { phrase -> phrase.indices.map { phrase.take(it + 1) } }
+        val (_, most) = time("what the words ask, one letter", letters) { wanted -> errandAt(wanted.typed) }
+        assertTrue("$most", most < 10)
+        val (_, pasted) = time("the same, 5000 words pasted", listOf("sveglia alle 7 " + name(5000))) { wanted -> errandAt(wanted.typed) }
+        assertTrue("$pasted", pasted < 10)
+    }
+
+    @Test
     fun `the things of a house, as many as are ever read, are looked through in the frame of a letter`() {
         val kinds = ThingKind.entries
         val rooms = List(40) { name(random.nextInt(1, 3)) }

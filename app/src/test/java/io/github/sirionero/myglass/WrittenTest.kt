@@ -126,6 +126,32 @@ class WrittenTest {
         assertEquals("sveglia | 2027-01-15 07:00", writtenLine("sveglia alle 7"))
         assertEquals("flight | 2027-01-15 05:00", writtenLine("flight at 5"))
         assertEquals("alarm | 2027-01-15 06:00", writtenLine("alarm at 6"))
+        // So do all the words of an alarm, as «sveglia» does.
+        assertEquals("svegliami | 2027-01-15 06:00", writtenLine("svegliami alle 6"))
+        assertEquals("svegliarmi | 2027-01-15 05:00", writtenLine("svegliarmi alle 5"))
+        assertEquals("svegliaci | 2027-01-15 06:30", writtenLine("svegliaci alle 6:30"))
+        assertEquals("sveglie | 2027-01-15 06:00", writtenLine("sveglie alle 6"))
+        assertEquals("wake me up | 2027-01-15 06:00", writtenLine("wake me up at 6"))
+        assertEquals("wake me up | 2027-01-15 06:30", writtenLine("wake me up at 6:30"))
+        assertEquals("wake us | 2027-01-15 05:00", writtenLine("wake us at 5"))
+        assertEquals("alarms | 2027-01-15 05:00", writtenLine("alarms at 5"))
+        assertEquals("metti le sveglie | 2027-01-15 06:00", writtenLine("metti le sveglie alle 6"))
+        // The words of early are of an alarm too: «sveglie» and «alarms» with them leave early.
+        assertEquals("metti le sveglie presto | 2027-01-15 06:00", writtenLine("metti le sveglie presto alle 6"))
+        assertEquals("metti le sveglie molto presto | 2027-01-15 06:00", writtenLine("metti le sveglie molto presto alle 6"))
+        assertEquals("set alarms early | 2027-01-15 05:00", writtenLine("set alarms early at 5"))
+        assertEquals("check alarms early | 2027-01-14 17:00", writtenLine("check alarms early at 5"))
+        // And who they are for, and whose.
+        assertEquals("set up alarms | 2027-01-15 06:00", writtenLine("set up alarms at 6"))
+        assertEquals("set me up alarms | 2027-01-15 06:00", writtenLine("set me up alarms at 6"))
+        assertEquals("set my alarms | 2027-01-15 05:00", writtenLine("set my alarms at 5"))
+        assertEquals("metti le mie sveglie | 2027-01-15 06:00", writtenLine("metti le mie sveglie alle 6"))
+        // A wake for somebody who has died is of the evening, and so is what wakes nobody; what is done with the alarms is of the day.
+        assertEquals("funeral wake | 2027-01-14 18:00", writtenLine("funeral wake at 6"))
+        assertEquals("wake for grandpa | 2027-01-14 17:00", writtenLine("wake for grandpa at 5"))
+        assertEquals("the wake | 2027-01-14 16:00", writtenLine("the wake at 4"))
+        assertEquals("check alarms | 2027-01-14 17:00", writtenLine("check alarms at 5"))
+        assertEquals("comprare sveglie | 2027-01-14 17:00", writtenLine("comprare sveglie alle 5"))
         assertEquals("aereo per Napoli | 2027-04-02 06:50", writtenLine("aereo per Napoli il 2 aprile alle 6:50"))
         assertEquals("aereo | 2027-01-15 06:00", writtenLine("aereo domani alle 6"))
         assertEquals("aereo per Londra | 2027-01-15 05:40", writtenLine("aereo per Londra alle 5:40"))
@@ -501,6 +527,14 @@ class WrittenTest {
         assertEquals("-", writtenLine("costa 12.50"))
         assertEquals("-", writtenLine("versione 2.15"))
         assertEquals("Treno Roma | 2027-01-15 07:10", writtenLine("Treno Roma 7.10 domani"))
+        // «7.10» with no word before it is an hour also where the words wake somebody; not where a wake is for somebody who has died, or
+        // where the alarms are checked.
+        assertEquals("wake me up | 2027-01-15 07:10", writtenLine("wake me up 7.10"))
+        assertEquals("metti le sveglie | 2027-01-15 06:40", writtenLine("metti le sveglie 6.40"))
+        assertEquals("metti le sveglie molto molto presto | 2027-01-15 06:40", writtenLine("metti le sveglie molto molto presto 6.40"))
+        assertEquals("-", writtenLine("funeral wake 7.10"))
+        assertEquals("-", writtenLine("the wake 6.40"))
+        assertEquals("-", writtenLine("check alarms 7.10"))
     }
 
     @Test

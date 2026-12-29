@@ -8,10 +8,11 @@ package io.github.sirionero.myglass.search
 
 /**
  * Whether a row that writes what is [typed] somewhere may be under what is found [now], in the same frame as the letter: only for two
- * words at least, and never where an app or a sum is at the top. Who looks for an app, or works something out, sees no row more.
+ * words at least, and never where an app, a sum or a timer or an alarm is at the top. Who looks for an app, works something out, or
+ * sets a clock, sees no row more.
  */
 fun writes(typed: String, now: List<Section<*>>): Boolean =
-    words(typed) >= 2 && now.none { (it.group == Group.Apps || it.group == Group.Sums) && it.rows.isNotEmpty() }
+    words(typed) >= 2 && now.none { (it.group == Group.Apps || it.group == Group.Sums || it.group == Group.Clock) && it.rows.isNotEmpty() }
 
 /** How many words there are in [typed], whatever is between them: no more than two are counted. */
 private fun words(typed: String): Int {

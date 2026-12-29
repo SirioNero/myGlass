@@ -123,6 +123,15 @@ sealed interface Found {
         override val id get() = "plan"
     }
 
+    /**
+     * A timer or an alarm that what was typed asks for ([errand]), which the clock that its card names sets ([clock]), with a touch on
+     * that and nothing else: only numbers go to it. Where myGlass may not ask that clock ([ClockApp.may]) the card says so, and only
+     * opens it.
+     */
+    data class Clock(val errand: Errand, val clock: ClockApp) : Found {
+        override val id get() = "clock"
+    }
+
     /** What is [typed], looked for on the web: in the browser of the phone, or [with] another app that looks for words there. */
     data class Web(val typed: String, val with: WebSearch? = null) : Found {
         override val id get() = if (with == null) "web" else "web ${with.app}"
@@ -173,7 +182,7 @@ sealed interface Found {
  */
 internal val Found.saysWhatItDoes: Boolean
     get() = this is Found.Action || this is Found.Sum || this is Found.Call || this is Found.Web || this is Found.InStore ||
-        this is Found.FromWeb || this == Found.Space || this is Found.NoCalendar || this is Found.Listen
+        this is Found.FromWeb || this == Found.Space || this is Found.NoCalendar || this is Found.Listen || this is Found.Clock
 
 /**
  * Whether "Go" on the keyboard may open it, and so mark it before. Not what plays, a song or a recording: who types a word and
@@ -187,8 +196,8 @@ internal val Found.byGo: Boolean
         is Found.Document -> !file.plays
         is Found.Tune -> false
         // What it does sends the words out of the phone, or gives them to another app, of the calendar, of notes, of music or of
-        // videos: only a finger on it.
-        is Found.FromWeb, is Found.Plan, is Found.Jot, is Found.Listen -> false
+        // videos: only a finger on it. So it is with a timer or an alarm, which a keyboard that listens could set with nobody looking.
+        is Found.FromWeb, is Found.Plan, is Found.Jot, is Found.Listen, is Found.Clock -> false
         is Found.OfHouse -> thing.opens
         // A room opens where its source shows it, and is never marked. Somebody opens only as a contact: in the source a finger does.
         is Found.Board -> rooms.first().opens
@@ -202,3 +211,12 @@ internal val Found.byGo: Boolean
         is Found.Sum, is Found.App, is Found.Action, is Found.Chat, is Found.Page, is Found.Call, is Found.Human, is Found.Event, is Found.Download,
         is Found.Web, is Found.InStore, Found.Space -> true
     }
+
+/**
+ * Whether "Go" may open it, and so mark it, under what the words ask ([errand]): as [byGo], but under a sentence that asks the house
+ * for a verb, «accendi la luce veranda», no thing and no room of the house. Its button has that verb in the accent, and only a finger
+ * on it turns the thing: with the mark of Go on the same row, Go would read as the verb, and it would open the page of the thing in its
+ * app, with a keyboard that listens and nobody looking. With one of them at the top "Go" only sends the keyboard away, as under the
+ * card of a timer.
+ */
+internal fun Found.byGo(errand: Errand?): Boolean = byGo && !(errand is Errand.Turn && (this is Found.OfHouse || this is Found.Board))

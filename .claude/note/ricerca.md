@@ -218,7 +218,8 @@
   aprirebbe un'app della Home che sta tornando, o dopo la X la pagina "Ricerca", il cui segno è venuto lì (`gaveWay`); e
   quello di un altro dito mentre il primo ha in mano la ricerca, che con la X le toglierebbe quello che sta scorrendo e la
   lascerebbe a metà strada.
-- Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, conversazioni, pagine.
+- Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, timer e sveglie (`Group.Clock`,
+  `ricerca-scrivere.md`), app, azioni, conversazioni, pagine.
   `Search.slow` (contatti, impegni, musica, file, app da scaricare) lavora su altri thread e si ferma alla lettera dopo: chi
   risponde entro 150 ms, o entro mezzo secondo dove un elenco è ancora da leggere (la prima ricerca, quella dopo un minuto
   di riposo: `Search.hasRead`), sta al suo posto, nell'ordine di `Group`. Un posto appena permesso, con le stesse parole già
@@ -230,13 +231,18 @@
   nessuno vede le righe, va al suo posto anche chi tarda (`among`): con qualcosa di scritto la apre la riga che propone SMS
   o notifiche dopo un no di Android (`ricerca-messaggi.md`), e lì si accendono altre fonti. Chi deve svegliare un'altra app per
   rispondere, come la casa quando il suo elenco non è in memoria, non lo aspetta nessuno, nemmeno Vai (`Search.aside`): va
-  in fondo e basta. E così una fonte che non c'era quando è stata chiesta, come le notifiche che Android porta tardi: risponde
+  in fondo e basta. Tranne per «accendi la luce» e «dov'è Anna», che sono per lei: lì va tra le lente, aspettata come un posto
+  appena permesso (`waitsForHouse`, `ricerca-casa.md`). E così una fonte che non c'era quando è stata chiesta, come le
+  notifiche che Android porta tardi: risponde
   senza niente, e quando c'è la si guarda ancora, lei sola (`onceThere`, `ricerca-messaggi.md`).
 - Il tasto Vai apre il risultato evidenziato, il primo nell'ordine di `Group`: se subito non c'è niente aspetta che
   abbiano risposto tutti (`firstOf` e `Go`), o al nome di un contatto risponderebbe la riga del web, che c'è sempre. Una
   riga che suona, una canzone o una registrazione, non la apre e non la evidenzia mai: se è la prima Vai abbassa la
-  tastiera e basta, e non apre quella che ha sotto, che nessuno ha chiesto. Così una cosa di casa che la sua app non mostra;
-  e non ne comanda nessuna. E la scheda di un impegno nuovo: quello che si è scritto va al calendario solo col tocco. Così un
+  tastiera e basta, e non apre quella che ha sotto, che nessuno ha chiesto. Così una cosa di casa che la sua app non mostra,
+  e ogni cosa e stanza della casa sotto la frase di un verbo («accendi la luce veranda»: `byGo(errand)`, `ricerca-casa.md`);
+  e non ne comanda nessuna. E la scheda di un impegno nuovo: quello che si è scritto va al calendario solo col tocco. Così la
+  scheda di un timer o di una sveglia, che con una tastiera che detta arriverebbe senza che nessuno guardi: sta in `now`
+  perché Vai la veda prima delle app: con lei in cima abbassa la tastiera e basta. Così un
   giorno vuoto, e la riga che dice che non c'è un calendario da leggere (`Found.NoCalendar`, `impegni.md`): il suo perché lo
   apre solo un dito, sopra i risultati (`Searching.calendarless`, in `covered`). Una riga di un tipo nuovo lo deve dire in
   `Found.byGo`, che è un `when` senza `else`. Le righe che guardano dentro le app di musica e video («Da ascoltare», «Da

@@ -25,13 +25,20 @@
     contatto di chi ne ha uno: mai il nome, la stanza, lo stato o l'id.
   - Quale tasto ha una cosa lo dice myGlass, qualunque verbo offra la fonte (`ThingKind.verbs`): una porta, un cancello, un
     garage, una serratura, un allarme, un sensore, e quello che non si conosce, mai. Prese, clima, scene, script e pulsanti
-    vogliono due tocchi (`twice`): cosa fanno non lo sa nessuno. Un interruttore può essere anche una presa (`ThingKind.Switch`
+    vogliono due tocchi (`twice`): cosa fanno non lo sa nessuno. Finché il tasto aspetta il secondo e dice «Conferma», sotto il
+    nome c'è «Tocca ancora» al posto di come sta la cosa (`house_again`), nelle stesse righe (`WhereAndHow` le misura tutte e
+    due, anche col tasto sotto il nome): con la frase di un verbo «Spegni» è già nell'accento, e «Conferma» nello stesso accento
+    era solo un'altra parola (foto `head-themes-<tema>-plug-confirm`, anche coi caratteri al 200%, `house-act-asks`). Senza il
+    posto della cosa, subito dopo un tocco la riga può essere di due righe, o niente: lì non c'è. Un interruttore può essere anche una presa (`ThingKind.Switch`
     li mette insieme), e il suo stato non ha genere: «Con corrente», «Senza corrente» (in inglese On e Off), nella riga, nella
     tessera e per chi si fa leggere lo schermo (`ThingKind.says`).
   - Un tocco non vale (`Press`) se il tasto è arrivato, ha cambiato parola o si è spostato da meno di mezzo secondo: era
-    per quello che c'era prima. Né se da meno di mezzo secondo è cambiato quello che ha intorno (`Calm`): un menu, la pagina
-    "Ricerca", le notifiche o la tastiera che se ne sono andati, il foglio che è tornato al suo posto. Vanno via tutti in un
-    momento, il tasto lì sotto c'era da sempre, e il secondo di due tocchi svelti fuori da un menu accenderebbe una luce. Una
+    per quello che c'era prima. Un tasto che se ne va, perché la cosa per un po' non c'è, e torna è un tasto nuovo
+    (`HouseRow` fa un altro `Press` quando il tasto c'è o non c'è): via lui, via anche «Tocca ancora», e la riga dice come sta
+    la cosa; tornato, è appena arrivato, anche nello stesso posto con la stessa parola (`HousePressTest`). Né se da meno di
+    mezzo secondo è cambiato quello che ha intorno (`Calm`): un menu, la pagina "Ricerca", le notifiche o la tastiera che se
+    ne sono andati, il foglio che è tornato al suo posto. Vanno via tutti in un momento, il tasto lì sotto c'era da sempre, e
+    il secondo di due tocchi svelti fuori da un menu accenderebbe una luce. Una
     cosa nuova che può coprire i risultati si aggiunge lì (`beside` in `home/Library.kt`, `Searching.covered`). Un dito che si
     sposta, anche lungo il tasto, non l'ha toccato. Quello che un tocco fa è il verbo che c'era scritto quando il dito è
     sceso. Nessuno comanda senza passare da lì.
@@ -91,9 +98,35 @@
     (`whoLives` in `Search.kt`); senza, un tocco la apre nella sua app, se lei la mostra. Vai apre solo il contatto, mai la
     sua app né la mappa. Con l'interruttore «dove» della fonte spento la riga ha solo il nome e dice che la fonte non dice dove
     si trova, senza freccia. Con l'elenco della casa in memoria queste righe sono le prime tra le persone; senza, arrivano dopo,
-    in fondo, con le cose di casa (`Search.aside`), e non spostano quello che c'è.
+    in fondo, con le cose di casa (`Search.aside`), e non spostano quello che c'è. Le persone si cercano tutte insieme fuori dal
+    main thread (`slow`): ogni ritorno lì aspetta il suo turno, e sull'emulatore i tre di chi vive in casa passavano la pazienza
+    (150 ms), e Ginevra arrivava sotto il web, coi contatti accesi e spenti (`head-where`, `house-people`, 28 dicembre 2026). Così
+    le cose di casa (`ofHouse`): i due ritorni di «accendi la luce veranda» una volta su quattro la passavano, e la luce finiva
+    sotto il web (`head-lamp` su Android 17, `head-themes-more` su Android 15).
   - Un contatto ha un volto del suo colore (`Faces.kt`, `FaceTint.kt`: lo stesso nome ha sempre lo stesso colore) e, sotto, il
     tipo del numero come lo scrive Android («Cellulare · 055 123456», `People.kt`).
+  - Due frasi della testa della voce sono per la casa (`search/Errand.kt`, le regole in `ricerca-scrivere.md`, il disegno in
+    `.claude/compiti/design-1.0-head.md`). «accendi | spegni | apri | chiudi X» (e «accendere», «spegnere», «aprire»,
+    «chiudere»; «turn on | switch on | turn off | switch off | open | close X», «turn | switch X on | off») cerca X tra le cose
+    come se fosse scritta da sola, prima, e poi quello che trovano tutte le parole, senza doppi (`ofHouse(…, also)`); della
+    stanza vince quella di X. «dov'è | dove è | dove si trova | dove sta | dove X», «where is | where's | where X» cerca X tra
+    chi vive in casa e tra i contatti, prima di quello che trovano tutte le parole (`livesFor`). Aggiungono, non tolgono: una
+    frase presa male («Dov'è l'amore», una canzone) trova quello di sempre.
+  - **Una sola riga ha il tasto del verbo chiesto nell'accento** (`theme.own.accent`, la parola in `onAccent`, come «Conferma»):
+    la prima, nell'ordine in cui le righe sono, il cui tasto dice quel verbo adesso; ce l'ha finché lo dice, e non passa a
+    un'altra, nemmeno a una che arriva prima di lei (`accentOf` e `Accent` in `Errand.kt`, che `HouseRow` segna in un
+    `SideEffect` quando lo disegna). Toccato, il tasto dice l'altro verbo, e l'accento se ne va. Una luce già accesa ha
+    «Spegni» grigio; una stanza dà la sua plancia, senza accento; un cancello si vede, senza tasto. Prese e clima: «Accendi»
+    nell'accento, poi «Conferma», con «Tocca ancora» sotto il nome. Il tasto lo preme solo un dito. Con la frase di un verbo Vai non apre una cosa né una stanza
+    della casa, e non le segna (`byGo(errand)` in `Found.kt`, `SearchGoTest`): con il segno di Vai sulla riga del tasto
+    nell'accento, Vai sembrava il verbo, e apriva la pagina della cosa nell'app con una tastiera che detta e nessuno che guarda. Con
+    una di loro in cima Vai abbassa la tastiera e basta, come il disegno dice e come sotto la scheda di un timer; non scende a
+    quello che c'è sotto. Senza il verbo («luce veranda») fa quello di sempre: apre la sua pagina nell'app, se lei la mostra.
+    Mai il verbo. Lo guarda `head-lamp` (`head-house-go`).
+  - **La casa si aspetta.** Con una di quelle frasi, Casa accesa e l'elenco fuori memoria, la casa va tra le fonti lente
+    (`slow`, non `aside`) con la pazienza di un posto appena permesso (3 s: `waitsForHouse`, `patience(house = true)`): se no
+    arriverebbe sotto il web, e Vai aprirebbe quello. Non finché la sua porta non è aperta (`Housed.open`): lì arriva da parte,
+    come senza la frase. Le righe che spinge giù valgono un tocco mezzo secondo dopo (`Arrivals`); oltre i 3 s va in fondo.
   - Da Plancia, dalla prima versione dopo la 0.1.38 (la seconda della porta), passano le stanze (le aree di Home Assistant,
     o quella del dispositivo), la luminosità e il volume di quello che myGlass può comandare, brano e artista di un lettore, e
     delle persone il nome; solo col suo interruttore «dove» anche se sono a casa o fuori, la zona, da quando e dove si trovano.
