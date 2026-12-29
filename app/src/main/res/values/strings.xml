@@ -490,9 +490,9 @@
     <string name="search_voice_detail_any">Tap the microphone in search, and speak</string>
     <string name="search_voice_none">It needs an app that writes what you say: this phone has none.</string>
     <string name="search_voice_stuck">If Android no longer asks you: on the page of\u00A0the\u00A0app tap “Permissions”, then “Microphone”, and\u00A0“Allow only while using the\u00A0app”.</string>
-    <string name="search_voice_unseen">The app that listens doesn’t answer myGlass: in the phone’s settings, choose another one under\u00A0“Voice\u00A0input”.</string>
+    <string name="search_voice_unseen">The app that listens doesn’t answer myGlass: in the phone’s settings, choose another one under “Voice\u00A0input”.</string>
     <string name="search_voice_deaf">The app that listens has no microphone: on its\u00A0page tap “Permissions”, then “Microphone”, and\u00A0“Allow only while using the\u00A0app”.</string>
-    <string name="search_voice_foreign">The app that listens doesn’t know this language: in the phone’s settings, choose another one under\u00A0“Voice\u00A0input”.</string>
+    <string name="search_voice_foreign">The app that listens doesn’t know this language: in the phone’s settings, choose another one under “Voice\u00A0input”.</string>
     <string name="search_voice_no_language">The app that listens lacks this language: open it and download\u00A0it.</string>
     <string name="search_listen_at_once">Listen as soon as I open Search</string>
     <string name="search_listen_at_once_detail">Without tapping the microphone</string>
