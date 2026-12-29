@@ -1,7 +1,7 @@
 # What the next push of ci/try-mycar-songs tries: the branch of myGlass whose release is built, the branch of myCar, and the
 # Android of the emulators (37.0 is Android 17, 35 is Android 15), more than one with spaces between. A run starts only when a
 # push changes this file: to run the same again, change the date of the line under these.
-# Asked: 2026-12-28 14:00 UTC
-GLASS_REF=try/v0.9.0-both
-CAR_REF=release/v0.8.5-alpha
+# Asked: 2026-12-29 07:48 UTC
+GLASS_REF=release/v0.9.0
+CAR_REF=release/v0.8.5-alpha2
 APIS="37.0 35"
