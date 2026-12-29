@@ -91,6 +91,25 @@ class HeldWordsTest {
     }
 
     @Test
+    fun `what the card of a clock that only opens says ends with its words held together, which fit beside its icon`() {
+        // «Si apre Friend: lì lo / avvii tu» and «Opens Friend: start it / there» left the last word alone at 200%: the words of what
+        // is to be done there go on to the next line all together. The column of the card is the screen less 112 dp: its sides, the
+        // icon and the gap after it; 208 dp on the narrowest phone.
+        val column = 320f - 112f
+        for ((folder, ends) in listOf(
+            "values" to listOf("start\u00A0it\u00A0there", "set\u00A0it\u00A0there"),
+            "values-it" to listOf("lì\u00A0lo\u00A0avvii\u00A0tu", "lì\u00A0la\u00A0metti\u00A0tu"),
+        )) {
+            val texts = texts(folder)
+            for ((name, end) in listOf("find_clock_opens_timer", "find_clock_opens_alarm").zip(ends)) {
+                val run = runs(texts.getValue(name)).last()
+                assertTrue("$folder: $name ends with «$run»", run == end)
+                assertTrue("$folder: «$run» is ${wide(run)} dp, the column $column", wide(run) <= column)
+            }
+        }
+    }
+
+    @Test
     fun `in what a closed group says, words held together fit beside its arrow on a phone 360 dp wide`() {
         // The words have the page's 24 dp at the start, and at the end 10 to the arrow, which grows with the letters. On a narrower
         // phone «not timers and alarms», one thing, is wider than that. Of the music apps, which have their own names, only what

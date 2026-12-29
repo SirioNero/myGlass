@@ -47,10 +47,15 @@ private val ARTICLES = setOf("il", "lo", "la", "i", "gli", "le", "l", "un", "uno
  * «svegliami alle 7», «imposta un timer per le 8», «set an alarm for 7am». They have no card of an event: an alarm that the clock can
  * set has one of its own (Errand.kt).
  */
-private val ALARMS = "sveglia sveglie svegliami svegliarmi svegliaci timer timers alarm alarms countdown".split(' ').toHashSet()
+private val ALARMS = "sveglia sveglie svegliami svegliarmi svegliaci svegliarci timer timers alarm alarms countdown".split(' ').toHashSet()
 
-/** What may be before those, with the articles: what sets an alarm or a timer. «comprare una sveglia» is something to do. */
-internal val SETS = "metti mettimi imposta impostami punta puntami attiva avvia programma set start".split(' ').toHashSet()
+/**
+ * What may be before those, with the articles: what sets an alarm or a timer, also as it is asked of somebody, «imposti la sveglia alle
+ * 7?», «mi punti la sveglia?». «comprare una sveglia» is something to do.
+ */
+internal val SETS = (
+    "metti mettimi imposta impostami punta puntami attiva attivami avvia avviami programma set start imposti punti programmi attivi avvii"
+    ).split(' ').toHashSet()
 
 /**
  * What may come after the word of an alarm and is nobody's name: «sveglia presto domani alle 6», «sveglia molto presto», «svegliami
@@ -75,12 +80,16 @@ val Written.shown: Boolean
  * it, «set me an alarm», «set up an alarm», «set my alarm», «metti la mia sveglia» ([WOKEN], [MINE]). Not where a name follows the word
  * of the alarm, once the articles are left out: who is to be woken, «sveglia Anna alle 7», «sveglia la nonna», is an event, as the card
  * of the clock could not say that name. A little word after it, «sveglia per la palestra», «presto» ([EARLY_ALARM]), or nothing, is an
- * alarm. What is said for kindness at the two ends is nobody either, as for the head of the voice ([polite]): «svegliami alle 7
- * grazie», «please set an alarm at 7».
+ * alarm. What is said for kindness is nobody either, nor how it is asked, as for the head of the voice ([asked]): «svegliami alle 7
+ * grazie», «please set an alarm at 7», «mi metti la sveglia alle 7?», «can you set an alarm at 7». A sentence that asks for an alarm
+ * writes no event, wherever its words are ([asksForAlarm]): «metti subito la sveglia alle 7»; unless a word of it is an event by
+ * itself ([ALWAYS]), «set up meeting about alarm system at 3».
  */
 internal val Written.alarm: Boolean
     get() {
-        val words = polite(wordsOf(title).split(' ').filter { it.isNotEmpty() }) { it }.dropWhile { it in ARTICLES || it in SETS || it in WOKEN || it in MINE }
+        val all = wordsOf(title).split(' ').filter { it.isNotEmpty() }
+        if (asksForAlarm(all) && all.none { it in ALWAYS }) return true
+        val words = asked(all) { it }.dropWhile { it in ARTICLES || it in SETS || it in WOKEN || it in MINE }
         val first = words.firstOrNull() ?: return false
         if (first == "wake") return words.getOrNull(1).let { it == "me" || it == "us" || it == "up" }
         if (first !in ALARMS) return false
