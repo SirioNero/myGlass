@@ -25,12 +25,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.events.Event
+import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.events.Words
 import io.github.sirionero.myglass.events.day
 import io.github.sirionero.myglass.events.dayWord
 import io.github.sirionero.myglass.events.first
 import io.github.sirionero.myglass.events.firstDay
+import io.github.sirionero.myglass.events.hour
 import io.github.sirionero.myglass.events.line
+import io.github.sirionero.myglass.events.wholeNames
 import io.github.sirionero.myglass.home.nameScale
 import io.github.sirionero.myglass.playing.evenly
 import io.github.sirionero.myglass.search.Mark
@@ -44,6 +47,7 @@ import io.github.sirionero.myglass.widget.AgendaLayout.Companion.SIGN_IN
 import io.github.sirionero.myglass.widget.AgendaLayout.Companion.TAIL
 import java.text.BreakIterator
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.TextStyle as DayStyle
 import java.util.Locale
 
@@ -116,7 +120,8 @@ internal class AgendaInks(val ink: Color, val label: Color, val ground: Int, val
 /**
  * The words it is written with, in the language of the texts of myGlass: those that say when an event is, with the hours of 24
  * and of 12 ([at]), and what it says when there is nothing to show, or nothing it may read; and where there is no calendar to read,
- * that ([none]), and what a touch tells ([why]); and how many of today's have no room ([others]).
+ * that ([none]), and what a touch tells ([why]); what TalkBack says of the line of a day ([line]), how many of it are not there
+ * ([plus]), and how many of today's have no room ([others]).
  */
 class AgendaWords(
     private val of24: Words,
@@ -127,11 +132,26 @@ class AgendaWords(
     val week: String,
     val none: String,
     val why: String,
+    private val lineSpoken: String,
+    private val more: String,
     val others: (Int) -> String,
 ) {
     fun at(hours24: Boolean): Words = if (hours24) of24 else of12
     val locale: Locale get() = of24.locale
+
+    /** «Tutto il giorno: Compleanno di Giulia, Convegno a Milano». */
+    fun line(names: String): String = lineSpoken.format(locale, names)
+
+    /** «+2». */
+    fun plus(count: Int): String = more.format(locale, count)
 }
+
+/**
+ * Whether the line of a day has only the names, «Compleanno di Giulia +1», or «Tutto il giorno ·» before them too: the one place
+ * that chooses. Only the names, as the person chose on 29 December 2026 (design-full-days.md, 5): with the words before them a
+ * name seldom has room.
+ */
+internal const val LINE_NAMES_ONLY = true
 
 /** What a line of colour is, by that of its calendar and what it lies on: worked out once, and not at every frame. */
 private val stood = HashMap<Long, Int>()
@@ -170,7 +190,7 @@ private class Pen(private val scope: DrawScope, private val measurer: TextMeasur
                 overflow,
                 softWrap = lines > 1,
                 maxLines = lines,
-                constraints = Constraints(maxWidth = wide.coerceAtLeast(1f).dp.roundToPx()),
+                constraints = if (wide == Float.MAX_VALUE) Constraints() else Constraints(maxWidth = wide.coerceAtLeast(1f).dp.roundToPx()),
             )
         }
     }
@@ -198,6 +218,12 @@ private class Pen(private val scope: DrawScope, private val measurer: TextMeasur
         }
         return upTo(kept)
     }
+
+    /** How wide all of it is on one line, in dp: what follows it begins there. */
+    fun width(text: String, large: Float, weight: Int): Float = if (text.isEmpty()) 0f else width(laid(text, large, weight, Float.MAX_VALUE, 1, AgendaLayout.LINE, TextOverflow.Visible))
+
+    /** And as it was laid out, cut or not. */
+    fun width(text: TextLayoutResult): Float = with(scope) { (text.getLineRight(0) - text.getLineLeft(0)).toDp().value }
 
     /** Laid out in [lines] at the most, all of it, or null where it would end with dots. */
     fun uncut(text: String, large: Float, weight: Int, wide: Float, lines: Int): TextLayoutResult? =
@@ -227,10 +253,19 @@ internal fun DrawScope.drawAgenda(agenda: Agenda?, today: LocalDate, laid: Agend
         val day = known?.today ?: (agenda as? Agenda.NoCalendar)?.today ?: today
         val locale = words.locale
         val l = layout.letters
+        val all = known?.listed().orEmpty()
+        val lines = if (known == null) emptyList() else layout.lines(all, known.beyond)
+        // How many of today's have no room, where that is written at the end of the name of today: «LUNEDÌ 28 +5».
+        val plus = lines.firstNotNullOfOrNull { line -> (line.listed as? Listed.Others)?.count?.takeIf { line.lies == Lies.Today } }
         // Today: its name over the number, or over what comes; in a line the number alone, and alone where its name has no room.
         val name = day.dayOfWeek.getDisplayName(if (layout.form == AgendaLayout.Form.Day) DayStyle.SHORT else DayStyle.FULL, locale)
         when (layout.form) {
-            AgendaLayout.Form.Narrow -> pen.put(pen.lay("$name ${day.dayOfMonth}".uppercase(locale), AgendaLayout.LABEL, 600, layout.wide), 0f, layout.today, inks.label)
+            AgendaLayout.Form.Narrow -> {
+                val more = plus?.let { pen.lay(words.plus(it), AgendaLayout.LABEL, 600, layout.wide) }
+                val room = layout.wide - (more?.let { pen.width(it) + PLUS_GAP * l } ?: 0f)
+                pen.put(pen.lay("$name ${day.dayOfMonth}".uppercase(locale), AgendaLayout.LABEL, 600, room), 0f, layout.today, inks.label)
+                more?.let { pen.put(it, layout.wide - pen.width(it), layout.today, inks.ink) }
+            }
             AgendaLayout.Form.Wide -> pen.put(pen.lay(name.uppercase(locale), AgendaLayout.LABEL, 600, (AgendaLayout.COLUMN - AgendaLayout.IN) * l), 0f, layout.today, inks.label)
             AgendaLayout.Form.Day -> name.uppercase(locale).let { if (layout.named && pen.fits(it, AgendaLayout.LABEL, 600, layout.wide)) pen.put(pen.lay(it, AgendaLayout.LABEL, 600, layout.wide), 0f, layout.today, inks.label) }
             AgendaLayout.Form.Strip -> Unit
@@ -238,35 +273,103 @@ internal fun DrawScope.drawAgenda(agenda: Agenda?, today: LocalDate, laid: Agend
         if (layout.numbered || layout.form == AgendaLayout.Form.Day) pen.put(pen.number("${day.dayOfMonth}", layout.numberSize), layout.numberX, layout.number, inks.ink)
         if (agenda is Agenda.NoCalendar) return@translate drawNone(layout, inks, words, pen)
         known ?: return@translate
-        val all = known.listed()
         if (all.isEmpty()) return@translate drawNothing(layout, inks, words, pen)
         val said = words.at(known.hours24)
         val none = inks.ink.copy(alpha = inks.ink.alpha * 0.5f).toArgb()
         val wide = layout.wide - layout.words
-        for (line in layout.lines(all)) when (val one = line.listed) {
+        if (layout.form == AgendaLayout.Form.Day) {
+            for (block in layout.dayBlocks(all)) drawBlock(block, layout, inks, said, known.zone, pen, none)
+            return@translate
+        }
+        for (line in lines) when (val one = line.listed) {
             is Listed.Day -> pen.put(pen.lay(said.first(said.day(dayWord(one.day, day))).uppercase(locale), AgendaLayout.LABEL, 600, layout.wide - layout.left), layout.left, layout.dayName(line.top), inks.ink)
+            is Listed.Line -> drawLine(one, line.top, layout, inks, said, words, pen, none)
             is Listed.Planned -> {
-                val stroke = layout.stroke(line.top)
-                drawRoundRect(
-                    Color(one.event.stroke(inks.ground, none)).copy(alpha = inks.alpha),
-                    Offset(stroke.left.dp.toPx(), stroke.top.dp.toPx()),
-                    Size(stroke.width.dp.toPx(), stroke.height.dp.toPx()),
-                    CornerRadius(stroke.width.dp.toPx() / 2),
-                )
+                drawStroke(layout.stroke(line.top), Color(one.event.stroke(inks.ground, none)).copy(alpha = inks.alpha))
                 pen.put(pen.lay(one.event.title ?: said.untitled, AgendaLayout.TITLE, 600, wide, step = AgendaLayout.STEP), layout.words, layout.title(line.top), inks.ink)
                 val beside = layout.dayBeside && maxOf(one.event.firstDay(known.zone), day) != day
                 // The hours whole or not at all: with letters twice as large «Fino alle 10:…» lost the very hour. Where they have no room
-                // they are said shorter, and only where that has none either nothing is: in the narrow widget «Fino a mercoledì 30» left
-                // the line beside its title empty. TalkBack says them whole.
+                // they are said shorter, «Fino 10:45», «12:30», and only where those have none either nothing is: in the narrow widget
+                // «Fino a mercoledì 30» left the line beside its title empty. TalkBack says them whole.
                 val hours = pen.uncut(said.agendaHours(one.said, known.zone, beside), AgendaLayout.SMALL, 500, wide, 1)
-                    ?: said.agendaShort(one.event, one.said, known.zone, beside)?.let { pen.uncut(it, AgendaLayout.SMALL, 500, wide, 1) }
+                    ?: said.agendaShorter(one.said, known.zone, beside).firstNotNullOfOrNull { pen.uncut(it, AgendaLayout.SMALL, 500, wide, 1) }
                 hours?.let { pen.put(it, layout.words, layout.hours(line.top), inks.ink) }
             }
-            // How many of today's have no room: as the hours are written, where a title would be, resting as the name of a day.
-            is Listed.Others -> pen.put(pen.lay(words.others(one.count), AgendaLayout.SMALL, 500, wide), layout.words, layout.dayName(line.top), inks.ink)
+            // How many of today's have no room: as the hours are written, where a title would be, resting as the name of a day; or
+            // beside today, under its number, resting as the hours of the last; or at the end of the name of today, as it is drawn.
+            is Listed.Others -> when (line.lies) {
+                Lies.Row -> pen.put(pen.lay(words.others(one.count), AgendaLayout.SMALL, 500, wide), layout.words, layout.dayName(line.top), inks.ink)
+                Lies.Number -> pen.put(pen.lay(words.others(one.count), AgendaLayout.SMALL, 500, (AgendaLayout.COLUMN - AgendaLayout.IN) * l), 0f, layout.hours(line.top), inks.ink)
+                Lies.Today -> Unit
+            }
         }
     }
 }
+
+/** Between the name of today and how many of today's have no room, at its end. */
+private const val PLUS_GAP = 6f
+
+/** A line of colour, thin, with round ends, where [at] says, in dp. */
+private fun DrawScope.drawStroke(at: Rect, colour: Color) = drawRoundRect(
+    colour,
+    Offset(at.left.dp.toPx(), at.top.dp.toPx()),
+    Size(at.width.dp.toPx(), at.height.dp.toPx()),
+    CornerRadius(at.width.dp.toPx() / 2),
+)
+
+/**
+ * The line of what lasts all of a day, over its first ([Listed.Line]): a short line of the colour of the first in it, and their
+ * names, whole as many as have room, then how many are not there, «Compleanno di Giulia +1» ([wholeNames]); where the first has no
+ * room with its «+N», it is cut. «Tutto il giorno ·» before them only where [LINE_NAMES_ONLY] says so. TalkBack says all of them.
+ */
+private fun DrawScope.drawLine(one: Listed.Line, top: Float, layout: AgendaLayout, inks: AgendaInks, said: Words, words: AgendaWords, pen: Pen, none: Int) {
+    drawStroke(layout.lineStroke(top), Color(one.events.first().stroke(inks.ground, none)).copy(alpha = inks.alpha))
+    val base = layout.lineBase(top)
+    var x = layout.words
+    var room = layout.wide - x
+    if (!LINE_NAMES_ONLY) {
+        val label = pen.lay("${said.first(said.allDay)} · ", AgendaLayout.SMALL, 500, room)
+        pen.put(label, x, base, inks.ink)
+        pen.width(label).let {
+            x += it
+            room -= it
+        }
+    }
+    val names = one.events.map { it.title ?: said.untitled }
+    fun more(left: Int) = if (left > 0) " ${words.plus(left)}" else ""
+    val whole = wholeNames(names) { count, left -> pen.width(names.take(count).joinToString(", "), AgendaLayout.SMALL, 600) + pen.width(more(left), AgendaLayout.SMALL, 500) <= room }
+    val plus = more(names.size - whole)
+    val after = pen.width(plus, AgendaLayout.SMALL, 500)
+    val laid = pen.lay(names.take(whole).joinToString(", "), AgendaLayout.SMALL, 600, room - after)
+    pen.put(laid, x, base, inks.ink)
+    if (plus.isNotEmpty()) pen.put(pen.lay(plus, AgendaLayout.SMALL, 500, after + 1f), x + pen.width(laid), base, inks.ink)
+}
+
+/**
+ * In a widget with nothing else, one of today's first events under the number ([DayBlock]): its line of colour, «Fino» over its
+ * hour where it goes on, the hour as large as it has room for whole, «10:45 AM» smaller than «10:45», and its title on two lines
+ * where they have room.
+ */
+private fun DrawScope.drawBlock(block: DayBlock, layout: AgendaLayout, inks: AgendaInks, said: Words, zone: ZoneId, pen: Pen, none: Int) {
+    val one = block.planned
+    drawStroke(block.stroke, Color(one.event.stroke(inks.ground, none)).copy(alpha = inks.alpha))
+    val room = layout.wide - block.x
+    if (block.until) said.untilWord()?.let { pen.put(pen.lay(it, AgendaLayout.SMALL, 500, room), block.x, block.untilBase, inks.ink) }
+    val at = when (val time = one.said) {
+        is Said.Now -> time.end
+        is Said.Hours -> time.begin
+        is Said.From -> time.begin
+        else -> return
+    }
+    val hour = said.hour(at, zone)
+    val large = block.hour / layout.letters
+    val fits = pen.width(hour, large, 600).let { if (it > room) large * room / it else large }
+    pen.put(pen.lay(hour, fits, 600, room + 1f), block.x, block.hourBase, inks.ink)
+    if (block.titled) pen.put(pen.lay(one.event.title ?: said.untitled, AgendaLayout.SMALL, 500, room, lines = 2, step = AgendaLayout.SMALL_LINE), block.x, block.titleBase, inks.ink)
+}
+
+/** «Fino» of «Fino 10:45», where it has a line of its own over the hour. */
+private fun Words.untilWord(): String? = untilShort.split("%1\$s").map { it.trim() }.firstOrNull { it.isNotEmpty() }?.let(::first)
 
 /**
  * Where it isn't allowed: the sign of a calendar in the place of today, the name of the widget, and what to do, as what plays

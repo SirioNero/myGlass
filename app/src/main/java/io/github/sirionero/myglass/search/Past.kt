@@ -74,8 +74,20 @@ sealed interface EventsPiece {
     /** The card, or a row. */
     data class Row(val found: Found) : EventsPiece
 
-    /** The word that shows the open ones that are not there, with how many they are ([left]): «Mostra altri 18», as in every group. */
-    data class More(val left: Int) : EventsPiece
+    /** Among those to come, the name of a [day] over its own, as the widget writes it: «OGGI», «DOMANI», «MERCOLEDÌ 30». */
+    data class Day(val day: LocalDate) : EventsPiece
+
+    /**
+     * The line «Tutto il giorno» of a [day]: what lasts all of it, or began on another day and goes on ([rows], in their order), and
+     * whether it is [open], with them under it, each a row of its own.
+     */
+    data class Line(val day: LocalDate, val rows: List<Found.Event>, val open: Boolean) : EventsPiece
+
+    /**
+     * The word that shows the open ones that are not there, with how many they are ([left]): «Mostra altri 18», as in every group;
+     * where the calendar has more than the search gives, with a «+» ([plus]): «Mostra altri 57+».
+     */
+    data class More(val left: Int, val plus: Boolean = false) : EventsPiece
 
     /**
      * The row of those over, with how many they are ([count]), [open] or not: closed «Mostra gli impegni passati», open «Impegni
@@ -86,9 +98,18 @@ sealed interface EventsPiece {
     /** The word that shows more of those over, with how many of them are not there ([left]). */
     data class MorePast(val left: Int) : EventsPiece
 
-    /** Under the last of those open, once all are there: how many more the calendar has, which the search does not give ([left]). */
-    data class Beyond(val left: Int) : EventsPiece
+    /**
+     * Under the last of those open, once all are there: how many more the calendar has, which the search does not give ([left]), and
+     * from which of them on ([after], the last there), where the calendar opens to show them.
+     */
+    data class Beyond(val left: Int, val after: Found.Event? = null) : EventsPiece
 }
+
+/**
+ * Where the line «Tutto il giorno» of a day goes: over its card, between the name of the day and the card, as the design has it; or
+ * under it. Over, as the person chose on 29 December 2026 (design-full-days.md, 5): the other way is only this.
+ */
+internal const val LINE_OVER_CARD = true
 
 /**
  * What the row of those over says, the words of the person who asked for it: closed it shows them, open it names them; under a card
@@ -108,26 +129,81 @@ internal val EventsPiece.Past.arrival: Any get() = Group.Events to "past"
 internal val EventsPiece.MorePast.arrival: Any get() = Group.Events to "more past"
 
 /**
- * Whether those over among these [rows] of the events are under a row of their own: where some are over, and not under the title of a
- * day that was typed. There, as among those to come, the rows are as in every group: what is over is there only where nothing is to
- * come, as of today all that is over by now.
+ * Whether those over among these [rows] of the events are under a row of their own: where some are over. Also under the title of a
+ * day that was typed, where they are at the end, folded (design-full-days.md, 3).
  */
-internal fun folds(rows: List<Found>): Boolean = rows.any { it is Found.Event && !it.coming } && (rows.first() as? Found.Event)?.day == null
+internal fun folds(rows: List<Found>): Boolean = rows.any { it is Found.Event && !it.coming }
+
+/** How many of the events found ([rows]) are seen under their title before «Mostra altri», as of every group ([few]). */
+internal fun eventsFew(rows: List<Found>): Int =
+    listOf(Group.Events).few(Group.Events, coming = rows.count { it is Found.Event && it.coming }, over = folds(rows))
+
+/**
+ * Those of these [rows] that are seen, from the top, before «Mostra altri» is touched, or all of them once it is ([all]): of the events
+ * those that [eventsPieces] lays out, with what is in a line and what is over not opened; of any other group all of them.
+ */
+internal fun eventsSeen(rows: List<Found>, all: Boolean): List<Found> =
+    if (rows.none { it is Found.Event }) rows else eventsPieces(rows, eventsFew(rows), all, open = false, past = 0).mapNotNull { (it as? EventsPiece.Row)?.found }
 
 /**
  * What is under the title of the events found ([rows], those open first, then those over, as [Diary.find] gives them), from the top:
- * the card and the open ones, as many as [few] says unless somebody asked for [all], with the word that shows the others; then the
- * row of those over, at the end of the group, [open] or closed, and when it is open the first [past] of them, the last first, with the
- * word that shows more. Where nothing is open the card is the last that was over, and the row has the others, if there are any.
- * Where they don't [folds], what is shown is what [few] says, as in every group. Where the search gave the most that it gives and the
- * calendar has more ([left]), under the last of the open ones, once all of them are there, how many: so a full day doesn't look
- * like all of it.
+ * the card and the open ones, as many as [few] says unless somebody asked for [all], with the word that shows the others and how
+ * many of them are not seen; then the row of those over, at the end of the group, [open] or closed, and when it is open the first
+ * [past] of them, the last first, with the word that shows more. Where nothing is open the card is the last that was over, and the
+ * row has the others, if there are any. Where the search gave the most that it gives and the calendar has more ([left]), the word
+ * says so with its «+», and under the last of the open ones, once all of them are there, how many: so a full day doesn't look like
+ * all of it. Of a full day its line, which counts for none of the few, and is open where somebody opened it ([lines]); among those to
+ * come the name of each day over its own.
  */
-internal fun eventsPieces(rows: List<Found>, few: Int, all: Boolean, open: Boolean, past: Int, left: Int = 0): List<EventsPiece> = buildList {
+internal fun eventsPieces(rows: List<Found>, few: Int, all: Boolean, open: Boolean, past: Int, left: Int = 0, lines: Set<LocalDate> = emptySet()): List<EventsPiece> = buildList {
     fun heads(those: List<Found>) {
-        val some = if (all) those else those.take(few)
-        some.mapTo(this) { EventsPiece.Row(it) }
-        if (some.size < those.size) add(EventsPiece.More(those.size - some.size)) else if (left > 0) add(EventsPiece.Beyond(left))
+        val seen = HashSet<Any>()
+        var shown = 0
+        var day: LocalDate? = null
+        var at = 0
+        fun full() = !all && shown >= few
+        while (at < those.size) {
+            val one = those[at]
+            val under = (one as? Found.Event)?.under
+            if (under != null && under != day) {
+                if (full()) break
+                day = under
+                add(EventsPiece.Day(under))
+            }
+            if (one is Found.Event && one.lined) {
+                val of = one.under ?: one.day
+                var end = at
+                while (end < those.size && (those[end] as? Found.Event)?.let { it.lined && (it.under ?: it.day) == of } == true) end++
+                val members = those.subList(at, end).map { it as Found.Event }
+                if (of == null || full()) break
+                // Under the card, where that is chosen: the card first, as the one of the few that it is.
+                val card = those.getOrNull(end)?.takeIf { !LINE_OVER_CARD && it is Found.Event && it.card }
+                if (card != null) {
+                    add(EventsPiece.Row(card))
+                    seen += card.seen
+                    shown++
+                    end++
+                }
+                val line = EventsPiece.Line(of, members, of in lines)
+                add(line)
+                if (line.open) members.mapTo(this) { EventsPiece.Row(it) }
+                members.mapTo(seen) { it.seen }
+                at = end
+                continue
+            }
+            if (full()) break
+            add(EventsPiece.Row(one))
+            seen += one.seen
+            shown++
+            at++
+        }
+        // What is in the line of more days is there each day that it is on, and is one of those not seen once.
+        val unseen = (if (those.any { it is Found.Event && it.lined }) those.mapTo(HashSet()) { it.seen }.size else those.size) - seen.size
+        if (at < those.size) {
+            add(EventsPiece.More(unseen, plus = left > 0))
+        } else if (left > 0) {
+            add(EventsPiece.Beyond(left, those.lastOrNull { it is Found.Event } as? Found.Event))
+        }
     }
     if (!folds(rows)) return@buildList heads(rows)
     val (over, going) = rows.partition { it is Found.Event && !it.coming }
@@ -163,13 +239,32 @@ internal fun morePast(past: Int): Int = past.coerceAtLeast(PAST_FEW) + PAST_MORE
 /** The row of those over as a search alone left it, open with so many of them shown: what comes back with the search (Left). */
 internal data class Fold(val shown: Int)
 
+/** What is seen of a row among the others: its event, once, wherever it is; anything else is itself. */
+private val Found.seen: Any get() = (this as? Found.Event)?.event ?: this
+
 /** Each thing under the title of the events, by a key of its own, from the top: see [arrivals]. A row by its own [key]. */
 internal fun List<EventsPiece>.arrivals(key: (Found) -> Any): List<Any> = map { piece ->
     when (piece) {
         is EventsPiece.Row -> key(piece.found)
+        is EventsPiece.Day -> Group.Events to "day ${piece.day}"
+        is EventsPiece.Line -> piece.arrival
         is EventsPiece.More -> Group.Events
         is EventsPiece.Past -> piece.arrival
         is EventsPiece.MorePast -> piece.arrival
         is EventsPiece.Beyond -> Group.Events to "beyond"
     }
 }
+
+internal val EventsPiece.Line.arrival: Any get() = Group.Events to "line $day"
+
+/** Each thing under the title of the events as a row of the list of the results, by a key that no other row there has. */
+internal val EventsPiece.key: Any
+    get() = when (this) {
+        is EventsPiece.Row -> found.id
+        is EventsPiece.Day -> "events day $day"
+        is EventsPiece.Line -> "events line $day"
+        is EventsPiece.More -> "events more"
+        is EventsPiece.Past -> "events past"
+        is EventsPiece.MorePast -> "events more past"
+        is EventsPiece.Beyond -> "events beyond"
+    }

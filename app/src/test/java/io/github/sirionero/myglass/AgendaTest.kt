@@ -9,6 +9,7 @@ import io.github.sirionero.myglass.events.Event
 import io.github.sirionero.myglass.events.Every
 import io.github.sirionero.myglass.events.Said
 import io.github.sirionero.myglass.events.Words
+import io.github.sirionero.myglass.events.firstDay
 import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.startOf
 import io.github.sirionero.myglass.playing.Art
@@ -29,7 +30,9 @@ import io.github.sirionero.myglass.widget.agenda
 import io.github.sirionero.myglass.widget.agendaEnd
 import io.github.sirionero.myglass.widget.agendaHours
 import io.github.sirionero.myglass.widget.agendaLaid
-import io.github.sirionero.myglass.widget.agendaShort
+import io.github.sirionero.myglass.widget.Lies
+import io.github.sirionero.myglass.widget.agendaOf
+import io.github.sirionero.myglass.widget.agendaShorter
 import io.github.sirionero.myglass.widget.agendaSpoken
 import io.github.sirionero.myglass.widget.inAgenda
 import io.github.sirionero.myglass.widget.listed
@@ -41,6 +44,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -70,6 +74,9 @@ class AgendaTest {
 
     private fun known(at: Long, vararg events: Event, zone: ZoneId = rome) = Agenda.Known(events.toList(), at, zone, hours24 = true)
 
+    /** When it is, as the widget says it under the day that it is listed under: the day it begins on, or today. */
+    private fun Event.inAgenda(at: Long, zone: ZoneId): Said = inAgenda(maxOf(firstDay(zone), LocalDate.ofInstant(Instant.ofEpochMilli(at), zone)), at, zone)
+
     /** Wednesday 23 December 2026, at 9:41 in Rome. */
     private val now = at("2026-12-23T09:41")
 
@@ -84,7 +91,7 @@ class AgendaTest {
             of("today"), of("tomorrow"), of("yesterday"), of("now"), of("until_hour"), of("all_day"), of("from_hour"), of("days"),
             of("until_day"), of("hours_spoken"),
             mapOf(Every.Day to of("every_day"), Every.Week to of("every_week"), Every.Month to of("every_month"), Every.Year to of("every_year"), Every.Other to of("repeats")),
-            of("untitled"), locale, hours24,
+            of("untitled"), locale, hours24, untilShort = of("until_short"),
         )
     }
 
@@ -100,14 +107,23 @@ class AgendaTest {
     private val italianOthers = others("values-it")
     private val englishOthers = others("values")
 
+    /** What TalkBack says of the line of a day, as the strings say it. */
+    private val italianLine = { names: String -> texts("values-it").getValue("events_line_spoken").replace("%1\$s", names) }
+
     /** What is listed, as it reads: a day by its date, an event by its title. */
-    private fun Agenda.Known.titles(): List<String> = listed().map { if (it is Listed.Day) "${it.day}" else (it as Listed.Planned).event.title.orEmpty() }
+    private fun Agenda.Known.titles(): List<String> = listed().map {
+        when (it) {
+            is Listed.Day -> "${it.day}"
+            is Listed.Line -> it.events.joinToString(", ", "[", "]") { one -> one.title.orEmpty() }
+            else -> (it as Listed.Planned).event.title.orEmpty()
+        }
+    }
 
     private fun planned(title: String?) = Listed.Planned(Event(++ids, ids, 0, 1, false, title, null, null, null), Said.Hours(DayWord.Today, 0, 1))
     private fun dayRow(text: String) = Listed.Day(day(text))
 
     @Test
-    fun `what goes on and what comes is listed by time, each under the day it begins on, and today has no row`() {
+    fun `what goes on and what comes is listed by time, each under the day it begins on, and today has no row, but its line`() {
         val coffee = timed("2026-12-23T09:00", "2026-12-23T10:15", "Caffè")
         val dentist = timed("2026-12-23T12:30", "2026-12-23T13:00", "Dentista")
         val birthday = allDay("2026-12-23", title = "Compleanno")
@@ -118,8 +134,9 @@ class AgendaTest {
         val last = timed("2026-12-29T23:30", "2026-12-29T23:45", "Ultimo")
         val beyond = timed("2026-12-30T00:30", "2026-12-30T01:00", "Oltre")
         val agenda = known(now, dinner, last, beyond, dentist, christmas, over, coffee, birthday, holidays)
+        // Today has a first, the coffee: what is all day is in the line over it, those of one day first. Christmas has none: as before.
         assertEquals(
-            listOf("Ferie", "Compleanno", "Caffè", "Dentista", "2026-12-24", "Cena", "2026-12-25", "Natale", "2026-12-29", "Ultimo"),
+            listOf("[Compleanno, Ferie]", "Caffè", "Dentista", "2026-12-24", "Cena", "2026-12-25", "Natale", "2026-12-29", "Ultimo"),
             agenda.titles(),
         )
         // Seven days: today and the six after it, on the clock of the phone.
@@ -168,48 +185,50 @@ class AgendaTest {
 
     @Test
     fun `where the hours have no room they are said shorter, with the short names of the days, and else not at all`() {
-        fun short(event: Event, at: Long = now, words: Words = italian, withDay: Boolean = false) = words.agendaShort(event, event.inAgenda(at, rome), rome, withDay)
+        fun shorter(event: Event, at: Long = now, words: Words = italian, withDay: Boolean = false) = words.agendaShorter(event.inAgenda(at, rome), rome, withDay)
         fun long(event: Event, at: Long = now, words: Words = italian, withDay: Boolean = false) = words.agendaHours(event.inAgenda(at, rome), rome, withDay)
         // Monday 28: the convention in Milan goes on until Wednesday, which the narrow widget had no room for (baikal-12-sizes-1.png).
         val monday = at("2026-12-28T09:41")
         val convention = timed("2026-12-27T09:00", "2026-12-30T18:00", "Convegno a Milano")
         assertEquals("Fino a mercoledì 30", long(convention, monday))
-        assertEquals("Fino a mer 30", short(convention, monday))
+        assertEquals(listOf("Fino a mer 30"), shorter(convention, monday))
         assertEquals("Until Wednesday 30", long(convention, monday, english))
-        assertEquals("Until Wed 30", short(convention, monday, english))
+        assertEquals(listOf("Until Wed 30"), shorter(convention, monday, english))
         // TalkBack says it whole.
         assertEquals("fino a mercoledì 30", italian.agendaSpoken(convention.inAgenda(monday, rome), rome))
         // All day, still to come: until when it lasts.
         val holidays = allDay("2026-12-29", "2026-12-31", "Ferie")
         assertEquals("Fino a giovedì 31", long(holidays, monday))
-        assertEquals("Fino a gio 31", short(holidays, monday))
-        assertEquals("Until Thu 31", short(holidays, monday, english))
+        assertEquals(listOf("Fino a gio 31"), shorter(holidays, monday))
+        assertEquals(listOf("Until Thu 31"), shorter(holidays, monday, english))
         // Going on until further than six days: the days and the months by their short names.
         val away = allDay("2026-12-26", "2027-01-06", "Vacanze")
         assertEquals("Sabato 26 – 6 gennaio", long(away, monday))
-        assertEquals("Sab 26 – 6 gen", short(away, monday))
-        assertEquals("Sat 26 – 6 Jan", short(away, monday, english))
-        assertEquals("14 – 31 dic", short(allDay("2026-12-14", "2026-12-31")))
-        // In a line, the day beside the hours.
+        assertEquals(listOf("Sab 26 – 6 gen"), shorter(away, monday))
+        assertEquals(listOf("Sat 26 – 6 Jan"), shorter(away, monday, english))
+        assertEquals(listOf("14 – 31 dic"), shorter(allDay("2026-12-14", "2026-12-31")))
+        // In a line, the day beside the hours: shorter, and then only the hour it begins at, after the day as the day reads.
         val call = timed("2026-12-25T18:00", "2026-12-25T18:30", "Telefonata")
         assertEquals("Venerdì 25 · 18:00 – 18:30", long(call, withDay = true))
-        assertEquals("Ven 25 · 18:00 – 18:30", short(call, withDay = true))
-        assertEquals("Fri 25 · 6:00 – 6:30 PM", short(call, words = english, withDay = true))
-        // What goes on today, by its hours as the others are written: «Fino alle 10:15» lost its hour with letters twice as large.
+        assertEquals(listOf("Ven 25 · 18:00 – 18:30", "Ven 25 · 18:00"), shorter(call, withDay = true))
+        assertEquals(listOf("Fri 25 · 6:00 – 6:30 PM", "Fri 25 · 6:00 PM"), shorter(call, words = english, withDay = true))
+        // What goes on until an hour of today, in fewer letters: the hour is never cut (design-full-days.md, 4).
         val coffee = timed("2026-12-23T09:00", "2026-12-23T10:15", "Caffè")
         assertEquals("Fino alle 10:15", long(coffee))
-        assertEquals("\u206609:00 – 10:15\u2069", short(coffee))
-        assertEquals("\u20669:00 – 10:15 AM\u2069", short(coffee, words = english))
-        // Not of one that began on another day: under today «22:00 – 02:00» or «09:00 – 18:00» would say what isn't.
-        assertNull(short(timed("2026-12-22T22:00", "2026-12-23T02:00", "Festa"), at("2026-12-23T01:00")))
-        assertNull(short(timed("2026-12-20T09:00", "2026-12-23T18:00", "Convegno")))
+        assertEquals(listOf("Fino 10:15"), shorter(coffee))
+        // In English it is as short as it gets already: there is nothing else to try.
+        assertEquals("Until 10:15 AM", long(coffee, words = english))
+        assertTrue(shorter(coffee, words = english).isEmpty())
+        assertEquals(listOf("Fino 02:00"), shorter(timed("2026-12-22T22:00", "2026-12-23T02:00", "Festa"), at("2026-12-23T01:00")))
+        assertEquals(listOf("Fino 18:00"), shorter(timed("2026-12-20T09:00", "2026-12-23T18:00", "Convegno")))
+        // Of hours, the one it begins at: «12:30 – 13:00» → «12:30», from the left as the others.
+        assertEquals(listOf("\u206612:30\u2069"), shorter(timed("2026-12-23T12:30", "2026-12-23T13:00")))
+        assertEquals(listOf("\u206612:30 PM\u2069"), shorter(timed("2026-12-23T12:30", "2026-12-23T13:00"), words = english))
         // Where nothing is shorter there is nothing else to try.
-        assertNull(short(timed("2026-12-23T12:30", "2026-12-23T13:00")))
-        assertNull(short(allDay("2026-12-23")))
-        assertNull(short(timed("2026-12-26T22:00", "2026-12-27T02:00")))
-        assertNull(short(timed("2026-12-24T20:00", "2026-12-24T23:00"), withDay = true))
+        assertTrue(shorter(allDay("2026-12-23")).isEmpty())
+        assertTrue(shorter(timed("2026-12-26T22:00", "2026-12-27T02:00")).isEmpty())
         assertEquals("Fino a domani", long(allDay("2026-12-22", "2026-12-24")))
-        assertNull(short(allDay("2026-12-22", "2026-12-24")))
+        assertTrue(shorter(allDay("2026-12-22", "2026-12-24")).isEmpty())
     }
 
     @Test
@@ -218,7 +237,7 @@ class AgendaTest {
         val spring = at("2026-03-28T12:00")
         val gap = timed("2026-03-29T01:30", "2026-03-29T03:30", "Notte")
         val sunday = allDay("2026-03-29", title = "Domenica")
-        assertEquals(listOf("2026-03-29", "Domenica", "Notte"), known(spring, gap, sunday).titles())
+        assertEquals(listOf("2026-03-29", "[Domenica]", "Notte"), known(spring, gap, sunday).titles())
         assertEquals("\u206601:30 – 03:30\u2069", italian.agendaHours(gap.inAgenda(spring, rome), rome))
         assertEquals(at("2026-04-04T00:00"), agendaEnd(spring, rome))
         assertEquals(at("2026-03-29T00:00"), emptyList<Event>().nextChange(spring, rome))
@@ -247,7 +266,7 @@ class AgendaTest {
         val walks = (23..26).map { timed("2026-12-${it}T18:00", "2026-12-${it}T19:00", "Passeggiata", series = 99) }
         assertEquals(listOf("Passeggiata", "2026-12-24", "Passeggiata", "2026-12-25", "Passeggiata", "2026-12-26", "Passeggiata"), known(now, *walks.toTypedArray()).titles())
         val nameless = known(now, timed("2026-12-23T12:00", "2026-12-23T13:00", title = null))
-        assertEquals("Mercoledì 23. Senza titolo, dalle 12:00 alle 13:00.", nameless.told(AgendaLayout(329f, 183f).lines(nameless.listed()), italian, "x", italianOthers))
+        assertEquals("Mercoledì 23. Senza titolo, dalle 12:00 alle 13:00.", nameless.told(AgendaLayout(329f, 183f).lines(nameless.listed()), italian, "x", italianOthers, italianLine))
     }
 
     @Test
@@ -481,7 +500,9 @@ class AgendaTest {
         // 4×2: four, or three and a day.
         val wide = AgendaLayout(329f, 183f)
         assertEquals(4 to 0, count(wide, five))
-        assertEquals(listOf(0f, 48f, 96f, 144f), wide.lines(five).map { it.top })
+        // And how many others, under the number, resting as the hours of the last (design-full-days.md, 4).
+        assertEquals(listOf(0f, 48f, 96f, 144f, 144f), wide.lines(five).map { it.top })
+        assertEquals(AgendaLine(Listed.Others(1), 144f, Lies.Number), wide.lines(five).last())
         val withDay = listOf(planned("a"), planned("b"), dayRow("2026-12-24"), planned("c"), planned("d"))
         assertEquals(3 to 1, count(wide, withDay))
         assertEquals(listOf(0f, 48f, 96f, 119f), wide.lines(withDay).map { it.top })
@@ -497,19 +518,21 @@ class AgendaTest {
         assertEquals(3 to 0, count(wide, dayLast))
         assertTrue(wide.lines(dayLast).last().listed is Listed.Planned)
         // Taller: as many as (H + 11 − 23 × days) / 48; of thirty today, and under them how many others where a row of 23 has
-        // room, or in the place of the last.
+        // room, or under the number, resting as the hours of the last.
         for (high in listOf(183f, 250f, 322f, 400f, 474f)) {
             val today = List(30) { planned("$it") }
             val rows = ((high + 11) / 48).toInt()
-            val shown = if (rows * 48 + 23 <= high + 0.5f) rows else rows - 1
-            assertEquals("$high", 0 to shown, count(AgendaLayout(329f, high), today).let { it.second to it.first })
-            assertEquals("$high", AgendaLine(Listed.Others(30 - shown), shown * 48f), AgendaLayout(329f, high).lines(today).last())
+            val under = rows * 48 + 23 <= high + 0.5f
+            assertEquals("$high", 0 to rows, count(AgendaLayout(329f, high), today).let { it.second to it.first })
+            val others = if (under) AgendaLine(Listed.Others(30 - rows), rows * 48f) else AgendaLine(Listed.Others(30 - rows), (rows - 1) * 48f, Lies.Number)
+            assertEquals("$high", others, AgendaLayout(329f, high).lines(today).last())
             val tomorrow = listOf(planned("a"), dayRow("2026-12-24")) + today
             assertEquals("$high", 1 to ((high + 11 - 23) / 48).toInt(), count(AgendaLayout(329f, high), tomorrow).let { it.second to it.first })
         }
-        // With larger letters rows and steps grow, and fewer have room: three of four, two of five and the others.
+        // With larger letters rows and steps grow, and fewer have room: three of four, and of five, with the others under the number.
         assertEquals(3 to 0, count(AgendaLayout(329f, 183f, letters = 1.3f), five.take(4)))
-        assertEquals(2 to 0, count(AgendaLayout(329f, 183f, letters = 1.3f), five))
+        assertEquals(3 to 0, count(AgendaLayout(329f, 183f, letters = 1.3f), five))
+        assertEquals(Lies.Number, AgendaLayout(329f, 183f, letters = 1.3f).lines(five).last().lies)
         // Without a pane the letters are 1.17 times larger, and so are the rows.
         assertEquals(3 to 0, count(AgendaLayout(345f, 199f, letters = 215f / 183f), five))
         // A line has one, the next, with its day over it where there is room, and beside its hours where there isn't.
@@ -533,25 +556,29 @@ class AgendaTest {
         assertEquals(fifteen.take(3) + Listed.Others(12), lines.map { it.listed })
         assertEquals(lines[2].top + bare.pitch, lines.last().top, 0.001f)
         assertTrue(lines.last().top + bare.day <= bare.high + 0.5f)
-        // On a pane four have room, and nothing under them: the fourth gives its place, and they are twelve.
+        // On a pane four have room, and nothing under them: beside today, under its number, resting as the hours of the fourth.
         val pane = AgendaLayout(329f, 183f)
-        assertEquals(listOf(AgendaLine(fifteen[0], 0f), AgendaLine(fifteen[1], 48f), AgendaLine(fifteen[2], 96f), AgendaLine(Listed.Others(12), 144f)), pane.lines(fifteen))
-        // One left out is not given its place: rather one more than the count. With room under them, «Un altro oggi».
-        assertEquals(fifteen.take(4), pane.lines(fifteen.take(5)).map { it.listed })
+        assertEquals(listOf(AgendaLine(fifteen[0], 0f), AgendaLine(fifteen[1], 48f), AgendaLine(fifteen[2], 96f), AgendaLine(fifteen[3], 144f), AgendaLine(Listed.Others(11), 144f, Lies.Number)), pane.lines(fifteen))
+        assertTrue(pane.hours(144f) - AgendaLayout.SMALL >= pane.number)
+        // One left out too, «Un altro oggi»; with room under them, there.
+        assertEquals(fifteen.take(4) + Listed.Others(1), pane.lines(fifteen.take(5)).map { it.listed })
         assertEquals(Listed.Others(1), bare.lines(fifteen.take(4)).last().listed)
-        // Nor is the only one there: at twice the letters one has room, and the count would be alone.
-        assertEquals(fifteen.take(1), AgendaLayout(300f, 183f, letters = 2f).lines(fifteen).map { it.listed })
+        // Over what comes it takes the place of the last where two are there; where only one has room, at the end of today's name.
+        val narrow = AgendaLayout(142f, 183f)
+        assertEquals(fifteen.take(2) + Listed.Others(13), narrow.lines(fifteen).map { it.listed })
+        assertEquals(listOf(AgendaLine(fifteen[0], 54f), AgendaLine(Listed.Others(14), 0f, Lies.Today)), AgendaLayout(300f, 183f, letters = 2f).lines(fifteen))
         // Only today's are counted: those of tomorrow that have no room are not.
         val tomorrow = fifteen.take(3) + dayRow("2026-12-24") + fifteen.drop(3)
         assertTrue(pane.lines(tomorrow).none { it.listed is Listed.Others })
-        // Not in a line, nor in the day alone; and a finger on it is on no event: it opens the calendar, as beside them.
+        // Not in a line, nor in the day alone, where TalkBack says it; and a finger on it is on no event: it opens the calendar.
         assertTrue(AgendaLayout(329f, 69f).lines(fifteen).none { it.listed is Listed.Others })
         assertTrue(AgendaLayout(53f, 53f).lines(fifteen).isEmpty())
-        assertNull(pane.at(Offset(200f, 150f), pane.lines(fifteen)))
+        assertNull(pane.at(Offset(40f, 176f), pane.lines(fifteen)))
+        assertEquals("3", pane.at(Offset(200f, 150f), pane.lines(fifteen))?.title)
         assertEquals("2", pane.at(Offset(200f, 100f), pane.lines(fifteen))?.title)
         // TalkBack says it at the end, as it is written.
         val full = known(now, *Array(15) { timed("2026-12-23T%02d:%02d".format(10 + it / 2, it % 2 * 30), "2026-12-23T%02d:%02d".format(10 + it / 2, it % 2 * 30 + 20), "Turno $it") })
-        val said = full.told(bare.lines(full.listed()), italian, "Niente", italianOthers)
+        val said = full.told(bare.lines(full.listed()), italian, "Niente", italianOthers, italianLine)
         assertEquals("Mercoledì 23. Turno 0, dalle 10:00 alle 10:20. Turno 1, dalle 10:30 alle 10:50. Turno 2, dalle 11:00 alle 11:20. Altri 12 oggi.", said)
         assertEquals("Un altro oggi", italianOthers(1))
         assertEquals("12 more today", englishOthers(12))
@@ -587,12 +614,12 @@ class AgendaTest {
         val all = AgendaLayout(329f, 400f)
         assertEquals(
             "Mercoledì 23. Caffè con Elena, fino alle 10:15. Domani: Cena della vigilia, dalle 20:00 alle 23:00. Venerdì 25: Natale, tutto il giorno.",
-            agenda.told(all.lines(agenda.listed()), italian, "Niente", italianOthers),
+            agenda.told(all.lines(agenda.listed()), italian, "Niente", italianOthers, italianLine),
         )
         // What isn't seen isn't read; where nothing has room the next one is.
-        assertEquals("Mercoledì 23. Caffè con Elena, fino alle 10:15.", agenda.told(AgendaLayout(329f, 69f).lines(agenda.listed()), italian, "Niente", italianOthers))
-        assertEquals("Mercoledì 23. Caffè con Elena, fino alle 10:15.", agenda.told(emptyList(), italian, "Niente", italianOthers))
-        assertEquals("Mercoledì 23. Niente in programma nei prossimi sette giorni", known(now).told(emptyList(), italian, "Niente in programma nei prossimi sette giorni", italianOthers))
+        assertEquals("Mercoledì 23. Caffè con Elena, fino alle 10:15.", agenda.told(AgendaLayout(329f, 69f).lines(agenda.listed()), italian, "Niente", italianOthers, italianLine))
+        assertEquals("Mercoledì 23. Caffè con Elena, fino alle 10:15.", agenda.told(emptyList(), italian, "Niente", italianOthers, italianLine))
+        assertEquals("Mercoledì 23. Niente in programma nei prossimi sette giorni", known(now).told(emptyList(), italian, "Niente in programma nei prossimi sette giorni", italianOthers, italianLine))
     }
 
     /** While an app syncs, Android says that the calendar changed for each row it writes: what shows the same is not drawn again. */
@@ -678,6 +705,225 @@ class AgendaTest {
         for (zone in listOf(rome, newYork, ZoneOffset.UTC)) {
             val morning = at("2026-12-23T09:41", zone)
             assertEquals("$zone", startOf(day("2026-12-30"), zone), agendaEnd(morning, zone))
+        }
+    }
+
+    /** Monday 28 December 2026 at 10:41, as in the drawings of the full days (design-full-days.md, 4): six today, two tomorrow. */
+    private inner class Full {
+        val monday = at("2026-12-28T10:41")
+        val giulia = allDay("2026-12-28", title = "Compleanno di Giulia")
+        val convention = allDay("2026-12-27", "2026-12-30", "Convegno a Milano")
+        val analysis = timed("2026-12-28T09:15", "2026-12-28T10:45", "Analisi dei requisiti")
+        val market = timed("2026-12-28T11:00", "2026-12-28T11:45", "Spesa al mercato")
+        val meeting = timed("2026-12-28T15:00", "2026-12-28T16:00", "Riunione di reparto")
+        val swim = timed("2026-12-28T16:15", "2026-12-28T17:00", "Piscina")
+        val call = timed("2026-12-28T18:00", "2026-12-28T18:30", "Telefonata alla nonna")
+        val dinner = timed("2026-12-28T20:30", "2026-12-28T22:30", "Cena con Paolo")
+        val ecology = allDay("2026-12-29", title = "Giornata ecologica")
+        val matteo = allDay("2026-12-29", title = "Compleanno di Matteo")
+        val walk = timed("2026-12-29T07:15", "2026-12-29T07:45", "Passeggiata col cane")
+        val breakfast = timed("2026-12-29T08:00", "2026-12-29T08:30", "Colazione con Marta")
+        val agenda = known(monday, giulia, convention, analysis, market, meeting, swim, call, dinner, ecology, matteo, walk, breakfast)
+        val all = agenda.listed()
+    }
+
+    /** The sizes of the drawings, right on the wallpaper, with the letters of the phone at 100% and at 200%: these are 1.3 times as large. */
+    private val bare = 215f / 183f
+    private val twice = 1.3f * bare
+    private fun size(name: String, letters: Float) = when (name) {
+        "4x2" -> AgendaLayout(345.4f, 200.4f, letters)
+        "4x4" -> AgendaLayout(345.4f, 430.8f, letters)
+        "2x2" -> AgendaLayout(157.7f, 200.4f, letters)
+        "2x1" -> AgendaLayout(157.7f, 85.2f, letters)
+        else -> AgendaLayout(63.9f, 200.4f, letters)
+    }
+
+    /** What is laid out, as it reads: a day by its date, a line by its names, an event by its title, how many others with where. */
+    private fun AgendaLayout.shows(all: List<Listed>, beyond: Int = 0): List<String> = lines(all, beyond).map {
+        when (val one = it.listed) {
+            is Listed.Day -> "${one.day}"
+            is Listed.Line -> one.events.joinToString(", ", "[", "]") { event -> event.title.orEmpty() }
+            is Listed.Planned -> one.event.title.orEmpty()
+            is Listed.Others -> "+${one.count} ${it.lies}"
+        }
+    }
+
+    @Test
+    fun `a full day has its line over its first, which is the first with its hours, and tomorrow its own`() {
+        Full().run {
+            assertEquals(
+                listOf(
+                    "[Compleanno di Giulia, Convegno a Milano]", "Analisi dei requisiti", "Spesa al mercato", "Riunione di reparto", "Piscina",
+                    "Telefonata alla nonna", "Cena con Paolo", "2026-12-29", "[Giornata ecologica, Compleanno di Matteo, Convegno a Milano]",
+                    "Passeggiata col cane", "Colazione con Marta",
+                ),
+                agenda.titles(),
+            )
+            // At 10:45 the analysis is over, and the market is the first: the line stays over it.
+            assertEquals(listOf("[Compleanno di Giulia, Convegno a Milano]", "Spesa al mercato"), known(at("2026-12-28T10:45"), giulia, convention, analysis, market).titles())
+            // Where nothing with its hours is left today, today is as it was: what is all day a row of its own, by time. Tomorrow has
+            // a first, and the convention is in its line again.
+            assertEquals(
+                listOf("Convegno a Milano", "Compleanno di Giulia", "2026-12-29", "[Convegno a Milano]", "Passeggiata col cane"),
+                known(at("2026-12-28T23:00"), giulia, convention, walk).titles(),
+            )
+        }
+    }
+
+    @Test
+    fun `each size lays out the full day as it was drawn, at 100 and at 200 percent`() {
+        Full().run {
+            val line = "[Compleanno di Giulia, Convegno a Milano]"
+            // 4×2: the line on the line of «LUNEDÌ», three, and «Altri 3 oggi» under the number; with larger letters over what comes.
+            assertEquals(listOf(line, "Analisi dei requisiti", "Spesa al mercato", "Riunione di reparto", "+3 Number"), size("4x2", bare).shows(all))
+            assertEquals(size("4x2", bare).today, size("4x2", bare).lineBase(0f), 0.001f)
+            assertEquals(listOf(line, "Analisi dei requisiti", "+5 Row"), size("4x2", twice).shows(all))
+            // 4×4: the line and all six; tomorrow has no room. Larger: four, and in the place of the fifth how many others.
+            assertEquals(listOf(line, "Analisi dei requisiti", "Spesa al mercato", "Riunione di reparto", "Piscina", "Telefonata alla nonna", "Cena con Paolo"), size("4x4", bare).shows(all))
+            assertEquals(listOf(line, "Analisi dei requisiti", "Spesa al mercato", "Riunione di reparto", "Piscina", "+2 Row"), size("4x4", twice).shows(all))
+            // 2×2: the line, two, and how many others under them; larger, the first.
+            assertEquals(listOf(line, "Analisi dei requisiti", "Spesa al mercato", "+4 Row"), size("2x2", bare).shows(all))
+            assertEquals(listOf(line, "Analisi dei requisiti", "+5 Row"), size("2x2", twice).shows(all))
+            // 2×1: the line over the first; larger, the first alone. How many others only TalkBack says.
+            assertEquals(listOf(line, "Analisi dei requisiti"), size("2x1", bare).shows(all))
+            assertEquals(listOf("Analisi dei requisiti"), size("2x1", twice).shows(all))
+            // 1×2: under the number the first, «Fino» over its hour, and its title; larger, two hours and no title.
+            size("1x2", bare).run {
+                assertEquals(Form.Day, form)
+                val blocks = dayBlocks(all)
+                assertEquals(listOf(analysis), blocks.map { it.planned.event })
+                assertTrue(blocks[0].until && blocks[0].titled)
+                assertTrue("not half empty", blocks[0].top + blocks[0].high > high * 0.8f)
+                assertEquals(18.8f, blocks[0].hour, 0.01f)
+            }
+            size("1x2", twice).run {
+                val blocks = dayBlocks(all)
+                assertEquals(listOf(analysis, market), blocks.map { it.planned.event })
+                assertEquals(listOf(true, false), blocks.map { it.until })
+                assertTrue(blocks.none { it.titled })
+                assertTrue(blocks.last().top + blocks.last().high <= high + 0.5f)
+                assertEquals(listOf("Analisi dei requisiti", "Spesa al mercato"), shows(all))
+            }
+            // Never one of another day there: it would want the name of that day.
+            assertTrue(size("1x2", bare).dayBlocks(known(monday, walk).listed()).isEmpty())
+        }
+    }
+
+    /**
+     * Today's line gives way to its first and to how many others: with letters twice as large a 4×2 at the bottom of a screen 320 dp
+     * wide had the line and nothing under it, and today looked empty; a low Wide had the line and its first, and nothing said that
+     * five more were today.
+     */
+    @Test
+    fun `the line of today gives way to its first and to how many others, which TalkBack says all the same`() {
+        val four = known(now, allDay("2026-12-23", title = "Compleanno di Giulia"), timed("2026-12-23T12:30", "2026-12-23T13:00"),
+            timed("2026-12-23T18:30", "2026-12-23T19:30", "Palestra"), timed("2026-12-23T20:30", "2026-12-23T22:30", "Cena"))
+        val listed = four.listed()
+        val low = AgendaLayout(253f, 132f, twice)
+        assertEquals(Form.Narrow, low.form)
+        assertEquals(listOf("Dentista", "+2 Today"), low.shows(listed))
+        assertEquals("Mercoledì 23. Tutto il giorno: Compleanno di Giulia. Dentista, dalle 12:30 alle 13:00. Altri 2 oggi.", four.told(low.lines(listed), italian, "Niente", italianOthers, italianLine))
+        // A little higher, both, as it was drawn.
+        assertEquals(listOf("[Compleanno di Giulia]", "Dentista", "+2 Today"), AgendaLayout(253f, 140f, twice).shows(listed))
+        Full().run {
+            val line = "[Compleanno di Giulia, Convegno a Milano]"
+            // A Wide two rows high: «Altri 5 oggi» under the first, and the line only where all three have room.
+            assertEquals(listOf("Analisi dei requisiti", "+5 Row"), AgendaLayout(400f, 100f, bare).shows(all))
+            assertEquals(listOf(line, "Analisi dei requisiti", "+5 Row"), AgendaLayout(400f, 110f, bare).shows(all))
+            // Where neither says how many, the line stays over the first, as in a line, and TalkBack says how many.
+            assertEquals(listOf(line, "Analisi dei requisiti"), AgendaLayout(400f, 100f, twice).shows(all))
+            // At every height, with each size of the letters: today's first is there wherever it has room alone, and how many
+            // others wherever that is said without the line.
+            for (letters in listOf(bare, 1.3f, twice)) for (wide in listOf(253f, 400f)) for (quarter in 200..800) {
+                val layout = AgendaLayout(wide, quarter / 4f, letters)
+                if (layout.form != Form.Wide && layout.form != Form.Narrow) continue
+                val with = layout.shows(all)
+                val without = layout.shows(all.drop(1))
+                val at = "${layout.form} ${layout.high} at $letters: $with, without the line $without"
+                if ("Analisi dei requisiti" in without) assertTrue(at, "Analisi dei requisiti" in with)
+                if (without.any { it.startsWith("+") }) assertTrue(at, with.any { it.startsWith("+") })
+            }
+        }
+    }
+
+    /** Of what goes on from another day: the shift of the night until 06:00, a seminar of 33 hours until 18:00 of its second day. */
+    @Test
+    fun `at three in the night the shift is the first of today, and the seminar of two days is in the line of its second`() {
+        val shift = timed("2026-12-29T22:00", "2026-12-30T06:00", "Turno di notte")
+        val seminar = timed("2026-12-29T09:00", "2026-12-30T18:00", "Seminario a Bologna Fiere")
+        val stairs = timed("2026-12-30T19:00", "2026-12-30T20:00", "Pulizie scale")
+        val night = known(at("2026-12-30T03:00"), shift, seminar, stairs)
+        assertEquals(listOf("[Seminario a Bologna Fiere]", "Turno di notte", "Pulizie scale"), night.titles())
+        assertEquals("Mercoledì 30. Tutto il giorno: Seminario a Bologna Fiere. Turno di notte, fino alle 06:00. Pulizie scale, dalle 19:00 alle 20:00.", night.told(AgendaLayout(345.4f, 430.8f, bare).lines(night.listed()), italian, "Niente", italianOthers, italianLine))
+        // From Tuesday morning, before it begins, it is the first of tomorrow at 09:00; on Tuesday evening in the line of today and,
+        // until 18:00, in that of Wednesday.
+        assertEquals(listOf("Turno di notte", "2026-12-30", "Pulizie scale"), known(at("2026-12-29T10:00"), shift, stairs).titles())
+        assertEquals(listOf("2026-12-29", "Seminario a Bologna Fiere", "Turno di notte"), known(at("2026-12-28T10:00"), shift, seminar).titles())
+        assertEquals(
+            listOf("[Seminario a Bologna Fiere]", "Turno di notte", "2026-12-30", "[Seminario a Bologna Fiere]", "Pulizie scale"),
+            known(at("2026-12-29T20:00"), shift, seminar, stairs).titles(),
+        )
+    }
+
+    @Test
+    fun `how many of today are not seen counts those beyond the first sixty, read at the same time`() {
+        val many = List(100) { timed("2026-12-23T%02d:%02d".format(10 + it / 12, it % 12 * 5), "2026-12-23T%02d:%02d".format(10 + it / 12, it % 12 * 5 + 4), "Turno $it") }
+        val tomorrow = List(10) { timed("2026-12-24T%02d:00".format(8 + it), "2026-12-24T%02d:30".format(8 + it), "Domani $it") }
+        val kept = agendaOf(many + tomorrow, now, rome, hours24 = true)
+        assertEquals(AGENDA_MOST, kept.events.size)
+        assertEquals(40, kept.beyond)
+        assertEquals(listOf("Turno 0", "Turno 1", "Turno 2", "+97 Row"), AgendaLayout(345.4f, 199f, bare).shows(kept.listed(), kept.beyond))
+        // As it is drawn, so TalkBack says it; and where it isn't drawn, at the end all the same.
+        val strip = AgendaLayout(157.7f, 85.2f, bare)
+        assertEquals("Mercoledì 23. Turno 0, dalle 10:00 alle 10:04. Altri 99 oggi.", kept.told(strip.lines(kept.listed(), kept.beyond), italian, "Niente", italianOthers, italianLine))
+        // Read again with one more of today beyond them, it is drawn again.
+        assertFalse(kept.sameAs(agendaOf(many + timed("2026-12-23T23:00", "2026-12-23T23:30", "Ultimo") + tomorrow, now + 1_000, rome, hours24 = true)))
+        assertTrue(kept.sameAs(agendaOf(many + tomorrow, now + 1_000, rome, hours24 = true)))
+        // With no more than sixty nothing is beyond.
+        assertEquals(0, agendaOf(many.take(60), now, rome, hours24 = true).beyond)
+    }
+
+    @Test
+    fun `TalkBack says the line after the day, also where it has no room, and how many others where they are not written`() {
+        Full().run {
+            val giuliaAndMilan = "Tutto il giorno: Compleanno di Giulia, Convegno a Milano"
+            assertEquals(
+                "Lunedì 28. $giuliaAndMilan. Analisi dei requisiti, fino alle 10:45. Spesa al mercato, dalle 11:00 alle 11:45. Riunione di reparto, dalle 15:00 alle 16:00. Altri 3 oggi.",
+                agenda.told(size("4x2", bare).lines(all), italian, "Niente", italianOthers, italianLine),
+            )
+            assertEquals("Lunedì 28. $giuliaAndMilan. Analisi dei requisiti, fino alle 10:45. Altri 5 oggi.", agenda.told(size("2x1", twice).lines(all), italian, "Niente", italianOthers, italianLine))
+            assertEquals(
+                "Lunedì 28. $giuliaAndMilan. Analisi dei requisiti, fino alle 10:45. Spesa al mercato, dalle 11:00 alle 11:45. Altri 4 oggi.",
+                agenda.told(size("1x2", twice).lines(all), italian, "Niente", italianOthers, italianLine),
+            )
+            // Tomorrow: its name, its line, then its own.
+            val tall = AgendaLayout(345.4f, 700f, bare)
+            assertTrue(agenda.told(tall.lines(all), italian, "Niente", italianOthers, italianLine).endsWith(
+                "Cena con Paolo, dalle 20:30 alle 22:30. Domani. Tutto il giorno: Giornata ecologica, Compleanno di Matteo, Convegno a Milano. " +
+                    "Passeggiata col cane, dalle 07:15 alle 07:45. Colazione con Marta, dalle 08:00 alle 08:30.",
+            ))
+        }
+    }
+
+    @Test
+    fun `a finger on the line opens the calendar, also with one in it, which is less than a finger high, and the first under it its own`() {
+        Full().run {
+            val layout = size("4x2", bare)
+            val lines = layout.lines(all)
+            assertNull(layout.at(Offset(200f, 10f), lines))
+            assertEquals(analysis, layout.at(Offset(200f, 40f), lines))
+            val alone = known(monday, giulia, analysis)
+            val one = layout.lines(alone.listed())
+            assertTrue(layout.day < 48f)
+            assertNull(layout.at(Offset(200f, 10f), one))
+            assertNull(layout.at(Offset(200f, layout.day - (layout.pitch - layout.row) / 2 - 0.5f), one))
+            assertEquals(analysis, layout.at(Offset(200f, layout.day - (layout.pitch - layout.row) / 2 + 0.5f), one))
+            assertEquals(analysis, layout.at(Offset(200f, 40f), one))
+            // Under the number, on its first event, a finger opens it: as on a row.
+            val day = size("1x2", bare)
+            val block = day.dayBlocks(all).single()
+            assertEquals(analysis, day.at(Offset(30f, block.top + 10f), day.lines(all)))
+            assertNull(day.at(Offset(30f, 20f), day.lines(all)))
         }
     }
 
