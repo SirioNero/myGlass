@@ -11864,6 +11864,9 @@ def voice_at_once():
     picture("voice-at-once-listening")
     if not on_screen(lambda: find(AT_ONCE_HEARD) and find(CLEAR), 4 * 5 + 20):
         raise Wrong(f"the sentence is over, and its words are not in the field. On the screen: {words()}")
+    # Emptied, the search leaves nothing to be found again: kept, its words would come back with each finger that brings it, and with
+    # them it does not listen by itself in any case.
+    go(on(CLEAR), FIELD, fault=Wrong)
     app_list()
     time.sleep(5)
     if ears_said("are asked to listen") != asked + 1 or find(LISTENING):
