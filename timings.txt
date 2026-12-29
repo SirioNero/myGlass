@@ -1,0 +1,61 @@
+plan
+     79 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      1 s  before its checks, the friend is installed, as the only app that opens a new event, and the clock is that of Rome
+     85 s  plan-card
+    263 s  plan-taps
+     90 s  plan-nothing
+    188 s  plan-off
+      5 s  plan-quiet
+      6 s  the logs, at the end
+    681 s  all of plan: 519 s before the 1200 s after which no other check starts
+
+head
+     70 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      1 s  before its checks, the friend is a clock that asks for nothing, beside the clock of the emulators, and the clock is that of Rome
+     56 s  head-timer
+     75 s  head-alarm
+     73 s  head-nothing
+     87 s  head-asks
+      3 s  head-quiet
+      2 s  the logs, at the end
+    337 s  all of head: 863 s before the 1200 s after which no other check starts
+
+head-house
+     71 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      2 s  before its checks, the friend is installed with a house, which is on
+      1 s  before its checks, the friend is a clock that asks for nothing, beside the clock of the emulators, and the clock is that of Rome
+    144 s  head-lamp
+     71 s  head-where
+     20 s  head-waits
+    116 s  head-off
+      4 s  head-house-quiet
+      3 s  the logs, at the end
+    401 s  all of head-house: 799 s before the 1200 s after which no other check starts
+
+head-seen
+     86 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      3 s  before its checks, the friend is installed with a house, which is on
+      0 s  before its checks, the friend is a clock that asks for nothing, beside the clock of the emulators, and the clock is that of Rome
+    509 s  head-themes
+      4 s  the logs, at the end
+    558 s  all of head-seen: 642 s before the 1200 s after which no other check starts
+
+head-seen-more
+     73 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      2 s  before its checks, the friend is installed with a house, which is on
+      0 s  before its checks, the friend is a clock that asks for nothing, beside the clock of the emulators, and the clock is that of Rome
+    410 s  head-themes-more
+      3 s  the logs, at the end
+    458 s  all of head-seen-more: 742 s before the 1200 s after which no other check starts
+
+   1160 s  the whole run, from the start of the build to the publishing of this
