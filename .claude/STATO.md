@@ -19,7 +19,8 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
      e `read.js` prende solo «/track/» e «/artist/»; con 0 righe, l'iframe reCAPTCHA che la pagina ha sempre gli fa chiudere con no_answer dopo
      2,4 s. Il testo per il coordinatore di myCar è `note/per-mycar.md`, dato all'utente. Intanto: myCar in inglese, o Spotify al posto di myCar
      nella pagina «Ricerca». In myGlass (1.0, o 0.9.1 se l'utente la vuole): «Tutti i risultati in Spotify» già dal tocco, un secondo tocco che
-     non ricomincia, l'attesa che dice myCar.
+     non ricomincia, l'attesa che dice myCar, e per il `no_answer` della porta una frase vera invece di «non ha risposto in tempo». **In
+     lavoro** su `feature/songs-help` (wf_dd56790f-9dd, da `main` 1ca560c3), in commit piccoli che si possano portare sulla 0.9.0.
    - **La voce di myCar**: in italiano scrive solo Parakeet multilingue (640 MB), quasi mai già caricato; Kroko sa solo l'inglese. Testo per il suo
      coordinatore; per l'utente, scaricare Parakeet multilingue o usare Whisper col riconoscimento del telefono.
    - **La voce di myGlass** (1.0): ascolta col riconoscimento scelto in Android (Whisper da F-Droid, «small» o «base», lingua Italiano; o Parakeetype).
