@@ -13289,6 +13289,8 @@ JOT_OFFER, JOT_COPIED = "Fanne una nota", "Nella copia le note andavano in un el
 SAYS_LIST = "Quando tocchi “Scrivi\u00a0…\u00a0in\u00a0Note”, quello che hai scritto va nell’elenco Note di\u00a0Home\u00a0Assistant, con Friend. Annulla lo toglie dall’elenco."
 SAYS_APP = "Quando tocchi “Scrivi\u00a0…\u00a0in\u00a0Friend”, Friend riceve quello che hai scritto, e può mandarlo in rete ai suoi servizi."
 SAYS_NOWHERE = "Nessuna riga in più quando cerchi."
+# Of a house that allows its lists and has none yet.
+SAYS_NO_LISTS = "Home Assistant non ha ancora un elenco: fanne uno lì."
 # And of a house that does not allow notes, with the chip that opens it, where no list is chosen.
 SAYS_SHUT = "Per gli elenchi di casa, in Friend accendi “myGlass può scrivere nei tuoi elenchi”: “Un elenco di casa” ti porta lì."
 JOT_SHUT_CHIP = "Un elenco di casa"
@@ -13429,6 +13431,26 @@ def jot_first():
     notes_is("house-notes")
     restart()
     return "nowhere lit, with the chip that opens the friend and one sentence"
+
+
+def jot_none():
+    """Where the house allows its lists and has none yet, the page says so, and that one is made there: no list among the chips, and
+    nowhere lit. Nothing is chosen, and no line is asked."""
+    notes_is("house-notes-none")
+    restart()
+    look_for("veranda", IN_HOUSE, LAMP)
+    jot_page()
+    if not wait(NOWHERE, "Friend", SAYS_NO_LISTS, within=20):
+        raise Wrong(f"the house has no list, and the page does not say so. The friend was asked for {asked_house()[-4:]}. On the screen: {words()}")
+    more = [one for one in ("Note", "Spesa", SAYS_NOWHERE, SAYS_SHUT, JOT_SHUT_CHIP) if find(one)]
+    if more or read_aloud(NOWHERE) != "on" or notes_chosen() is not None:
+        raise Wrong(f"the house has no list, and the page has one, says more, or has something chosen: {more}, {read_aloud(NOWHERE)}, {notes_chosen()}. On the screen: {words()}")
+    picture("jot-none-page")
+    if notes_asked() != (0, 0):
+        raise Wrong(f"nobody chose where notes go, and the house was asked for a line: {asked_house()[-4:]}")
+    notes_is("house-notes")
+    restart()
+    return "nowhere lit, no list, and the sentence that one is made in Home Assistant"
 
 
 def jot_choose():
@@ -21864,6 +21886,7 @@ STEPS = [
     # The notes of the search: what is typed goes, with a touch, to a list of the house of the friend, or to the friend as an app of notes.
     group("jot", OPENED, A_JOT_HOUSE),
     ("jot-first", "the page of the search as somebody finds it the first time, with a house that does not allow its lists yet: nowhere is lit, the chip of a list at home opens the house, one sentence says where they are allowed, and nothing is chosen or asked", jot_first),
+    ("jot-none", "where the house allows its lists and has none yet, the page says that one is made in Home Assistant, has no list among the chips, and nothing is chosen or asked", jot_none),
     ("jot-choose", "the page of the search has where notes go: nowhere at first, the lists of the house, two of the same name told apart, and the friend as an app of notes; a list chosen with a finger is allowed where no copy goes, and the choice says only that it is a list", jot_choose),
     ("jot-write", "Go on the keyboard writes nothing; a touch on the row writes the line once, and says so with Annulla, which takes it back; two quick touches write once; an answer that does not come in time is maybe, also when it comes after, and a touch then does nothing; the words stay", jot_write),
     ("jot-scrolled", "a row that has written its line still says so with Annulla after a finger has taken it out of sight down the twenty apps to download under it, shown with Mostra altri, and has brought it back, and nothing is written again", jot_scrolled),

@@ -89,6 +89,8 @@ interruttori restano 52 × 31 dp. Disegnata così: nessuna parola sola, niente t
   fuori; così stanno in vista e il testo scorre sopra. TalkBack: stesso ordine, il titolo per primo (`paneTitle`).
 - **Carta** (icone di vetro): l'icona che dà myCar (`ServiceMark.Door`) in grigio, `ColorMatrix` con saturazione 0, nella capsula
   e in `PlayerBlock.kt` (~riga 245). Lettere e icone delle app come sono.
+- **Il colore della scheda** segue il tema, non la foto: in Chiaro su una foto scura la scheda è chiara (`CardGlass` sopra la Home,
+  come ogni vetro sopra lo sfondo, `sfondo-e-velo.md`), anche se il foglio la disegnava scura.
 
 ## 3. Pezzi di tutta l'app
 
@@ -136,4 +138,8 @@ scheda), `vetro.md` (gli angoli), `ricerca.md` (le righe pari dei risultati, «T
 `prove-controlli.md` (le prove). Il gruppo di una fonte bloccata si apre per quella che ha la riga `Stuck`, che è una sola:
 quella per cui si è aperta la pagina, o la prima. La scheda con tre app esiste solo nel debug (nelle prove di `release` non ci
 sono né Plancia con la porta né Xonos): la sua foto al 200% è `family-three-200` del gruppo `family` delle foto, con
-`family.txt` che dice se il sì e il no sono in vista; con myCar sola lo controlla `family-seen`.
+`family.txt` che dice se il sì e il no sono in vista; con myCar sola lo controlla `family-seen`. Lo stesso gruppo fotografa la
+scheda con due app, in Chiaro e in Carta (`family-two-light`, `family-two-paper`), e myCar sola in Carta (`family-paper`). La
+scheda segue il tema e non la foto (§2): in Chiaro su una foto scura è chiara, come in `family-card-light-on-a-dark-photo`, e non
+scura come nel foglio. «Home Assistant non ha ancora un elenco» lo fotografa `jot-none` (`jot-none-page`), con la casa dell'amico
+che lascia scrivere e non ha elenchi.

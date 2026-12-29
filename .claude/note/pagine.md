@@ -115,7 +115,8 @@
   Xonos) è trovata e non aggiunta: le loro icone da 32 dp, una sopra l'altra di 10, con un anello di 2 dp del colore della
   pagina, «Ho trovato myCar, Plancia e Xonos», sotto «Possono rispondere nella ricerca», e la freccia; un tocco riapre la
   stessa scheda sopra la pagina. Di una myCar senza porta dice solo che quella versione non risponde. La scheda copre la Home e non è una
-  pagina: è una lastra sola, e il suo tasto «Aggiungi alla ricerca» è l'accento pieno, la sola cosa da fare; «Non ora» è
+  pagina: è una lastra sola, del colore del tema e non della foto (in Chiaro su una foto scura è chiara, come ogni vetro sopra lo
+  sfondo, `sfondo-e-velo.md`), e il suo tasto «Aggiungi alla ricerca» è l'accento pieno, la sola cosa da fare; «Non ora» è
   alto 48 dp e senza fondo. Le insegne (myGlass e le app trovate) stanno una sopra l'altra come nella riga della pagina, di 12 dp
   con un'app sola e di 10 con più, ognuna con un anello di 3 dp tagliato in quella sotto, dove si vede il vetro (`Signs`,
   `outline`); arrivano già così, una verso l'altra, e i servizi vanno a righe pari (`EvenRows`). Il sì e il no stanno sempre in

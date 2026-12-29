@@ -1394,6 +1394,8 @@ family() {
   card_away() { adb shell input keyevent KEYCODE_BACK; sleep 2; }
   for ms in 0 100 200 330 600; do show --es theme light --es found car --el found_at $ms; shot family-at-$ms 3; card_away; done
   for theme in dark paper; do show --es theme $theme --es found car --el found_at 600; shot family-$theme 3; card_away; done
+  # Two of them, as on a phone with myCar and Plancia, also on Carta: their icons over each other, and the title of the two.
+  for theme in light paper; do show --es theme $theme --es found car,house --el found_at 600; shot family-two-$theme 3; card_away; done
   show --es theme light --es found car,house,music --el found_at 600; shot family-three 3; card_away
   show --es theme light --es found car --el found_at 600 --es found_done 1; shot family-done 3; card_away
   adb shell "settings put system font_scale 2.0"; sleep 3

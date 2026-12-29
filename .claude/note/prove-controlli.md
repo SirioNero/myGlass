@@ -462,7 +462,9 @@
     `house-notes-off`, ed è anche un'app di note: «Nessun posto» acceso, «Un elenco di casa», che apre l'amica, «Friend», e
     una frase sola, quella di dove permetterli; nessun elenco, niente scelto e nessuna riga chiesta; foto `jot-first-page`; poi
     l'amica torna `house-notes` e myGlass riparte da capo, con `restart()`: dopo il `kill -9` di `allow_house` Android ridarebbe
-    la pagina giù alle note), `jot-choose` (nella pagina "Ricerca" «Scrivi le note in» ha «Nessun posto», scelto, «Note»,
+    la pagina giù alle note), `jot-none` (l'amica permette gli elenchi e non ne ha, `house-notes-none`: «Nessun posto» acceso,
+    «Friend», nessun elenco e una frase sola, «Home Assistant non ha ancora un elenco: fanne uno lì.»; niente scelto e nessuna
+    riga chiesta; foto `jot-none-page`; poi l'amica torna `house-notes` e myGlass riparte), `jot-choose` (nella pagina "Ricerca" «Scrivi le note in» ha «Nessun posto», scelto, «Note»,
     «Spesa», «Spesa (2)» e «Friend»; l'amica riceve un `lists` in più e nessuna riga; scelto «Note» col dito, `granted.json` ha
     l'elenco col suo nome e le sue 30 lettere, `search.json` solo `"notes": "house"`; foto `jot-choose-first` e
     `jot-choose-list`), `jot-write` (Vai sulla tastiera non scrive niente; un tocco sulla riga ne scrive una, e la riga dice
