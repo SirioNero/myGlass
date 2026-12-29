@@ -694,8 +694,22 @@ internal fun AppMark(app: AppEntry, bare: Boolean) = AppIcon(app, MARK, flat = t
 
 private val NoTile = { 0f }
 
-/** So that the name of who looks for it is still seen after it. */
-internal fun String.short(): String = if (length <= 24) this else take(23).trimEnd() + "…"
+/**
+ * What was written, as a row says it back between its quotes: so that the name of who looks for it is still seen after it, it has
+ * [SAID_MOST] signs at the most. It is cut where a word ends, with the «…» on the last one, which takes it along to the next line:
+ * cut where the room ended, «set me a timer for 10 m…» read as metres. Where that would leave less than [SAID_LEAST], as before a
+ * very long word, it is cut where the room ends.
+ */
+internal fun String.short(): String {
+    if (length <= SAID_MOST) return this
+    // The last sign of the room may be the space that ends a word.
+    val end = take(SAID_MOST).lastIndexOf(' ')
+    return (if (end >= SAID_LEAST) take(end) else take(SAID_MOST - 1)).trimEnd() + "…"
+}
+
+/** How many signs of what was written a row says back at the most, its «…» with them; and how many it says at the least where it cuts. */
+private const val SAID_MOST = 24
+private const val SAID_LEAST = 12
 
 private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/") || song != null
 

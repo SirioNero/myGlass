@@ -14,6 +14,7 @@ import io.github.sirionero.myglass.search.ThingKind
 import io.github.sirionero.myglass.search.WebSearch
 import io.github.sirionero.myglass.search.offerLines
 import io.github.sirionero.myglass.search.saysWhatItDoes
+import io.github.sirionero.myglass.search.short
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -48,6 +49,23 @@ class RowWordsTest {
             Found.Somebody(Thing("person.bianca", "Bianca", ThingKind.Person, how = How.Home), null),
         )
         for (one in named) assertFalse("$one", one.saysWhatItDoes)
+    }
+
+    @Test
+    fun `what a row says back of what was written is cut between two words, with the «…» on the last one`() {
+        // As the voice brings them: whole sentences, longer than the room between the quotes. Cut where the room ended, «set me a
+        // timer for 10 m…» read as metres.
+        assertEquals("set me a timer for 10…", "set me a timer for 10 minutes".short())
+        assertEquals("Mettimi un timer di un…", "Mettimi un timer di un quarto d'ora".short())
+        assertEquals("accendi la luce della…", "accendi la luce della veranda".short())
+        // One word longer than the room, or after a short one, is cut where the room ends: by its spaces nothing would be left.
+        assertEquals("supercalifragilistiches…", "supercalifragilistichespiralidoso".short())
+        assertEquals("canta supercalifragilis…", "canta supercalifragilistichespiralidoso".short())
+        // What has room is as it was written.
+        assertEquals("dentista domani alle 15", "dentista domani alle 15".short())
+        for (said in listOf("set me a timer for 10 minutes", "accendi la luce della veranda", "lavare bene il tappeto del salotto").map { it.short() }) {
+            assertTrue(said, said.length <= 24 && said.endsWith("…") && !said.dropLast(1).last().isWhitespace())
+        }
     }
 
     private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())

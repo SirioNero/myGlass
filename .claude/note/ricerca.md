@@ -181,6 +181,10 @@
   di una casa su due. Quelle parole, e quello che hanno sotto, vanno a capo a righe pari (`even` in `Results.kt`,
   `LineBreak.Heading`, come `Detail` delle pagine), e così il titolo e la riga sotto di `ListenRow` e delle proposte: dal 130% in su
   «Android» restava solo sotto «Lo permetti nella pagina di», e già al 100% «in Musica» sotto una riga di myCar.
+  Quello che si è scritto, fra le virgolette delle righe che lo ripetono (il web, uno store, «Da ascoltare», una nota, «Manda “…” a
+  Wikipedia»), ha 24 segni al più (`short` in `Results.kt`, con `RowWordsTest`): si taglia dove finisce una parola, coi «…» attaccati
+  all'ultima, che li porta con sé a capo. Tagliato dove finiva il posto, «set me a timer for 10 m…» si leggeva come metri. Dove ne
+  resterebbero meno di 12 segni, come prima di una parola lunghissima, si taglia dove finisce il posto.
 - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Sono
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
   vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, i tasti di
