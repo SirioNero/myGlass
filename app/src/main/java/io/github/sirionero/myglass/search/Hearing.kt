@@ -1,5 +1,7 @@
 package io.github.sirionero.myglass.search
 
+import java.util.Locale
+
 /*
  * The ears of the search (design-1.0-voice.md): when they listen, and what becomes of what they hear. They are not myGlass's: the
  * search asks the phone to listen, with the recognition chosen in its settings, and only Ears.kt talks with that. Here is the rest,
@@ -74,8 +76,28 @@ internal fun Hearing.ended(sentence: Int, words: List<String>?): Over {
 internal fun Hearing.failed(sentence: Int, error: Int, mayRecord: Boolean): Hearing =
     if (this is Hearing.Listening && this.sentence == sentence) Hearing.Still(unheard(error, mayRecord)) else this
 
-/** Of the words that the phone says, the best that has anything in it, on one line: what another app says passes from [told]. */
-internal fun spoken(words: List<String>?): String? = words?.firstNotNullOfOrNull { told(it) }
+/**
+ * Of the words that the phone says, the best that has anything in it, on one line: what another app says passes from [told]. Without
+ * the full stop that ends a sentence, as Whisper writes one ([unstopped]); the capital stays, as typed.
+ */
+internal fun spoken(words: List<String>?): String? = words?.firstNotNullOfOrNull { told(it)?.let(::unstopped)?.ifEmpty { null } }
+
+/** The words that a dot shortens, which keep it at the end of what is said, «dal dott.»: those that keep it at the end of a title (Written.kt). */
+private val SHORTENED = setOf("dott", "dr", "prof", "sig", "sigg", "ing", "avv", "arch", "geom", "rag", "ecc", "etc", "mr", "mrs", "ms", "st", "jr", "sr", "vs")
+
+/**
+ * The [text] without the full stop that ends it, as a voice writes it, «Comprare il latte.»: what is said is a search, as if typed,
+ * and the field, the row of a note and the recent searches would keep it. Not one of the dots of «...» or «…», nor that of a word
+ * shortened, «dott.», or of an initial, «Marco B.», «S.p.A.», as at the end of a title (Written.kt).
+ */
+private fun unstopped(text: String): String {
+    if (!text.endsWith('.')) return text
+    val before = text.dropLast(1)
+    val last = before.lastOrNull() ?: return before
+    if (last == '.' || last == '…') return text
+    val word = before.takeLastWhile { it.isLetter() }
+    return if (word.isNotEmpty() && (word.length == 1 || word.lowercase(Locale.ROOT) in SHORTENED)) text else before.trimEnd()
+}
 
 /** Of what was [heard] so far, the last [count] words, after "…" where there were more: what the field shows of it where it has little room. */
 internal fun lastWords(heard: String, count: Int = 3): String {

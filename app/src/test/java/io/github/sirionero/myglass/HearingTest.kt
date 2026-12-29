@@ -87,6 +87,36 @@ class HearingTest {
     }
 
     @Test
+    fun `the full stop that ends a sentence goes, as Whisper writes one, and the capital stays`() {
+        assertEquals("Comprare il latte", still.touched(1).ended(1, listOf(" Comprare il latte. ")).words)
+        assertEquals("Comprare il latte", still.touched(1).partly(1, listOf("Comprare il latte.")).let { (it as Hearing.Listening).heard })
+        assertEquals("Dentista martedì alle 15", spoken(listOf("Dentista martedì alle 15.")))
+        assertEquals("Sveglia alle 7", spoken(listOf("Sveglia alle 7 .")))
+        assertEquals("Uno. Due", spoken(listOf("Uno. Due.")))
+        // Not the dots, nor that of a word shortened or of an initial: as at the end of a title.
+        assertEquals("E poi...", spoken(listOf("E poi...")))
+        assertEquals("E poi…", spoken(listOf("E poi…")))
+        assertEquals("Visita dal dott.", spoken(listOf("Visita dal dott.")))
+        assertEquals("Visita dal Dott.", spoken(listOf("Visita dal Dott.")))
+        assertEquals("Dov'è Zoe B.", spoken(listOf("Dov'è Zoe B.")))
+        assertEquals("Fattura S.p.A.", spoken(listOf("Fattura S.p.A.")))
+        // Only a full stop, and only at the end.
+        assertEquals("Dov'è Zoe?", spoken(listOf("Dov'è Zoe?")))
+        assertEquals("Accendi la luce!", spoken(listOf("Accendi la luce!")))
+        // A dot alone is no words: the next one, or nothing understood.
+        assertEquals("timer", spoken(listOf(".", "timer")))
+        assertNull(spoken(listOf(" . ")))
+    }
+
+    @Test
+    fun `the words that keep their dot are those that keep it at the end of a title`() {
+        val shortened = Regex("""private val SHORTENED = setOf\(([^)]*)\)""")
+        val of = { name: String -> shortened.find(File("src/main/java/io/github/sirionero/myglass/search/$name").readText())?.groupValues?.get(1) }
+        assertTrue(of("Written.kt") != null)
+        assertEquals(of("Written.kt"), of("Hearing.kt"))
+    }
+
+    @Test
     fun `whoever writes stops it, and what is written counts`() {
         val heard = still.touched(1).partly(1, listOf("comprare latte"))
         val written = heard.wrote()
