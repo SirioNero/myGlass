@@ -1,6 +1,8 @@
 package io.github.sirionero.myglass.search
 
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.SystemClock
 import androidx.compose.animation.core.animateFloatAsState
@@ -273,6 +275,16 @@ internal fun Found.Event.dayAt(zone: ZoneId): Long {
 }
 
 /**
+ * Whether some app opens [intent] that myGlass may open: one that lets others open it, and asks for no permission, or for one that
+ * myGlass has, as the calendar of the emulators may ask for the calendar.
+ */
+private fun Context.mayOpen(intent: Intent): Boolean = runCatching {
+    packageManager.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong())).any { found ->
+        found.activityInfo.exported && found.activityInfo.permission.let { it == null || checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+    }
+}.getOrDefault(false)
+
+/**
  * Under the last of the events open, once all those found are there, where the calendar has more than the search gives
  * (MOST_EVENTS): how many, «Altri 140 nel calendario». As high as «Mostra altri», with its words, in the soft ink. Where an app opens
  * the calendar on a day, a touch opens it on the day of the last there, and TalkBack says it as a button; where none does, nothing
@@ -284,7 +296,7 @@ private fun Beyond(searching: Searching, piece: EventsPiece.Beyond) {
     val zone = remember { ZoneId.systemDefault() }
     val intent = remember(piece.after) { piece.after?.let { calendarOn(it.dayAt(zone)) } }
     val opens by produceState(false, intent) {
-        value = intent != null && withContext(Dispatchers.IO) { runCatching { context.packageManager.anyFor(intent).isNotEmpty() }.getOrDefault(false) }
+        value = intent != null && withContext(Dispatchers.IO) { context.mayOpen(intent) }
     }
     val words = pluralStringResource(R.plurals.events_beyond, piece.left, piece.left)
     Box(
