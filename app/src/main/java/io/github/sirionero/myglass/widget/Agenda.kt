@@ -22,7 +22,7 @@ import io.github.sirionero.myglass.events.hours
 import io.github.sirionero.myglass.events.lastDay
 import io.github.sirionero.myglass.events.nextChange
 import io.github.sirionero.myglass.events.pieces
-import io.github.sirionero.myglass.events.said
+import io.github.sirionero.myglass.events.saidInDay
 import io.github.sirionero.myglass.events.startOf
 import io.github.sirionero.myglass.events.until
 import java.time.Instant
@@ -115,20 +115,9 @@ fun Agenda.Known.listed(): List<Listed> {
 /**
  * When it is, as the widget says it under the title at [now]: the hours of a day, «Tutto il giorno», «Dalle 20:00» for one that
  * begins on a day and ends on another, «Fino alle 10:15» while it goes on, and «Fino a venerdì 25» for one of more days that is
- * going on. The day itself is said by the row over it. As the search says it ([said]), but for these: one of more days that ends
- * today is all of today, or until an hour of it; one of more days still to come is said from when it begins, or until when it
- * lasts if it is all day.
+ * going on. The day itself is said by the row over it. As the search says it under the name of a day ([saidInDay]).
  */
-fun Event.inAgenda(now: Long, zone: ZoneId): Said {
-    val said = said(now, zone)
-    val going = going(now, zone)
-    return when {
-        said is Said.Until && said.last == DayWord.Today -> if (allDay) Said.AllDay(DayWord.Today) else Said.Now(until(zone))
-        said is Said.Days && !going && !allDay -> Said.From(said.first, begin)
-        said is Said.Days && !going && said.last !is DayWord.Date -> Said.Until(said.last)
-        else -> said
-    }
-}
+fun Event.inAgenda(now: Long, zone: ZoneId): Said = saidInDay(now, zone)
 
 /** How it says when an event is, under its title: «12:30 – 13:00», «Fino alle 10:15»; with its day before the hours where that has no row of its own ([withDay]). */
 fun Words.agendaHours(said: Said, zone: ZoneId, withDay: Boolean = false): String = when (said) {

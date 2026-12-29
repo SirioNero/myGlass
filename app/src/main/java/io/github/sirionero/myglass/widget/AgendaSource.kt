@@ -254,7 +254,7 @@ fun Context.agendaWords(): AgendaWords {
 }
 
 /** The same words, with the hours of 24 or of 12. */
-private fun Words.withHours(of24: Boolean) = Words(today, tomorrow, yesterday, now, untilHour, allDay, fromHour, days, untilDay, hoursSpoken, every, untitled, locale, of24)
+private fun Words.withHours(of24: Boolean) = Words(today, tomorrow, yesterday, now, untilHour, allDay, fromHour, days, untilDay, hoursSpoken, every, untitled, locale, of24, everyTimes)
 
 /**
  * What a widget of the events [shows], in a box of [room] dp as it [stand]s there, for who reads it out: what it says, the events

@@ -33,6 +33,7 @@ class EventWordsTest {
             of("until_day"), of("hours_spoken"),
             mapOf(Every.Day to of("every_day"), Every.Week to of("every_week"), Every.Month to of("every_month"), Every.Year to of("every_year"), Every.Other to of("repeats")),
             of("untitled"), Locale.forLanguageTag(of("language")), hours24,
+            mapOf(Every.Day to of("every_days"), Every.Week to of("every_weeks"), Every.Month to of("every_months"), Every.Year to of("every_years")),
         )
     }
 
@@ -173,5 +174,16 @@ class EventWordsTest {
             val texts = texts(folder)
             assertEquals(folder, texts.getValue("events_none_detail_any"), texts.getValue("events_none_detail").replace("%1\$s", any))
         }
+    }
+
+    @Test
+    fun `every two weeks, as the rule of the calendar says it, and every week as before`() {
+        val tennis = Event(3, 3, at("2026-12-26T18:00"), at("2026-12-26T19:00"), false, "Tennis", "Circolo Tennis Lame", null, Every.Week, times = 2)
+        assertEquals("Ogni 2 settimane · Circolo Tennis Lame", italian.place(tennis))
+        assertEquals("Every 2 weeks · Circolo Tennis Lame", english.place(tennis))
+        assertEquals("Ogni settimana · Circolo Tennis Lame", italian.place(tennis.copy(times = 1)))
+        assertEquals("Ogni 3 mesi", italian.place(tennis.copy(place = null, every = Every.Month, times = 3)))
+        assertEquals("Every 2 years", english.place(tennis.copy(place = null, every = Every.Year, times = 2)))
+        assertEquals("Si ripete", italian.place(tennis.copy(place = null, every = Every.Other, times = 2)))
     }
 }

@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -122,59 +121,6 @@ internal fun PastLine(ago: Ago?) {
 }
 
 /**
- * Under the title of the events, what is there ([pieces]): the card and the rows, each as [row] draws it, with a hair between two of
- * them that is not seen beside one that is [lit]; the word that shows the other open ones, [all]; the row of those over, which opens
- * them right under itself, with no hair there; and the word that shows more of them.
- */
-@Composable
-internal fun EventsUnder(searching: Searching, pieces: List<EventsPiece>, fold: PastFold, lit: (Found) -> Boolean, all: () -> Unit, row: @Composable (Found) -> Unit) {
-    for ((number, piece) in pieces.withIndex()) key(piece.key) {
-        val before = pieces.getOrNull(number - 1)
-        val seen = (before as? EventsPiece.Row)?.found?.let { !lit(it) } ?: true
-        when (piece) {
-            is EventsPiece.Row -> {
-                if (before is EventsPiece.Row) Hair(seen = seen && !lit(piece.found))
-                row(piece.found)
-            }
-            is EventsPiece.More -> {
-                Hair(seen)
-                More(piece.left, all)
-            }
-            is EventsPiece.Past -> {
-                if (before != null) Hair(seen)
-                PastRow(searching, piece, fold)
-            }
-            is EventsPiece.MorePast -> {
-                Hair(seen)
-                More(piece.left, fold::more)
-            }
-            is EventsPiece.Beyond -> {
-                Hair(seen)
-                Beyond(piece.left)
-            }
-        }
-    }
-}
-
-/**
- * Under the last of the events open, once all those found are there, where the calendar has more ([left]) than the search gives
- * (MOST_EVENTS): how many, «Altri 140 nel calendario». As high as «Mostra altri», with its words, in the soft ink: nothing touches it.
- */
-@Composable
-private fun Beyond(left: Int) = Box(Modifier.fillMaxWidth().heightIn(min = RowHeight).padding(start = ROW_TEXT, end = ROW_SIDE), Alignment.CenterStart) {
-    Say(pluralStringResource(R.plurals.events_beyond, left, left), Type.Small.copy(fontWeight = FontWeight.Medium), LocalTheme.current.soft, Modifier.padding(vertical = 8.dp))
-}
-
-private val EventsPiece.key: Any
-    get() = when (this) {
-        is EventsPiece.Row -> found.id
-        is EventsPiece.More -> "more"
-        is EventsPiece.Past -> "past"
-        is EventsPiece.MorePast -> "more past"
-        is EventsPiece.Beyond -> "beyond"
-    }
-
-/**
  * The row of those over, as the word that shows the others: closed «Mostra gli impegni passati», open «Impegni passati», and under
  * the last of them the others ([pastWords]); at its end how many they are and the arrow, which turns as it opens: it is drawn turned,
  * and nothing is composed again while it turns. Where letters are large its words take more lines, and the number stays at the end;
@@ -182,7 +128,7 @@ private val EventsPiece.key: Any
  * after it came where it is (Arrivals). TalkBack says it as a button, with the same words and the number, and open or closed.
  */
 @Composable
-private fun PastRow(searching: Searching, piece: EventsPiece.Past, fold: PastFold) {
+internal fun PastRow(searching: Searching, piece: EventsPiece.Past, fold: PastFold) {
     val words = stringResource(pastWords(piece.open, piece.others).text)
     val turnedWords = stringResource(pastWords(!piece.open, piece.others).text)
     val spoken = "$words, ${piece.count}"
@@ -211,12 +157,12 @@ private fun PastRow(searching: Searching, piece: EventsPiece.Past, fold: PastFol
 }
 
 /**
- * At the end of a row that shows more under itself, as the row of those over and «Mostra altri» do: how many they are ([count]), and
- * the arrow, [turned] as far as it is open, read where it is drawn: nothing is composed again while it turns. Neither is read out:
- * the row says them in its words.
+ * At the end of a row that shows more under itself, as the row of those over and «Mostra altri» do: how many they are ([count], a
+ * number, or as it is written, «57+»), and the arrow, [turned] as far as it is open, read where it is drawn: nothing is composed
+ * again while it turns. Neither is read out: the row says them in its words.
  */
 @Composable
-internal fun Tally(count: Int, turned: () -> Float = { 0f }) {
+internal fun Tally(count: Any, turned: () -> Float = { 0f }) {
     val theme = LocalTheme.current
     Row(Modifier.clearAndSetSemantics { }, Arrangement.spacedBy(COUNT_GAP), Alignment.CenterVertically) {
         Say("$count", Type.Small.copy(fontWeight = FontWeight.Medium), theme.soft, lines = 1)

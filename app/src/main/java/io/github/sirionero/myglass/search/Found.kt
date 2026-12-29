@@ -62,8 +62,9 @@ sealed interface Found {
     /**
      * A time of an event of the calendar, and when it is as it was [said] at the moment it was found, and whether it was still
      * [coming] then, or going on: else it is over, and was so for so long ([ago], from a week on). Under the title of the [day] that
-     * was typed its row does not say that day again. One found by its place alone says it in its row ([byPlace]). The first is a
-     * [card], the others are rows.
+     * was typed its row does not say that day again, nor under the name of its day among those to come ([under]). One found by its
+     * place alone says it in its row ([byPlace]). The first is a [card], the others are rows; of a day, one in its line «Tutto il
+     * giorno» ([lined]), which is there each day that it is on, or one that is a line with its [hour] (design-full-days.md).
      */
     data class Event(
         val event: io.github.sirionero.myglass.events.Event,
@@ -73,8 +74,11 @@ sealed interface Found {
         val byPlace: Boolean,
         val card: Boolean,
         val ago: Ago? = null,
+        val under: LocalDate? = null,
+        val lined: Boolean = false,
+        val hour: Boolean = false,
     ) : Found {
-        override val id get() = "event ${event.id} ${event.begin}"
+        override val id get() = "event ${event.id} ${event.begin}" + if (lined && under != null) " $under" else ""
     }
 
     /** What is said under a [day] that was typed and has no events. */

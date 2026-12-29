@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -65,6 +66,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -154,6 +156,7 @@ fun SearchResults(
     val reopened = remember { Opened(restored) }
     // Whether the row of the events that are over is open: other words close it.
     val past = remember(typed.trim()) { PastFold(reopened.of(typed)?.past) }
+    val lines = remember(typed.trim()) { LineFold() }
     // The apps whose songs are all shown under their rows, for these words: with others they are three again.
     var unfolded by remember(typed.trim()) { mutableStateOf(reopened.of(typed)?.songs.orEmpty()) }
     // When these words were written, which a new event is read from: «domani» stays the day it was, also in a search found again after
@@ -257,10 +260,9 @@ fun SearchResults(
     fun few(section: Section<Found>) =
         shown.few(section.group, together = now.size + within.first.size, coming = section.rows.count { it is Found.Event && it.coming }, over = section.group == Group.Events && folds(section.rows))
 
-    // What is under the title of the events, where those over are under a row of their own, or the calendar has more than those
-    // found (Past.kt); null for the other groups.
+    // What is under the title of the events, each a row of the list of its own after their title (Past.kt); null for the other groups.
     fun events(section: Section<Found>) =
-        if (section.group == Group.Events && (folds(section.rows) || section.left > 0)) eventsPieces(section.rows, few(section), section.group in all, past.open, past.shown, section.left) else null
+        if (section.group == Group.Events) eventsPieces(section.rows, few(section), section.group in all, past.open, past.shown, section.left, lines.open) else null
     val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group
     val before = remember { Shown(typed, first) }
     SideEffect {
@@ -278,7 +280,7 @@ fun SearchResults(
         order.was = lateOrder
     }
     val back = remember { Return(restored?.at, SystemClock.uptimeMillis()) }
-    if (back.waits) SideEffect { back.bring(list, pane.map { it.key }, SystemClock.uptimeMillis()) }
+    if (back.waits) SideEffect { back.bring(list, pane.flatMap { listOf(it.key) + (it as? Piece.Rows)?.section?.let(::events)?.map { one -> one.key }.orEmpty() }, SystemClock.uptimeMillis()) }
     KeyboardLeaves(list.interactionSource)
 
     fun lit(one: Found) = searching.lights(one, one == best)
@@ -287,7 +289,15 @@ fun SearchResults(
     fun others(section: Section<Found>) =
         events(section)?.let { it.last() !is EventsPiece.Row } ?: (section.group != Group.Stores && section.group !in all && section.rows.size > few(section))
     val rows: LazyListScope.() -> Unit = {
-        for ((at, piece) in pane.withIndex()) if (piece is Piece.Rows) item(key = piece.section.group, contentType = "group") {
+        // A group is a row of the list; of the events each thing is one of its own, after their title (DayRows.kt).
+        fun group(section: Section<Found>, content: @Composable LazyItemScope.() -> Unit) {
+            item(key = section.group, contentType = "group", content = content)
+            val pieces = events(section) ?: return
+            eventsUnder(searching, pieces, past, lines, slow = true, ::lit, { all += section.group }) {
+                FoundRow(searching, it, it == best, home, typed, sight, apps, jotted, extent, unfolded) { app -> unfolded += app }
+            }
+        }
+        for ((at, piece) in pane.withIndex()) if (piece is Piece.Rows) group(piece.section) {
             val section = piece.section
             val slow = section.group > Group.Pages
             // The row of the web says itself where it looks, and first on the pane it needs no more. Under the rows of a group it
@@ -324,7 +334,6 @@ fun SearchResults(
                     Hair(seen = !lit(some.last()))
                     More(section.rows.size - some.size) { all += section.group }
                 }
-                if (pieces != null) EventsUnder(searching, pieces, past, ::lit, { all += section.group }) { FoundRow(searching, it, it == best, home, typed, sight, apps, jotted, extent, unfolded) { app -> unfolded += app } }
             }
         } else if (piece is Piece.Offers) item(key = "offers") {
             Column(Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else if (pane.underTitledWeb(at)) 20.dp else 12.dp)) {
@@ -443,7 +452,10 @@ private fun OnWallpaper(title: String, rows: List<Found>, cols: Int, best: Found
 private fun Heading(group: Group, title: String, home: Store?) =
     FlowRow(Modifier.fillMaxWidth().padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp), Arrangement.SpaceBetween) {
         val soft = LocalTheme.current.soft
-        Say(title, Type.Small.copy(fontWeight = FontWeight.Medium), soft, Modifier.padding(end = 10.dp).semantics { heading() }, lines = 2)
+        val style = Type.Small.copy(fontWeight = FontWeight.Medium)
+        // The name of a day that was typed is in pieces, with a dot only between two on the same line (DayRows.kt).
+        if (group == Group.Events) Pieces(title.split(" · "), style, soft, Modifier.padding(end = 10.dp).clearAndSetSemantics { heading(); contentDescription = title })
+        else Say(title, style, soft, Modifier.padding(end = 10.dp).semantics { heading() }, lines = 2)
         if (group == Group.Downloads) {
             val store = home?.name ?: "f-droid.org"
             val opens = stringResource(R.string.find_opens, store)
@@ -462,12 +474,18 @@ internal fun Hair(seen: Boolean = true) =
  * large its words take more lines, and the number stays at the end. TalkBack says it as a button, with the number: «Mostra altri, 18».
  */
 @Composable
-internal fun More(left: Int, show: () -> Unit) {
+internal fun More(left: Int, show: () -> Unit) = More(left, plus = false, show)
+
+/** And under the events, where the calendar has more than those found ([plus]): «57+». */
+@Composable
+internal fun More(left: Int, plus: Boolean, show: () -> Unit) {
     val words = stringResource(R.string.find_more)
+    // Where the calendar has more than the events found, «57+».
+    val count = if (plus) stringResource(R.string.events_more_beyond, left) else "$left"
     Row(
         Modifier
             .fillMaxWidth()
-            .semantics { contentDescription = "$words, $left" }
+            .semantics { contentDescription = "$words, $count" }
             .press(onClick = show)
             .heightIn(min = RowHeight)
             .padding(start = ROW_TEXT, end = ROW_SIDE),
@@ -475,7 +493,7 @@ internal fun More(left: Int, show: () -> Unit) {
         Alignment.CenterVertically,
     ) {
         Say(words, Type.Small.copy(fontWeight = FontWeight.Medium), modifier = Modifier.weight(1f).padding(vertical = 8.dp))
-        Tally(left)
+        Tally(count)
     }
 }
 

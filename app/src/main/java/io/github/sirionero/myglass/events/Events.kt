@@ -29,7 +29,8 @@ const val DAY = 24 * 60 * 60 * 1000L
  * milliseconds; but of one that is [allDay] they are the midnights in UTC of its first day and of the day after its last one,
  * whatever the time zone of the phone: what they say is dates (see [firstDay]). What its calendar app wrote, the [title], the
  * [place] and the [colour] (the event's own, or that of its calendar), can be missing. Of one that repeats, [every] says how
- * often, where its rule says it plainly; the search shows one time of it ([once]).
+ * often, where its rule says it plainly, and every how many of those it is ([times]: «Ogni 2 settimane»); the search shows one time
+ * of it ([once]).
  */
 @Immutable
 data class Event(
@@ -42,6 +43,7 @@ data class Event(
     val place: String?,
     val colour: Int?,
     val every: Every?,
+    val times: Int = 1,
 ) {
     val repeats: Boolean get() = every != null
 }
@@ -49,14 +51,18 @@ data class Event(
 /** How often one repeats: every day, week, month or year, or else in another way, which is only said to be one that repeats. */
 enum class Every { Day, Week, Month, Year, Other }
 
+/** The parts of a [rule] (`RRULE`, RFC 5545) by their names, as it writes them: «FREQ» to «WEEKLY». */
+private fun partsOf(rule: String): Map<String, String> =
+    rule.split(';').mapNotNull { part -> part.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0].trim().uppercase() to it[1].trim().uppercase() } }.toMap()
+
 /**
- * How often one with this [rule] repeats (`RRULE`, RFC 5545): a day, a week, a month or a year, where it says that and no more
- * than one at a time; [Every.Other] for any other rule. Null without a rule: then it repeats only if Android says so otherwise.
+ * How often one with this [rule] repeats (`RRULE`, RFC 5545): a day, a week, a month or a year, where it says that, every so many of
+ * them at a time ([timesOf]); [Every.Other] for any other rule. Null without a rule: then it repeats only if Android says so otherwise.
  */
 fun everyOf(rule: String?): Every? {
     if (rule.isNullOrBlank()) return null
-    val parts = rule.split(';').mapNotNull { part -> part.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0].trim().uppercase() to it[1].trim().uppercase() } }.toMap()
-    if (parts["INTERVAL"]?.let { it != "1" } == true) return Every.Other
+    val parts = partsOf(rule)
+    if (parts["INTERVAL"]?.let { it.toIntOrNull()?.takeIf { times -> times >= 1 } == null } == true) return Every.Other
     return when (parts["FREQ"]) {
         "DAILY" -> Every.Day
         "WEEKLY" -> Every.Week
@@ -64,6 +70,12 @@ fun everyOf(rule: String?): Every? {
         "YEARLY" -> Every.Year
         else -> Every.Other
     }
+}
+
+/** Every how many days, weeks, months or years one with this [rule] repeats, as the same rule says it ([everyOf]): 1 where it says nothing more. */
+fun timesOf(rule: String?): Int {
+    if (everyOf(rule).let { it == null || it == Every.Other }) return 1
+    return partsOf(rule.orEmpty())["INTERVAL"]?.toIntOrNull()?.coerceAtLeast(1) ?: 1
 }
 
 /** How much the line beside an event stands out from the glass it lies on, at the least: as much as a sign has to. */
@@ -317,6 +329,7 @@ class Words(
     val untitled: String,
     val locale: Locale,
     val hours24: Boolean,
+    val everyTimes: Map<Every, String> = emptyMap(),
 )
 
 /** As it is written where it begins a sentence: «Oggi», «Sabato 26». */
@@ -428,8 +441,14 @@ fun Words.spoken(said: Said, zone: ZoneId, withDay: Boolean = true): String = wh
  */
 internal fun fromTheLeft(hours: String): String = "\u2066$hours\u2069"
 
+/** How often it repeats, as its calendar says it: «ogni settimana», and every so many, «ogni 2 settimane». Null for one that doesn't. */
+fun Words.often(event: Event): String? {
+    val kind = event.every ?: return null
+    return everyTimes[kind]?.takeIf { event.times > 1 }?.format(locale, event.times) ?: every[kind]
+}
+
 /** What is said under it beside the place: how often it repeats, «Ogni settimana · Circolo Tennis Lame», or the place alone. */
 fun Words.place(event: Event): String? {
-    val often = event.every?.let { every[it] }?.let(::first) ?: return event.place
+    val often = often(event)?.let(::first) ?: return event.place
     return if (event.place == null) often else "$often · ${event.place}"
 }

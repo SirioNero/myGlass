@@ -383,7 +383,13 @@
     <string name="events_yesterday">yesterday</string>
     <string name="events_now">now</string>
     <string name="events_until_hour">until %1$s</string>
+    <!-- The same, shorter, where a line of the widget has no room for it: «Until 10:45 AM». -->
+    <string name="events_until_short">until %1$s</string>
     <string name="events_all_day">all day</string>
+    <!-- What lasts all day, or began on another day and goes on, in one line over the first of a day: as who has the screen
+         read hears it, with all their names; and in the widget, after the names that have room, how many more. -->
+    <string name="events_line_spoken">All day: %1$s</string>
+    <string name="events_line_more">+%1$d</string>
     <string name="events_from_hour">from %1$s</string>
     <string name="events_days">%1$s – %2$s</string>
     <string name="events_until_day">until %1$s</string>
@@ -392,6 +398,10 @@
     <string name="events_every_week">every week</string>
     <string name="events_every_month">every month</string>
     <string name="events_every_year">every year</string>
+    <string name="events_every_days">every %1$d days</string>
+    <string name="events_every_weeks">every %1$d weeks</string>
+    <string name="events_every_months">every %1$d months</string>
+    <string name="events_every_years">every %1$d years</string>
     <string name="events_repeats">repeats</string>
     <string name="events_untitled">No title</string>
     <string name="events_nothing">Nothing planned</string>
@@ -408,6 +418,8 @@
         <item quantity="one">1 more in the calendar</item>
         <item quantity="other">%1$d more in the calendar</item>
     </plurals>
+    <!-- How many more «Show more» shows, where the calendar has more than the search gives: «57+». -->
+    <string name="events_more_beyond">%1$d+</string>
     <!-- What is over, among the events found: above the title of the card, and the row that opens the others under itself. -->
     <string name="events_past">Past</string>
     <string name="events_past_all">Past events</string>

@@ -233,8 +233,8 @@ class SearchEventsTest {
         assertEquals(listOf(holidays, flight), foundAt("domani", "2027-01-01T01:00"))
         // Over, it is of the evening it was.
         assertEquals(listOf(lunch, shift), foundAt("oggi", "2027-01-01T03:00"))
-        // At four in the morning of the 2nd the shift goes on: it comes first, then the day.
-        assertEquals(listOf(shift, holidays, flight), foundAt("oggi", "2027-01-02T04:00"))
+        // At four in the morning of the 2nd the shift goes on: it is the first of the day, under the line of the holidays.
+        assertEquals(listOf(holidays, shift, flight), foundAt("oggi", "2027-01-02T04:00"))
         assertEquals(listOf(holidays, flight), foundAt("sabato", "2027-01-01T16:00"))
     }
 
@@ -258,7 +258,7 @@ class SearchEventsTest {
         assertEquals(1, shown.few(Group.Events, coming = 1, over = true))
         assertEquals(2, shown.few(Group.Events, coming = 2, over = true))
         assertEquals(3, shown.few(Group.Events, coming = 7, over = true))
-        // Under the title of a day there is no such row: what is over is there only where nothing is to come.
+        // Where nothing is over, as in every group.
         assertEquals(3, shown.few(Group.Events, coming = 0))
         assertEquals(1, shown.few(Group.Events, coming = 1))
         assertEquals(3, shown.few(Group.Events, coming = 7))

@@ -107,6 +107,7 @@ class PhoneCalendar(private val context: Context) {
                         colour = rows.intOrNull(COLOUR),
                         // One time that was changed of one that repeats is an event of its own, which has no rule.
                         every = everyOf(rows.getString(RULE)) ?: Every.Other.takeIf { original != null || !rows.isNull(DATES) },
+                        times = timesOf(rows.getString(RULE)),
                     )
                 }
                 // How many and how long, which says nothing of what they are.
@@ -257,6 +258,12 @@ fun Context.eventWords(): Words {
         untitled = texts.getString(R.string.events_untitled),
         locale = Locale.forLanguageTag(texts.getString(R.string.events_language)),
         hours24 = DateFormat.is24HourFormat(this),
+        everyTimes = mapOf(
+            Every.Day to texts.getString(R.string.events_every_days),
+            Every.Week to texts.getString(R.string.events_every_weeks),
+            Every.Month to texts.getString(R.string.events_every_months),
+            Every.Year to texts.getString(R.string.events_every_years),
+        ),
     )
 }
 
