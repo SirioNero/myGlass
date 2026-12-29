@@ -1,7 +1,9 @@
 package io.github.sirionero.myglass.search
 
+import android.Manifest
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -107,6 +109,62 @@ class Sources internal constructor(private val context: Context, private val sea
     /** Whether the results may still offer to look there too. */
     fun offers(group: Group): Boolean = group !in on && group.name !in choices.quiet && (group != Group.House || house.turns)
 
+    /** Whether Android allows myGlass the microphone, for the voice of the search ([Choices.voice]): it is asked only when that is turned on. */
+    internal var voiceAllowed by mutableStateOf(microphone())
+        private set
+
+    /** Android's question for the microphone is on the screen, and has no answer yet. */
+    private var voiceAsked by mutableStateOf(false)
+
+    /** Whether the voice was turned on, and Android does not allow the microphone ([notAllowed]): as of a place, it says so on the page. */
+    val voiceRefused: Boolean get() = notAllowed(choices.voice, voiceAllowed, voiceAsked)
+
+    /**
+     * Why the last sentence brought no words, where asking again doesn't change that ([Unheard.lasting]): the page says what can be done,
+     * with Apri. Until the next sentence is over, another one listens, the voice is turned off, or the screen is back from what Apri
+     * opened. Only in the memory.
+     */
+    internal var voiceTrouble by mutableStateOf<Unheard?>(null)
+
+    /** Apri has opened something for the [voiceTrouble]: once the screen is back, what it was is not known any more. */
+    private var mending = false
+
+    private fun microphone(): Boolean = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    /** As a place that Android guards: on, and then Android asks for the microphone, if it has not allowed it yet. Off, it is not asked anything. */
+    fun turnVoice(on: Boolean) {
+        voiceTrouble = null
+        search.choices.change { it.copy(voice = on) }
+        look()
+        if (!on || voiceAllowed) return
+        voiceAsked = true
+        asked = SystemClock.uptimeMillis()
+        ask(Manifest.permission.RECORD_AUDIO)
+    }
+
+    fun listenAtOnce(on: Boolean) = search.choices.change { it.copy(listenAtOnce = on) }
+
+    /**
+     * Apri, for the [voiceTrouble]: of a language that the recognition has not downloaded, its [app], where its languages are; of the
+     * microphone that it has not, Android's page of that app, where it is given; of one that doesn't see myGlass, or doesn't know the
+     * language, Android's page where another one is chosen.
+     */
+    fun mendVoice(app: String?) {
+        val trouble = voiceTrouble ?: return
+        mending = opened(
+            when {
+                app != null && trouble == Unheard.NoLanguage -> context.opensApp(app)
+                app != null && trouble == Unheard.Deaf -> context.opensPage(app = app)
+                else -> context.opensVoiceInput()
+            },
+        )
+    }
+
+    /** Whether Android still allows the microphone: it may have taken it back, with myGlass open, as with a permission given only that time. */
+    internal fun lookAtMicrophone() {
+        voiceAllowed = microphone()
+    }
+
     fun turn(group: Group, on: Boolean) {
         if (search.source(group).asking == Asking.App) return turnHouse(on)
         search.choices.change { it.with(group, on) }
@@ -142,6 +200,10 @@ class Sources internal constructor(private val context: Context, private val sea
     internal fun look() {
         allowed = allowedNow()
         waits = null
+        voiceAllowed = microphone()
+        voiceAsked = false
+        if (mending) voiceTrouble = null
+        mending = false
         search.keeper.look()
     }
 

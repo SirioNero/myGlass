@@ -25,6 +25,10 @@ class HeldWordsTest {
         .deriveFont(mapOf(TextAttribute.SIZE to 1000f, TextAttribute.KERNING to TextAttribute.KERNING_ON, TextAttribute.LIGATURES to TextAttribute.LIGATURES_ON))
     private val drawn = FontRenderContext(null, true, true)
 
+    /** The letters of a chip's word (Named, in Kit.kt), which are medium. */
+    private val medium = Font.createFont(Font.TRUETYPE_FONT, File("src/main/res/font/text_medium.otf"))
+        .deriveFont(mapOf(TextAttribute.SIZE to 1000f, TextAttribute.KERNING to TextAttribute.KERNING_ON, TextAttribute.LIGATURES to TextAttribute.LIGATURES_ON))
+
     /**
      * How large the letters of a row's detail (13.5 sp) are with the largest letters of the phone: Android doesn't double what is
      * already large, and makes them 25.5 dp. On the pictures of the emulator a line is a little narrower than measured so.
@@ -52,6 +56,37 @@ class HeldWordsTest {
             for (run in runs) assertTrue("$folder: «$run» is ${wide(run)} dp, the line $line", wide(run) <= line)
             // The label of the web goes on between its halves, and nowhere else.
             assertTrue("$folder: $runs", halves.joinToString(" ") in runs.joinToString(" "))
+        }
+    }
+
+    @Test
+    fun `under the switch of the music the album goes with the artist, and the sentence after it does not begin with it`() {
+        // On even lines «Le canzoni del telefono: titolo, artista, / album. Lo permetti nella pagina di Android.», at 100% from 393 dp
+        // up, and at 200% “title, artist, / album. Allow it on…”: the album went with what Android asks for. Held, it fits in the
+        // column beside a switch of the narrowest phone (320 dp, less the margins and the switch), with the largest letters.
+        val column = 320f - 2 * 24f - 64f
+        for ((folder, held) in listOf("values" to "artist,\u00A0album", "values-it" to "artista,\u00A0album")) {
+            val detail = texts(folder).getValue("search_music_detail")
+            assertTrue("$folder: $detail", detail.endsWith(" $held"))
+            assertTrue("$folder: «$held.» is ${wide("$held.")} dp, the column $column", wide("$held.") <= column)
+        }
+    }
+
+    @Test
+    fun `under Voce, words held together fit in the column beside Apri on a phone 360 dp wide`() {
+        // What the page says under Voce after a no of Android, or of a sentence that asking again doesn't change (Stuck), has the page's
+        // 24 dp at each side, 12 to its Apri, and Apri: its word in a chip's letters, 14 dp at each side. In English it is «Open», and the
+        // column 206 dp: all held, «under “Voice input”.» was 239, and with the largest letters it went on inside a word.
+        val page = File("src/main/java/io/github/sirionero/myglass/ui/HowYouSearch.kt").readText()
+        val beside = Regex("""R\.string\.(\w+)""").findAll(page.substring(page.indexOf("Stuck("), page.lastIndexOf("Stuck("))).map { it.groupValues[1] }.toSet()
+        assertTrue("$beside", beside.containsAll(listOf("search_voice_stuck", "search_voice_unseen", "search_voice_deaf", "search_voice_foreign", "search_voice_no_language")))
+        for (folder in listOf("values", "values-it")) {
+            val texts = texts(folder)
+            val button = TextLayout(texts.getValue("open"), medium, drawn).advance / 1000f * largest + 2 * 14f
+            val column = 360f - 2 * 24f - 12f - button
+            for (name in beside) {
+                for (run in runs(texts.getValue(name))) assertTrue("$folder: «$run» of $name is ${wide(run)} dp, the column $column", wide(run) <= column)
+            }
         }
     }
 

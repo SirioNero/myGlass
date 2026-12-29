@@ -68,8 +68,8 @@ class FindsTest {
         // As the page says them, by the strings, with what is on from the start: new events and timers, not the events of the calendar.
         val short = mapOf(Group.Events to "search_short_events", Group.Plan to "search_short_plan", Group.Clock to "search_short_clock")
         for ((folder, said) in listOf(
-            "values-it" to "Nuovi impegni, timer\u00A0e\u00A0sveglie, non\u00A0i tuoi impegni",
-            "values" to "New events, timers\u00A0and\u00A0alarms, not\u00A0your events",
+            "values-it" to "Nuovi\u00A0impegni, timer\u00A0e\u00A0sveglie, non\u00A0i\u00A0tuoi\u00A0impegni",
+            "values" to "New\u00A0events, timers\u00A0and\u00A0alarms, not\u00A0your\u00A0events",
         )) {
             val texts = texts(folder)
             val words = listOf("all_on", "all_off", "some", "and", "nor").map { texts.getValue("search_finds_$it") }
@@ -90,6 +90,21 @@ class FindsTest {
         )
         for ((folder, names) in listOf("values" to listOf("sms", "clock"), "values-it" to listOf("clock"))) {
             for (name in names) assertFalse("$folder: $name", ' ' in texts(folder).getValue("search_short_$name"))
+        }
+    }
+
+    @Test
+    fun `the events, yours and the new ones, are one thing each, and a line does not end inside their names`() {
+        // At 100% on a phone of 360 to 393 dp the row of the calendar went on as «I tuoi impegni e nuovi / impegni, non timer e sveglie».
+        for ((folder, said) in listOf(
+            "values-it" to "I\u00A0tuoi\u00A0impegni e\u00A0nuovi\u00A0impegni, non\u00A0timer\u00A0e\u00A0sveglie",
+            "values" to "Your\u00A0events and\u00A0new\u00A0events, not\u00A0timers\u00A0and\u00A0alarms",
+        )) {
+            val texts = texts(folder)
+            for (name in listOf("events", "plan")) assertFalse("$folder: $name", ' ' in texts.getValue("search_short_$name"))
+            val words = listOf("all_on", "all_off", "some", "and", "nor").map { texts.getValue("search_finds_$it") }
+            val time = listOf("events" to true, "plan" to true, "clock" to false).map { (name, on) -> Switched(texts.getValue("search_short_$name"), on) }
+            assertEquals(folder, said, stateOf(time, StateWords(words[0], words[1], words[2], words[3], words[4])))
         }
     }
 

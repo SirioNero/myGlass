@@ -27,6 +27,9 @@ enum class Mark(val path: String) {
     Equals("M6 9.5H18M6 14.5H18"),
     Tune("M4.5 8H12.5M17.5 8H19.5M15 5.5A2.5 2.5 0 1 1 15 10.5A2.5 2.5 0 1 1 15 5.5M4.5 16H6.5M11.5 16H19.5M9 13.5A2.5 2.5 0 1 1 9 18.5A2.5 2.5 0 1 1 9 13.5"),
 
+    /** The voice, at the end of the field where it is on (Voice.kt): a microphone on its stand. */
+    Microphone("M12 3.5A3 3 0 0 1 15 6.5V11.5A3 3 0 0 1 9 11.5V6.5A3 3 0 0 1 12 3.5ZM6 11.5A6 6 0 0 0 18 11.5M12 17.5V20.5M9 20.5H15"),
+
     /** The pages of Android's settings, on a phone where those have no icon of their own: the sliders say where the search looks. */
     Gear(
         "M10 5.9L10.4 3.9H13.6L14 5.9L16.3 7.2L18.2 6.6L19.8 9.4L18.3 10.7V13.3L19.8 14.6L18.2 17.4L16.3 16.8L14 18.1L13.6 20.1" +

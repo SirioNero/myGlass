@@ -82,7 +82,7 @@ Ogni punto viene da chi ha riletto, guardato o provato la 0.9.0; chi lo prende g
 ## Aggiunti dopo le ultime riletture (15:26)
 
 51. Con soli spazi nel campo la ricerca è una pagina vuota, con la X: né «Più usate» né le ultime ricerche. Uno spazio scritto per sbaglio dovrebbe valere come il campo vuoto.
-52. Quando tre parole o più arrivano tutte insieme (una ricerca recente, un incolla, domani la voce) la riga della nota arriva fino a 150-500 ms dopo quelle della musica e le spinge giù di una riga: nel primo fotogramma, come `inside`. Serve prima della 1.0.0.
+52. (Fatto in `feature/voice-ears`: la riga della nota è quella delle sole parole, `last`, e c'è dal primo fotogramma; il test «three words that come all at once…» di `SearchPlayersTest`.)
 53. Con tre parole e niente trovato la nota è la prima riga e il web prende il titolo «Sul web» (`Results.kt`): da guardare col direttore artistico.
 54. Parole da correggere: `.claude/note/ricerca.md` e `search/Listen.kt` dicono «due parole senza un'ora», e con «cena sabato» non torna: «due parole che non scrivono un impegno».
 55. `docs/SOURCES.md` dice che basta quella pagina, ma «Controlla l'elenco in Home Assistant» è falso per una fonte che non è Home Assistant: la fonte dovrebbe poter dire dove sta il suo elenco.

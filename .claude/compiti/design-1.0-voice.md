@@ -9,8 +9,10 @@ La strada di Android, in tre pezzi separati:
 
 - **le orecchie non sono di myGlass**: la ricerca chiede al telefono di ascoltare (`SpeechRecognizer`), il telefono usa il
   riconoscimento scelto nelle sue Impostazioni. Su GrapheneOS oggi è Whisper (F-Droid), che capisce ma è lento: nell'emulatore
-  30 s a frase. Il vero orecchio italiano è myCar (sul computer delle prove un terzo di secondo a frase, cinque su cinque), se
-  lo offre nello stesso modo;
+  30 s a frase; col modello `small` (307 MB) o `base` (108 MB), e la lingua scelta nelle sue impostazioni (myGlass non gliela
+  dice). myCar non è un orecchio per myGlass: non ha un servizio di riconoscimento (sul computer delle prove un terzo di secondo
+  a frase, cinque su cinque, ma solo per sé). Parakeetype ne ha uno, ma non vede myGlass e risponde con l'errore 9 anche col
+  microfono permesso: la ricerca lo dice («Non risponde a myGlass»), e la pagina porta a sceglierne un altro;
 - **la testa è la ricerca di sempre**, con quattro regole nuove, senza rete;
 - **la mano è un tocco**: dopo una frase detta non parte niente da solo.
 
@@ -66,9 +68,11 @@ l'orologio** (`ACTION_SET_TIMER`, `ACTION_SET_ALARM`) con un tocco sulla riga: q
   fa da solo: è quello che chiedi.
 - Mentre ascolta, il segno prende l'accento e respira con la voce (solo nel disegno, niente si sposta), il campo vuoto dice «Ti
   ascolto», e Android mostra il pallino verde. Finita la frase, le parole sono nel campo come scritte e la ricerca risponde.
-- Il segno e la scelta dicono dove va la voce: «Ascolta con Whisper». Va a quell'app solo dopo il tocco sul segno, o con la
-  scelta accesa. Il nome si sa senza permessi: l'elenco dei riconoscimenti lo legge anche `bare`, quello scelto sta in
-  `voice_recognition_service`, che Android lascia leggere (`@Readable` in `Settings.java`; non provato in un'app).
+- La scelta dice dove va la voce: «Tocca il microfono nella ricerca, e parla. Ascolta con Whisper», e sotto «Il suono va solo a
+  Whisper, una frase alla volta, e myGlass non lo tiene.»; il segno, a chi si fa leggere lo schermo, dice «Parla». Va a
+  quell'app solo dopo il tocco sul segno, o con la scelta accesa. Il nome si sa senza permessi: l'elenco dei riconoscimenti lo
+  legge anche `bare`, quello scelto sta in `voice_recognition_service`, che Android lascia leggere (`@Readable` in
+  `Settings.java`); dove non lo dice, è l'unico che c'è (`recognition` in `search/Hearing.kt`).
 - Se scrivi, smette e vale quello che scrivi. Nel silenzio smette dopo qualche secondo, senza dire niente. Il rumore diventa
   testo come un altro, si cancella con la ×. Uscendo dalla ricerca smette.
 - Dopo una frase non parte niente da solo: la riga giusta è la prima, la fa un tocco o Vai. Una parola capita male non fa danni.
@@ -98,9 +102,13 @@ ascolta. Si fa dopo la voce nella ricerca.
 1. **La testa** (nessun permesso, può uscire prima): le quattro regole, con test sulle frasi come le scrivono Whisper e myCar;
    le righe Timer e Sveglia che dicono quale orologio.
 2. **La voce**: un file solo parla con `SpeechRecognizer` (come `Web.kt` con la rete), le regole dell'ascolto in un file puro con
-   test, la scelta, il segno, i testi in `values/` e `values-it/`, `ricerca.md`, `apk_guard.txt`, le foto all'`estetica`.
+   test, la scelta, il segno, i testi in `values/` e `values-it/`, `ricerca.md`, `apk_guard.txt`, le foto all'`estetica`. Fatto
+   nel ramo `feature/voice-ears`: `search/Ears.kt`, `search/Hearing.kt` (`HearingTest`), `search/Voice.kt`, «Come cerchi» in
+   `ui/HowYouSearch.kt`; com'è adesso in `.claude/note/ricerca-voce.md`.
 3. **Le prove**: nella Preview un riconoscitore finto (come `TryRecognizer`) scelto con `adb`, che dà parole a metà e finali
-   senza sentire niente; il microfono vero solo nell'emulatore con la finestra (quello senza non sente).
+   senza sentire niente; il microfono vero solo nell'emulatore con la finestra (quello senza non sente). Fatto: sono le orecchie
+   dell'amica (`tools/friend`, `Hears.kt`), nei gruppi `voice`, `voice-more` e `voice-seen` (`prove-controlli.md`), verdi con
+   Android 15 e 17 il 29 dicembre 2026. Il microfono vero e Whisper su un telefono restano da provare.
 4. **myCar**, nel suo ramo: le sue orecchie come `RecognitionService`.
 
 Fuori: la parola per svegliarlo («Ehi…», solo app di sistema), l'ascolto fuori dalla ricerca, le risposte a voce, le frasi a
