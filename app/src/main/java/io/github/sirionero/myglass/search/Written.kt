@@ -2339,7 +2339,7 @@ private fun title(text: String, t: List<Token>, taken: BooleanArray): String? {
     var last = kept.lastIndex
     while (last >= first && (separator(kept[last]) || stop(kept[last]))) last--
     if (first > last) return null
-    val worthy = (first..last).any {
+    fun worthy(from: Int, to: Int) = (from..to).any {
         val k = t[kept[it]]
         when (k.kind) {
             Shape.Word -> k.plain !in LITTLE && k.plain !in SEARCH_WORDS
@@ -2347,7 +2347,32 @@ private fun title(text: String, t: List<Token>, taken: BooleanArray): String? {
             Shape.Sign -> Character.getType(k.plain.codePointAt(0)) == Character.OTHER_SYMBOL.toInt()
         }
     }
-    if (!worthy) return null
+    if (!worthy(first, last)) return null
+    // What is said for kindness at the two ends is no part of it (Errand.kt), where something worthy is left: «sveglia Anna alle 7
+    // grazie», «dentista martedì alle 15 per favore», «please dinner with Sam at 8». At the end only where what says when, or a sign,
+    // keeps it apart from the rest: «viaggio per piacere», «Santa Maria delle Grazie», «party to say thank you» keep theirs. At the start
+    // not where a name begins with it, its word and the next one with their capitals, or that word again: «Please Like Me», «Please
+    // Please Me».
+    fun plain(from: Int, to: Int) = (from..to).map { t[kept[it]].plain }
+    val tail = politeAtEnd(plain(first, last))
+    if (tail in 1..last - first) {
+        val from = last - tail + 1
+        if (cut[from] || separator(kept[from - 1])) {
+            var end = from - 1
+            while (end >= first && (separator(kept[end]) || stop(kept[end]))) end--
+            if (end >= first && worthy(first, end)) last = end
+        }
+    }
+    val head = politeAtStart(plain(first, last))
+    if (head in 1..last - first) {
+        val next = first + head
+        fun capital(m: Int) = t[kept[m]].kind == Shape.Word && Character.isUpperCase(text.codePointAt(t[kept[m]].from))
+        if (!(capital(first) && capital(next)) && politeAtStart(plain(next, last)) == 0) {
+            var start = next
+            while (start <= last && separator(kept[start])) start++
+            if (start <= last && worthy(start, last)) first = start
+        }
+    }
     val out = StringBuilder()
     for (m in first..last) {
         val k = t[kept[m]]

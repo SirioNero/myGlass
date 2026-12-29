@@ -577,6 +577,29 @@ class WrittenTest {
     }
 
     @Test
+    fun `what is said for kindness at the two ends is not of the title, where it is kindness and something is left`() {
+        fun title(typed: String) = writtenLine(typed).substringBefore(" | ")
+        for ((typed, wanted) in listOf(
+            "sveglia Anna alle 7 grazie" to "sveglia Anna", "dentista martedì alle 15 per favore" to "dentista", "please dinner with Sam at 8" to "dinner with Sam",
+            "Please dinner with Sam at 8" to "dinner with Sam", "Per favore cena con Sam alle 8" to "cena con Sam", "per favore, cena alle 8" to "cena",
+            "per favore dentista alle 15 grazie" to "dentista", "domani per favore dentista alle 15" to "dentista", "cena alle 20, grazie" to "cena",
+            "Dentista martedì alle 15, grazie." to "Dentista", "dentista alle 15 grazie mille" to "dentista", "dinner at 8 thank you" to "dinner",
+            "lezione alle 15 please" to "lezione", "cena alle 20 thanks" to "cena", "Madonna delle Grazie alle 10 grazie" to "Madonna delle Grazie",
+        )) assertEquals(typed, wanted, title(typed))
+        // In the middle they stay; at the end next to the rest, where they say something: a name, what is said, how a trip is; at the
+        // start where they begin a name, with their capitals; alone.
+        for ((typed, wanted) in listOf(
+            "Thank you party at 8" to "Thank you party", "Grazie a tutti alle 20" to "Grazie a tutti", "festa per favore no alle 20" to "festa per favore no",
+            "cena per favore alle 20" to "cena per favore", "visita a Santa Maria delle Grazie sabato alle 10" to "visita a Santa Maria delle Grazie",
+            "sabato alle 10 visita a Santa Maria delle Grazie" to "visita a Santa Maria delle Grazie", "viaggio per piacere domani alle 9" to "viaggio per piacere",
+            "party to say thank you at 8" to "party to say thank you", "dinner to give thanks at 8" to "dinner to give thanks",
+            "festa per dire grazie alle 20" to "festa per dire grazie", "Please Please Me alle 21" to "Please Please Me", "Please Like Me alle 21" to "Please Like Me",
+            "Per Favore Ristorante alle 20" to "Per Favore Ristorante", "please please dinner at 8" to "please please dinner", "grazie alle 20" to "grazie",
+            "per favore alle 20" to "per favore", "thank you at 8" to "thank you",
+        )) assertEquals(typed, wanted, title(typed))
+    }
+
+    @Test
     fun `the words are the same with or without accents and capitals`() {
         for (typed in listOf("cena domani alle 20", "CENA DOMANI ALLE 20", "cena Domani Alle 20", "cena DOMANI alle 20"))
             assertEquals(typed, "20:00", writtenLine(typed).substringAfterLast(' '))

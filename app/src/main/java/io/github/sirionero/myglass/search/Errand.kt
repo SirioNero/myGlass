@@ -112,6 +112,14 @@ internal fun <T> polite(words: List<T>, plain: (T) -> String): List<T> {
     return words.subList(from, to)
 }
 
+/** How many of the first of [words], each as it is compared, are said for kindness at the start of a sentence: the longest, or none. */
+internal fun politeAtStart(words: List<String>): Int =
+    POLITE_START.maxOfOrNull { one -> if (one.size <= words.size && one.indices.all { words[it] == one[it] }) one.size else 0 } ?: 0
+
+/** How many of the last of [words] are said for kindness at the end of a sentence: the longest, or none. */
+internal fun politeAtEnd(words: List<String>): Int =
+    POLITE_END.maxOfOrNull { one -> if (one.size <= words.size && one.indices.all { words[words.size - one.size + it] == one[it] }) one.size else 0 } ?: 0
+
 /** What joins two orders: «accendi la luce e spegni la tv», «then». */
 private val THEN = setOf("e", "ed", "and", "poi", "then")
 

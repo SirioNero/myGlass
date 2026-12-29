@@ -199,6 +199,10 @@ class PlanTest {
         assertEquals("iPhone da riparare", written("iPhone da riparare domani alle 15")!!.heading())
         assertEquals("eBay: vendere la bici", Written("eBay: vendere la bici", LocalDate.of(2027, 1, 12), by = Clue.Date).heading())
         assertEquals("IKEA con Luca", Written("IKEA con Luca", LocalDate.of(2027, 1, 12), by = Clue.Date).heading())
+        // What is said for kindness at the two ends is not of it (WrittenTest).
+        assertEquals("Sveglia Anna", written("sveglia Anna alle 7 grazie")!!.heading())
+        assertEquals("Dentista", written("dentista martedì alle 15 per favore")!!.heading())
+        assertEquals("Dinner with Sam", written("please dinner with Sam at 8")!!.heading())
     }
 
     @Test

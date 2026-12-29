@@ -362,6 +362,15 @@
   «Cena»). In fondo va via anche il punto che chiude una frase, come lo scrive una voce («Dentista martedì alle 15.» è
   «Dentista»), ma non i puntini, né il punto di una parola accorciata («dott.», `SHORTENED`) o di un'iniziale («Marco B.»,
   «S.p.A.»). Il possessivo inglese va col giorno («Tuesday's meeting» è «meeting»).
+- Le parole gentili ai capi non sono del titolo, se resta qualcosa (quelle di `POLITE_START` in testa e di `POLITE_END` in fondo,
+  `Errand.kt`): «sveglia Anna alle 7 grazie» è «Sveglia Anna», «dentista martedì alle 15 per favore» è «Dentista», «please dinner
+  with Sam at 8» è «Dinner with Sam», «cena alle 20, grazie» è «Cena». In fondo solo se quello che dice quando, o un segno, le
+  stacca dal resto: attaccate alla parola prima dicono altro, e restano («viaggio per piacere», «Santa Maria delle Grazie», «party
+  to say thank you», «festa per dire grazie», «cena per favore alle 20»). In testa no dove cominciano un nome, la loro parola e la
+  dopo con la maiuscola o la stessa parola di nuovo («Please Like Me», «Please Please Me», «Per Favore Ristorante»). In mezzo
+  restano («festa per favore no»), e così da sole («grazie alle 20» è «Grazie»), e «Thank you party», «Grazie a tutti», che
+  cominciano con parole gentili solo di fondo. Non si distingue un titolo che comincia con «Per favore,» e una virgola («Per favore,
+  non mordermi sul collo», un film): perde le sue prime parole.
 
 ## I tempi
 
