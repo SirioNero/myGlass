@@ -89,7 +89,8 @@ interruttori restano 52 × 31 dp. Disegnata così: nessuna parola sola, niente t
 ## 3. Pezzi di tutta l'app
 
 - **Righe pari** in `Chips` di `ui/Kit.kt` e nei servizi della scheda: si contano le righe r che servono, poi al più ⌈n/r⌉ per
-  riga; se così ne servono di più, uno in più per riga finché bastano r.
+  riga; se così ne servono di più, uno in più per riga finché bastano r. Con quel tanto per riga, la più vuota ne ha più che può e
+  le prime sono le più piene: sette di cui tre stanno su una riga vanno 3 + 2 + 2, non 3 + 3 + 1.
 - `SwitchLine` `more`: `top = if (LocalTouching.current) 0.dp else 8.dp`, Small `LineBreak.Heading`: vicino al suo interruttore.
 - Righe pari (`LineBreak.Heading`) su titolo e dettaglio di `ListenRow`, «Scegli un motore di ricerca», righe di myCar e proposte.
 - «Tutti i risultati in …»: in fondo il segno «si esce», `Glyph.Out` in `ui/Glyphs.kt`, 16 dp, 6 dp dopo l'ultima parola, del

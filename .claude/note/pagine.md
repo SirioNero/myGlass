@@ -41,8 +41,10 @@
     quella riga, non accanto: i tempi sono già una riga piena. «Dimentica» resta solo delle "Più usate"; per TalkBack ognuno dice
     di quale blocco è («Rimuovi tutte le ultime ricerche», «Dimentica le più usate»).
   - Le `Chips` vanno a capo a righe pari (`EvenRows` in `ui/Even.kt`, con `EvenRowsTest`): quante righe servirebbero andando a capo
-    dove finisce la riga, e su quelle al più ⌈n/r⌉ per riga, le prime più piene; così «1 ora» al 200% non resta sola, né un
-    servizio di myCar sotto tre. Lo stesso `EvenRows` mette i servizi della scheda «Ho trovato myCar», centrati.
+    dove finisce la riga, r, e su quelle al più ⌈n/r⌉ per riga, o uno in più finché bastano r; con quel tanto la riga più vuota ne ha
+    più che può, e le prime sono le più piene: sette di cui tre stanno su una riga vanno 3 + 2 + 2, non 3 + 3 + 1. Così «1 ora» al
+    200% non resta sola, né un servizio di myCar sotto tre, né «Anno» sotto le altre misure dell'editor. Lo stesso `EvenRows` mette
+    i servizi della scheda «Ho trovato myCar», centrati.
   - Le frecce che aprono o portano altrove (`FoldArrow`, quella di `WayLine`, quella di «Mostra altri N» in `PastRows.kt`) sono
     `WordGlyph`: crescono con le lettere, come un segno accanto a parole (`besideWords`).
   - Un gruppo di una pagina è un `Block`: su un piano il titolo (`GroupTitle`, un'intestazione per TalkBack) e lo

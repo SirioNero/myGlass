@@ -3,6 +3,7 @@ package io.github.sirionero.myglass
 import io.github.sirionero.myglass.ui.evenRows
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import kotlin.random.Random
 
 /** The chips of a page, and the services on the card that found myCar: on as many rows as they need, and those as full as each other. */
 class EvenRowsTest {
@@ -22,6 +23,39 @@ class EvenRowsTest {
         // Seven that go 4 and 3: ⌈7/2⌉ is 4.
         assertEquals(listOf(4, 3), evenRows(List(7) { 70 }, 400, 8))
     }
+
+    @Test
+    fun `on the rows that are needed, the emptiest has as many as it can`() {
+        // Seven that went three, three and one: three, two and two are on three rows too.
+        assertEquals(listOf(3, 2, 2), evenRows(List(7) { 100 }, 330, 8))
+        // The seven measures of a ring in the editor, at 130% on a phone 411 dp wide: «Anno» was alone on its row.
+        assertEquals(listOf(3, 2, 2), evenRows(listOf(94, 103, 58, 85, 113, 75, 73), 343, 8))
+        assertEquals(listOf(4, 3, 3, 3), evenRows(List(13) { 100 }, 430, 8))
+        assertEquals(listOf(4, 3, 3), evenRows(List(10) { 100 }, 430, 8))
+    }
+
+    @Test
+    fun `no way to lay them has fewer rows, fewer on the fullest, more on the emptiest, or the fuller rows before`() {
+        val random = Random(71)
+        repeat(3000) {
+            val wide = List(random.nextInt(1, 10)) { random.nextInt(20, 220) }
+            val room = random.nextInt(120, 520)
+            val rows = evenRows(wide, room, 8)
+            // Every way to lay them in their order, each row with room for its things or with one alone.
+            val ways = ways(wide.size).filter { counts ->
+                var from = 0
+                counts.all { count -> (count == 1 || wide.subList(from, from + count).sum() + 8 * (count - 1) <= room).also { from += count } }
+            }
+            val fewest = ways.filter { it.size == ways.minOf { way -> way.size } }
+            val most = fewest.filter { it.max() == fewest.minOf { way -> way.max() } }
+            val fullest = most.filter { it.min() == most.maxOf { way -> way.min() } }
+            val first = fullest.maxWith { a, b -> a.zip(b).map { (x, y) -> x.compareTo(y) }.firstOrNull { it != 0 } ?: 0 }
+            assertEquals("$wide in $room", first, rows)
+        }
+    }
+
+    /** Every way to put [n] things on rows, in their order: how many on each. */
+    private fun ways(n: Int): List<List<Int>> = if (n == 0) listOf(emptyList()) else (1..n).flatMap { first -> ways(n - first).map { listOf(first) + it } }
 
     @Test
     fun `where the even rows have no room, one more on each until the rows that are needed are enough`() {
