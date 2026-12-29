@@ -96,7 +96,9 @@
   (`under` di `Fold`, in `Detail`, su quante righe servono): «Tutto acceso», «Tutto spento», o quelli accesi e poi gli altri, coi
   nomi brevi uniti come li unisce la scheda (`stateOf`, `named` di `Kin.kt`: «Contatti e conversazioni, non SMS né notifiche»), in
   minuscolo tranne il primo e i nomi delle app. «e», «né» e «non» vanno con la parola dopo (`\u00A0`, e in `named`), «timer e
-  sveglie» è unito, e così “text messages”, che al 200% andava a capo «…, text / messages or notifications»; e dove l'ultimo
+  sveglie» è unito, e così “text messages”, che al 200% andava a capo «…, text / messages or notifications», e «i tuoi
+  impegni» e «nuovi impegni» (“your events”, “new events”), che al 100%, su un telefono da 360-393 dp, andavano a capo «I tuoi
+  impegni e nuovi / impegni, non timer e sveglie»; «app da scaricare» no. Dove l'ultimo
   nome ha già la sua «e» non se ne mette un'altra: su un telefono nuovo «Nuovi impegni, timer e
   sveglie, non i tuoi impegni», e non «Nuovi impegni e timer e sveglie, non impegni» (`FindsTest`, con le stringhe); quello che Android non lascia è spento, come il suo interruttore. Nella musica
   prima le app per nome, myCar per prima. Aperto, quello se ne va e sotto ci sono gli interruttori di oggi, ognuno col suo
@@ -116,8 +118,11 @@
   360 dp andava a capo «“Show re / sults…». Così quell'etichetta ha un posto solo dove andare a capo, fra le sue due metà
   («“Mostra risultati / dal web”», “Show results / from the web”), e a 411 dp sta su una riga come prima. `HeldWordsTest` misura
   ogni fila legata col carattere dell'app, a 25,5 dp: nella frase sulla riservatezza sta nella riga del telefono più stretto
-  (320 dp, 272 di riga), nello stato di un gruppo chiuso accanto alla freccia di uno da 360 (269): più stretto, «not timers and
-  alarms», 261 dp, si spezzerebbe.
+  (320 dp, 272 di riga), nello stato di un gruppo chiuso accanto alla freccia di uno da 360 (269). La soglia vera di quello stato,
+  al 200% (la riga è lo schermo meno 91 dp: 48 di margini, 10 e la freccia di 33): in italiano tutto sta da 320 dp in su, la fila
+  più larga è «non timer e sveglie», 228 dp; in inglese da 352, e sotto si spezzano dentro una parola «not timers and alarms»
+  (261 dp: sotto 352), «or timers and alarms» (247: sotto 338), «and text messages,» (234: sotto 326) e «Timers and alarms,»
+  (230: sotto 322), a 320 dp tutte e quattro. Le altre stanno.
   «Come cerchi», la voce (`ui/HowYouSearch.kt`, `ricerca-voce.md`), sta fra la riga della famiglia e «Cosa trova», come nel disegno.
 - In cima alla pagina Ricerca (`FamilyRow` in `search/FamilyCard.kt`), finché un'app della famiglia (myCar, Plancia,
   Xonos) è trovata e non aggiunta: le loro icone da 32 dp, una sopra l'altra di 10, con un anello di 2 dp del colore della

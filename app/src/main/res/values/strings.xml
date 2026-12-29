@@ -495,8 +495,8 @@
     <string name="search_short_chats">conversations</string>
     <string name="search_short_sms">text\u00A0messages</string>
     <string name="search_short_notices">notifications</string>
-    <string name="search_short_events">your events</string>
-    <string name="search_short_plan">new events</string>
+    <string name="search_short_events">your\u00A0events</string>
+    <string name="search_short_plan">new\u00A0events</string>
     <string name="search_short_clock">timers\u00A0and\u00A0alarms</string>
     <string name="search_short_music">music</string>
     <string name="search_short_files">files</string>

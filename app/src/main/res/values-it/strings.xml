@@ -501,8 +501,8 @@
     <string name="search_short_chats">conversazioni</string>
     <string name="search_short_sms">SMS</string>
     <string name="search_short_notices">notifiche</string>
-    <string name="search_short_events">i tuoi impegni</string>
-    <string name="search_short_plan">nuovi impegni</string>
+    <string name="search_short_events">i\u00A0tuoi\u00A0impegni</string>
+    <string name="search_short_plan">nuovi\u00A0impegni</string>
     <string name="search_short_clock">timer\u00A0e\u00A0sveglie</string>
     <string name="search_short_music">musica</string>
     <string name="search_short_files">file</string>
