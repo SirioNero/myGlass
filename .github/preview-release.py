@@ -11463,7 +11463,7 @@ def days_tomorrow():
 
 
 def days_coming():
-    """«impegni» of a full day, closed: OGGI with its line, «Tutto il giorno: Compleanno di Giulia, Convegno a Milano, 2», the card of
+    """«impegni» of a full day, closed: under the title Impegni, OGGI with its line, «Tutto il giorno: Compleanno di Giulia, Convegno a Milano, 2», the card of
     the analysis that goes on until 10:45, two rows with their hours, and «Mostra altri» with how many are not seen; nothing of
     tomorrow yet. Opened, DOMANI with its line of three and the walk at 7:15 under it, and further down MERCOLEDÌ 30, with the
     convention alone in its line, «Tutto il giorno: Convegno a Milano», and the review of the code at 10:00."""
@@ -11478,6 +11478,10 @@ def days_coming():
     meeting = event_said("Riunione di reparto")
     more, more_box = events_more_under((meeting or (None, row_box))[1])
     wrong = []
+    # The title is that of the events, and not of the day of the first, which has its own name under it.
+    heading, of_day = find(IN_EVENTS), said_as(r"Oggi\s· .+")
+    if of_day or not heading or heading[3] > today[1]:
+        wrong.append(f"over OGGI the title is {of_day or heading}, and not {IN_EVENTS}")
     if not today[3] <= top[1] < top[3] <= card_box[1] < row_box[1]:
         wrong.append(f"from the top OGGI is at {today}, the line at {top}, the card at {card_box} and {MARKET} at {row_box}")
     if not re.fullmatch(rf"{ANALYSIS}\. .*10:45\. Stazione Centrale", card) or row != f"{MARKET}. Dalle 11:00 alle 11:45":

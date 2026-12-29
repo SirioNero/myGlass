@@ -16,6 +16,7 @@ import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.arrivals
 import io.github.sirionero.myglass.search.byGo
+import io.github.sirionero.myglass.search.dayOf
 import io.github.sirionero.myglass.search.eventsPieces
 import io.github.sirionero.myglass.search.finding
 import io.github.sirionero.myglass.search.firstOf
@@ -126,6 +127,9 @@ class SearchDaysTest {
         // Each the same row only once, but in a line on each day: three times the convention, each with a key of its own.
         val ids = rows("impegni", null).map { it.id }
         assertEquals(ids.size, ids.distinct().size)
+        // Under the title «Impegni», and not that of the day of the first: each day has its name under it. A day typed has its title.
+        assertEquals(null, dayOf(Section<Found>(Group.Events, rows("impegni", null))))
+        assertEquals(tomorrow, dayOf(Section<Found>(Group.Events, rows("domani", tomorrow))))
     }
 
     @Test

@@ -107,9 +107,12 @@ internal fun rememberWords(): Words {
     return remember(context, configuration) { context.eventWords() }
 }
 
-/** The day that the events of [section] are under, if one was typed. */
+/**
+ * The day that the events of [section] are under, if one was typed. Not that of the first of «impegni», which is under the name of
+ * its own day ([Found.Event.under]): the title there is «Impegni», and «Oggi · lunedì 28 dicembre» said only of what is first.
+ */
 internal fun dayOf(section: Section<Found>): LocalDate? = when (val first = section.rows.firstOrNull()) {
-    is Found.Event -> first.day
+    is Found.Event -> first.day.takeIf { first.under == null }
     is Found.Free -> first.day
     is Found.NoCalendar -> first.day
     else -> null

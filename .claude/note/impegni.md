@@ -155,9 +155,9 @@
   il giorno». (Nel widget invece i nomi sono interi, con «+N» per quelli che non ci stanno: `wholeNames`, `widget.md`.)
   Di «impegni» ogni giorno ha il suo nome sopra i suoi, come lo scrive il widget, «OGGI», «DOMANI», «MERCOLEDÌ 30» (`DayName`,
   intestazione per TalkBack), e la scheda è il primo con le ore che non è finito. Sotto il nome di un giorno le righe hanno l'ora in
-  una colonna, cifre tabulari larghe quanto «22:59», e il titolo accanto (`HourRow` in `EventCard.kt`; da `HOUR_LARGE`, 130%, l'ora
-  va sopra il titolo); TalkBack «Riunione di reparto. Dalle 15:00 alle 16:00». Quello che si dice di uno di un giorno sotto il suo
-  nome non ripete il giorno (`saidInDay`). Di uno che si ripete con un `INTERVAL` oltre 1 la scheda dice ogni quanto, «Ogni 2
+  una colonna, cifre tabulari larghe quanto «22:59», e il titolo accanto, su una linea coi puntini (`HourRow` in `EventCard.kt`;
+  oltre il 130%, `HOUR_LARGE`, su due); TalkBack «Riunione di reparto. Dalle 15:00 alle 16:00». Quello che si dice di uno di un
+  giorno sotto il suo nome non ripete il giorno (`saidInDay`). Di uno che si ripete con un `INTERVAL` oltre 1 la scheda dice ogni quanto, «Ogni 2
   settimane» (`everyTimes` e `Event.times`, da `timesOf`, nella stessa lettura); «Fino 10:45» è la forma corta di «Fino alle
   10:45», per dove non c'è posto (`untilShort`, `events_until_short`; `agendaShorter` nel widget).
   **Mai più lenta**: con 6.600 impegni in un anno (`SearchEventsTest`, che stampa i tempi) un giorno guarda prima l'ora di
