@@ -186,7 +186,12 @@
   scritta di notte è del pomeriggio dopo, come un impegno (23:00, «svegliami alle 3»: domani alle 15:00; da decidere con
   l'utente); la X tiene
   quello che viene dopo («dov'è Anna adesso» cerca «Anna adesso»); «accendi la luce alle 8» è una frase di casa con X «luce alle
-  8», che tra le cose non trova niente, e la scheda «Nuovo impegno» resta.
+  8», che tra le cose non trova niente, e la scheda «Nuovo impegno» resta. Le parole gentili contano solo ai capi, come il disegno
+  dice (`polite` in `Errand.kt`, `Written.alarm`): in mezzo non c'è nessuna scheda («svegliami per favore alle 7», «svegliami, per
+  favore, alle 7», «sveglia per favore alle 7», «set an alarm please at 7», «wake me up please at 7»), e «metti per favore la
+  sveglia alle 7» è un «Nuovo impegno». Lo sono anche «svegliami alle 7 ti prego», «svegliami alle 7 perfavore», «ok svegliami alle
+  7» e «grazie svegliami alle 7»: «ti prego», «perfavore» attaccato e «ok» non sono parole gentili, e «grazie» lo è solo in fondo.
+  Se contarle dovunque nel titolo è da decidere col direttore artistico o con l'utente (dalla revisione del 29 dicembre 2026).
 - Sull'APK la provano `head` (l'amica come orologio che non chiede permessi, e che dice tutto quello che le arriva; come uno che
   vuole un permesso suo, che myGlass non chiede mai, e si apre e basta; l'orologio dell'emulatore, che vuole `SET_ALARM` e avvia il
   timer), `head-house` (la casa dell'amica, l'accento, l'attesa, la riga della pagina),
