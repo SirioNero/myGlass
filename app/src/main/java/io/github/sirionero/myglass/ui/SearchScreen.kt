@@ -36,6 +36,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
@@ -50,25 +52,33 @@ import io.github.sirionero.myglass.events.NoCalendar
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.Can
 import io.github.sirionero.myglass.search.CarLine
+import io.github.sirionero.myglass.search.ClockApp
 import io.github.sirionero.myglass.search.EngineTrouble
+import io.github.sirionero.myglass.search.EventApp
 import io.github.sirionero.myglass.search.Family
 import io.github.sirionero.myglass.search.FamilyRow
+import io.github.sirionero.myglass.search.FindRow
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.HouseLine
 import io.github.sirionero.myglass.search.KEEPS
 import io.github.sirionero.myglass.search.Kin
+import io.github.sirionero.myglass.search.KinApp
 import io.github.sirionero.myglass.search.Manner
 import io.github.sirionero.myglass.search.NotLearned
 import io.github.sirionero.myglass.search.NoteHouse
 import io.github.sirionero.myglass.search.Notes
+import io.github.sirionero.myglass.search.NotesApp
 import io.github.sirionero.myglass.search.NotesSays
 import io.github.sirionero.myglass.search.Outcome
 import io.github.sirionero.myglass.search.Place
+import io.github.sirionero.myglass.search.PlayerApp
 import io.github.sirionero.myglass.search.PlayerLine
 import io.github.sirionero.myglass.search.RECENT_DAYS
 import io.github.sirionero.myglass.search.Search
 import io.github.sirionero.myglass.search.SearchEngine
 import io.github.sirionero.myglass.search.Sources
+import io.github.sirionero.myglass.search.StateWords
+import io.github.sirionero.myglass.search.Switched
 import io.github.sirionero.myglass.search.carAnswers
 import io.github.sirionero.myglass.search.carLine
 import io.github.sirionero.myglass.search.choosable
@@ -82,10 +92,12 @@ import io.github.sirionero.myglass.search.namesOf
 import io.github.sirionero.myglass.search.noteHouse
 import io.github.sirionero.myglass.search.notesSays
 import io.github.sirionero.myglass.search.opensHouse
+import io.github.sirionero.myglass.search.opensItself
 import io.github.sirionero.myglass.search.placeOf
 import io.github.sirionero.myglass.search.playerLine
 import io.github.sirionero.myglass.search.rememberSources
 import io.github.sirionero.myglass.search.search
+import io.github.sirionero.myglass.search.stateOf
 import io.github.sirionero.myglass.search.stuck
 import io.github.sirionero.myglass.search.turns
 import kotlinx.coroutines.Dispatchers
@@ -93,25 +105,55 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 
-/** The sources that can be turned off, in the order the results have them. */
-private val switches = listOf(
-    Triple(Group.Sums, R.string.search_sums, R.string.search_sums_detail),
-    Triple(Group.Actions, R.string.find_actions, R.string.search_actions_detail),
-    Triple(Group.Chats, R.string.find_chats, R.string.search_chats_detail),
-    Triple(Group.Pages, R.string.find_pages, R.string.search_pages_detail),
-    Triple(Group.People, R.string.find_people, R.string.search_people_detail),
-    Triple(Group.Events, R.string.find_events, R.string.search_events_detail),
-    Triple(Group.House, R.string.find_house, R.string.search_house_detail),
-    Triple(Group.Music, R.string.find_music, R.string.search_music_detail),
-    Triple(Group.Sms, R.string.find_sms, R.string.search_sms_detail),
-    Triple(Group.Notices, R.string.find_notices, R.string.search_notices_detail),
-    Triple(Group.Files, R.string.find_files, R.string.search_files_detail),
-    Triple(Group.Downloads, R.string.search_downloads, R.string.search_downloads_detail),
-    Triple(Group.Plan, R.string.search_new_events, R.string.search_new_events_detail),
-    Triple(Group.Clock, R.string.search_clocks, R.string.search_clocks_detail),
-    Triple(Group.Web, R.string.find_web, R.string.search_web_detail),
-    Triple(Group.Stores, R.string.find_stores, R.string.search_stores_detail),
-    Triple(Group.FromWeb, R.string.search_from_web, R.string.search_from_web_detail),
+/** The title of each source that can be turned off, and what it finds, as its switch says them. */
+private val switches = mapOf(
+    Group.Sums to (R.string.search_sums to R.string.search_sums_detail),
+    Group.Actions to (R.string.find_actions to R.string.search_actions_detail),
+    Group.Chats to (R.string.find_chats to R.string.search_chats_detail),
+    Group.Pages to (R.string.find_pages to R.string.search_pages_detail),
+    Group.People to (R.string.find_people to R.string.search_people_detail),
+    Group.Events to (R.string.find_events to R.string.search_events_detail),
+    Group.House to (R.string.find_house to R.string.search_house_detail),
+    Group.Music to (R.string.find_music to R.string.search_music_detail),
+    Group.Sms to (R.string.find_sms to R.string.search_sms_detail),
+    Group.Notices to (R.string.find_notices to R.string.search_notices_detail),
+    Group.Files to (R.string.find_files to R.string.search_files_detail),
+    Group.Downloads to (R.string.search_downloads to R.string.search_downloads_detail),
+    Group.Plan to (R.string.search_new_events to R.string.search_new_events_detail),
+    Group.Clock to (R.string.search_clocks to R.string.search_clocks_detail),
+    Group.Web to (R.string.find_web to R.string.search_web_detail),
+    Group.Stores to (R.string.find_stores to R.string.search_stores_detail),
+    Group.FromWeb to (R.string.search_from_web to R.string.search_from_web_detail),
+)
+
+/** What the row of a group calls each of its sources while it is closed, in the middle of a sentence. */
+private val shortNames = mapOf(
+    Group.Sums to R.string.search_short_sums,
+    Group.Actions to R.string.search_short_actions,
+    Group.Pages to R.string.search_short_pages,
+    Group.People to R.string.search_short_people,
+    Group.Chats to R.string.search_short_chats,
+    Group.Sms to R.string.search_short_sms,
+    Group.Notices to R.string.search_short_notices,
+    Group.Events to R.string.search_short_events,
+    Group.Plan to R.string.search_short_plan,
+    Group.Clock to R.string.search_short_clock,
+    Group.Music to R.string.search_short_music,
+    Group.Files to R.string.search_short_files,
+    Group.Downloads to R.string.search_short_downloads,
+    Group.Web to R.string.search_short_web,
+    Group.Stores to R.string.search_short_stores,
+    Group.FromWeb to R.string.search_short_from_web,
+)
+
+/** The titles of the groups that open. */
+private val rowTitles = mapOf(
+    FindRow.Basics to R.string.search_finds_basics,
+    FindRow.People to R.string.search_finds_people,
+    FindRow.Time to R.string.search_finds_time,
+    FindRow.Media to R.string.search_finds_media,
+    FindRow.Web to R.string.search_finds_web,
+    FindRow.Notes to R.string.search_notes,
 )
 
 /**
@@ -156,12 +198,79 @@ internal fun Stuck(says: String = stringResource(R.string.search_stuck), button:
 }
 
 /**
+ * The switches of the [groups] of a row that are there, one under the other, each with what it finds, or what keeps it from finding
+ * anything: under the one that is [helped], how Android is told; under the events, where they have no calendar to read
+ * ([calendarless]), [why]. The one that the page is opened [about] is in sight, but where it is opened for the field of the search
+ * engine, which is under them.
+ */
+@Composable
+private fun Switches(
+    sources: Sources,
+    groups: List<Group>,
+    newEvents: EventApp?,
+    clock: ClockApp?,
+    helped: Group?,
+    calendarless: Boolean,
+    about: Group?,
+    why: () -> Unit,
+) = Rows {
+    val bars = WindowInsets.navigationBars
+    val density = LocalDensity.current
+    val toEngine = about == Group.Web && Group.Web in sources.on
+    for ((at, group) in groups.withIndex()) key(group) {
+        if (at > 0) Hairline()
+        val (title, detail) = switches.getValue(group)
+        // Of a new event, which app opens it.
+        val finds = when {
+            group == Group.Plan -> newEvents?.name?.let { stringResource(detail, it) } ?: stringResource(R.string.search_new_events_detail_any)
+            // Of a timer, which clock starts it; or that it opens, and is started there, where myGlass may not ask it.
+            group == Group.Clock && clock != null -> stringResource(if (clock.may) detail else R.string.search_clocks_detail_opens, clock.name)
+            else -> stringResource(detail)
+        }
+        val asks = sources.asks(group)
+        val said = when {
+            sources.refused(group) -> stringResource(R.string.search_refused)
+            asks != null -> "$finds. $asks."
+            else -> finds
+        }
+        val sight = remember { BringIntoViewRequester() }
+        var size by remember { mutableStateOf(IntSize.Zero) }
+        Column(Modifier.onSizeChanged { size = it }.bringIntoViewRequester(sight)) {
+            SwitchLine(stringResource(title), said, group in sources.on) { sources.turn(group, it) }
+            if (group == helped) Stuck { sources.details() }
+            if (group == Group.Events && calendarless) Stuck(stringResource(R.string.events_none_title), stringResource(R.string.why), why)
+        }
+        if (group == about && !toEngine) LaunchedEffect(sight) {
+            // It is laid out first. Over Android's bar and a little more, as the music apps: the page goes on under it.
+            withFrameNanos { }
+            sight.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + bars.getBottom(density) + with(density) { 12.dp.toPx() }))
+        }
+    }
+}
+
+/**
+ * What the row of a group says of the [names] in it while it is closed: which of them are on, and which not, in the words of the page
+ * ([stateOf]).
+ */
+@Composable
+private fun saidOf(names: List<Switched>): String? = stateOf(
+    names,
+    StateWords(
+        stringResource(R.string.search_finds_all_on),
+        stringResource(R.string.search_finds_all_off),
+        stringResource(R.string.search_finds_some),
+        stringResource(R.string.search_finds_and),
+        stringResource(R.string.search_finds_nor),
+    ),
+)
+
+/**
  * The search engine written by hand ([SearchEngine]), where the row of the web looks, in the browser. What is written is kept
  * as soon as it is one, or nothing; until then the one before stays, and under the field it says what is wrong. Without one,
  * it says whether the browser has its own. Opened from the row that has nowhere to look, it is in [sight], with the keyboard.
  */
 @Composable
-private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R.string.search_engine)) {
+private fun EngineBlock(search: Search, sight: Boolean) = Question(stringResource(R.string.search_engine)) {
     val theme = LocalTheme.current
     val chosen by search.choices.now.collectAsStateWithLifecycle()
     var written by remember { mutableStateOf(TextFieldValue(chosen.engine.orEmpty())) }
@@ -240,28 +349,23 @@ private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R
 }
 
 /**
- * The music and video apps of the phone that somebody may look for something in, if there is one. Under the title, once for all of
- * them, what a touch on the row of one under the results sends, and to whom; then each with its switch, off until it is turned on
- * here, with a finger, and under its name only what is its own: that it was on in a copy, which brings no grant with it, or how its
+ * The music and video apps of the phone that somebody may look for something in ([apps]), if there is one. Under the title, once for
+ * all of them, what a touch on the row of one under the results sends, and to whom; then each with its switch, off until it is turned
+ * on here, with a finger, and under its name only what is its own: that it was on in a copy, which brings no grant with it, or how its
  * row works ([manner]): it answers here, through myCar where a service of myCar answers for it, it opens on its own results, or it
  * can't be searched. Who has the screen read hears with each switch what that app receives, by its name. myCar first, where it is
- * there with its door: its switch says what its door says, and changes that (Family.allow); while it is off, under what it brings,
- * that it reads the web page of each service, whose rules don't allow it, as the card says before its yes.
+ * there with its door ([car]): its switch says what its door says, and changes that (Family.allow); while it is off, under what it
+ * brings, that it reads the web page of each service, whose rules don't allow it, as the card says before its yes.
  */
 @Composable
-private fun PlayersBlock(search: Search, sight: Boolean) {
+private fun PlayersBlock(search: Search, apps: List<PlayerApp>, car: KinApp?, sight: Boolean) {
     val players = search.players
-    val all by players.all.collectAsStateWithLifecycle()
     val chosen by search.choices.now.collectAsStateWithLifecycle()
     val granted by players.granted.collectAsStateWithLifecycle()
     val refused by players.refused.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val family = remember(context) { Family.of(context) }
-    val kin by family.apps.collectAsStateWithLifecycle()
     val answering by family.answering.collectAsStateWithLifecycle()
-    LaunchedEffect(players) { players.look() }
-    val apps = all.orEmpty()
-    val car = kin.firstOrNull { it.kin == Kin.Car && it.can != Can.Older }
     // The apps that a service of myCar answers for, while it is on.
     val viaCar = if (car?.can == Can.Added) carAnswers(answering) else emptySet()
     // Opened from the row of the results that offers them, they are in sight: as in Fold, over Android's bar and a little more.
@@ -277,7 +381,7 @@ private fun PlayersBlock(search: Search, sight: Boolean) {
         withFrameNanos { }
         there.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + bars.getBottom(density) + with(density) { 12.dp.toPx() }))
     }
-    if (apps.isNotEmpty() || car != null) Block(stringResource(R.string.search_players), Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there)) {
+    if (apps.isNotEmpty() || car != null) Question(stringResource(R.string.search_players), Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there)) {
         Say(stringResource(R.string.search_players_detail), Type.Small, LocalTheme.current.soft)
         Rows {
             if (car != null) key(car.kin.app) {
@@ -317,16 +421,28 @@ private fun PlayersBlock(search: Search, sight: Boolean) {
 }
 
 /**
- * Where what is typed goes with a touch on the row that says so: nowhere, as at the start, a list of the house, through the app that has
- * it, or an app of notes. Only a finger here chooses: a copy brings what was chosen, and this page says so, but not what was allowed,
- * nor which list it was, whose name is of the house. The page asks the house for its lists when it opens and whenever somebody comes back
- * to it, maybe from the app of the house, where they may have just been allowed. Opened from the row that offers to choose, it is in
- * [sight], as the music apps are.
+ * Where notes go, as the page has it: how the [house] is for them, the [place] they go to, the lists that it has a chip for ([shown]),
+ * whether a copy brought a choice ([copied]) and where they went there ([went]), the [apps] of notes, and whether the house gave its
+ * lists and has none ([listless]). Where there is nowhere to choose, and nothing to say of that, there is nothing of them ([shows]):
+ * one chip alone that says "Nowhere" says nothing.
+ */
+private class NotesNow(
+    val house: NoteHouse,
+    val place: Place?,
+    val shown: List<Place.Listed>,
+    val copied: Boolean,
+    val went: String,
+    val apps: List<NotesApp>,
+    val listless: Boolean,
+    val shows: Boolean,
+)
+
+/**
+ * Where notes go, as [NotesNow] has it, for the row of the group, closed, and for its chips. The page asks the house for its lists when
+ * it opens and whenever somebody comes back to it, maybe from the app of the house, where they may have just been allowed.
  */
 @Composable
-private fun NotesBlock(search: Search, sources: Sources, sight: Boolean) {
-    val context = LocalContext.current
-    val theme = LocalTheme.current
+private fun rememberNotes(search: Search, sources: Sources): NotesNow {
     val notes = search.notes
     val chosen by search.choices.now.collectAsStateWithLifecycle()
     val granted by notes.granted.collectAsStateWithLifecycle()
@@ -334,7 +450,6 @@ private fun NotesBlock(search: Search, sources: Sources, sight: Boolean) {
     val lists by notes.lists.collectAsStateWithLifecycle()
     // Of what the house says, only what it says of notes: the rest changes all the time.
     val said by notes.said.collectAsStateWithLifecycle()
-    val name = search.keeper.label
     val house = noteHouse(sources.house, said, lists)
     val place = placeOf(chosen, granted, apps)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -347,8 +462,8 @@ private fun NotesBlock(search: Search, sources: Sources, sight: Boolean) {
         }
     }
     // The lists as they came, with the names the page gives them; where they did not come, the one that is chosen, as it was called.
+    val came = lists?.takeIf { it.outcome == Outcome.Ok }
     val shown = remember(lists, place) {
-        val came = lists?.takeIf { it.outcome == Outcome.Ok }
         if (came != null) {
             came.lists.zip(namesOf(came.lists)).map { (list, called) -> Place.Listed(list, called, came.longest) }
         } else {
@@ -356,42 +471,58 @@ private fun NotesBlock(search: Search, sources: Sources, sight: Boolean) {
         }
     }
     val copied = copiedNotes(chosen.notes, granted.notes, house, apps?.map { it.app })
-    // Where there is nowhere to choose, and nothing to say of that, there is no block: one chip alone that says "Nowhere" says nothing.
+    val went = copiedTo(chosen.notes, apps, stringResource(R.string.search_notes_a_home_list)).orEmpty()
     val shows = choosable(apps.orEmpty().size, house) || house == NoteHouse.Update || place != null || copied
+    return NotesNow(house, place, shown, copied, went, apps.orEmpty(), house == NoteHouse.Lists && came?.lists?.isEmpty() == true, shows)
+}
+
+/**
+ * Where what is typed goes with a touch on the row that says so: nowhere, as at the start, a list of the house, through the app that has
+ * it, or an app of notes. Only a finger here chooses: a copy brings what was chosen, and this page says so, but not what was allowed,
+ * nor which list it was, whose name is of the house. Opened from the row that offers to choose, it is in [sight], as the music apps are.
+ */
+@Composable
+private fun NotesBlock(search: Search, sources: Sources, now: NotesNow, sight: Boolean) {
+    val context = LocalContext.current
+    val theme = LocalTheme.current
+    val notes = search.notes
+    val name = search.keeper.label
+    val house = now.house
+    val place = now.place
     val there = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
     val bars = WindowInsets.navigationBars
     val density = LocalDensity.current
-    if (sight && shows) LaunchedEffect(there) {
+    if (sight) LaunchedEffect(there) {
         // It is laid out first.
         withFrameNanos { }
         there.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + bars.getBottom(density) + with(density) { 12.dp.toPx() }))
     }
-    if (shows) Block(stringResource(R.string.search_notes), Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there)) {
+    Column(Modifier.onSizeChanged { size = it }.bringIntoViewRequester(there), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Chips {
             Chip(stringResource(R.string.search_notes_nowhere), place == null, choice = true) { notes.choose(null) }
-            for (list in listChips(house, shown, place)) key(list.list.id) {
+            for (list in listChips(house, now.shown, place)) key(list.list.id) {
                 Chip(list.name, (place as? Place.Listed)?.list?.id == list.list.id, glyph = Glyph.Home, choice = true) { notes.choose(list) }
             }
             // Not a choice: it opens the app of the house, where the lists are allowed, and the page is here again when somebody is back.
             if (opensHouse(house, place)) Chip(stringResource(R.string.search_notes_home_list), false, glyph = Glyph.Home) {
                 search.keeper.app()?.let { app -> runCatching { context.startActivity(app) }.onSuccess { sources.leaving() } }
             }
-            for (app in apps.orEmpty()) key(app.app) {
+            for (app in now.apps) key(app.app) {
                 Chip(app.label, (place as? Place.App)?.app?.app == app.app, choice = true) { notes.choose(Place.App(app)) }
             }
         }
         val listName = (place as? Place.Listed)?.name.orEmpty()
-        val went = copiedTo(chosen.notes, apps, stringResource(R.string.search_notes_a_home_list)).orEmpty()
-        for (one in notesSays(place, house, copied)) {
+        for (one in notesSays(place, house, now.copied, now.listless)) {
             val said = when (one) {
-                NotesSays.Copied -> stringResource(R.string.search_notes_copied, went)
+                NotesSays.Copied -> stringResource(R.string.search_notes_copied, now.went)
                 NotesSays.List -> stringResource(R.string.search_notes_list_detail, listName, name)
                 NotesSays.ListShut -> stringResource(R.string.search_notes_shut_chosen, name, listName)
                 NotesSays.ListUpdate -> stringResource(R.string.search_notes_update_chosen, name, listName)
                 NotesSays.ListClosed -> stringResource(R.string.search_notes_closed_chosen, name, listName, stringResource(R.string.find_house))
                 NotesSays.App -> stringResource(R.string.search_notes_app_detail, (place as? Place.App)?.app?.label.orEmpty())
                 NotesSays.Nowhere -> stringResource(R.string.search_notes_nowhere_detail)
+                NotesSays.NoLists -> stringResource(R.string.search_notes_no_lists)
                 NotesSays.Shut -> stringResource(R.string.search_notes_shut, name)
                 NotesSays.Update -> stringResource(R.string.search_notes_update, name)
             }
@@ -404,8 +535,9 @@ private fun NotesBlock(search: Search, sources: Sources, sight: Boolean) {
 private const val KEYBOARD_STILL_MS = 150L
 
 /**
- * What the search of the apps looks for, and what it remembers. With one source that it is opened [about], that one is in sight; and
- * so are the music apps, when it is opened for them ([players]).
+ * What the search of the apps looks for, and what it remembers. What it finds is in seven rows, six groups that open on their
+ * switches and the house: closed, each says which of its sources are on. With one source that it is opened [about], its group is
+ * open and that one in sight; and so are the music apps, when it is opened for them ([players]).
  */
 @Composable
 fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, players: Boolean = false, close: () -> Unit) {
@@ -416,8 +548,6 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
     val newEvents by search.newEvents.app.collectAsStateWithLifecycle()
     val clocks by search.clocks.apps.collectAsStateWithLifecycle()
     val theme = LocalTheme.current
-    val bars = WindowInsets.navigationBars
-    val density = LocalDensity.current
     LaunchedEffect(Unit) { search.warm() }
     // Where the events are on and Android has no calendar to read them in, it says so under their switch: counted when the page
     // opens and each time it is in front again, and never else. «Perché?» tells why over the page, in the Box that whoever shows
@@ -430,68 +560,85 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
         calendarless = false
         if (events) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { calendarless = withContext(Dispatchers.IO) { search.calendar.calendars() } == 0 }
     }
+    // The music and video apps, looked at when the page opens: the group of the music says which of them are on while it is closed.
+    val playing = search.players
+    val all by playing.all.collectAsStateWithLifecycle()
+    val chosen by search.choices.now.collectAsStateWithLifecycle()
+    val granted by playing.granted.collectAsStateWithLifecycle()
+    val family = remember(context) { Family.of(context) }
+    val kin by family.apps.collectAsStateWithLifecycle()
+    LaunchedEffect(playing) { playing.look() }
+    val apps = all.orEmpty()
+    val car = kin.firstOrNull { it.kin == Kin.Car && it.can != Can.Older }
+    val notes = rememberNotes(search, sources)
     Page(stringResource(R.string.search_options), close) {
         // The apps of the family that can answer here and are not added yet: a touch opens the card about them again.
         FamilyRow()
-        Block(stringResource(R.string.search_finds), opens = true) {
+        Section(stringResource(R.string.search_finds))
+        Block {
             Say(stringResource(R.string.search_finds_detail), Type.Small, theme.soft)
+            val clock = clocks.timer ?: clocks.alarm
+            // Of each row, the sources that are there. Without an app that opens a new event there is nothing to turn on, as for a
+            // house without its app; nor without a clock that sets a timer or an alarm. A row with none is not there.
+            val there = FindRow.entries.associateWith { row ->
+                row.groups.filter {
+                    when (it) {
+                        Group.House -> sources.house != HouseLine.Absent
+                        Group.Plan -> newEvents != null
+                        Group.Clock -> clock != null
+                        else -> true
+                    }
+                }
+            }
             // The same helps with all of them: it is there once, under the one that somebody is here for, or else the first.
-            val helped = about?.takeIf(sources::stuck) ?: switches.firstOrNull { sources.stuck(it.first) }?.first
-            // Opened for the web, what is wanted is where to look there: the field of the search engine, under these.
-            val toEngine = about == Group.Web && Group.Web in sources.on
+            val helped = about?.takeIf(sources::stuck) ?: there.values.flatten().firstOrNull(sources::stuck)
+            val shown = FindRow.entries.filter { if (it == FindRow.Notes) notes.shows else there.getValue(it).isNotEmpty() }
             Rows {
-                for ((group, title, detail) in switches) {
-                    if (group == Group.House && sources.house == HouseLine.Absent) continue
-                    // Without an app that opens a new event there is nothing to turn on, as for a house without its app.
-                    if (group == Group.Plan && newEvents == null) continue
-                    // Nor without a clock that sets a timer or an alarm.
-                    val clock = clocks.timer ?: clocks.alarm
-                    if (group == Group.Clock && clock == null) continue
-                    if (group != switches.first().first) Hairline()
-                    if (group == Group.House) {
-                        HouseSwitch(sources, search.keeper.label)
-                        continue
-                    }
-                    // Of a new event, which app opens it.
-                    val finds = when {
-                        group == Group.Plan -> newEvents?.name?.let { stringResource(detail, it) } ?: stringResource(R.string.search_new_events_detail_any)
-                        // Of a timer, which clock starts it; or that it opens, and is started there, where myGlass may not ask it.
-                        group == Group.Clock && clock != null -> stringResource(if (clock.may) detail else R.string.search_clocks_detail_opens, clock.name)
-                        else -> stringResource(detail)
-                    }
-                    val asks = sources.asks(group)
-                    val said = when {
-                        sources.refused(group) -> stringResource(R.string.search_refused)
-                        asks != null -> "$finds. $asks."
-                        else -> finds
-                    }
-                    val sight = remember { BringIntoViewRequester() }
-                    var size by remember { mutableStateOf(IntSize.Zero) }
-                    Column(Modifier.onSizeChanged { size = it }.bringIntoViewRequester(sight)) {
-                        SwitchLine(stringResource(title), said, group in sources.on) { sources.turn(group, it) }
-                        if (group == helped) Stuck { sources.details() }
-                        if (group == Group.Events && calendarless) Stuck(stringResource(R.string.events_none_title), stringResource(R.string.why)) { why = true }
-                    }
-                    if (group == about && !toEngine) LaunchedEffect(sight) {
-                        // It is laid out first. Over Android's bar and a little more, as the music apps: the page goes on under it.
-                        withFrameNanos { }
-                        sight.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + bars.getBottom(density) + with(density) { 12.dp.toPx() }))
+                for ((at, row) in shown.withIndex()) key(row) {
+                    if (at > 0) Hairline()
+                    val groups = there.getValue(row)
+                    val opened = opensItself(row, about, players, helped, calendarless)
+                    when (row) {
+                        FindRow.House -> HouseSwitch(sources, search.keeper.label)
+                        FindRow.Notes -> {
+                            val goes = when (val place = notes.place) {
+                                is Place.Listed -> place.name
+                                is Place.App -> place.app.label
+                                null -> stringResource(R.string.search_notes_nowhere)
+                            }
+                            Fold(stringResource(R.string.search_notes), under = goes, opened = opened, follows = true) {
+                                NotesBlock(search, sources, notes, sight = about == Group.Jot)
+                            }
+                        }
+                        else -> {
+                            // The music and video apps by their names, before the songs and the files: myCar first, as in their block.
+                            val names = if (row != FindRow.Media) {
+                                emptyList()
+                            } else {
+                                listOfNotNull(car?.let { Switched(it.label, it.can == Can.Added, app = true) }) +
+                                    apps.map { Switched(it.label, playerLine(it.app, chosen.players, granted.players) == PlayerLine.On, app = true) }
+                            }
+                            val state = saidOf(names + groups.map { Switched(stringResource(shortNames.getValue(it)), it in sources.on) })
+                            Fold(stringResource(rowTitles.getValue(row)), under = state, opened = opened, follows = true) {
+                                Switches(sources, groups, newEvents, clock, helped, calendarless, about) { why = true }
+                                // Under the switches, what they have to be told: who has just turned the web on finds where to choose
+                                // its engine right under them. In the results too the music apps come under all the rest.
+                                if (row == FindRow.Media) PlayersBlock(search, apps, car, sight = players)
+                                if (row == FindRow.Web && Group.Downloads in sources.on) Question(stringResource(R.string.search_store)) {
+                                    Chips {
+                                        val home = search.stores.home(sources.choices.store)
+                                        for (store in stores) if (store.pages) Chip(store.name, store.id == home?.id, choice = true) { search.choices.change { it.copy(store = store.id) } }
+                                        Chip(stringResource(R.string.search_browser), home == null, choice = true) { search.choices.change { it.copy(store = "") } }
+                                    }
+                                }
+                                if (row == FindRow.Web && Group.Web in sources.on) EngineBlock(search, sight = about == Group.Web)
+                            }
+                        }
                     }
                 }
             }
         }
-        if (Group.Downloads in sources.on) Block(stringResource(R.string.search_store)) {
-            Chips {
-                val home = search.stores.home(sources.choices.store)
-                for (store in stores) if (store.pages) Chip(store.name, store.id == home?.id, choice = true) { search.choices.change { it.copy(store = store.id) } }
-                Chip(stringResource(R.string.search_browser), home == null, choice = true) { search.choices.change { it.copy(store = "") } }
-            }
-        }
-        if (Group.Web in sources.on) EngineBlock(search, sight = about == Group.Web)
-        // Under what the switches have to be told: who has just turned the web on finds where to choose its engine right under
-        // them. In the results too the music apps come under all the rest.
-        PlayersBlock(search, sight = players)
-        NotesBlock(search, sources, sight = about == Group.Jot)
+        Section(stringResource(R.string.search_remembers))
         KeepBlock(search)
         RecentBlock(search)
         val opened = context.myGlass.apps.opened
@@ -499,13 +646,15 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
         // As in "Recent searches": the line all across, and "Forget" under it, on the start, only while there are some.
         Block(stringResource(R.string.find_most)) {
             Say(stringResource(R.string.search_most_detail), Type.Small, theme.soft)
-            if (some.isNotEmpty()) Chip(stringResource(R.string.search_forget), false) { opened.forget() }
+            val forget = stringResource(R.string.search_most_forget_said)
+            if (some.isNotEmpty()) Chip(stringResource(R.string.search_forget), false, Modifier.semantics { contentDescription = forget }) { opened.forget() }
         }
-        // On a plane it says less than the rest, on the line of the page; written on the wallpaper it needs all its colour.
+        // As far from the most used as a group is from the one before: one of their lines it is not. On a plane it says less than the
+        // rest, on the line of the page; written on the wallpaper it needs all its colour.
         if (LocalUnder.current == Under.Plane) {
-            Say(stringResource(R.string.search_private), Type.Small, theme.soft)
+            Say(stringResource(R.string.search_private), Type.Small, theme.soft, Modifier.padding(top = 16.dp))
         } else {
-            Say(stringResource(R.string.search_private), Type.Small, theme.onWallpaper, Modifier.padding(horizontal = 18.dp))
+            Say(stringResource(R.string.search_private), Type.Small, theme.onWallpaper, Modifier.padding(start = 18.dp, top = 16.dp, end = 18.dp))
         }
     }
     if (why) {
@@ -518,7 +667,8 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
 @Composable
 private fun KeepBlock(search: Search) {
     val chosen by search.choices.now.collectAsStateWithLifecycle()
-    Block(stringResource(R.string.search_keep)) {
+    // The first under the title of its part, which has the room over it.
+    Block(stringResource(R.string.search_keep), opens = true) {
         Chips {
             for (minutes in KEEPS) Chip(keepWord(minutes), chosen.keep == minutes, choice = true) { search.choices.change { it.copy(keep = minutes) } }
         }
@@ -526,7 +676,10 @@ private fun KeepBlock(search: Search) {
     }
 }
 
-/** For how long the words that reached something stay under the apps opened more: "No" forgets those there are, as "Forget" does. */
+/**
+ * For how long the words that reached something stay under the apps opened more: "No" forgets those there are, as "Remove all" does,
+ * which is called as in the menu of one of them; who has the page read hears of which it is.
+ */
 @Composable
 private fun RecentBlock(search: Search) {
     val chosen by search.choices.now.collectAsStateWithLifecycle()
@@ -537,7 +690,8 @@ private fun RecentBlock(search: Search) {
             for (days in RECENT_DAYS) Chip(daysWord(days), chosen.recent == days, choice = true) { search.choices.change { it.copy(recent = days) } }
         }
         Say(stringResource(R.string.search_recent_detail), Type.Small, LocalTheme.current.soft)
-        if (some) Chip(stringResource(R.string.search_forget), false) { search.recents.forget() }
+        val removed = stringResource(R.string.search_recent_remove_all_said)
+        if (some) Chip(stringResource(R.string.find_recent_remove_all), false, Modifier.semantics { contentDescription = removed }) { search.recents.forget() }
     }
 }
 
