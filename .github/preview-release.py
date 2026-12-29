@@ -11081,7 +11081,7 @@ def at_night():
     """The clock of the phone at 23, or at 22 near the end of an hour, by a zone a whole number of hours from UTC that has no summer
     time (Etc/GMT-1 is an hour east of it): what it says then, «23:10». Who calls it puts back the clock of Rome."""
     now = time.gmtime(int(adb("shell", "date", "+%s")))
-    wanted = 23 if now.tm_min < 40 else 22
+    wanted = 23 if now.tm_min < 45 else 22
     east = (wanted - now.tm_hour + 12) % 24 - 12
     adb("shell", "cmd", "alarm", "set-timezone", f"Etc/GMT{-east:+d}" if east else "Etc/UTC")
     time.sleep(2)
@@ -11095,8 +11095,7 @@ def head_night():
     """With the clock of the phone at 23, or at 22 near the end of an hour, «svegliami alle 3» has the card of an alarm tomorrow at
     03:00, the first 3 that comes, as who sets an alarm at 3 wants it in the night; and no card of a new event. A touch gives the
     friend 3 and 0, and nothing else. «dentista alle 3» is a new event tomorrow at 15:00, with no alarm: an event at 3 is in the
-    afternoon, at any hour. Pictures of the card, to be looked at: under Scuro, under Chiaro and with letters twice as large (here,
-    as head-seen has no room left). Then the clock is that of Rome again."""
+    afternoon, at any hour. Then the clock is that of Rome again."""
     typed, event = "svegliami alle 3", "dentista alle 3"
     try:
         clock = at_night()
@@ -11123,36 +11122,9 @@ def head_night():
         if clock_said(ALARM) or find(ALARM):
             raise Wrong(f"{event} has the card of a new alarm. On the screen: {words()}")
         picture("head-night-event")
-        told = f"at {clock}: {said!r}, and the friend was given 3:00; {plan_said()[0]!r}"
-        night_seen(typed, wanted)
-        return told
+        return f"at {clock}: {said!r}, and the friend was given 3:00; {plan_said()[0]!r}"
     finally:
         adb("shell", "cmd", "alarm", "set-timezone", ROME)
-
-
-def night_seen(typed, wanted):
-    """The card of [typed] at night, which says [wanted], under Chiaro and then with letters twice as large: pictures. The first look
-    under letters as large is read late with Android 17 (head_english): the card is waited for as long as there."""
-    first = settings()
-    try:
-        for name, look, letters in (("light", {**first, "theme": "light", "photo": None}, 1.0), ("letters-200", first, 2.0)):
-            if letters != 1.0:
-                adb("shell", f"settings put system font_scale {letters}")
-                time.sleep(3)
-            start_with(look)
-            home()
-            search_door()
-            type_in(typed)
-            on_screen(lambda: find(typed) or find(CLEAR), 40)
-            begin_to_scroll(field_of(typed))
-            if not on_screen(lambda: (clock_said(ALARM) or ("",))[0] == wanted, 20):
-                raise Wrong(f"under {name} the card of {typed} says {clock_said(ALARM)}, and not {wanted!r}. On the screen: {words()}")
-            picture(f"head-night-alarm-{name}")
-    finally:
-        adb("shell", "settings put system font_scale 1.0")
-        time.sleep(3)
-        start_with(first)
-        home()
 
 
 def head_for():
@@ -11455,17 +11427,22 @@ def head_opens():
 # its rows of a new event and of a clock, with letters twice as large; in English, the card of a timer and that page, with letters
 # as Android has them and twice as large, where a word of what goes together may be the one left at the end of a line. The first
 # three looks are of head-seen, the others of head-seen-more: the English with letters twice as large is in the first, where there
-# was room for it (with it head-seen-more took 790 s and 976 s with Android 15, 29 December 2026). The pictures of the alarm at 3 at
-# night are in head-night: here, under Chiaro and with letters twice as large, head-seen took 735 s with Android 17.
+# was room for it (with it head-seen-more took 790 s and 976 s with Android 15, 29 December 2026). The alarm at 3 is typed with the
+# clock of the phone at 23, or at 22 near the end of an hour (at_night): its card is of tomorrow at 03:00, the first 3 to come. It is
+# here with letters twice as large, after the English: first under them, with Android 17 the field was read after the 12 s that
+# found_for waits, and the English waits longer. Its card is that of any alarm, which is under Chiaro, and head-night has it under
+# Scuro: with it also under Chiaro head-seen took 735 s with Android 17, and head 775 s with them both in head-night, which has to
+# make the letters larger and start myGlass again for them (29 December 2026).
 HEAD_LOOKS = (("light", "light", None, 1.0, ("timer", "alarm", "asks", "house", "where", "english")),
               ("light-on-a-dark-photo", "light", "night.png", 1.0, ("timer", "house")),
-              ("letters-200", "light", "night.png", 2.0, ("english",)),
+              ("letters-200", "light", "night.png", 2.0, ("english", "night")),
               ("dark", "dark", None, 1.0, ("alarm", "house", "plug")),
               ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house", "plug", "page")),
               (PAPER, PAPER, None, 1.0, ("house", "plug", "timer")))
 HEAD_KINDS = {
     "timer": ("timer 1 ora e 30", lambda: clock_said(TIMER)),
     "alarm": ("sveglia alle 6:45", lambda: clock_said(ALARM)),
+    "night": ("svegliami alle 3", lambda: (clock_said(ALARM) or ("",))[0].startswith(f"{ALARM}: domani, alle 03:00.")),
     "asks": ("timer 10 minuti", lambda: (clock_said(TIMER) or ("",))[0].endswith("lì lo avvii tu")),
     "house": ("accendi luce veranda", lambda: find(f"Accendi, {LAMP}")),
     "plug": ("spegni presa acquario", lambda: find(f"Spegni, {PLUG}")),
@@ -11579,6 +11556,8 @@ def head_themes(looks):
                     adb("shell", "pm", "enable", FRIEND_ASKS)
                     adb("shell", "pm", "disable-user", "--user", "0", CLOCK[1])
                 try:
+                    if kind == "night":
+                        said.append(f"{name} night at {at_night()}")
                     look_for(typed, within=30, read=False)
                     field = find(typed)
                     if kind == "timer" and id == "light" and not behind:
@@ -11595,6 +11574,8 @@ def head_themes(looks):
                     if card:
                         said.append(f"{name} {kind}: {card[0]!r}")
                 finally:
+                    if kind == "night":
+                        adb("shell", "cmd", "alarm", "set-timezone", ROME)
                     if kind == "asks":
                         adb("shell", "pm", "enable", CLOCK[1])
                         adb("shell", "pm", "disable", FRIEND_ASKS)
@@ -22208,7 +22189,7 @@ STEPS = [
     group("head", OPENED, CLOCK_FRIEND),
     ("head-timer", "«timer di 10 minuti» has the card of a new timer under its title and over the web, said in one sentence; Go opens nothing and leaves it; a touch gives the friend 600 seconds, to show, and nothing else", head_timer),
     ("head-alarm", "«sveglia alle 7» and «svegliami alle 6:45» have the card of a new alarm, today or tomorrow, and no new event; a touch gives the friend the hour and the minutes, and nothing else", head_alarm),
-    ("head-night", "with the clock of the phone at 23, «svegliami alle 3» has the card of an alarm tomorrow at 03:00, and no new event, and a touch gives the friend 3 and 0; «dentista alle 3» is a new event tomorrow at 15:00; pictures of the card under Scuro, Chiaro and with letters twice as large", head_night),
+    ("head-night", "with the clock of the phone at 23, «svegliami alle 3» has the card of an alarm tomorrow at 03:00, and no new event, and a touch gives the friend 3 and 0; «dentista alle 3» is a new event tomorrow at 15:00", head_night),
     ("head-for", "«set me a timer for 10 minutes» has the card of a timer of 10 minutes, and a touch gives the friend 600 seconds; «set an alarm for 7» has the card of an alarm at 07:00, and no new event", head_for),
     ("head-nothing", "a timer at an hour and an alarm on a later day have no card of a clock; «sveglia Ottavio alle 7» is a new event", head_nothing),
     ("head-asks", "a clock that wants a permission which myGlass has not, the friend's own, is only opened, with nothing given to it, and its card says so; the clock of the emulators, which wants SET_ALARM, starts the timer, and opens on it", head_asks),
@@ -22222,7 +22203,7 @@ STEPS = [
     ("head-opens", "in English with letters twice as large and only a clock that myGlass may not ask, the card of a timer says that it opens the clock, and the row of the clocks on the page says it all, with «and you» bound: pictures", head_opens),
     ("head-house-quiet", "nothing of what was typed is in what myGlass wrote in the log, nor of a timer or an alarm in its files", head_quiet),
     group("head-seen", OPENED, A_HOUSE, CLOCK_FRIEND),
-    ("head-themes", "pictures of the card of a timer with the keyboard and without, of an alarm, of one that only opens, of the lamp with Accendi in the accent and of who lives in the house: light, and light over a dark photo; in English the card of a timer and the page of the search, also with letters twice as large", lambda: head_themes(HEAD_LOOKS[:3])),
+    ("head-themes", "pictures of the card of a timer with the keyboard and without, of an alarm, of one that only opens, of the lamp with Accendi in the accent and of who lives in the house: light, and light over a dark photo; in English the card of a timer and the page of the search, also with letters twice as large, and there that of an alarm at 3 with the clock at 23", lambda: head_themes(HEAD_LOOKS[:3])),
     group("head-seen-more", OPENED, A_HOUSE, CLOCK_FRIEND),
     ("head-themes-more", "the same pictures: dark, with letters twice as large, and on Carta; the plug with Spegni and Conferma, dark, with letters twice as large and on Carta, and the page of the search with letters twice as large", lambda: head_themes(HEAD_LOOKS[3:])),
     # Everything together: the same words reach the music apps, the notes, a new event and the web, and the calendar has what they
