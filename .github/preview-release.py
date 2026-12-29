@@ -11630,9 +11630,37 @@ def voice_unheard():
     return f"{UNHEARD}; {BUSY}; nothing in the silence"
 
 
+def voice_recent():
+    """A touch on a recent search while it listens writes its words, which count as typed ones: the phone is told to stop, the field keeps
+    those words, with what they find, and what the ears were still to say never comes."""
+    recents_are(TOGETHER_RECENT)
+    ears_say(CUT_SHORT)
+    home()
+    search_door(SPEAK, RECENT)
+    # The newest, right under the field: over the keyboard, where a touch is not a letter.
+    typed = TOGETHER_RECENT[0][0]
+    if not find(typed):
+        raise Unseen(f"the recent search {typed} is not under the empty field. On the screen: {words()}")
+    gave = ears_said("give the")
+    listens()
+    cancelled = ears_said("are cancelled")
+    tap(typed)
+    if not until(lambda: ears_said("are cancelled") > cancelled, 15):
+        raise Wrong(f"a recent search was touched while it listened, and the phone was not told to stop: the ears gave {ears_said('give the') - gave} sentences meanwhile. On the screen: {words()}")
+    if not wait(typed, CLEAR, within=20):
+        raise Wrong(f"the recent search touched while it listened is not in the field. On the screen: {words()}")
+    # The whole sentence, and more.
+    time.sleep(4 * WORD // 1000 + 4)
+    if find(STOP_LISTENING) or find(LISTENING) or starting("lavare") or ears_said("give the") != gave or not find(typed):
+        raise Wrong(f"after a recent search touched the ears still said something in the field, or it listens. On the screen: {words()}")
+    picture("voice-recent-stopped")
+    return f"stopped by the recent search {typed}, which stays in the field"
+
+
 def voice_at_once():
     """Ascolta appena apro Cerca, turned on in the page, has the search listen as soon as it opens from its button, with no touch on the
-    sign, and the words come in the field as ever; not back from the page, nor where the list of the apps is pulled up."""
+    sign, and the words come in the field as ever; not back from a page of Android that a place of the page opened, under the page, nor
+    back from the page, nor where the list of the apps is pulled up."""
     voice_page()
     for _ in range(2):
         tap(AT_ONCE)
@@ -11642,6 +11670,21 @@ def voice_at_once():
         raise Wrong(f"{AT_ONCE} was turned on, and what is saved is {chosen()}")
     picture("voice-at-once-page")
     asked = ears_said("are asked to listen")
+    # File opens Android's own page, as notifications do: back from there the search is opened again as it was, under the page, by nobody.
+    android = lambda: views(package="com.android.settings", checkable="true")
+    bring("File")
+    for _ in range(2):
+        tap("File")
+        if until(android, 20):
+            break
+    else:
+        raise Unseen(f"File was turned on, and Android did not open its page. In front: {front()}. On the screen: {words()}")
+    touch("keyevent", "KEYCODE_BACK")
+    if not on_screen(lambda: front() == APP and find("File") and not find(FIELD), 25):
+        raise Wrong(f"back from Android's page the page of the search is not there as it was. In front: {front()}. On the screen: {words()}")
+    time.sleep(5)
+    if ears_said("are asked to listen") != asked:
+        raise Wrong(f"back from Android's page, under the page of the search, the search listens by itself")
     back_to_search()
     time.sleep(3)
     if ears_said("are asked to listen") != asked or find(LISTENING):
@@ -22224,7 +22267,8 @@ STEPS = [
     group("voice-more", OPENED, A_JOT, VOICE_ON),
     ("voice-leaving", "the page of the search opened over it, and the Home button, stop it while it listens, and nothing comes; from its button again it does not listen by itself", voice_leaving),
     ("voice-unheard", "of a sentence with no words the empty field says Non ho capito, or Occupato where the ears are busy; in the silence it stops and says nothing", voice_unheard),
-    ("voice-at-once", "Ascolta appena apro Cerca has the search listen as soon as it opens from its button, with no touch, and the words come in the field; not back from the page, nor with the list of the apps", voice_at_once),
+    ("voice-recent", "a recent search touched while it listens stops it, and its words count: what the ears were still to say never comes", voice_recent),
+    ("voice-at-once", "Ascolta appena apro Cerca has the search listen as soon as it opens from its button, with no touch, and the words come in the field; not back from a page of Android under the page, nor from the page, nor with the list of the apps", voice_at_once),
     ("voice-more-quiet", "nor is anything of them there after those sentences", voice_quiet),
     group("voice-seen", OPENED, A_JOT, VOICE_ON),
     ("voice-themes", "pictures of the top of the page of the search with the voice on, of the empty field with the sign of the microphone, of the search while it listens, of the words so far and of those of the sentence with the row of a note: light over a dark photo, dark, Carta, and with letters twice as large", voice_themes),
