@@ -522,7 +522,7 @@
     <string name="search_from_web_detail">Wikipedia, solo se la chiedi con un tocco</string>
     <string name="search_players">Dentro le app di musica e video</string>
     <string name="search_players_detail">Un’app che tocchi nella ricerca riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00A0servizi.</string>
-    <string name="search_player_detail">Quando tocchi “Cerca … in %1$s”, %1$s riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi.</string>
+    <string name="search_player_detail">Quando tocchi “Cerca\u00A0…\u00A0in\u00A0%1$s”, %1$s riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi.</string>
     <string name="search_player_copied">Era accesa nella copia: riaccendila qui</string>
     <string name="search_player_answers">Risponde qui</string>
     <string name="search_player_opens">Si apre sui suoi risultati</string>
@@ -534,8 +534,8 @@
     <string name="search_notes_nowhere">Nessun posto</string>
     <string name="search_notes_nowhere_detail">Nessuna riga in più quando cerchi.</string>
     <string name="search_notes_no_lists">Home Assistant non ha ancora un elenco: fanne uno lì.</string>
-    <string name="search_notes_list_detail">Quando tocchi “Scrivi … in %1$s”, quello che hai scritto va nell’elenco %1$s di Home Assistant, con %2$s. Annulla lo toglie dall’elenco.</string>
-    <string name="search_notes_app_detail">Quando tocchi “Scrivi … in %1$s”, %1$s riceve quello che hai scritto, e può mandarlo in rete ai suoi servizi.</string>
+    <string name="search_notes_list_detail">Quando tocchi “Scrivi\u00A0…\u00A0in\u00A0%1$s”, quello che hai scritto va nell’elenco %1$s di\u00A0Home\u00A0Assistant, con %2$s. Annulla lo toglie dall’elenco.</string>
+    <string name="search_notes_app_detail">Quando tocchi “Scrivi\u00A0…\u00A0in\u00A0%1$s”, %1$s riceve quello che hai scritto, e può mandarlo in rete ai suoi servizi.</string>
     <string name="search_notes_home_list">Un elenco di casa</string>
     <string name="search_notes_a_home_list">un elenco di casa</string>
     <string name="search_notes_shut">Per gli elenchi di casa, in %1$s accendi “myGlass può scrivere nei tuoi elenchi”: “Un elenco di casa” ti porta lì.</string>
@@ -562,7 +562,7 @@
     <string name="search_most_forget_said">Dimentica le più usate</string>
     <string name="search_keep">Tieni la ricerca</string>
     <string name="search_keep_detail">Se la chiudi senza aprire niente, la ritrovi com’era: parole, risultati, il punto dove eri. Solo in memoria.</string>
-    <string name="search_recent_detail">Quelle che ti hanno portato a qualcosa, sotto le Più usate. Restano su questo telefono, fuori dai backup.</string>
+    <string name="search_recent_detail">Quelle che ti hanno portato a qualcosa, sotto le\u00A0Più\u00A0usate. Restano su questo telefono, fuori dai backup.</string>
     <string name="search_recent_remove_all_said">Rimuovi tutte le ultime ricerche</string>
     <string name="search_none">No</string>
     <plurals name="search_minutes">
@@ -585,7 +585,7 @@
         <item quantity="one">%1$d mese</item>
         <item quantity="other">%1$d mesi</item>
     </plurals>
-    <string name="search_private">Quello che scrivi resta su questo telefono, e messaggi, note, impegni, timer e sveglie nuovi non finiscono mai né in una ricerca tenuta né tra le Ultime ricerche. Le parole escono solo quando apri un risultato in un’altra app, o tocchi una riga che dice dove le manda: “Nuovo impegno” al calendario, “Nuovo timer” e “Nuova sveglia” all’orologio, solo quanto e a che ora, “Cerca … in” a un’app di musica o di video, “Scrivi … in” a un elenco o a un’app di note, “Mostra risultati dal web” a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
+    <string name="search_private">Quello che scrivi resta su questo telefono, e messaggi, note, impegni, timer e sveglie nuovi non finiscono mai né in una ricerca tenuta né tra le Ultime ricerche. Le parole escono solo quando apri un risultato in un’altra app, o tocchi una riga che dice dove le manda: “Nuovo\u00A0impegno” al calendario, “Nuovo\u00A0timer” e “Nuova\u00A0sveglia” all’orologio, solo quanto e a che ora, “Cerca\u00A0…\u00A0in” a un’app di musica o di video, “Scrivi\u00A0…\u00A0in” a un elenco o a un’app di note, “Mostra\u00A0risultati\u00A0dal\u00A0web” a Wikipedia. Messaggi e impegni li legge e basta: non li salva, e non li manda a nessuno se non lo chiedi tu.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Rete e internet</string>
@@ -997,12 +997,12 @@
     <string name="found_house">Luci, stanze e persone di casa, nella ricerca.</string>
     <string name="found_music">Le canzoni di %1$s, nella ricerca.</string>
     <string name="found_car_short">Brani e film dai tuoi servizi</string>
-    <string name="found_house_short">Luci, stanze e persone di casa</string>
+    <string name="found_house_short">Luci, stanze e\u00A0persone di casa</string>
     <string name="found_music_short">Le sue canzoni, qui</string>
-    <string name="found_private_one">Gli accessi restano in %1$s: myGlass chiede, %1$s risponde.</string>
+    <string name="found_private_one">Gli accessi restano in\u00A0%1$s: myGlass chiede, %1$s risponde.</string>
     <string name="found_private_more">Gli accessi restano nelle loro app: myGlass chiede, loro rispondono.</string>
-    <string name="found_private_car">Gli accessi restano in %1$s, che legge la pagina web di ogni servizio. Le loro regole, anche di Spotify, non lo permettono.</string>
-    <string name="found_private_more_car">Gli accessi restano nelle loro app: myGlass chiede, loro rispondono. %1$s legge la pagina web di ogni servizio: le loro regole, anche di Spotify, non lo permettono.</string>
+    <string name="found_private_car">Gli accessi restano in\u00A0%1$s, che legge la pagina web di ogni servizio. Le loro regole, anche di\u00A0Spotify, non lo permettono.</string>
+    <string name="found_private_more_car">Gli accessi restano nelle loro app: myGlass chiede, loro rispondono. %1$s legge la pagina web di ogni servizio: le loro regole, anche di\u00A0Spotify, non lo permettono.</string>
     <string name="found_add">Aggiungi alla ricerca</string>
     <string name="found_done">Fatto</string>
     <string name="found_answers_one">Può rispondere nella ricerca</string>

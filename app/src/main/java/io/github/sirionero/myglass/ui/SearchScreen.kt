@@ -271,7 +271,7 @@ private fun saidOf(names: List<Switched>): String? = stateOf(
  * it says whether the browser has its own. Opened from the row that has nowhere to look, it is in [sight], with the keyboard.
  */
 @Composable
-private fun EngineBlock(search: Search, sight: Boolean) = Question(stringResource(R.string.search_engine)) {
+private fun EngineBlock(search: Search, sight: Boolean, modifier: Modifier = Modifier) = Question(stringResource(R.string.search_engine), modifier) {
     val theme = LocalTheme.current
     val chosen by search.choices.now.collectAsStateWithLifecycle()
     var written by remember { mutableStateOf(TextFieldValue(chosen.engine.orEmpty())) }
@@ -631,14 +631,16 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, pla
                                 // Under the switches, what they have to be told: who has just turned the web on finds where to choose
                                 // its engine right under them. In the results too the music apps come under all the rest.
                                 if (row == FindRow.Media) PlayersBlock(search, apps, car, sight = players)
-                                if (row == FindRow.Web && Group.Downloads in sources.on) Question(stringResource(R.string.search_store)) {
+                                // The last of them has as much room under it as a switch has, as the other groups end.
+                                val ends = Modifier.padding(bottom = 8.dp)
+                                if (row == FindRow.Web && Group.Downloads in sources.on) Question(stringResource(R.string.search_store), if (Group.Web in sources.on) Modifier else ends) {
                                     Chips {
                                         val home = search.stores.home(sources.choices.store)
                                         for (store in stores) if (store.pages) Chip(store.name, store.id == home?.id, choice = true) { search.choices.change { it.copy(store = store.id) } }
                                         Chip(stringResource(R.string.search_browser), home == null, choice = true) { search.choices.change { it.copy(store = "") } }
                                     }
                                 }
-                                if (row == FindRow.Web && Group.Web in sources.on) EngineBlock(search, sight = about == Group.Web)
+                                if (row == FindRow.Web && Group.Web in sources.on) EngineBlock(search, sight = about == Group.Web, ends)
                             }
                         }
                     }

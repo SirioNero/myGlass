@@ -13286,8 +13286,8 @@ TOO_LONG, TOO_LATE = "Troppo lungo per Note. Al più 30 lettere", "Scritta in No
 JOT_CHANGED = "Scritta in Note. Cambiata nell’elenco: non tolta"
 JOT_OFFER, JOT_COPIED = "Fanne una nota", "Nella copia le note andavano in un elenco di casa: ripeti la scelta qui."
 # What the page says under the chips: of a list, of the app, of nowhere.
-SAYS_LIST = "Quando tocchi “Scrivi … in Note”, quello che hai scritto va nell’elenco Note di Home Assistant, con Friend. Annulla lo toglie dall’elenco."
-SAYS_APP = "Quando tocchi “Scrivi … in Friend”, Friend riceve quello che hai scritto, e può mandarlo in rete ai suoi servizi."
+SAYS_LIST = "Quando tocchi “Scrivi\u00a0…\u00a0in\u00a0Note”, quello che hai scritto va nell’elenco Note di\u00a0Home\u00a0Assistant, con Friend. Annulla lo toglie dall’elenco."
+SAYS_APP = "Quando tocchi “Scrivi\u00a0…\u00a0in\u00a0Friend”, Friend riceve quello che hai scritto, e può mandarlo in rete ai suoi servizi."
 SAYS_NOWHERE = "Nessuna riga in più quando cerchi."
 # And of a house that does not allow notes, with the chip that opens it, where no list is chosen.
 SAYS_SHUT = "Per gli elenchi di casa, in Friend accendi “myGlass può scrivere nei tuoi elenchi”: “Un elenco di casa” ti porta lì."
@@ -14008,7 +14008,7 @@ ANSWERS_PAGE, OPENS_PAGE = "Risponde qui", "Si apre sui suoi risultati"
 PLAYER_COPIED = "Era accesa nella copia: riaccendila qui"
 # What a music app receives: said once, under the title of the card; and with its switch, by its name, to who has the screen read.
 PLAYER_DETAIL = "Un’app che tocchi nella ricerca riceve le parole che hai scritto, e può mandarle in rete ai suoi\u00a0servizi."
-PLAYER_HEARD = f"{PLAYER_NAME}, {ANSWERS_PAGE}. Quando tocchi “Cerca … in {PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
+PLAYER_HEARD = f"{PLAYER_NAME}, {ANSWERS_PAGE}. Quando tocchi “Cerca\u00a0…\u00a0in\u00a0{PLAYER_NAME}”, {PLAYER_NAME} riceve le parole che hai scritto, e può mandarle in rete ai suoi servizi."
 # All of it is in the group of the music on the page.
 IN_GROUP.update(dict.fromkeys((PLAYER_DETAIL, ANSWERS_PAGE, OPENS_PAGE), MUSIC_AND_FILES))
 # What is typed: a word that may go to an app, and that nothing on the phone has; then those of the apps that fail, one each.
@@ -14679,7 +14679,7 @@ CAR_FILE = f"/data/user/0/{APP}/no_backup/car.json"
 CAR_SHORT, CAR_ANSWERS_PAGE = "Brani e film dai tuoi servizi", "Risponde con myCar; accesa, ascolti anche subito"
 # What the switch says under that while it is off, as the card says it over its yes; and what who has the screen read hears of the
 # switch, on and off, with what myCar receives.
-CAR_RULES = "Gli accessi restano in myCar, che legge la pagina web di ogni servizio. Le loro regole, anche di Spotify, non lo permettono."
+CAR_RULES = "Gli accessi restano in\u00a0myCar, che legge la pagina web di ogni servizio. Le loro regole, anche di\u00a0Spotify, non lo permettono."
 CAR_RECEIVES = "Quando tocchi la riga di uno dei suoi servizi, myCar riceve le parole che hai scritto, e le cerca nella pagina web di quel servizio."
 CAR_HEARD_ON, CAR_HEARD_OFF = f"myCar, {CAR_SHORT}. {CAR_RECEIVES}", f"myCar, {CAR_SHORT}. {CAR_RULES} {CAR_RECEIVES}"
 # All of it in the group of the music on the page, as the music apps.
