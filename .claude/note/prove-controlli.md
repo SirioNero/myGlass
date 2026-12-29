@@ -750,7 +750,8 @@
     minutes»: «Nuovo timer: 10 minuti. Avvialo con Friend», foto `head-for-timer`, e all'amica 600 secondi; «set an alarm for 7»:
     «Nuova sveglia: oggi | domani, alle 07:00», nessun impegno nuovo, foto `head-for-alarm`), `head-nothing` («timer alle 15» e una sveglia di tre giorni dopo non hanno la scheda; «sveglia Ottavio alle 7» è
     un impegno nuovo, «Sveglia Ottavio»), `head-asks` (`.ClockAsks`, che vuole un permesso suo, `<pacchetto>.CLOCK`, che myGlass
-    non chiede mai, da sola: la scheda dice «Si apre Friend: lì lo avvii tu», e il tocco la apre come l'elenco delle app, `MAIN` e
+    non chiede mai, da sola: la scheda dice «Si apre Friend: lì lo avvii tu», con «lì lo avvii tu» unito (U+00A0), e il tocco la
+    apre come l'elenco delle app, `MAIN` e
     `LAUNCHER`, senza niente; poi l'orologio dell'emulatore da solo, foto della scheda `head-asks-clock-card`: «Avvialo con Orologio», e
     il tocco gli chiede il timer, `SET_TIMER` nel log di Android, e lui lo avvia e si apre lì, foto `head-asks-clock`; Android tiene
     il suo `TIMER_EXPIRED` fra 8 e 10 minuti, `dumpsys alarm`. Alla fine l'orologio è fermato con `force-stop`, che gli toglie il
@@ -768,7 +769,8 @@
     della ricerca dice «Come “timer di 10 minuti”: lo avvia Friend, solo se tocchi la riga», con «di 10 minuti», «lo avvia» e «solo
     se tocchi» uniti da spazi che non vanno a capo, foto `head-off-page`; spento non c'è la scheda, riacceso
     sì; senza orologi, né la scheda né la riga), `head-opens` (in inglese coi caratteri al 200%, con il solo `.ClockAsks`: la
-    scheda di «10 minute timer» dice «Opens Friend: start it there», foto `head-opens-english-timer`, e la riga «Timers and alarms»
+    scheda di «10 minute timer» dice «Opens Friend: start it there», con «start it there» unito, foto `head-opens-english-timer`
+    (senza, «there» restava solo sulla seconda riga), e la riga «Timers and alarms»
     tutta intera, «Like “10 minute timer”: opens Friend, and you start it there», con «and you» unito, foto
     `head-opens-english-page-1`…: senza, «and» restava in fondo a una riga), `head-house-quiet` (come `head-quiet`).
   - `head-seen` e `head-seen-more`: `head-themes` e `head-themes-more` (foto `head-themes-<tema>-<cosa>`: `timer` «timer 1 ora e
@@ -786,8 +788,9 @@
     Android 17, e `head` 775 s con tutte e due in `head-night`, che per loro deve ingrandire i caratteri e far ripartire myGlass,
     29 dicembre 2026)
     (`letters-200-english-timer`, `letters-200-english-page-1`…: nessuna parolina da sola in fondo a una riga, «Clock starts it»
-    e «on Tuesday» insieme); in `head-seen-more` sotto Scuro sveglia, casa e presa, coi caratteri al 200% timer, sveglia, casa,
-    presa (col tasto sotto il nome) e pagina, sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve
+    e «on Tuesday» insieme); in `head-seen-more` sotto Scuro sveglia, casa e presa, coi caratteri al 200% timer, sveglia, la
+    scheda che si apre e basta in italiano (`letters-200-asks`: «lì lo avvii tu» tutto sulla seconda riga, dove prima «tu»
+    restava solo), casa, presa (col tasto sotto il nome) e pagina, sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve
     leggersi come la «Conferma» della 0.9.0). L'inglese al 200% è in `head-seen` perché lì c'era posto: con lui `head-seen-more`
     ha messo 790 s e 976 s con Android 15 (29 dicembre 2026). Le schede dicono «Avvialo con Friend», «Mettila con Friend».
   - `together`, tutto insieme nella ricerca: l'amica è una casa che scrive nell'elenco Note e un'app di musica, lo straniero

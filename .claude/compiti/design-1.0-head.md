@@ -117,8 +117,10 @@ Luce cucina», stanza e stato).
   scheda mostra icona e nome di quello che userà.
 - L'Orologio di Android vuole `SET_ALARM`, che myGlass ha: lui può, e col tocco avvia il timer o mette la sveglia, e si apre lì.
 - **Quando nessuno può** (un orologio che vuole un permesso che myGlass non ha): la stessa scheda; sotto, in inchiostro come «controlla che si
-  ripeta», «Si apre [app]: lì lo avvii tu» / «Opens [app]: start it there» («lì la metti tu» / «set it there»), e il tocco apre
-  l'orologio come l'elenco delle app, senza passargli niente. Nessun orologio nell'elenco: né scheda né riga nella pagina.
+  ripeta», «Si apre [app]: lì lo avvii tu» / «Opens [app]: start it there» («lì la metti tu» / «set it there»), le ultime parole
+  unite (U+00A0), che al 200% vanno a capo insieme e l'ultima non resta sola («Si apre Friend: lì lo / avvii tu», «Opens Friend:
+  start it / there» prima, revisione del 29 dicembre 2026), e il tocco apre l'orologio come l'elenco delle app, senza passargli
+  niente. Nessun orologio nell'elenco: né scheda né riga nella pagina.
 - Pagina Ricerca, dopo «Nuovi impegni»: «Timer e sveglie» / «Timers and alarms», acceso dall'inizio (`FROM_THE_START`; `Clock` in
   `search.json`), con «Come “timer di 10 minuti”: lo avvia Orologio, solo se tocchi la riga» («lo» e «avvia» uniti, che «lo» non resti
   solo in fondo a una riga) / «Like “10 minute timer”: Clock starts

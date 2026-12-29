@@ -211,8 +211,9 @@
   permesso normale, Android lo dà senza chiedere niente, e con lui myGlass non può fare altro che chiedere a un orologio. Così
   quello di Android avvia il timer e si apre lì (`head-asks`), e mette la sveglia (nella prova della voce, `design-1.0-voice.md`,
   dove senza il permesso rispondeva «Permission Denial»): la scheda dice «Avvialo con Orologio», «Mettila con Orologio». Un orologio che vuole
-  un permesso che myGlass non ha: la scheda lo dice in inchiostro, «Si apre X: lì lo avvii tu» («lì la metti tu»), e il tocco lo
-  apre come l'elenco delle app, senza passargli niente. «Annulla» non c'è: Android non ha una richiesta per togliere
+  un permesso che myGlass non ha: la scheda lo dice in inchiostro, «Si apre X: lì lo avvii tu» («lì la metti tu»; «Opens X: start
+  it there», «set it there»), con quelle ultime parole unite (U+00A0, `HeldWordsTest`), che al 200% «tu» e «there» non restino
+  soli, e il tocco lo apre come l'elenco delle app, senza passargli niente. «Annulla» non c'è: Android non ha una richiesta per togliere
   il timer o la sveglia di un'altra app, e myGlass non sa cosa l'orologio ha fatto.
 - «Timer e sveglie» nella pagina "Ricerca", dopo «Nuovi impegni»: acceso dall'inizio (`FROM_THE_START`, `Clock` in
   `search.json`), dice chi avvia un timer, o che si apre e lo si avvia lì. Lo dice anche `search_private`.

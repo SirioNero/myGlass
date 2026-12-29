@@ -11190,9 +11190,9 @@ def head_nothing():
 
 def head_asks():
     """A clock that wants a permission which myGlass has not, the friend's own (.ClockAsks), is only opened: the card says so, «Si apre
-    Friend: lì lo avvii tu», and a touch opens the friend as the list of the apps does, with nothing given to it. The clock of the
-    emulators wants SET_ALARM, which myGlass has: alone, its card says that it starts the timer, and a touch gives it the timer, which
-    it starts, and opens on."""
+    Friend: lì lo avvii tu», its last words held together, and a touch opens the friend as the list of the apps does, with nothing
+    given to it. The clock of the emulators wants SET_ALARM, which myGlass has: alone, its card says that it starts the timer, and a
+    touch gives it the timer, which it starts, and opens on."""
     typed = "timer 10 minuti"
     adb("shell", "pm", "disable", FRIEND_CLOCK)
     adb("shell", "pm", "enable", FRIEND_ASKS)
@@ -11202,7 +11202,7 @@ def head_asks():
         mark = "The check touches the card of a clock that wants a permission of its own"
         adb("shell", "log", "-t", "Friend", shlex.quote(mark))
         card = clock_tapped(typed, TIMER, FRIENDLY)
-        wanted = f"{TIMER}: 10 minuti. Si apre Friend: lì lo avvii tu"
+        wanted = f"{TIMER}: 10 minuti. Si apre Friend: lì\u00a0lo\u00a0avvii\u00a0tu"
         if card != wanted:
             raise Wrong(f"the card of a clock that myGlass may not ask says {card!r}, and not {wanted!r}")
         time.sleep(3)
@@ -11424,7 +11424,7 @@ def head_opens():
         adb("shell", "pm", "enable", FRIEND_CLOCK)
         start_with(first)
         home()
-    if not card.endswith("Opens Friend: start it there"):
+    if not card.endswith("Opens Friend: start\u00a0it\u00a0there"):
         raise Wrong(f"in English the card of a clock that myGlass may not ask says {card!r}, and not that it opens Friend")
     return f"{card!r}; the row says {HEAD_OPENS_EN[1][0]!r}"
 
@@ -11441,18 +11441,20 @@ def head_opens():
 # says «Stanotte». It is here with letters twice as large, after the English: first under them, with Android 17 the field was read
 # after the 12 s that found_for waits, and the English waits longer. Its card is that of any alarm, which is under Chiaro, and
 # head-night has it under Scuro: with it also under Chiaro head-seen took 735 s with Android 17, and head 775 s with them both in
-# head-night, which has to make the letters larger and start myGlass again for them (29 December 2026).
+# head-night, which has to make the letters larger and start myGlass again for them (29 December 2026). The card of a clock that
+# only opens is in Italian with letters twice as large too, in head-seen-more, which had room for it (475 s and 480 s): «lì lo
+# avvii tu» goes on to the next line all together, where «tu» was alone (29 December 2026).
 HEAD_LOOKS = (("light", "light", None, 1.0, ("timer", "alarm", "asks", "house", "where", "english")),
               ("light-on-a-dark-photo", "light", "night.png", 1.0, ("timer", "house")),
               ("letters-200", "light", "night.png", 2.0, ("english", "night")),
               ("dark", "dark", None, 1.0, ("alarm", "house", "plug")),
-              ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "house", "plug", "page")),
+              ("letters-200", "light", "night.png", 2.0, ("timer", "alarm", "asks", "house", "plug", "page")),
               (PAPER, PAPER, None, 1.0, ("house", "plug", "timer")))
 HEAD_KINDS = {
     "timer": ("timer 1 ora e 30", lambda: clock_said(TIMER)),
     "alarm": ("sveglia alle 6:45", lambda: clock_said(ALARM)),
     "night": ("svegliami alle 3", lambda: (clock_said(ALARM) or ("",))[0].startswith(f"{ALARM}: stanotte, alle 03:00.")),
-    "asks": ("timer 10 minuti", lambda: (clock_said(TIMER) or ("",))[0].endswith("lì lo avvii tu")),
+    "asks": ("timer 10 minuti", lambda: (clock_said(TIMER) or ("",))[0].endswith("lì\u00a0lo\u00a0avvii\u00a0tu")),
     "house": ("accendi luce veranda", lambda: find(f"Accendi, {LAMP}")),
     "plug": ("spegni presa acquario", lambda: find(f"Spegni, {PLUG}")),
     "where": ("dove ginevra", lambda: find(AT_GYM)),

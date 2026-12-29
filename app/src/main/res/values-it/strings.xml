@@ -137,8 +137,8 @@
     <string name="find_clock_then">e %1$s</string>
     <string name="find_clock_starts">Avvialo con %1$s</string>
     <string name="find_clock_sets">Mettila con %1$s</string>
-    <string name="find_clock_opens_timer">Si apre %1$s: lì lo avvii tu</string>
-    <string name="find_clock_opens_alarm">Si apre %1$s: lì la metti tu</string>
+    <string name="find_clock_opens_timer">Si apre %1$s: lì\u00A0lo\u00A0avvii\u00A0tu</string>
+    <string name="find_clock_opens_alarm">Si apre %1$s: lì\u00A0la\u00A0metti\u00A0tu</string>
     <string name="find_clock_start_in">Avvia in %1$s</string>
     <string name="find_clock_set_in">Metti in %1$s</string>
     <string name="find_clock_spoken">%1$s: %2$s. %3$s</string>

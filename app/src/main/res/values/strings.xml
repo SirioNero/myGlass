@@ -134,8 +134,8 @@
     <string name="find_clock_then">and %1$s</string>
     <string name="find_clock_starts">Start it with %1$s</string>
     <string name="find_clock_sets">Set it with %1$s</string>
-    <string name="find_clock_opens_timer">Opens %1$s: start it there</string>
-    <string name="find_clock_opens_alarm">Opens %1$s: set it there</string>
+    <string name="find_clock_opens_timer">Opens %1$s: start\u00A0it\u00A0there</string>
+    <string name="find_clock_opens_alarm">Opens %1$s: set\u00A0it\u00A0there</string>
     <string name="find_clock_start_in">Start in %1$s</string>
     <string name="find_clock_set_in">Set in %1$s</string>
     <string name="find_clock_spoken">%1$s: %2$s. %3$s</string>
