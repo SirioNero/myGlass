@@ -391,8 +391,9 @@ private val EARLY_WORDS = setOf("volo", "aereo", "treno", "partenza", "sveglia",
 private val WOKEN = setOf("me", "us", "up")
 
 /**
- * «sveglie» and «alarms» leave early only where all the title is of an alarm, with what sets it and the little words: «metti le
- * sveglie alle 6», «alarms at 5». Things to do with them are of the afternoon: «check alarms at 5», «comprare sveglie alle 5».
+ * «sveglie» and «alarms» leave early only where all the title is of an alarm, with what sets it, how early and the little words: «metti
+ * le sveglie alle 6», «alarms at 5», «set alarms very early at 6». Things to do with them are of the afternoon: «check alarms at 5»,
+ * «comprare sveglie alle 5».
  */
 private val ALARMS_EARLY = setOf("sveglie", "alarms")
 
@@ -2199,11 +2200,12 @@ private fun hint(t: List<Token>, taken: BooleanArray): Part? {
 
 /**
  * Whether the words of the title leave early: «volo», «treno», «sveglia», «flight»; «wake» where it wakes somebody ([WOKEN]), and
- * «sveglie», «alarms» where all the title is of an alarm ([ALARMS_EARLY]).
+ * «sveglie», «alarms» where all the title is of an alarm ([ALARMS_EARLY]), with the words that say how early ([EARLY_ALARM]): «metti
+ * le sveglie molto presto alle 6».
  */
 private fun early(t: List<Token>, taken: BooleanArray): Boolean {
     val title = t.indices.filter { !taken[it] && t[it].kind == Shape.Word }.map { t[it].plain }
-    val alarmed = title.all { it in ALARMS_EARLY || it in SETS || it in LITTLE }
+    val alarmed = title.all { it in ALARMS_EARLY || it in SETS || it in LITTLE || it in EARLY_ALARM }
     return title.indices.any { i ->
         val word = title[i]
         word in EARLY_WORDS || word == "wake" && title.getOrNull(i + 1) in WOKEN || word in ALARMS_EARLY && alarmed

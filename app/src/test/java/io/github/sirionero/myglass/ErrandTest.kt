@@ -139,6 +139,13 @@ class ErrandTest {
         assertEquals("-", said("sveglia domani alle 23"))
         // «presto» is nobody to wake.
         check("sveglia presto domani alle 6" to "alarm 2026-12-29 06:00", "svegliami presto domani alle 6" to "alarm 2026-12-29 06:00")
+        // Nor do the words of early keep «sveglie» and «alarms» from the morning, as they are of an alarm too; what is done with the
+        // alarms is no alarm.
+        check(
+            "metti le sveglie presto alle 6" to "alarm 2026-12-29 06:00", "metti le sveglie molto presto alle 6" to "alarm 2026-12-29 06:00",
+            "sveglie prestissimo alle 5" to "alarm 2026-12-29 05:00", "set alarms early at 5" to "alarm 2026-12-29 05:00",
+            "set alarms very early at 6" to "alarm 2026-12-29 06:00", "check alarms at 5" to "-",
+        )
     }
 
     @Test

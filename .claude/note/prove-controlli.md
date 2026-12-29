@@ -730,18 +730,24 @@
     quello delle ultime ricerche qui non c'è, perché le parole di un orologio non ci vanno mai).
   - `head-house`, con la casa dell'amica accesa (`A_HOUSE`) e l'amica orologio: `head-lamp` («accendi la luce veranda»: la luce,
     spenta, sopra il web, col tasto «Accendi» nell'accento, foto `head-house-accent`; un tocco la accende e l'accento se ne va,
-    un altro la rispegne; «spegni la lampada isola» ha «Spegni», e Vai non comanda niente: l'amica non riceve azioni),
+    un altro la rispegne; con la tastiera, Vai non apre niente, nemmeno la pagina della luce che l'amica mostra, e abbassa la
+    tastiera, foto `head-house-go` senza il segno di Vai; «spegni la lampada isola» ha «Spegni», e Vai non comanda niente: l'amica
+    non riceve azioni),
     `head-where` («dove si trova ginevra» trova Ginevra, «Palestra · da 2 ore», sopra il web; «where is ottavio» Ottavio, in
     casa), `head-waits` (myGlass ripartita, la casa fuori memoria: «accendi la luce veranda» toccata tra le ultime ricerche, che
     scrive le parole tutte insieme, aspetta la casa, e la luce arriva sopra il web), `head-off` («Timer e sveglie» nella pagina
-    della ricerca dice «Come “timer di 10 minuti”: lo avvia Friend, solo se tocchi la riga», con «lo» e «avvia» uniti da uno
-    spazio che non va a capo; spento non c'è la scheda, riacceso
+    della ricerca dice «Come “timer di 10 minuti”: lo avvia Friend, solo se tocchi la riga», con «10 minuti» e «lo avvia» uniti da
+    uno spazio che non va a capo, foto `head-off-page`; spento non c'è la scheda, riacceso
     sì; senza orologi, né la scheda né la riga), `head-house-quiet` (come `head-quiet`).
   - `head-seen` e `head-seen-more`: `head-themes` e `head-themes-more` (foto `head-themes-<tema>-<cosa>`: `timer` «timer 1 ora e
     30», con la tastiera sotto Chiaro, `alarm` «sveglia alle 6:45», `asks` la scheda di un orologio che si apre e basta, `house`
-    la luce con «Accendi» nell'accento, `where` Ginevra; sotto Chiaro tutte, sopra una foto scura timer e casa; sotto Scuro
-    sveglia e casa, coi caratteri al 200% timer, sveglia e casa; sotto Carta, il cui accento è rosso, casa e timer: lì «Accendi»
-    non deve leggersi come la «Conferma» della 0.9.0). Le schede dicono «Avvialo con Friend», «Mettila con Friend».
+    la luce con «Accendi» nell'accento, `plug` «spegni presa acquario», con «Spegni» nell'accento e, dopo un tocco solo,
+    `plug-confirm` con «Conferma» (che resta senza il secondo: l'amica non riceve azioni), `where` Ginevra, `page` la pagina della
+    ricerca alle righe «Nuovi impegni» e «Timer e sveglie», `page-1`, `page-2`… finché quello che dicono è stato tutto intero in
+    una, `english` in inglese la scheda di «10 minute timer» e la stessa pagina, `english-timer` e `english-page-1`…; sotto Chiaro
+    tutte con l'inglese, sopra una foto scura timer e casa; sotto Scuro sveglia, casa e presa, coi caratteri al 200% timer,
+    sveglia, casa e pagina; sotto Carta, il cui accento è rosso, casa, presa e timer: lì «Accendi» non deve leggersi come la
+    «Conferma» della 0.9.0). Le schede dicono «Avvialo con Friend», «Mettila con Friend».
   - `voice`, le orecchie della voce (`ricerca-voce.md`): l'amica è il riconoscimento del telefono (`.Hears`, spenta finché
     `ears_on` non la accende con `pm enable` e la sceglie con `settings put secure voice_recognition_service`), che non sente
     niente e dice di ogni frase quello che il controllo le ha detto col `Writer` (`ears_say`: le parole, una in più ogni `WORD`,
@@ -749,7 +755,8 @@
     silenzio). Nel suo log solo quante parole e come è finita (`ears_said`). Pronta con `A_JOT`, perché le parole sono quelle di
     una nota. Cancellata è anche quando Android la lascia andare: dopo il `destroy` di myGlass la slega subito dopo il `cancel`, e
     su un emulatore lento a volte prima che il `cancel` arrivi (29 dicembre 2026, con il 17 e con il 15), e allora lo dice in
-    `onDestroy`; le cancellazioni si contano solo dopo che ascolta, appena prima di quello che la ferma. `voice-none` (l'emulatore `default` non ha riconoscimenti, e se ne ha è `not seen`: la pagina ha «Come cerchi»
+    `onDestroy`; le cancellazioni si contano solo dopo che ascolta, appena prima di quello che la ferma. `voice-none`
+    (l'emulatore `default` non ha riconoscimenti, e se ne ha è `not seen`: la pagina ha «Come cerchi»
     sopra «Cosa trova», «Voce» dice «Serve un’app che scrive quello che dici: nel telefono non c’è.» senza interruttore, niente
     «Il suono va solo…», nessun segno nel campo, Android non ha chiesto niente; foto `voice-none-page`), `voice-off` (con
     l'amica scelta «Voce» è spenta e dice «… Ascolta con Friend. Prima te lo chiede Android.», con dove va il suono, foto

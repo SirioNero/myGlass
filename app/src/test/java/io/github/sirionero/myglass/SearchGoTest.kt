@@ -6,6 +6,7 @@ import io.github.sirionero.myglass.search.Filed
 import io.github.sirionero.myglass.search.Folder
 import io.github.sirionero.myglass.search.Found
 import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.HouseRoom
 import io.github.sirionero.myglass.search.Message
 import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Tags
@@ -98,5 +99,26 @@ class SearchGoTest {
         }
         val people = Section(Group.People, listOf(Found.Call("123456")))
         assertEquals("call", goes(web, house(Thing("closed", "Onde", ThingKind.Light, verb = Verb.On)), people))
+    }
+
+    @Test
+    fun `under a sentence that asks the house for a verb Go opens nothing of the house, nor what is under it`() {
+        val lamp = Thing("lamp", "Luce veranda", ThingKind.Light, verb = Verb.On, opens = true, roomId = "v", roomOpens = true)
+        val house = Section(Group.House, listOf(Found.OfHouse(lamp)))
+        val room = Section(Group.House, listOf(Found.Board(listOf(HouseRoom("v", "Veranda", listOf(lamp))))))
+        val people = Section(Group.People, listOf(Found.Call("123456")))
+        fun goes(errand: Errand?, vararg found: Section<Found>) = firstOf(emptyList(), found.toList(), all = true) { it.byGo(errand) }?.id
+        // Without a verb, what its app shows, as always.
+        assertEquals("lamp", goes(null, web, house))
+        assertEquals("room v", goes(null, web, room))
+        assertEquals("lamp", goes(Errand.Where("luce veranda"), web, house))
+        // «accendi la luce veranda»: only a finger turns it on, and Go has no mark there, beside the button of the verb in the accent.
+        for (verb in Verb.entries) {
+            assertEquals("$verb", null, goes(Errand.Turn(verb, "luce veranda"), web, house))
+            assertEquals("$verb", null, goes(Errand.Turn(verb, "veranda"), web, room))
+        }
+        // What is not of the house is as always: «apri Spotify» opens the app, a contact is opened.
+        assertEquals("call", goes(Errand.Turn(Verb.Open, "123456"), web, house, people))
+        assertEquals("web", goes(Errand.Turn(Verb.On, "onde"), web))
     }
 }

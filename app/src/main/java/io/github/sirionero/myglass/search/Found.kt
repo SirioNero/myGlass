@@ -211,3 +211,12 @@ internal val Found.byGo: Boolean
         is Found.Sum, is Found.App, is Found.Action, is Found.Chat, is Found.Page, is Found.Call, is Found.Human, is Found.Event, is Found.Download,
         is Found.Web, is Found.InStore, Found.Space -> true
     }
+
+/**
+ * Whether "Go" may open it, and so mark it, under what the words ask ([errand]): as [byGo], but under a sentence that asks the house
+ * for a verb, «accendi la luce veranda», no thing and no room of the house. Its button has that verb in the accent, and only a finger
+ * on it turns the thing: with the mark of Go on the same row, Go would read as the verb, and it would open the page of the thing in its
+ * app, with a keyboard that listens and nobody looking. With one of them at the top "Go" only sends the keyboard away, as under the
+ * card of a timer.
+ */
+internal fun Found.byGo(errand: Errand?): Boolean = byGo && !(errand is Errand.Turn && (this is Found.OfHouse || this is Found.Board))

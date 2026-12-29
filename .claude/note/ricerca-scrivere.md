@@ -107,11 +107,13 @@
   dopo, perché nessuna di quelle viste la toglie.
 - «Nuovi impegni» nella pagina "Ricerca", prima di "Sul web": accesa dall'inizio (`FROM_THE_START`), in `search.json` col nome
   `Plan`, e quindi nella copia; sotto dice chi la apre, con le parole della scheda («Come “dentista martedì alle 15”: si apre in
-  Calendario, già riempito, solo se tocchi la riga»; senza un nome «nel calendario»: `PlanTest`). In italiano «alle 15» e «in
-  Calendario» non vanno a capo (U+00A0): con «in Calendario» legato e «alle 15» no, «15”:» apriva la seconda riga, staccato da
-  «alle». Le righe restano tre, perché `LineBreak.Heading` le vuole pari: «Come “dentista martedì alle 15”:», «si apre in
-  Calendario, già», «riempito, solo se tocchi la riga» (`head-off-page`, con Android 15 e 17); con «Friend» sono due
-  (`plan-off-page`). Spenta, la scheda non c'è.
+  Calendario, già riempito, solo se tocchi la riga»; senza un nome «nel calendario»: `PlanTest`). Non vanno a capo (U+00A0) le
+  parole che stanno insieme: «martedì alle 15», «si apre», «in Calendario» («nel calendario»), «già riempito»; in inglese «at 3pm»,
+  «in Calendar» («in the calendar»), «filled in». Con «in Calendario» legato e «alle 15» no, «15”:» apriva la seconda riga; con
+  quelle due sole, «già» restava in fondo alla seconda, da solo. `LineBreak.Heading` vuole le righe pari: con Calendario sono tre,
+  «Come “dentista martedì alle 15”:», «si apre in Calendario,», «già riempito, solo se tocchi la riga» (`head-off-page`, con Android
+  15 e 17); con «Friend» due (`plan-off-page`). Lo stesso in «Timer e sveglie»: «10 minuti», «lo avvia», «si apre»; con le lettere
+  grandi il doppio e in inglese le foto sono di `head-seen-more` e `head-seen` (`prove-controlli.md`). Spenta, la scheda non c'è.
 - Sull'APK la provano `plan` (l'amica come calendario, che dice tutto quello che le arriva), `plan-seen` (le foto), `plan-more`
   (due tocchi svelti, una pagina) e, solo col nome, `apps-calendars` (i calendari veri): `prove-controlli.md`.
 
@@ -184,7 +186,12 @@
   scritta di notte è del pomeriggio dopo, come un impegno (23:00, «svegliami alle 3»: domani alle 15:00; da decidere con
   l'utente); la X tiene
   quello che viene dopo («dov'è Anna adesso» cerca «Anna adesso»); «accendi la luce alle 8» è una frase di casa con X «luce alle
-  8», che tra le cose non trova niente, e la scheda «Nuovo impegno» resta.
+  8», che tra le cose non trova niente, e la scheda «Nuovo impegno» resta. Le parole gentili contano solo ai capi, come il disegno
+  dice (`polite` in `Errand.kt`, `Written.alarm`): in mezzo non c'è nessuna scheda («svegliami per favore alle 7», «svegliami, per
+  favore, alle 7», «sveglia per favore alle 7», «set an alarm please at 7», «wake me up please at 7»), e «metti per favore la
+  sveglia alle 7» è un «Nuovo impegno». Lo sono anche «svegliami alle 7 ti prego», «svegliami alle 7 perfavore», «ok svegliami alle
+  7» e «grazie svegliami alle 7»: «ti prego», «perfavore» attaccato e «ok» non sono parole gentili, e «grazie» lo è solo in fondo.
+  Se contarle dovunque nel titolo è da decidere col direttore artistico o con l'utente (dalla revisione del 29 dicembre 2026).
 - Sull'APK la provano `head` (l'amica come orologio che non chiede permessi, e che dice tutto quello che le arriva; come uno che
   vuole un permesso suo, che myGlass non chiede mai, e si apre e basta; l'orologio dell'emulatore, che vuole `SET_ALARM` e avvia il
   timer), `head-house` (la casa dell'amica, l'accento, l'attesa, la riga della pagina),
@@ -241,8 +248,9 @@
   «cinema», «festa», «pizza», «serata», «dinner», «movie», «party», «date night» la sera, «colazione», «breakfast» la mattina; da 4
   a 7, «volo», «aereo», «treno», «partenza», le parole che svegliano qualcuno («sveglia», «svegliami», «svegliarmi»,
   «svegliaci», «alarm»), «flight», «train» la mattina («volo domani alle 6», «aereo per Napoli alle 6:50»); «wake» solo se
-  sveglia qualcuno («wake me up at 6:30», «wake us at 5», `WOKEN`), «sveglie» e «alarms» solo se il titolo è tutto della sveglia
-  («metti le sveglie alle 6», «alarms at 5», `ALARMS_EARLY`). «funeral wake at 6» è alle 18, «wake for grandpa at 5», «check
+  sveglia qualcuno («wake me up at 6:30», «wake us at 5», `WOKEN`), «sveglie» e «alarms» solo se il titolo è tutto della sveglia,
+  con quello che la mette e quanto presto (`SETS`, `EARLY_ALARM`: «metti le sveglie alle 6», «alarms at 5», «metti le sveglie molto
+  presto alle 6», «set alarms early at 5», `ALARMS_EARLY`). «funeral wake at 6» è alle 18, «wake for grandpa at 5», «check
   alarms at 5», «comprare sveglie alle 5» alle 17. «aeroporto» no, perché all'aeroporto si va anche a prendere qualcuno («taxi
   aeroporto alle 5» è alle 17).
 - «oggi alle 9» alle 19 è alle 21: con «oggi», da 7 a 11 è anche di sera, e vale la prima che deve venire. Passate tutte e due, la
