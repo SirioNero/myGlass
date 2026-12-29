@@ -107,7 +107,7 @@ sealed interface EventsPiece {
 
 /**
  * Where the line «Tutto il giorno» of a day goes: over its card, between the name of the day and the card, as the design has it; or
- * under it. To be confirmed with the person (design-full-days.md, 5): the other way is only this.
+ * under it. Over, as the person chose on 29 December 2026 (design-full-days.md, 5): the other way is only this.
  */
 internal const val LINE_OVER_CARD = true
 

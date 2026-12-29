@@ -69,7 +69,7 @@ weeks". Niente «l'ultima volta»: servirebbe un'altra lettura.
   fuori dal main thread, niente su disco o nel log, nessun permesso né dipendenza, `SearchEventsTest` non più lento.
 - **Parole nuove**: «Fino %1$s» / "Until %1$s"; «Ogni %d settimane» (e giorni, mesi, anni) / "Every %d weeks"; «Tutto il giorno:
   %1$s» / "All day: %1$s"; «+%1$d»; «%1$d+».
-- **Da confermare con l'utente.** (1) Nella ricerca la riga «Tutto il giorno» sopra la scheda? Mia risposta: sì; la giornata si
+- **Da confermare con l'utente** (confermate il 29 dicembre 2026: sì a tutte e due). (1) Nella ricerca la riga «Tutto il giorno» sopra la scheda? Mia risposta: sì; la giornata si
   legge dall'alto, le ore restano in fila e la scheda resta la più grande. (2) Nel widget solo nomi e «+N»
   («Compleanno di Giulia +1»)? Mia risposta: sì; con «Tutto il giorno» davanti non resta posto per un nome, e TalkBack dice tutto.
 

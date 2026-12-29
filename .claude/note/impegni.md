@@ -154,7 +154,7 @@
   sta). Il turno di notte di 8 ore resta della sua sera, e la mattina dopo, finché va, è fra quelli di oggi (`byDays`, con
   `going`). La linea di colore della riga sta nella colonna di quelle della scheda e delle righe, da sinistra e da destra (`dayLine`
   misura dalla riga intera: dentro il suo margine era 16 dp più in là). Sta sopra la scheda o la prima riga del giorno: lo sceglie un punto solo, `LINE_OVER_CARD` in
-  `search/Past.kt` (il design la vuole sopra; l'utente non l'ha ancora confermato). Toccata apre sotto di sé quelli che ha, ognuno
+  `search/Past.kt` (il design la vuole sopra, e l'utente ha detto sì il 29 dicembre 2026). Toccata apre sotto di sé quelli che ha, ognuno
   con quando, «Tutto il giorno», «Fino a mercoledì 30» (`Found.Event.lined`, con la chiave del giorno, `under`), come la riga dei
   passati: sopra non si muove niente, e la riga è alta quanto la più alta delle sue due forme (`AsHighAsEither`). Con uno solo un
   tocco lo apre nel calendario. Coi caratteri oltre il 130% «Tutto il giorno» va sopra i nomi. TalkBack la dice intera, «Tutto il

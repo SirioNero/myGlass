@@ -148,7 +148,8 @@ class AgendaWords(
 
 /**
  * Whether the line of a day has only the names, «Compleanno di Giulia +1», or «Tutto il giorno ·» before them too: the one place
- * that chooses, until it is chosen for good (design-full-days.md, 5). With the words before them a name seldom has room.
+ * that chooses. Only the names, as the person chose on 29 December 2026 (design-full-days.md, 5): with the words before them a
+ * name seldom has room.
  */
 internal const val LINE_NAMES_ONLY = true
 

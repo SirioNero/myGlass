@@ -260,7 +260,7 @@
     cominciato prima e va oltre (`Listed.Line`): una lineetta del colore del primo che ha e i nomi interi, quanti ci stanno, poi
     «+N» per gli altri, «Compleanno di Giulia +1» (`wholeNames`, `drawLine`); il primo, dove non ci sta col suo «+N», si taglia.
     Solo i nomi, o anche «Tutto il giorno ·» prima: lo sceglie un punto solo, `LINE_NAMES_ONLY` in `widget/AgendaPart.kt` (il design
-    vuole solo i nomi; l'utente non l'ha ancora confermato). Una riga ha sempre sotto il suo primo, e sopra il suo giorno dove ci
+    vuole solo i nomi, e l'utente ha detto sì il 29 dicembre 2026). Una riga ha sempre sotto il suo primo, e sopra il suo giorno dove ci
     stanno tutti e due; se no il giorno si dice accanto alle ore (`dayBeside`). Quella di oggi cede al suo primo e a «Altri N oggi»
     (`lines`): dove con lei il primo non ci sta, o il conto non si dice e senza di lei sì, non c'è, e TalkBack la dice lo stesso;
     dove nessuna delle due dice il conto resta, come sopra il primo della 2×1. Al 200% la 4×2 in fondo a uno schermo largo 320 dp
