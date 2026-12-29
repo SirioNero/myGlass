@@ -230,8 +230,14 @@ class HearingTest {
         // Without the microphone the sign goes, and the page says why: the field says nothing. With it, the recognition does not see myGlass.
         assertNull(unheard(INSUFFICIENT_PERMISSIONS, mayRecord = false))
         assertEquals(Unheard.Unseen, unheard(INSUFFICIENT_PERMISSIONS, mayRecord = true))
-        // A language that it does not have: not among its own, or not downloaded yet.
-        for (error in listOf(LANGUAGE_NOT_SUPPORTED, LANGUAGE_UNAVAILABLE)) for (may in listOf(true, false)) assertEquals("$error", Unheard.NoLanguage, unheard(error, may))
+        // Or it has no microphone itself, as Whisper says where it was refused it, or given it only that time: that app is to be given it.
+        assertEquals(Unheard.Deaf, unheard(INSUFFICIENT_PERMISSIONS, mayRecord = true, earsMayRecord = false))
+        assertNull(unheard(INSUFFICIENT_PERMISSIONS, mayRecord = false, earsMayRecord = false))
+        // A language that it does not know, where nothing is to be downloaded: another one may know it. One that it has not downloaded yet.
+        for (may in listOf(true, false)) {
+            assertEquals(Unheard.Foreign, unheard(LANGUAGE_NOT_SUPPORTED, may))
+            assertEquals(Unheard.NoLanguage, unheard(LANGUAGE_UNAVAILABLE, may))
+        }
         // The network that it wanted, the sound, the client, the server, what it can't say: it did not listen.
         for (error in listOf(1, 2, 3, 4, 5, 11, 14, 15, 99)) assertEquals("$error", Unheard.Failed, unheard(error, mayRecord = true))
         val listening = still.touched(1)
@@ -239,6 +245,8 @@ class HearingTest {
         assertEquals(Hearing.Still(Unheard.Busy), listening.failed(1, RECOGNIZER_BUSY, mayRecord = true))
         assertEquals(still, listening.failed(1, INSUFFICIENT_PERMISSIONS, mayRecord = false))
         assertEquals(Hearing.Still(Unheard.Unseen), listening.failed(1, INSUFFICIENT_PERMISSIONS, mayRecord = true))
+        assertEquals(Hearing.Still(Unheard.Deaf), listening.failed(1, INSUFFICIENT_PERMISSIONS, mayRecord = true, earsMayRecord = false))
+        assertEquals(Hearing.Still(Unheard.Foreign), listening.failed(1, LANGUAGE_NOT_SUPPORTED, mayRecord = true))
         assertEquals(Hearing.Still(Unheard.NoLanguage), listening.failed(1, LANGUAGE_UNAVAILABLE, mayRecord = true))
         // Of a sentence that is not this one nothing.
         assertEquals(listening, listening.failed(2, RECOGNIZER_BUSY, mayRecord = true))
@@ -247,11 +255,12 @@ class HearingTest {
     @Test
     fun `what asking again does not change the page says too, with Apri, until the next sentence is over`() {
         val listening = still.touched(1)
-        // A recognition that does not see myGlass, or lacks the language: the field has a few words, and the page all of it.
+        // A recognition that does not see myGlass, or has no microphone, or lacks the language: the field has a few words, and the page all of it.
         assertEquals(Unheard.Unseen, trouble(listening.failed(1, INSUFFICIENT_PERMISSIONS, mayRecord = true)))
-        assertEquals(Unheard.NoLanguage, trouble(listening.failed(1, LANGUAGE_NOT_SUPPORTED, mayRecord = true)))
+        assertEquals(Unheard.Deaf, trouble(listening.failed(1, INSUFFICIENT_PERMISSIONS, mayRecord = true, earsMayRecord = false)))
+        assertEquals(Unheard.Foreign, trouble(listening.failed(1, LANGUAGE_NOT_SUPPORTED, mayRecord = true)))
         assertEquals(Unheard.NoLanguage, trouble(listening.failed(1, LANGUAGE_UNAVAILABLE, mayRecord = true)))
-        assertEquals(listOf(Unheard.Unseen, Unheard.NoLanguage), Unheard.entries.filter { it.lasting })
+        assertEquals(listOf(Unheard.Unseen, Unheard.Deaf, Unheard.Foreign, Unheard.NoLanguage), Unheard.entries.filter { it.lasting })
         // Whatever the next sentence says, what the page said of the one before goes: words, nothing understood, busy, the silence.
         assertNull(trouble(listening.ended(1, listOf("Comprare il latte.")).now))
         assertNull(trouble(listening.ended(1, null).now))
@@ -263,6 +272,7 @@ class HearingTest {
         assertNull(trouble(listening.quiet(1)))
         // Without the microphone the page says that, as of a place, and not this.
         assertNull(trouble(listening.failed(1, INSUFFICIENT_PERMISSIONS, mayRecord = false)))
+        assertNull(trouble(listening.failed(1, INSUFFICIENT_PERMISSIONS, mayRecord = false, earsMayRecord = false)))
         assertNull(trouble(listening))
     }
 

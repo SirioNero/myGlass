@@ -26,9 +26,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.ui.FieldSign
 import io.github.sirionero.myglass.ui.LocalTheme
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -94,8 +96,11 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
         hearing = hearing.left()
     }
 
-    /** What the phone says goes to the [sentence] that it is said of; and when it said something last, in the time of [SystemClock.uptimeMillis]. */
-    private inner class Heard(private val sentence: Int) : Listened {
+    /**
+     * What the phone says goes to the [sentence] that it is said of; and when it said something last, in the time of [SystemClock.uptimeMillis].
+     * What there is to ask of Android after it, away from the main thread, is asked while the sentence is [listened] to.
+     */
+    private inner class Heard(private val sentence: Int, private val listened: CoroutineScope) : Listened {
         var said = SystemClock.uptimeMillis()
             private set
 
@@ -124,7 +129,18 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
         override fun failed(error: Int) {
             // Android may have taken the microphone back meanwhile, or what listens may have gone: then the sign goes, and the page says why.
             sources.lookAtMicrophone()
-            if (mine) over(hearing.failed(sentence, error, sources.voiceAllowed))
+            val allowed = sources.voiceAllowed
+            if (mine && error == INSUFFICIENT_PERMISSIONS && allowed) {
+                // myGlass has the microphone: whether the app that listens has its own is asked of Android, and until then the sentence goes on.
+                val app = recognition?.app
+                listened.launch {
+                    val theirs = withContext(Dispatchers.IO) { ears.mayRecord(app) }
+                    if (mine) over(hearing.failed(sentence, error, allowed, theirs))
+                    look()
+                }
+                return
+            }
+            if (mine) over(hearing.failed(sentence, error, allowed))
             look()
         }
 
@@ -162,7 +178,7 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
         val frees by rememberUpdatedState(free)
         LaunchedEffect(sentence) {
             if (frees()) {
-                val heard = Heard(sentence)
+                val heard = Heard(sentence, this)
                 val stop = ears.listen(heard)
                 try {
                     while (true) {
@@ -254,7 +270,8 @@ internal fun Voice.hint(usually: String): String = when (val now = hearing) {
         Unheard.Busy -> stringResource(R.string.voice_busy)
         Unheard.Failed -> stringResource(R.string.voice_failed)
         Unheard.Unseen -> stringResource(R.string.voice_unseen)
-        Unheard.NoLanguage -> stringResource(R.string.voice_no_language)
+        Unheard.Deaf -> stringResource(R.string.voice_deaf)
+        Unheard.Foreign, Unheard.NoLanguage -> stringResource(R.string.voice_no_language)
     }
 }
 
@@ -268,6 +285,7 @@ internal fun Voice.brief(usually: String): String = when (val now = hearing) {
         Unheard.Busy -> stringResource(R.string.voice_busy_brief)
         Unheard.Failed -> stringResource(R.string.voice_failed_brief)
         Unheard.Unseen -> stringResource(R.string.voice_unseen_brief)
-        Unheard.NoLanguage -> stringResource(R.string.voice_no_language_brief)
+        Unheard.Deaf -> stringResource(R.string.voice_deaf_brief)
+        Unheard.Foreign, Unheard.NoLanguage -> stringResource(R.string.voice_no_language_brief)
     }
 }

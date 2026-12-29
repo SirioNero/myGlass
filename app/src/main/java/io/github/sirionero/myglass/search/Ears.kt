@@ -1,8 +1,10 @@
 package io.github.sirionero.myglass.search
 
+import android.Manifest
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings
 import android.speech.RecognitionListener
@@ -48,6 +50,14 @@ internal class Ears(private val context: Context) {
         val chosen = runCatching { Settings.Secure.getString(context.contentResolver, CHOSEN) }.getOrNull()?.let(ComponentName::unflattenFromString)?.flattenToString()
         return recognition(chosen, offered)
     }
+
+    /**
+     * Whether Android lets the [app] that listens record, itself: a recognition without the microphone says that it may not, as one that
+     * doesn't see myGlass does (Unheard.Deaf, Unheard.Unseen). Asked of the package manager, away from the main thread; it sees that app
+     * by the same line of `<queries>`. Where the app is not known, or Android doesn't say, it is as if it may.
+     */
+    fun mayRecord(app: String?): Boolean = app == null ||
+        runCatching { context.packageManager.checkPermission(Manifest.permission.RECORD_AUDIO, app) == PackageManager.PERMISSION_GRANTED }.getOrDefault(true)
 
     /**
      * Listens to one sentence, with the recognition that Android has chosen now, and tells [heard] what it hears, until the sentence is

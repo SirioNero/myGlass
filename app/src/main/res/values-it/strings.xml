@@ -17,6 +17,8 @@
     <string name="voice_failed_brief">Riprova</string>
     <string name="voice_unseen">Non risponde a myGlass</string>
     <string name="voice_unseen_brief">Non risponde</string>
+    <string name="voice_deaf">Non ha il microfono</string>
+    <string name="voice_deaf_brief">Non sente</string>
     <string name="voice_no_language">Manca questa lingua</string>
     <string name="voice_no_language_brief">Manca la lingua</string>
     <string name="close">Chiudi</string>
@@ -495,6 +497,8 @@
     <string name="search_voice_none">Serve un’app che scrive quello che dici: nel telefono non c’è.</string>
     <string name="search_voice_stuck">Se Android non te lo chiede più: nella pagina dell’app tocca “Autorizzazioni”, poi “Microfono”, e “Consenti solo mentre l’app è\u00A0in\u00A0uso”.</string>
     <string name="search_voice_unseen">L’app che ascolta non risponde a myGlass: scegline un’altra nelle impostazioni del\u00A0telefono.</string>
+    <string name="search_voice_deaf">L’app che ascolta non ha il\u00A0microfono: nella sua pagina tocca “Autorizzazioni”, poi “Microfono”, e\u00A0“Consenti solo mentre l’app è\u00A0in\u00A0uso”.</string>
+    <string name="search_voice_foreign">L’app che ascolta non conosce questa\u00A0lingua: scegline un’altra in\u00A0“Input\u00A0vocale”, nelle impostazioni del\u00A0telefono.</string>
     <string name="search_voice_no_language">All’app che ascolta manca questa lingua: aprila e\u00A0scaricala.</string>
     <string name="search_listen_at_once">Ascolta appena apro Cerca</string>
     <string name="search_listen_at_once_detail">Senza toccare il microfono</string>

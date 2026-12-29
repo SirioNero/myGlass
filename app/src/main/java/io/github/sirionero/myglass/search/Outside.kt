@@ -32,8 +32,12 @@ internal fun Context.opensAccess(listener: ComponentName): Boolean =
     opens(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener.flattenToString())) ||
         opens(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
 
-/** Opens the page of the settings that this [action] has for myGlass: its own, where what Android guards can be allowed, or that of a permission. */
-internal fun Context.opensPage(action: String = Settings.ACTION_APPLICATION_DETAILS_SETTINGS): Boolean = opens(Intent(action, Uri.fromParts("package", packageName, null)))
+/**
+ * Opens the page of the settings that this [action] has for myGlass: its own, where what Android guards can be allowed, or that of a
+ * permission. Or that of another [app]: its own, where the microphone is given to the one that listens.
+ */
+internal fun Context.opensPage(action: String = Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app: String = packageName): Boolean =
+    opens(Intent(action, Uri.fromParts("package", app, null)))
 
 /** Android's own settings: who has its pages. */
 private const val SETTINGS = "com.android.settings"

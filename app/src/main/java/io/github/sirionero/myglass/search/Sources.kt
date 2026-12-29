@@ -145,12 +145,19 @@ class Sources internal constructor(private val context: Context, private val sea
     fun listenAtOnce(on: Boolean) = search.choices.change { it.copy(listenAtOnce = on) }
 
     /**
-     * Apri, for the [voiceTrouble]: of a language that the recognition lacks, its [app], where its languages are; of one that doesn't see
-     * myGlass, Android's page where another one is chosen.
+     * Apri, for the [voiceTrouble]: of a language that the recognition has not downloaded, its [app], where its languages are; of the
+     * microphone that it has not, Android's page of that app, where it is given; of one that doesn't see myGlass, or doesn't know the
+     * language, Android's page where another one is chosen.
      */
     fun mendVoice(app: String?) {
         val trouble = voiceTrouble ?: return
-        mending = opened(if (trouble == Unheard.NoLanguage && app != null) context.opensApp(app) else context.opensVoiceInput())
+        mending = opened(
+            when {
+                app != null && trouble == Unheard.NoLanguage -> context.opensApp(app)
+                app != null && trouble == Unheard.Deaf -> context.opensPage(app = app)
+                else -> context.opensVoiceInput()
+            },
+        )
     }
 
     /** Whether Android still allows the microphone: it may have taken it back, with myGlass open, as with a permission given only that time. */

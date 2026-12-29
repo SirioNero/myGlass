@@ -57,6 +57,8 @@ internal fun HowYouSearch(sources: Sources) {
                     // What the last sentence said, where asking again doesn't change it: the field has a few words of it, and here is all.
                     val mend = when (sources.voiceTrouble.takeIf { on }) {
                         Unheard.Unseen -> R.string.search_voice_unseen
+                        Unheard.Deaf -> R.string.search_voice_deaf
+                        Unheard.Foreign -> R.string.search_voice_foreign
                         Unheard.NoLanguage -> R.string.search_voice_no_language
                         else -> null
                     }

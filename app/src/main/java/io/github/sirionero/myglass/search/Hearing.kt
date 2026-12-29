@@ -42,17 +42,27 @@ internal enum class Unheard {
     Failed,
 
     /**
-     * With the microphone allowed, it says that myGlass may not record: it doesn't see myGlass, and it would need to, to know that it may
-     * (as Parakeetype, which Android does not let see myGlass). Asking again doesn't change that: another one, chosen in Android's settings, may.
+     * With the microphone allowed, and the app that listens having its own, it says that myGlass may not record: it doesn't see myGlass, and
+     * it would need to, to know that it may (as Parakeetype, which Android does not let see myGlass). Asking again doesn't change that:
+     * another one, chosen in Android's settings, may.
      */
     Unseen,
 
-    /** It doesn't have the language that it listens in: not among its own, or not downloaded yet. That is done in the app itself. */
+    /**
+     * It says that it may not record, and it is so: the app that listens has no microphone itself, as Whisper says where it was refused it,
+     * or given it only that time, or had it taken back. Not myGlass, but that app is to be given it, on its page of Android.
+     */
+    Deaf,
+
+    /** It doesn't know the language that it listens in, its own or the phone's: that is not among its own, and nothing is to be downloaded. Another one may. */
+    Foreign,
+
+    /** It has the language that it listens in, but not yet downloaded: that is done in the app itself. */
     NoLanguage,
     ;
 
     /** Whether asking again doesn't change it: then the page "Search" also says what can be done, with Apri ([trouble]). */
-    val lasting: Boolean get() = this == Unseen || this == NoLanguage
+    val lasting: Boolean get() = this == Unseen || this == Deaf || this == Foreign || this == NoLanguage
 }
 
 /** A touch on the sign: it listens to a sentence, the [next] one; or, while it listens, it stops, and nothing of that sentence counts. */
@@ -103,9 +113,12 @@ internal fun Hearing.quiet(sentence: Int): Hearing =
  */
 internal const val QUIET = 60_000L
 
-/** The [sentence] has brought no words, for this [error] of SpeechRecognizer, where myGlass [mayRecord] or not: see [unheard]. */
-internal fun Hearing.failed(sentence: Int, error: Int, mayRecord: Boolean): Hearing =
-    if (this is Hearing.Listening && this.sentence == sentence) Hearing.Still(unheard(error, mayRecord)) else this
+/**
+ * The [sentence] has brought no words, for this [error] of SpeechRecognizer, where myGlass [mayRecord] or not, and the app that listens
+ * ([earsMayRecord]): see [unheard].
+ */
+internal fun Hearing.failed(sentence: Int, error: Int, mayRecord: Boolean, earsMayRecord: Boolean = true): Hearing =
+    if (this is Hearing.Listening && this.sentence == sentence) Hearing.Still(unheard(error, mayRecord, earsMayRecord)) else this
 
 /**
  * Of the words that the phone says, the best that has anything in it, a letter or a digit, on one line: what another app says passes
@@ -168,14 +181,17 @@ internal fun lastWords(heard: String, count: Int = 3): String {
 /**
  * Of an error of SpeechRecognizer, by its number: what the empty field says of it, or null for nothing. In the silence it says nothing,
  * and so where Android has taken the microphone from myGlass: the sign is gone then, and the page "Search" says why. With the
- * microphone, a recognition that refuses for permissions is one that doesn't see myGlass (it needs to, to know that it may listen).
+ * microphone, a recognition that refuses for permissions is one that has none itself, where Android says that the app that listens
+ * may not record ([earsMayRecord]); else one that doesn't see myGlass (it needs to, to know that it may listen). A language that it
+ * doesn't know is not one that it has not downloaded yet: the first wants another one, the second the app itself.
  */
-internal fun unheard(error: Int, mayRecord: Boolean): Unheard? = when (error) {
+internal fun unheard(error: Int, mayRecord: Boolean, earsMayRecord: Boolean = true): Unheard? = when (error) {
     SPEECH_TIMEOUT -> null
     NO_MATCH -> Unheard.NotUnderstood
     RECOGNIZER_BUSY, TOO_MANY_REQUESTS -> Unheard.Busy
-    INSUFFICIENT_PERMISSIONS -> if (mayRecord) Unheard.Unseen else null
-    LANGUAGE_NOT_SUPPORTED, LANGUAGE_UNAVAILABLE -> Unheard.NoLanguage
+    INSUFFICIENT_PERMISSIONS -> if (!mayRecord) null else if (earsMayRecord) Unheard.Unseen else Unheard.Deaf
+    LANGUAGE_NOT_SUPPORTED -> Unheard.Foreign
+    LANGUAGE_UNAVAILABLE -> Unheard.NoLanguage
     else -> Unheard.Failed
 }
 
@@ -199,7 +215,8 @@ internal fun loudness(rmsDb: Float): Float = if (rmsDb.isNaN()) 0f else ((rmsDb 
 
 /**
  * Who listens on this phone: the recognition that Android has chosen, by the [name] of its app where that is known, and its [app], the
- * package, where its languages are: Apri opens it, for one that it lacks ([Unheard.NoLanguage]).
+ * package, where its languages are: Apri opens it, for one that it lacks ([Unheard.NoLanguage]), and its page of Android for the
+ * microphone that it has not ([Unheard.Deaf]).
  */
 internal data class Recognition(val name: String?, val app: String? = null)
 
