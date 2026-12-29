@@ -37,13 +37,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.ui.Glyph
-import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.PAST_GROUND
 import io.github.sirionero.myglass.ui.RowHeight
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.WordGlyph
 import io.github.sirionero.myglass.ui.press
 
 /*
@@ -220,7 +220,8 @@ internal fun Tally(count: Int, turned: () -> Float = { 0f }) {
     val theme = LocalTheme.current
     Row(Modifier.clearAndSetSemantics { }, Arrangement.spacedBy(COUNT_GAP), Alignment.CenterVertically) {
         Say("$count", Type.Small.copy(fontWeight = FontWeight.Medium), theme.soft, lines = 1)
-        GlyphIcon(Glyph.Fold, theme.soft, Modifier.graphicsLayer { rotationZ = 180f * turned() }, size = ARROW)
+        // It grows with the letters, as the arrows of the rows and of the groups of the pages.
+        WordGlyph(Glyph.Fold, theme.soft, ARROW, modifier = Modifier.graphicsLayer { rotationZ = 180f * turned() })
     }
 }
 
