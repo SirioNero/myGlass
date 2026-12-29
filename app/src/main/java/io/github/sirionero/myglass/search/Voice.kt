@@ -35,10 +35,11 @@ private const val BREATH = 0.22f
 
 /**
  * The voice of the search of one Home (Hearing.kt): whether its field has the sign of the microphone, what the ears do, and what they
- * hear, which [write] puts in the field as if it had been typed. Whether it is on and allowed [sources] say; who listens, [ears].
+ * hear, which [write] puts in the field as if it had been typed, where nothing is [typed] in it. Whether it is on and allowed [sources]
+ * say; who listens, [ears].
  */
 @Stable
-internal class Voice(private val ears: Ears, private val sources: Sources, private val write: (String) -> Unit) {
+internal class Voice(private val ears: Ears, private val sources: Sources, private val typed: () -> String, private val write: (String) -> Unit) {
     /** Who listens on this phone, as Android said last: when the Home came, or came back, or the voice was turned on ([Looks]). */
     var recognition by mutableStateOf<Recognition?>(null)
         private set
@@ -98,7 +99,8 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
         }
 
         override fun ended(words: List<String>?) {
-            val heard = hearing.ended(sentence, words)
+            // A letter that came as the sentence ended is in the field already, and the voice is told so only after this.
+            val heard = hearing.ended(sentence, words, typed())
             hearing = heard.now
             heard.words?.let(write)
         }
@@ -155,14 +157,15 @@ internal class Voice(private val ears: Ears, private val sources: Sources, priva
 
 /**
  * The voice of the search that [searching] is: it listens only while that is [there], open or on its way to be, with nothing over it,
- * and the Home in the window that has the keys; what it hears goes to [write].
+ * and the Home in the window that has the keys; what it hears goes to [write], where nothing is [typed] in the field.
  */
 @Composable
-internal fun rememberVoice(searching: Searching, there: () -> Boolean, write: (String) -> Unit): Voice {
+internal fun rememberVoice(searching: Searching, there: () -> Boolean, typed: () -> String, write: (String) -> Unit): Voice {
     val context = LocalContext.current
     val writes by rememberUpdatedState(write)
     val present by rememberUpdatedState(there)
-    val voice = remember(context, searching) { Voice(Ears(context), searching.sources) { writes(it) } }
+    val written by rememberUpdatedState(typed)
+    val voice = remember(context, searching) { Voice(Ears(context), searching.sources, { written() }) { writes(it) } }
     val window = LocalWindowInfo.current
     val free = { present() && !searching.covered && window.isWindowFocused }
     LaunchedEffect(voice) {

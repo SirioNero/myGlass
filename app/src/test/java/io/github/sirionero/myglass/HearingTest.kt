@@ -127,6 +127,19 @@ class HearingTest {
     }
 
     @Test
+    fun `a letter that comes as the sentence ends counts, and the words of the sentence go`() {
+        val heard = still.touched(1).partly(1, listOf("comprare latte"))
+        // The letter is in the field before the voice is told that something was written there.
+        val over = heard.ended(1, listOf("comprare latte e pane"), written = "q")
+        assertNull(over.words)
+        assertEquals(still, over.now)
+        // So a recent search touched in that moment, or a word that the web offers.
+        assertNull(heard.ended(1, listOf("comprare latte e pane"), written = "dentista domani").words)
+        // With nothing written its words are written, as ever.
+        assertEquals("comprare latte e pane", heard.ended(1, listOf("comprare latte e pane"), written = "").words)
+    }
+
+    @Test
     fun `leaving the search stops it, and it does not listen by itself when the search is back`() {
         val heard = still.touched(1).partly(1, listOf("dentista"))
         assertEquals(still, heard.left())

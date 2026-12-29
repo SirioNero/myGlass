@@ -64,10 +64,13 @@ internal fun Hearing.partly(sentence: Int, words: List<String>?): Hearing =
 
 /**
  * The [sentence] is over, and these are its [words], best first: written in the field, as if typed. Where there are none the phone has
- * understood nothing; and what it says of another sentence, one that was stopped, counts for nothing.
+ * understood nothing; and what it says of another sentence, one that was stopped, counts for nothing. Nor do they where the field has
+ * something [written] in it meanwhile, a letter or a recent search that came as the sentence ended, before the voice was told so: what
+ * is written counts, and the words go.
  */
-internal fun Hearing.ended(sentence: Int, words: List<String>?): Over {
+internal fun Hearing.ended(sentence: Int, words: List<String>?, written: String = ""): Over {
     if (this !is Hearing.Listening || this.sentence != sentence) return Over(this)
+    if (written.isNotEmpty()) return Over(Hearing.Still())
     val spoken = spoken(words)
     return Over(Hearing.Still(if (spoken == null) Unheard.NotUnderstood else null), spoken)
 }

@@ -228,10 +228,11 @@ fun Library(
     ) { hands.launch(it, null) }
     // What the voice hears is in the field as if it had been typed, with the caret after it (search/Voice.kt). It listens only while
     // the search is open, or on its way to be, or in a finger's hands once a sentence has begun, and no menu of an app is over it.
-    val voice = rememberVoice(searching, there = { sheet.out && (sheet.wanted || sheet.held) && !menu() }) { query = TextFieldValue(it, TextRange(it.length)) }
+    val voice = rememberVoice(searching, there = { sheet.out && (sheet.wanted || sheet.held) && !menu() }, typed = { query.text }) { query = TextFieldValue(it, TextRange(it.length)) }
     LaunchedEffect(voice) {
         // Whatever writes in the field stops the voice, and what is written counts: a letter, a recent search, a word that the web
-        // offers. What the voice itself writes comes once it has stopped.
+        // offers. What the voice itself writes comes once it has stopped, and only in the empty field: a letter that comes as the
+        // sentence ends is there before this has told the voice (Hearing.ended).
         snapshotFlow { query.text.isNotEmpty() }.collect { if (it) voice.wrote() }
     }
     val away = behindPages(searching)

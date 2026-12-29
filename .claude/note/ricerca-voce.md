@@ -56,6 +56,8 @@ nuovo finché lo fa. Tolto più tardi dalle Impostazioni: il segno se ne va, e l
 - Smette con un tocco sul segno (e di quella frase non resta niente), con qualunque cosa che scriva nel campo (`wrote`: vale quello
   che si scrive; una lettera, una ricerca recente, una parola offerta dal web), quando la ricerca si chiude, quando qualcosa la copre
   o la finestra perde il primo piano o l'attività va in pausa (`left`), nel silenzio (errore 6, senza dire niente), e a frase finita.
+  `wrote` arriva dal flusso su `query`, un messaggio dopo quello che ha scritto: la frase che finisce in quel momento scrive solo nel
+  campo vuoto (`written` in `Hearing.ended`), o una lettera battuta mentre arriva la frase sparirebbe sotto le sue parole.
 - Dopo una frase non parte niente da solo: le parole sono nel campo come scritte e la ricerca risponde nello stesso fotogramma (la
   riga della nota c'è dal primo, `withJot` in `ricerca.md`); la fa un dito sulla sua riga, o Vai.
 
