@@ -149,8 +149,12 @@
   miei alle 7» è la sveglia di altri, e non ha scheda, come «sveglia Anna». D è tutto il resto, letto da `lengthOf` in `Written.kt` (`Reading.span`, coi suoi
   `count` e `quantity`, non copiati; i secondi, e «sessanta», «novanta», «sixty», «ninety», solo lì): uno o più pezzi, ognuno di
   un'unità più piccola di quello prima, con «e», «and», la virgola o niente in mezzo, l'ultimo anche un numero solo dell'unità
-  dopo («1 ora e 20», «2 minuti e 30»); «mezz'ora», «un quarto d'ora», «tre quarti d'ora», «un'ora e mezza», «half an hour», «an
-  hour and a half», «a quarter of an hour», «1h30», «1,5 ore», «a 10-minute timer». Da 1 secondo a 24 ore, a secondi interi.
+  dopo («1 ora e 20», «2 minuti e 30»), o dopo le ore da uno a tre quarti d'ora («un'ora e un quarto», «2 ore e tre quarti», «an
+  hour and a quarter»; «un quarto» da solo e «10 minuti e un quarto» no); «mezz'ora», «un quarto d'ora», «tre quarti d'ora», «un'ora
+  e mezza», «mezzo minuto», «half an hour», «an hour and a half», «a quarter of an hour», «three quarters of an hour», «half a
+  minute», «1h30», «1,5 ore», «a 10-minute timer»; e come lo scrive un orologio, la lettera attaccata al numero (`SHORT_UNITS`:
+  «10m», «2h 30m», «2h30m», «1h», «90s», «5m30s»; anche «10mi» e «90se», perché la scheda arrivi alla prima lettera e resti mentre
+  si scrive «10minuti»), mai staccata («10 m» sono metri). Da 1 secondo a 24 ore, a secondi interi.
   «timer alle 15» (un'ora) e «timer di 10 minuti per la pasta» (l'etichetta, per dopo) non sono niente.
 - **Sveglia**: una parola che sveglia (sveglia, sveglie, svegliami, svegliarmi, svegliaci, alarm, alarms, wake) e quello che
   `writtenIn` legge con un'ora (`Clue.Hour`, anche «tra 20 minuti»), senza ripetizione, fine o durata, di un giorno solo, col
@@ -209,7 +213,7 @@
   `search.json`), dice chi avvia un timer, o che si apre e lo si avvia lì. Lo dice anche `search_private`.
 - Con «apri X» la X si cerca anche tra le app, senza indovinare (un'app a caso aprirebbe quello che nessuno ha chiesto), e tra le
   pagine di Android, prima di quello che trovano tutte le parole.
-- Non capisce, e si sa: «timer di un'ora e un quarto», «mezzo minuto», «2h 30m», «10m» (per dopo, non in questo ramo); la X tiene
+- Non capisce, e si sa: la X tiene
   quello che viene dopo («dov'è Anna adesso» cerca «Anna adesso»); «accendi la luce alle 8» è una frase di casa con X «luce alle
   8», che tra le cose non trova niente, e la scheda «Nuovo impegno» resta. Le parole gentili contano solo ai capi, come il disegno
   dice (`polite` in `Errand.kt`, `Written.alarm`): in mezzo non c'è nessuna scheda («svegliami per favore alle 7», «svegliami, per

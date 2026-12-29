@@ -373,8 +373,14 @@ private val PRICED = setOf("costa", "costano", "costo", "prezzo", "price", "cost
 /** The seconds, that only a timer has: «90 secondi», «30 sec»; and, as of the minutes, what is still being typed after «sec». */
 private val SECOND_WORDS = setOf("secondi", "secondo", "sec", "secs", "seconds", "second", "seco", "secon")
 
-/** The quarters of an hour of a timer: «un quarto d'ora», «tre quarti d'ora», «a quarter of an hour». */
+/** The quarters of an hour of a timer: «un quarto d'ora», «tre quarti d'ora», «a quarter of an hour», «un'ora e un quarto». */
 private val QUARTERS = setOf("quarto", "quarti", "quarter", "quarters")
+
+/**
+ * The units of a timer as a clock writes them, a letter joined to the number: «10m», «2h 30m», «90s»; and what is still being typed
+ * of «10min» and «90sec», so the card stays from the first letter. Spaced, «10 m» is metres, and nothing.
+ */
+private val SHORT_UNITS = mapOf("h" to 3600L, "m" to 60L, "mi" to 60L, "s" to 1L, "se" to 1L)
 
 /** The numbers that a timer says as words beyond those of [NUMBER_WORDS]: «novanta secondi», «sixty seconds». */
 private val TIMER_NUMBERS = mapOf("sessanta" to 60, "novanta" to 90, "sixty" to 60, "ninety" to 90)
@@ -897,9 +903,10 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean, alarm: Boolea
     /**
      * How long a timer is to run, from [j]: one amount or more, each of a smaller unit than the one before it, with «e», «and», a comma
      * or nothing between them («1 ora e 20 minuti», «2 minutes 30 seconds»), of which the last may be a number alone, of the unit that
-     * comes after the one before it («1 ora e 20», «2 minuti e 30»); «mezz'ora», «un quarto d'ora», «un'ora e mezza», «half an hour»,
-     * «an hour and a half», «1h30», «1,5 ore», «a 10-minute timer». In seconds, and where it ends. Only a timer has seconds: an event
-     * knows none ([quantity]).
+     * comes after the one before it («1 ora e 20», «2 minuti e 30»), or after the hours quarters of an hour («un'ora e un quarto», «an
+     * hour and three quarters»); «mezz'ora», «un quarto d'ora», «un'ora e mezza», «mezzo minuto», «half an hour», «an hour and a half»,
+     * «half a minute», «1h30», «1,5 ore», «2h 30m», «90s», «a 10-minute timer». In seconds, and where it ends. Only a timer has seconds:
+     * an event knows none ([quantity]).
      */
     fun span(j: Int): Read<Double>? {
         var k = j
@@ -908,7 +915,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean, alarm: Boolea
         while (k < t.size) {
             val apart = k > j && (wordIn(k, AND) || sign(k) == ",")
             val at = if (apart) k + 1 else k
-            val amount = stint(at) ?: bare(at, smallest)?.takeIf { it.next == t.size } ?: break
+            val amount = stint(at) ?: quartersAfter(at, smallest) ?: bare(at, smallest)?.takeIf { it.next == t.size } ?: break
             val (much, unit) = amount.value
             if (unit >= smallest) return null
             seconds += much * unit
@@ -921,6 +928,8 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean, alarm: Boolea
     /** One amount of a timer from [k]: how many, and the seconds of its unit. */
     private fun stint(k: Int): Read<Pair<Double, Long>>? {
         quarters(k)?.let { return it }
+        halfMinute(k)?.let { return it }
+        short(k)?.let { return it }
         much(k)?.let { n ->
             var u = n.next
             // «a 10-minute timer»
@@ -946,6 +955,39 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean, alarm: Boolea
             else -> return null
         }
         return Read(many * 15 to 60L, next)
+    }
+
+    /** «un'ora e un quarto», «2 ore e tre quarti», «an hour and a quarter»: after the hours ([after]), from one to three quarters of one. */
+    private fun quartersAfter(k: Int, after: Long): Read<Pair<Double, Long>>? {
+        if (after != 3600L) return null
+        val n = count(k)
+        val at = if (n != null && wordIn(n.next, QUARTERS)) n.next else if (wordIn(k, QUARTERS)) k else return null
+        val many = if (at == k) 1.0 else n!!.value
+        return if (many in setOf(1.0, 2.0, 3.0)) Read(many * 15 to 60L, at + 1) else null
+    }
+
+    /**
+     * As a clock writes it, its letter joined to the number: «10m», «2h 30m», «90s», and the next one joined to the letter before it,
+     * «2h30m», «5m30s». «1h30» is read as an event reads it ([quantity]).
+     */
+    private fun short(k: Int): Read<Pair<Double, Long>>? {
+        val n = number(k)?.value ?: return null
+        val unit = SHORT_UNITS[word(k + 1)]?.takeIf { joined(k + 1) } ?: return null
+        if (unit == 3600L && number(k + 2) != null && joined(k + 2) && !(joined(k + 3) && word(k + 3)?.let { it in SHORT_UNITS } == true)) return null
+        val glued = !t[k].spaced && word(k - 1)?.let { it in SHORT_UNITS } == true
+        if (!glued && !freeBefore(k)) return null
+        return Read(n.toDouble() to unit, k + 2)
+    }
+
+    /** «mezzo minuto», «half a minute», «half minute»: thirty seconds. */
+    private fun halfMinute(k: Int): Read<Pair<Double, Long>>? {
+        val at = when {
+            isWord(k, "mezzo") -> k + 1
+            isWord(k, "half") -> if (wordIn(k + 1, ONE)) k + 2 else k + 1
+            else -> return null
+        }
+        val unit = word(at)?.let { UNITS_IT[it] ?: UNITS_EN[it] }
+        return if (unit == Stretch.Minute) Read(0.5 to 60L, at + 1) else null
     }
 
     /** «1 ora e 20», «2 minuti e 30»: a number alone, of the unit that comes [after] the one before it. */

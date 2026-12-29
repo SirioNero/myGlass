@@ -40,11 +40,16 @@ impegno», come oggi) · «spegnimento automatico» · «apri il cancello» (si 
 da | per | a] D`; `[set | start] [me | up] [a | my] timer [for] D` e `[set | start] [me | up] [a] D timer`. D: un numero (in cifre, o a parole come le legge `Written`, più «sessanta», «novanta», «sixty», «ninety»)
 con `secondi | secondo | sec | minuti | minuto | min | ore | ora | h` (`seconds | second | sec | secs | minutes | minute | min | mins |
 hours | hour | hr | hrs`), anche due o tre di fila («1 ora e 20 minuti», «1 ora e 20», «2 minuti e 30 secondi»); o «mezz'ora», «un
-quarto d'ora», «un'ora e mezza», «half an hour», «an hour and a half», «1h30», «1,5 ore». Da 1 secondo a 24 ore (`EXTRA_LENGTH`).
+quarto d'ora», «tre quarti d'ora», «un'ora e mezza», «un'ora e un quarto», «un'ora e tre quarti», «mezzo minuto», «half an hour», «an
+hour and a half», «a quarter of an hour», «an hour and a quarter», «three quarters of an hour», «half a minute», «1h30», «1,5 ore»; o
+come lo scrive un orologio, la lettera attaccata al numero: «10m», «2h 30m», «1h», «90s» («10 m» staccato no: sono metri). Da 1
+secondo a 24 ore (`EXTRA_LENGTH`).
 Valgono: «timer di 10 minuti» · «attiva un timer di dieci minuti» · «Attiva un timer di 10 minuti.» · «imposta un timer da 5 min» ·
 «metti il timer a mezz'ora» · «timer 1 ora e 20» · «timer di 90 secondi» · «set a timer for 10 minutes» · «set a 5 minute timer» ·
 «timer for half an hour» · «set me a timer for 10 minutes» · «start me a timer for 10 minutes» · «set up a timer for 10 minutes» ·
-«set my timer for 10 minutes» · «mettimi un timer di 10 minuti» · «impostami un timer di 5 minuti» · «metti il mio timer di 10 minuti».
+«set my timer for 10 minutes» · «mettimi un timer di 10 minuti» · «impostami un timer di 5 minuti» · «metti il mio timer di 10 minuti» ·
+«timer di un'ora e un quarto» · «timer di mezzo minuto» · «set a timer for an hour and a quarter» · «timer 2h 30m» · «timer 90s» ·
+«Timer di un quarto d'ora.».
 Non valgono: «timer» (le azioni dell'Orologio, come oggi) · «timer alle 15» (un'ora, non quanto) · «timer di 10 minuti per la pasta»
 (l'etichetta è per dopo) · «comprare un timer da cucina» · «timer di 25 ore» · «set a timer for 7» (un numero solo non è quanto) ·
 «metti il mio timer alle 8», «set my timer at 8» (un'ora: niente, e nemmeno un «Nuovo impegno»).

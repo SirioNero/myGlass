@@ -90,6 +90,11 @@ class ErrandPhrasesTest {
             "timer di 1 ora, 20 minuti e 30 secondi" to "timer 4830", "timer di cinque minuti" to "timer 300", "timer di venti minuti" to "timer 1200",
             "timer di quaranta minuti" to "timer 2400", "set a timer for ten minutes" to "timer 600", "timer di 10 minuti." to "timer 600", "10 minute timer" to "timer 600",
             "a 10-minute timer" to "timer 600", "imposta un timer di 2 minuti e 30" to "timer 150",
+            // How long as it is said, and as a clock writes it.
+            "timer di un'ora e un quarto" to "timer 4500", "metti un timer di un'ora e tre quarti" to "timer 6300", "timer di mezzo minuto" to "timer 30",
+            "set a timer for an hour and a quarter" to "timer 4500", "set a timer for three quarters of an hour" to "timer 2700",
+            "set a timer for half a minute" to "timer 30", "timer 10m" to "timer 600", "timer 2h 30m" to "timer 9000", "timer 1h" to "timer 3600",
+            "timer 90s" to "timer 90", "set a timer for 1h 30m" to "timer 5400", "Timer di un quarto d'ora." to "timer 900",
             // Who it is for and whose, between what sets it and its word, as for an alarm.
             "set me a timer for 10 minutes" to "timer 600", "start me a timer for 10 minutes" to "timer 600", "set up a timer for 10 minutes" to "timer 600",
             "set my timer for 10 minutes" to "timer 600", "mettimi un timer di 10 minuti" to "timer 600", "impostami un timer di 5 minuti" to "timer 300",

@@ -100,6 +100,8 @@ class ErrandTest {
             "timer" to "-", "timer alle 15" to "-", "timer di 10 minuti per la pasta" to "-", "comprare un timer da cucina" to "-", "timer di 25 ore" to "-",
             "timer di 0 minuti" to "-", "timer di 10" to "-", "attiva un timer" to "-", "set a timer" to "-",
         )
+        // As a voice writes them, with the full stop.
+        check("Timer di 15 minuti." to "timer 900", "Timer di un quarto d'ora." to "timer 900", "Timer di un'ora e un quarto." to "timer 4500")
     }
 
     @Test
@@ -112,10 +114,18 @@ class ErrandTest {
             "24 ore" to 86_400L, "10 min" to 600L, "5 mins" to 300L, "2 hrs" to 7200L, "1 hr" to 3600L, "10 sec" to 10L, "45 secs" to 45L,
             "1 ora, 20 minuti e 30 secondi" to 4830L, "2 minutes 30 seconds" to 150L, "a quarter of an hour" to 900L, "a quarter hour" to 900L,
             "10 minuti." to 600L, "1 hour and 15 minutes" to 4500L,
+            // As they are said: the quarters after the hours, half a minute.
+            "un'ora e un quarto" to 4500L, "un'ora e tre quarti" to 6300L, "2 ore e un quarto" to 8100L, "an hour and a quarter" to 4500L,
+            "an hour and three quarters" to 6300L, "three quarters of an hour" to 2700L, "mezzo minuto" to 30L, "half a minute" to 30L,
+            "mezzo minuto e 10 secondi" to 40L, "un'ora e un quarto d'ora" to 4500L, "mezz'ora e un quarto" to 2700L,
+            // As a clock writes them, the letter joined to the number.
+            "10m" to 600L, "2h 30m" to 9000L, "2h30m" to 9000L, "1h" to 3600L, "90s" to 90L, "5m30s" to 330L, "1h 30m 20s" to 5420L, "24h" to 86_400L,
         )) assertEquals(text, seconds, lengthOf(text))
         for (text in listOf(
             "", "10", "alle 15", "10 minuti per la pasta", "25 ore", "0 minuti", "minuti", "20 minuti e 2 ore", "1 ora e", "10 minuti e 20 minuti",
             "un secondo e mezzo", "domani", "10 giorni", "1,25 secondi", "dieci", "10:00", "quarto", "-5 minuti",
+            // A quarter is of an hour, after the hours only; a letter spaced from its number can be another word (metres).
+            "un quarto", "tre quarti", "10 minuti e un quarto", "un'ora e cinque quarti", "10 m", "90 s", "25h", "0m", "x10m",
         )) assertNull(text, lengthOf(text))
     }
 
@@ -242,6 +252,9 @@ class ErrandTest {
         from("timer di 1 minuto", "1 min", "timer 60")
         from("svegliami tra 20 minuti", "20 min", "alarm 2026-12-28 22:20")
         from("wake me up in 20 minutes", "20 min", "alarm 2026-12-28 22:20")
+        // Joined to the number, from its first letter.
+        from("timer 10minuti", "10m", "timer 600")
+        from("timer 90secondi", "90s", "timer 90")
         // A piece that can be another word is nothing, as it was.
         check("timer di 10 m" to "-", "timer di 10 mi" to "-", "timer di 30 se" to "-")
     }
