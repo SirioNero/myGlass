@@ -1,0 +1,8 @@
+pins-seen
+     80 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     24 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+    328 s  pin-themes
+    148 s  edit-undo
+      8 s  the logs, at the end
+    534 s  all of pins-seen: 666 s before the 1200 s after which no other check starts

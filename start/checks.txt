@@ -1,0 +1,9 @@
+ok        install: the release is as .github/apk_guard.txt says, and installs. versionCode=10000, versionName=1.0.0
+ok        first-run: a clean install opens the welcome with three themes, the light one in the middle on a light phone, then the Home with its widgets
+ok        welcome-panes: the card of the dark theme in the welcome has the panes of the Home in the dark theme, and no other. Orologio grande none, Batteria none, Oggi none, there and here: Orologio grande 0.004 sharp on the Home and 0.004 in the card; Batteria 0.004 sharp on the Home and 0.004 in the card; Oggi 0.004 sharp on the Home and 0.004 in the card
+ok        first-run-home: until it is closed the welcome is in every Home that Android opens, and after that in none. From the icon it was in task 11 (standard), with the Home button in 12 (home)
+ok        first-run-ask: with another Home the welcome asks Android, and after two no's opens its page of the Home apps; Non ora and Back leave it for later. Android put its question 3 times, and the person said no in 8168, 8919, 8868 ms (Cancel, Cancel, ticked, Set as default, ticked); then it said no by itself in 118 ms (the welcome waits for 600), and the welcome opened its page of the Home apps, of com.android.permissioncontroller, which went by itself once myGlass was chosen there
+ok        search-themes: pictures of the results and of that page, light, dark and on white panels
+ok        added-widget: with the page in view full, a widget from the page of the widgets goes on the next one, and so does the Home
+ok        added-icon: so does an app put on the Home from the list of them
+ok        chosen-later: what is chosen in Android's selector of files arrives also when Android has ended myGlass meanwhile: a copy, a theme, and a copy on the page of the first time. a copy of 1 KB, the theme prova, and that copy read past the welcome
