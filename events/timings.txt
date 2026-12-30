@@ -1,0 +1,15 @@
+events
+     69 s  before this script: the emulator made and started
+     28 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the friend is installed, as the only map of the phone
+     42 s  events-unasked
+     59 s  events-asked
+     27 s  events-card
+     10 s  events-map
+     42 s  events-open
+     25 s  events-change
+     47 s  events-off
+      3 s  events-quiet
+      4 s  the logs, at the end
+    301 s  all of events: 899 s before the 1200 s after which no other check starts

@@ -1,0 +1,12 @@
+memory-long
+     86 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     43 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+    231 s  memory-use
+     88 s  memory-away
+     30 s  memory-photo
+     34 s  memory-theme
+     32 s  memory-second
+     59 s  memory-follow
+     10 s  the logs, at the end
+    551 s  all of memory-long: 649 s before the 1200 s after which no other check starts

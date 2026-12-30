@@ -1,0 +1,12 @@
+sources
+     96 s  before this script: the emulator made and started
+     57 s  before its checks, the release installs
+     19 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+    170 s  music-files
+    135 s  chats
+    127 s  sources-off
+     25 s  chats-home
+      4 s  quiet-log
+      7 s  the logs, at the end
+    547 s  all of sources: 653 s before the 1200 s after which no other check starts

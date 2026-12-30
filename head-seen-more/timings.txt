@@ -1,0 +1,9 @@
+head-seen-more
+     97 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     43 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      3 s  before its checks, the friend is installed with a house, which is on
+      1 s  before its checks, the friend is a clock that asks for nothing, beside the clock of the emulators, and the clock is that of Rome
+    473 s  head-themes-more
+      7 s  the logs, at the end
+    552 s  all of head-seen-more: 648 s before the 1200 s after which no other check starts

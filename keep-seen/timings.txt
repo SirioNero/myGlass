@@ -1,0 +1,8 @@
+keep-seen
+     83 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     19 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+     49 s  keep-chosen
+    183 s  keep-themes
+      4 s  the logs, at the end
+    280 s  all of keep-seen: 920 s before the 1200 s after which no other check starts
