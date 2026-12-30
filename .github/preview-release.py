@@ -23778,7 +23778,9 @@ PAGE_SAYS = {
     },
     "it": {
         "locale": "it-IT", "search": "Cerca", "field": FIELD,
-        "searches": (("cal", "c", "ca"), ("cucina", "c", "cuc"), ("domani", "d", "do"), ("pontile", "p", "pont"),
+        # «cuci», not «cuc»: in what an app to download says of itself three letters find only a whole word (Wanted.SHORT),
+        # four its start too: so Broccoli is there, whose line says «in cucina», as KitchenOwl is with kit.
+        "searches": (("cal", "c", "ca"), ("cucina", "c", "cuci"), ("domani", "d", "do"), ("pontile", "p", "pont"),
                      ("3,5 km in miglia", "3", "3,5"), ("cuffie", "c", "cuf")),
         "found": ((PAGE_PERSON, "Calendario 2027.png", "Calcolo bolletta.txt"), ("Cucina",), ("Compleanno di Ottavio", "Dentista", "Cena con gli amici"),
                   ("Ti aspetto al pontile", "regata"), ("2,1748",), ("Bluetooth",)),
