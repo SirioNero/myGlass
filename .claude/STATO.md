@@ -30,10 +30,10 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
      modi di dire si scrivono dopo che l'orologio e le orecchie sono in `main`, perché toccano i loro file.
 3. **I lavori che aspettano**: `compiti/next-1.0.md`, cinque, in ordine (la voce per prima). Quello che è rimasto di piccolo è in `compiti/after-0.9.md`.
 
-### Le squadre di adesso (30 dicembre, 06:55 UTC)
+### Le squadre di adesso (30 dicembre, 09:30 UTC)
 
-Una al lavoro (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti): il secondo giro sui numeri. Nessuna unisce in `main`: lo fa
-il coordinatore. La 1.0.0 è in prova (qui sotto, «L'ordine»).
+Nessuna al lavoro. La 1.0.0 è pronta e il link è all'utente (qui sotto, «L'ordine»). Quando ci sono squadre, ognuna sul suo ramo (Workflow; il
+lavoro non spinto va su `ci/saved-…` ogni 8 minuti), e nessuna unisce in `main`: lo fa il coordinatore.
 - **La testa della voce** (`feature/voice-words`, next-1.0 n. 1): **in `main`** (8aef702d, 29 dicembre 08:37 UTC; Build 52483302969 verde), con
   `SET_ALARM`. Prima: Build 52474795424 verde e Preview 52475644049 (15) e 52475646726 (17) con 17 ok a 5dd27888, riletta e guardata tre volte.
 - **Timer e sveglie come si dicono** (`feature/voice-clock`, da `main` 8aef702d): **in `main`** (0bdac633, 29 dicembre 18:44 UTC): la sveglia
@@ -61,11 +61,12 @@ il coordinatore. La 1.0.0 è in prova (qui sotto, «L'ordine»).
   una barra o un trattino («555-123-4567 tomorrow», «2026-12-30 dentista» e «COVID-19 sintomi» vanno a capo allo spazio); il meno col suo numero;
   dopo una lettera e un apostrofo una cifra sola («l'8 marzo» legato, «dell'11 settembre» no); il segno di un'unità col suo numero («750 €», «20 %»,
   «180 °C»). Prima: a d0a17ae0, con `main` e8ea64fa dentro, Build 52688532513 verde e Preview 52688634184 (15) e 52688643031 (17) con 54 ok;
-  riletti e guardati due volte: «si può unire». **Il secondo giro** (stesso workflow, al lavoro): revisore e direttore artistico, ognuno per
-  conto suo, «non ferma»: un numero corto legato a una parola di 12-13 lettere, al 200%, non sta in una riga da 360 dp («Cerca “android / 17
-  aggiornam / ento”»; da 411 sta), e la proposta è legare solo una parola di dieci lettere al più; e «€ 750», col segno prima, resta solo in
-  fondo alla riga. Se è pronto, verde e riletto prima che finisca la Preview intera, entra nella 1.0 (in `main`, poi in `release/v1.0.0`: le sue
-  corse dei 15 gruppi bastano per quello che cambia); se no, dopo la 1.0.
+  riletti e guardati due volte: «si può unire». **Il secondo giro** (stesso workflow): **in `main`** (b9a89230, 30 dicembre 09:00 UTC) e nella 1.0: un numero si lega
+  solo a una parola di dieci lettere al più, e solo se numero, spazio e parola sono 13 segni al più («android 17 aggiornamento» va a capo fra le
+  parole); il segno dei soldi prima del numero va col numero («€ 50»). Prima: Build 52703003151 verde a 402c5ed6, Preview 52701993811 (15) e
+  52702003804 (17) a 1ffaf6aa, lo stesso codice, con 54 ok; riletto e guardato: «si può unire». I punti piccoli rimasti (una parola con
+  l'apostrofo dopo un numero, «alle 17 dall'ortopedico»; «rata 350 € 24 mesi»; «in Note» che sparisce dal titolo della riga di Note quando al
+  200% le servono quattro righe) sono per dopo la 1.0.
 - **La pagina su GitHub per la 1.0** (`feature/page-1.0`, n. 4; wf_6018dd26-553, wf_407dde7e-502 e wf_081392e6-d01): **in `main`** (d6214c52,
   30 dicembre 05:49 UTC), senza più «Una delle prime versioni» (sì dell'utente, qui sotto). Le foto finali vengono dalla Preview 52673819048 (17)
   ad aa0bceef, col codice della 1.0 di allora (2bbe4ca4): sei gruppi `readme-…` ok (`page-search-it` rifatto da solo una volta, per il cursore);
@@ -94,11 +95,19 @@ il coordinatore. La 1.0.0 è in prova (qui sotto, «L'ordine»).
   a 84a0f988; riletta e guardata tre volte. La scheda in Chiaro sopra una foto scura è chiara, come dice il §2 del disegno (la tavola la mostrava
   scura): il direttore artistico l'ha tenuta così.
 **L'ordine.** In `main` tutto quello che va nella 1.0: le orecchie (6fa3ebbb), l'orologio (0bdac633), la voce in italiano (7ed64f98), i
-ritocchi (f9cba3c2), la pagina (d6214c52) e i numeri coi trattini (5a3f277f). **La 1.0.0 in prova** (30 dicembre, 06:50 UTC): `release/v1.0.0`
-a d82425c8, da `main` 5a3f277f, con `versionName` 1.0.0 e le note di 26d29fe5, in un commit; allo stesso commit i gemelli `try/v1.0.0-17` e
-`try/v1.0.0-page`. Le corse: Build 52697963144; Preview intera con 15 (52697984645, su `release/v1.0.0`) e con 17 (52697987349, sul gemello); i
-sei gruppi `readme-…` con 17 (52697989517, su `try/v1.0.0-page`: le foto devono uscire uguali al byte a `docs/screenshots`); la Release a mano
-(52697991988). Quando sono verdi, il link all'utente:
+ritocchi (f9cba3c2), la pagina (d6214c52) e i numeri (5a3f277f e b9a89230). **La 1.0.0 è pronta** (30 dicembre, 09:30 UTC): `release/v1.0.0`
+a 4716effe, cioè d82425c8 (da `main` 5a3f277f, con `versionName` 1.0.0 e le note di 26d29fe5) più `main` b9a89230, il secondo giro sui numeri.
+- Preview intera a d82425c8. Con 15 (52697984645, su `release/v1.0.0`) 401 ok e `space-hidden` «not seen», che con Android 15 non si può
+  vedere; con 17 (52697987349, sul gemello `try/v1.0.0-17`) 400 ok; `crash.txt` vuoto in tutte e due. Al primo giro quattro FAIL dell'emulatore
+  sotto carico, ok quando sono stati rifatti: `keep-locked` e `music-files` (15; anche su `try/v1.0.0-again`), `together-order` (17; anche su
+  `try/v1.0.0-again-17`) e `voice-recent` (17). `focus-scrolls` e `house-people`, «not seen» con 17, ok di nuovo a 4716effe (52717796297).
+- Il secondo giro sui numeri ha le sue corse sullo stesso codice (qui sopra).
+- I sei gruppi `readme-…` con 17 a 4716effe (52716818345, su `try/v1.0.0-page`): 6 ok. Rifatte con `readme-photos.py`, 17 foto su 18 sono
+  uguali al byte a `docs/screenshots`; `home-dark-en` cambia al più di 19 livelli nel vetro in basso, uguale a vedersi: le foto restano quelle.
+  A d82425c8 (52697989517) erano uguali tutte e 18.
+- Build 52716786767 verde e Release a mano 52716821668 verde, a 4716effe.
+
+Il link, dato all'utente il 30 dicembre alle 09:30 UTC:
 `https://github.com/SirioNero/myGlass/releases/new?tag=v1.0.0&target=release%2Fv1.0.0&title=myGlass%201.0.0`. Dopo che l'ha pubblicata:
 `check-release.sh v1.0.0`, `release/v1.0.0` in `main`, `published published-photo` su `main`, `saved.sh v1.0.0`.
 
