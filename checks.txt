@@ -1,0 +1,6 @@
+ok        page-search-en: pictures of what one search finds, letter by letter, in English. Pictures of cal, kitchen, tomorrow, pier, 3.5 km in miles, headphones, and of «Set a timer for 10 minutes» heard, versionCode=10000, versionName=1.0.0
+ok        page-search-it: pictures of what one search finds, letter by letter, in Italian. Pictures of cal, cucina, domani, pontile, 3,5 km in miglia, cuffie, and of «Attiva un timer di 10 minuti» heard, versionCode=10000, versionName=1.0.0
+ok        page-house-en: pictures of the board of a room, with its lamp held and taken down, and of who is out, in English. The lamp was told 20%, versionCode=10000, versionName=1.0.0
+ok        page-house-it: pictures of the board of a room, with its lamp held and taken down, and of who is out, in Italian. The lamp was told 20%, versionCode=10000, versionName=1.0.0
+ok        page-home-en: pictures of the Home in its nine themes, in English. The Home in 9 themes, versionCode=10000, versionName=1.0.0
+ok        page-home-it: pictures of the Home in its nine themes, in Italian. The Home in 9 themes, versionCode=10000, versionName=1.0.0

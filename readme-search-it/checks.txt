@@ -1,0 +1,1 @@
+ok        page-search-it: pictures of what one search finds, letter by letter, in Italian. Pictures of cal, cucina, domani, pontile, 3,5 km in miglia, cuffie, and of «Attiva un timer di 10 minuti» heard, versionCode=10000, versionName=1.0.0

@@ -1,0 +1,8 @@
+readme-home-it
+     81 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      7 s  before its checks, the phone of the pictures, in Italian, with the Home that they show
+    103 s  page-home-it
+      3 s  the logs, at the end
+    156 s  all of readme-home-it: 1044 s before the 1200 s after which no other check starts
