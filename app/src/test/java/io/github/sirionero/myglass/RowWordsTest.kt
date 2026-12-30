@@ -129,6 +129,18 @@ class RowWordsTest {
         assertEquals("festa dell'8\u00A0marzo", "festa dell'8 marzo".quoted())
         assertEquals("l’8\u00A0dicembre", "l’8 dicembre".quoted())
         assertEquals("anni '80\u00A0musica", "anni '80 musica".quoted())
+        // Only to a word of ten letters at the most, and where number, space and word are 13 signs at the most: held, «17
+        // aggiornamento”» was 247 dp at 200% and «“2026 compleanno”» 265, wider than a row of a phone 360 dp wide, and Android broke
+        // them inside the word.
+        assertEquals("android 17 aggiornamento", "android 17 aggiornamento".quoted())
+        assertEquals("Windows 11 aggiornamento", "Windows 11 aggiornamento".quoted())
+        assertEquals("treno 18:40 prenotazione", "treno 18:40 prenotazione".quoted())
+        assertEquals("15:00 appuntamento", "15:00 appuntamento".quoted())
+        assertEquals("2026 compleanno", "2026 compleanno".quoted())
+        assertEquals("1/1/26 capodanno", "1/1/26 capodanno".quoted())
+        assertEquals("300 chilometri", "300 chilometri".quoted())
+        assertEquals("corsa 10\u00A0chilometri", "corsa 10 chilometri".quoted())
+        assertEquals("2026\u00A0dentista", "2026 dentista".quoted())
     }
 
     @Test

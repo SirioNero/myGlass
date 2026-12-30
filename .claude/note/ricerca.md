@@ -205,6 +205,13 @@
   Android sono un pezzo solo come «COVID-19» (con ' e con ’): legati, «“dell'11 settembre”» era 242 dp e «“nell'800 musicisti”» 256, e
   su un telefono da 360 dp Android li spezzava dentro una parola. Con una cifra il più largo è «“nell'8 settembre”», 237. Il prezzo:
   «l'11 settembre» può andare a capo fra le due parole, come «COVID-19 / sintomi».
+  E la parola dopo di dieci lettere al più (il direttore artistico, 30 dicembre 2026), con numero, spazio e parola di 13 segni al più
+  (`HELD_MOST`): legati, «17 aggiornamento”» di «android 17 aggiornamento» era 247 dp, «“2026 compleanno”» 265 e «“1/1/26 capodanno”»
+  258, e a 360 dp Android li spezzava dentro la parola, «Cerca “android / 17 aggiornam / ento” sul web». Ora, su undicimila frasi
+  provate, il pezzo legato più largo è «“2026 novembre”», 233 dp; con 14 segni «“300 compleanno”» sarebbe 248. Il prezzo: «300
+  chilometri» e «15:00 dentista» vanno a capo fra le due parole, e ci stanno lo stesso. Il conto comincia dalla cifra: dopo un
+  apostrofo «“dell'8 compleanno”» resta legato, 267 dp, ma non si scrive così; «dell'8 dicembre» (228) e «nell'8 settembre» (237)
+  ci stanno.
   Il segno della sua unità, «50 €», «20 %», «180 °C», va a capo col numero, anche lungo (`NUMBER_AND_SIGN`): staccato, al 200% «Cerca
   “affitto 750 / € al mese” sul web» cominciava una riga con «€» già a 411 dp; legato, il pezzo più largo è «“1.500.000 €”», 182 dp.
   Cambia solo dove si va a capo: si cerca, e si manda, quello che si è scritto. I controlli
@@ -212,9 +219,11 @@
   `web-seen-more` (`prove-controlli.md`).
   «Mostra risultati dal web» ha «dal\u00A0web» legato, “Show results from\u00A0the\u00A0web”: al 200% «web» restava da solo sotto.
   Le file legate delle frasi provate (un timer, una sveglia, numeri di telefono con e senza spazi o coi punti, un IBAN, un milione e
-  mezzo, «COVID-19», «dell'11 settembre», un affitto e una casa in euro, «Mostra risultati dal web») stanno nella colonna di una riga
-  del telefono più stretto (320 dp: 200 di colonna, a 28 dp; `HeldWordsTest`). Un numero con una parola lunga può non starci:
-  «“300 chilometri”» fa 216 dp, e Android lo spezza dove finisce la riga; da 360 dp (240 di colonna) sta.
+  mezzo, «COVID-19», «dell'11 settembre», «2026 compleanno», «1/1/26 capodanno», un affitto e una casa in euro, «Mostra
+  risultati dal web») stanno nella colonna di una riga del telefono più stretto (320 dp: 200 di colonna, a 28 dp; `HeldWordsTest`).
+  Un numero legato può non starci: «“15:00 domani”» fa 202 dp, e Android lo spezza dove finisce la riga; da 360 dp (240 di colonna)
+  sta, e lì `HeldWordsTest` prova «android 17 aggiornamento», «windows 11 aggiornamento» e «treno 18:40 prenotazione», dove
+  «aggiornamento”» da solo, 212 dp, in 200 non sta.
   Quello che sente chi si fa leggere lo schermo (`find_web_ask_said`) non va a capo, ed è com'era: i controlli toccano quello.
 - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Sono
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
