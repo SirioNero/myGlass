@@ -150,6 +150,11 @@ class RowWordsTest {
         assertEquals("sconto 20\u00A0% scarpe", "sconto 20 % scarpe".quoted())
         assertEquals("forno 180\u00A0°C", "forno 180 °C".quoted())
         assertEquals("mutuo 150.000\u00A0€ tasso", "mutuo 150.000 € tasso".quoted())
+        // A sign of money before it goes with it, and then it is not held to the word after it: held to that word, at 200% «Cerca “cena
+        // € / 50 stasera” sul web» ended a line with «€».
+        assertEquals("cena €\u00A050 stasera", "cena € 50 stasera".quoted())
+        assertEquals("biglietto €\u00A035 treno", "biglietto € 35 treno".quoted())
+        assertEquals("affitto €\u00A0750 al mese", "affitto € 750 al mese".quoted())
     }
 
     private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())

@@ -214,12 +214,15 @@
   ci stanno.
   Il segno della sua unità, «50 €», «20 %», «180 °C», va a capo col numero, anche lungo (`NUMBER_AND_SIGN`): staccato, al 200% «Cerca
   “affitto 750 / € al mese” sul web» cominciava una riga con «€» già a 411 dp; legato, il pezzo più largo è «“1.500.000 €”», 182 dp.
+  E il segno prima, «€ 50», va col numero, che allora non si lega alla parola dopo (`SIGN_AND_NUMBER`; il direttore artistico, 30
+  dicembre 2026): legato a lei, «Cerca “cena € / 50 stasera” sul web» finiva una riga con «€», e tutto legato «“€ 10 compleanno”»
+  sarebbe 251 dp; il pezzo più largo è «“€ 1.500.000», 170. «€1.250 affitto», senza spazio, è legato come «1.250 affitto».
   Cambia solo dove si va a capo: si cerca, e si manda, quello che si è scritto. I controlli
   fanno lo stesso in `quoted` di `preview-release.py`; le foto al 200% di queste righe, con uno store, sono in `web-seen` e
   `web-seen-more` (`prove-controlli.md`).
   «Mostra risultati dal web» ha «dal\u00A0web» legato, “Show results from\u00A0the\u00A0web”: al 200% «web» restava da solo sotto.
   Le file legate delle frasi provate (un timer, una sveglia, numeri di telefono con e senza spazi o coi punti, un IBAN, un milione e
-  mezzo, «COVID-19», «dell'11 settembre», «2026 compleanno», «1/1/26 capodanno», un affitto e una casa in euro, «Mostra
+  mezzo, «COVID-19», «dell'11 settembre», «2026 compleanno», «1/1/26 capodanno», un affitto, una spesa e una casa in euro, «Mostra
   risultati dal web») stanno nella colonna di una riga del telefono più stretto (320 dp: 200 di colonna, a 28 dp; `HeldWordsTest`).
   Un numero legato può non starci: «“15:00 domani”» fa 202 dp, e Android lo spezza dove finisce la riga; da 360 dp (240 di colonna)
   sta, e lì `HeldWordsTest` prova «android 17 aggiornamento», «windows 11 aggiornamento» e «treno 18:40 prenotazione», dove

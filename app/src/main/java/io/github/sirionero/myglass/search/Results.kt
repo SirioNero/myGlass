@@ -741,8 +741,9 @@ private val STOPS = setOf('…', '.', ',', ';', ':')
 
 /**
  * What was written, between the quotes of a row that says it back: [short], with a short number held to a short word after it and a
- * number to the sign of its unit ([numbersHeld]). At 200% «Cerca “timer 10 / minuti” sul web» and «“timer 1 / ora e 30”» went on to
- * the next line between the two. Only how it goes on to the next line: what is looked for, or sent, is what was written.
+ * number to the sign of its unit, or of money before it ([numbersHeld]). At 200% «Cerca “timer 10 / minuti” sul web» and
+ * «“timer 1 / ora e 30”» went on to the next line between the two. Only how it goes on to the next line: what is looked for, or
+ * sent, is what was written.
  */
 internal fun String.quoted(): String = short().numbersHeld()
 
@@ -763,19 +764,23 @@ internal fun String.quoted(): String = short().numbersHeld()
  * eleven thousand sentences is «“2026 novembre”», 233, and «300 chilometri» goes on to the next line between its words, as «2026
  * compleanno» does. The count begins at the digit: after an apostrophe «“dell'8 compleanno”» is still 267, but nobody writes so.
  * And a number keeps the sign of its unit after it, however long it is ([NUMBER_AND_SIGN]): apart, at 200% «Cerca “affitto 750 / € al
- * mese” sul web» began a line with «€» on a phone 411 dp wide; held, the widest is «“1.500.000 €”», 182 dp. So the row of a note says
- * what was written under «Scritta in Note».
+ * mese” sul web» began a line with «€» on a phone 411 dp wide; held, the widest is «“1.500.000 €”», 182 dp. A sign of money before it,
+ * «€ 50», goes with it too, and then it is not held to the word after it ([SIGN_AND_NUMBER]): held to that word, «Cerca “cena € / 50
+ * stasera” sul web» ended a line with «€», and all held «“€ 10 compleanno”» would be 251 dp; the widest is «“€ 1.500.000», 170. So
+ * the row of a note says what was written under «Scritta in Note».
  */
 internal fun String.numbersHeld(): String =
     replace(NUMBER_AND_WORD) { if (it.value.length + it.groupValues[2].length <= HELD_MOST) "${it.groupValues[1]}\u00A0" else it.value }
-        .replace(NUMBER_AND_SIGN, "\u00A0")
+        .replace(NUMBER_AND_SIGN, "\u00A0").replace(SIGN_AND_NUMBER, "\u00A0")
 
 /** How many signs a number, its space and the word after it are at the most, to be held: with 14, «“300 compleanno”» would be 248 dp. */
 private const val HELD_MOST = 13
 
-private val NUMBER_AND_WORD = Regex("""(?<![\p{L}\d.,:/-])((?<=\p{L}['’])\d|(?<!\p{L}['’])-?\d(?:[.,:/-]?\d){0,3}) (?=(\p{L}{1,10})(?!\p{L}))""")
+private val NUMBER_AND_WORD = Regex("""(?<![\p{L}\d.,:/-])(?<![€£$] )((?<=\p{L}['’])\d|(?<!\p{L}['’])-?\d(?:[.,:/-]?\d){0,3}) (?=(\p{L}{1,10})(?!\p{L}))""")
 
 private val NUMBER_AND_SIGN = Regex("""(?<=\d) (?=[€£$%°])""")
+
+private val SIGN_AND_NUMBER = Regex("""(?<=[€£$]) (?=-?\d)""")
 
 private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/") || song != null
 
