@@ -5853,7 +5853,7 @@ NEVER_LAST = {"il", "lo", "la", "i", "gli", "le", "un", "uno", "una", "di", "a",
 def quoted(typed):
     """What was typed, between the quotes of a row that says it back (quoted in search/Results.kt): 24 signs at the most, cut where a
     word ends but before a very long one, and not after a little word while 12 signs are left; with only the «…» of the cut at its end,
-    and a number held to the word of letters after it, never to another number."""
+    and a number of four digits at the most held to the word of letters after it, never to another number."""
     if len(typed) > 24:
         end = typed[:24].rfind(" ")
         if end < 12:
@@ -5866,7 +5866,7 @@ def quoted(typed):
                     break
                 end = space
         typed = re.sub(r"[\s….,;:]+$", "", typed[:end]) + "…"
-    return re.sub(r"(?<=[0-9]) (?=[^\W\d_])", "\u00a0", typed)
+    return re.sub(r"(?<![0-9])([0-9]{1,4}) (?=[^\W\d_])", r"\1" + "\u00a0", typed)
 
 
 def on_web(typed):

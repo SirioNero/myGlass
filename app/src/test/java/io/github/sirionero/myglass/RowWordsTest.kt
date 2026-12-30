@@ -109,6 +109,10 @@ class RowWordsTest {
         // Never to another number: «“055 123 4567”», held, was wider than a row at 200%, and Android broke it inside a number.
         assertEquals("055 123 4567", "055 123 4567".quoted())
         assertEquals("chiama 055 123 4567\u00A0domani", "chiama 055 123 4567 domani".numbersHeld())
+        // Only one of four digits at the most, as an hour, an amount or a year: «“3331234567 domani”», held, was wider than a row too.
+        assertEquals("chiama 3331234567 domani", "chiama 3331234567 domani".quoted())
+        assertEquals("15:00\u00A0domani", "15:00 domani".quoted())
+        assertEquals("1500\u00A0euro", "1500 euro".quoted())
     }
 
     private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())

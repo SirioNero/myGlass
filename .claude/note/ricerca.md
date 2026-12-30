@@ -191,15 +191,20 @@
   resterebbero meno di 12 segni, come prima di una parola lunghissima, si taglia dove finisce il posto, mai fra le due metà di un
   segno che ne è due, come un'emoji (restava un segno rotto). Quello che finisce già con «…», un punto, una virgola, un punto e
   virgola o i due punti ha solo i «…» del taglio: «aspetta… aspetta……».
-  E un numero va a capo con la parola di lettere dopo, come nelle schede degli impegni (`quoted`, con `numbersHeld`, che fa anche la
-  riga sotto «Scritta in Note»): al 200% «Cerca “timer 10 / minuti” sul web». Mai con un altro numero (`numbersKept` di `Plan.kt` lo
-  fa, per le schede): legato, «“055 123 4567”» era 206 dp al 200%, più dei 200 della colonna del telefono più stretto, e Android lo
-  spezzava dentro un numero; «IT60 X054 2811 1010…» su ogni telefono (`HeldWordsTest`).
+  E un numero di quattro cifre al più (ore, minuti, quantità, anni) va a capo con la parola di lettere dopo, come nelle schede degli
+  impegni (`quoted`, con `numbersHeld`, che fa anche la riga sotto «Scritta in Note»): al 200% «Cerca “timer 10 / minuti” sul web».
+  Mai con un altro numero (`numbersKept` di `Plan.kt` lo fa, per le schede): legato, «“055 123 4567”» era 206 dp al 200%, più dei 200
+  della colonna del telefono più stretto, e Android lo spezzava dentro un numero; «IT60 X054 2811 1010…» su ogni telefono. Né uno più
+  lungo: un numero di telefono senza spazi, «chiama 3331234567 domani», legato era un pezzo di 284 dp, e da solo il numero ne fa 166
+  (`HeldWordsTest`).
   Cambia solo dove si va a capo: si cerca, e si manda, quello che si è scritto. I controlli
   fanno lo stesso in `quoted` di `preview-release.py`; le foto al 200% di queste righe, con uno store, sono in `web-seen` e
   `web-seen-more` (`prove-controlli.md`).
   «Mostra risultati dal web» ha «dal\u00A0web» legato, “Show results from\u00A0the\u00A0web”: al 200% «web» restava da solo sotto.
-  Le file legate stanno nella colonna di una riga del telefono più stretto (320 dp: 200 di colonna, a 28 dp; `HeldWordsTest`).
+  Le file legate delle frasi provate (un timer, una sveglia, numeri di telefono con e senza spazi, un IBAN, «Mostra risultati dal
+  web») stanno nella colonna di una riga del telefono più stretto (320 dp: 200 di colonna, a 28 dp; `HeldWordsTest`). Un numero con
+  una parola lunga può non starci: «“300 chilometri”» fa 216 dp, e Android lo spezza dove finisce la riga; da 360 dp (240 di
+  colonna) sta.
   Quello che sente chi si fa leggere lo schermo (`find_web_ask_said`) non va a capo, ed è com'era: i controlli toccano quello.
 - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Sono
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
