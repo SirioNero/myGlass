@@ -193,18 +193,22 @@
   virgola o i due punti ha solo i «…» del taglio: «aspetta… aspetta……».
   E un numero di quattro cifre al più (ore, minuti, quantità, anni) va a capo con la parola di lettere dopo, come nelle schede degli
   impegni (`quoted`, con `numbersHeld`, che fa anche la riga sotto «Scritta in Note»): al 200% «Cerca “timer 10 / minuti” sul web».
-  Mai con un altro numero (`numbersKept` di `Plan.kt` lo fa, per le schede): legato, «“055 123 4567”» era 206 dp al 200%, più dei 200
-  della colonna del telefono più stretto, e Android lo spezzava dentro un numero; «IT60 X054 2811 1010…» su ogni telefono. Né uno più
-  lungo: un numero di telefono senza spazi, «chiama 3331234567 domani», legato era un pezzo di 284 dp, e da solo il numero ne fa 166
-  (`HeldWordsTest`).
+  Le cifre si contano tutte, anche quelle prima di un punto, una virgola, i due punti, una barra o un trattino: «15:00», «1.500»,
+  «7.30», «30/12» e «2-3» sono legati, e «-5 gradi» col suo meno. Mai con un altro numero (`numbersKept` di `Plan.kt` lo fa, per le
+  schede): legato, «“055 123 4567”» era 206 dp al 200%, più dei 200 della colonna del telefono più stretto, e Android lo spezzava dentro
+  un numero; «IT60 X054 2811 1010…» su ogni telefono. Né uno più lungo, né la fine di una parola: per Android sono già un pezzo solo, e
+  con la parola dopo non stavano nella riga di un telefono da 360 dp. Un numero di telefono senza spazi, «chiama 3331234567 domani», legato era un pezzo di
+  284 dp (da solo il numero ne fa 166); coi trattini o coi punti «“555-123-4567 tomorrow”» 351 e «“333.123.4567 domani”» 308 (da soli
+  203 e 191); «“COVID-19 sintomi”» 257, «“windows11 aggiornamento”» 372. Cinque cifre sono già troppe: «“10000 chilometri”» sarebbe
+  245 dp, più dei 240 della colonna di un telefono da 360; così «10.000 passi» va a capo allo spazio (`HeldWordsTest`).
   Cambia solo dove si va a capo: si cerca, e si manda, quello che si è scritto. I controlli
   fanno lo stesso in `quoted` di `preview-release.py`; le foto al 200% di queste righe, con uno store, sono in `web-seen` e
   `web-seen-more` (`prove-controlli.md`).
   «Mostra risultati dal web» ha «dal\u00A0web» legato, “Show results from\u00A0the\u00A0web”: al 200% «web» restava da solo sotto.
-  Le file legate delle frasi provate (un timer, una sveglia, numeri di telefono con e senza spazi, un IBAN, «Mostra risultati dal
-  web») stanno nella colonna di una riga del telefono più stretto (320 dp: 200 di colonna, a 28 dp; `HeldWordsTest`). Un numero con
-  una parola lunga può non starci: «“300 chilometri”» fa 216 dp, e Android lo spezza dove finisce la riga; da 360 dp (240 di
-  colonna) sta.
+  Le file legate delle frasi provate (un timer, una sveglia, numeri di telefono con e senza spazi o coi punti, un IBAN, un milione e
+  mezzo, «COVID-19», «Mostra risultati dal web») stanno nella colonna di una riga del telefono più stretto (320 dp: 200 di colonna, a
+  28 dp; `HeldWordsTest`). Un numero con una parola lunga può non starci: «“300 chilometri”» fa 216 dp, e Android lo spezza dove
+  finisce la riga; da 360 dp (240 di colonna) sta.
   Quello che sente chi si fa leggere lo schermo (`find_web_ask_said`) non va a capo, ed è com'era: i controlli toccano quello.
 - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Sono
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro

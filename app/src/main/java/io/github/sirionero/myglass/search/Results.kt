@@ -740,7 +740,7 @@ private val NEVER_LAST = setOf(
 private val STOPS = setOf('…', '.', ',', ';', ':')
 
 /**
- * What was written, between the quotes of a row that says it back: [short], and with a number held to the word after it
+ * What was written, between the quotes of a row that says it back: [short], and with a short number held to the word after it
  * ([numbersHeld]). At 200% «Cerca “timer 10 / minuti” sul web» and «“timer 1 / ora e 30”» went on to the next line between the two.
  * Only how it goes on to the next line: what is looked for, or sent, is what was written.
  */
@@ -750,12 +750,16 @@ internal fun String.quoted(): String = short().numbersHeld()
  * What was written with a number held to the word of letters after it, as on the card of an event ([numbersKept]), and never to
  * another number: held together, «“055 123 4567”» was 206 dp at 200%, wider than a row of the narrowest phone, and Android broke it
  * inside a number; «IT60 X054 2811 1010…» on every phone. Only a number of four digits at the most, as hours, minutes, amounts and
- * years are: in «“chiama 3331234567 domani”» the number and its word were one piece of 284 dp at 200%, and alone the number is 166.
- * So the row of a note says what was written under «Scritta in Note».
+ * years are, all of them counted, those before a point, a comma, a colon, a slash or a dash too (15:00, 1.500, 7.30, 30/12, 2-3), with
+ * its minus (-5 gradi); and never the end of a word. A longer number, or a word, is one piece for Android already: held, it and the
+ * word after it were one piece of 284 dp at 200% in «“chiama 3331234567 domani”» (alone the number is 166), of 351 in «“555-123-4567
+ * tomorrow”» and of 308 in «“333.123.4567 domani”» (alone 203 and 191), of 257 in «“COVID-19 sintomi”». Five digits are already too
+ * many: «“10000 chilometri”» would be 245, wider than a row of a phone 360 dp wide. So the row of a note says what was written under
+ * «Scritta in Note».
  */
 internal fun String.numbersHeld(): String = replace(NUMBER_AND_WORD, "\$1\u00A0")
 
-private val NUMBER_AND_WORD = Regex("""(?<!\d)(\d{1,4}) (?=\p{L})""")
+private val NUMBER_AND_WORD = Regex("""(?<![\p{L}\d.,:/-])(-?\d(?:[.,:/-]?\d){0,3}) (?=\p{L})""")
 
 private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/") || song != null
 

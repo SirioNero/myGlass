@@ -113,6 +113,15 @@ class RowWordsTest {
         assertEquals("chiama 3331234567 domani", "chiama 3331234567 domani".quoted())
         assertEquals("15:00\u00A0domani", "15:00 domani".quoted())
         assertEquals("1500\u00A0euro", "1500 euro".quoted())
+        // All its digits are counted, and the end of a word is no number: held from the last dash, «“555-123-4567 tomorrow”» was one
+        // piece of 351 dp at 200%, and Android broke it inside the number or the word. Five digits are more than four; a minus is its own.
+        assertEquals("555-123-4567 tomorrow", "555-123-4567 tomorrow".quoted())
+        assertEquals("COVID-19 sintomi", "COVID-19 sintomi".quoted())
+        assertEquals("12345 abitanti", "12345 abitanti".quoted())
+        assertEquals("ore 7.30\u00A0sveglia", "ore 7.30 sveglia".quoted())
+        assertEquals("€1.250\u00A0affitto", "€1.250 affitto".quoted())
+        assertEquals("il 2-3\u00A0maggio", "il 2-3 maggio".quoted())
+        assertEquals("meteo -5\u00A0gradi", "meteo -5 gradi".quoted())
     }
 
     private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())

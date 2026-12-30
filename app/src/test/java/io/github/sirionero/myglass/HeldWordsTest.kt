@@ -79,12 +79,14 @@ class HeldWordsTest {
     @Test
     fun `what a row says back of what was written holds a number to a word, and what it holds fits in it on the narrowest phone`() {
         // Held to the numbers after it too, «“055 123 4567”» was one piece of 206 dp at 200%, and Android broke it inside a number; and a
-        // number of more than four digits held to its word, «3331234567 domani”» was 284. The column of a row as above; under «Scritta in
-        // Note» what was written, all of it, with its letters smaller.
+        // number of more than four digits held to its word, «3331234567 domani”» was 284. Counted from the last point, «“333.123.4567
+        // domani”» was 308, and the end of a word, «“COVID-19 sintomi”», 257; of five digits «“10000 chilometri”» would be 245. The column
+        // of a row as above; under «Scritta in Note» what was written, all of it, with its letters smaller.
         val column = 320f - 2 * 12f - 2 * 6f - 2 * 16f - 40f - 12f
         val typed = listOf(
             "timer 10 minuti", "sveglia alle 7 e 30 domani", "055 123 4567", "chiama 055 123 4567 domani", "IT60 X054 2811 1010 0000 0123 456",
-            "chiama 3331234567 domani", "3331234567 idraulico",
+            "chiama 3331234567 domani", "3331234567 idraulico", "333.123.4567 domani", "1.500.000 abitanti", "covid19 sintomi", "COVID-19 sintomi",
+            "10000 chilometri",
         )
         for (said in typed) {
             for (run in runs("“${said.quoted()}”")) assertTrue("«$run» of «$said» is ${wide(run, largestTitle)} dp, the column $column", wide(run, largestTitle) <= column)

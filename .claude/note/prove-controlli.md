@@ -253,8 +253,9 @@
     minuscolo e senza punto come un riconoscimento che non è Whisper: scritte lettera per lettera porterebbero il gruppo oltre. Gli
     emulatori non hanno store: l'amica lo è per un suo alias, `.Store` (`market://search`), spento finché `a_store` non lo accende
     con `pm enable`, e la riga dice «Cerca “…” in Friend». Il controllo vuole le tre righe con le parole come le ripete `quoted`
-    (un numero di quattro cifre al più legato alla parola di lettere dopo, mai a un altro numero; il taglio dove una parola finisce,
-    non dopo una parolina, con solo i «…» del taglio); che il campo sfumi invece di tagliare lo dice la foto.
+    (un numero di quattro cifre al più, contate tutte, e che non sia la fine di una parola, legato alla parola di lettere dopo, mai a un
+    altro numero; il taglio dove una parola finisce, non dopo una parolina, con solo i «…» del taglio); che il campo sfumi invece di
+    tagliare lo dice la foto.
     Dopo, in `web-seen`, `web-lens`: coi caratteri al 200% la voce dice «accendi la luce della veranda», e due tocchi sulla lente
     del campo devono lasciare le parole dov'erano, o spostarle meno di 12 dp (Compose stesso le porta avanti di quanto era nascosto
     della prima lettera, meno di mezza). Dove le parole stanno, fra la lente e la X, `inked` dice quanto ogni colonna non è del fondo
