@@ -12452,6 +12452,8 @@ def voice_head():
             got = []
             if not on_screen(lambda: got.append(card()) or got[-1], 20):
                 raise Wrong(f"«{typed}», as the ears said it{f' at {clock}' if clock else ''}, has no card of {kind}. On the screen: {words()}")
+            if kind == "lamp" and note_row():
+                raise Wrong(f"«{typed}», as the ears said it, has the row of a note under its card: {note_row()!r}")
             picture(f"voice-head-{kind}")
             if front() != APP or ears_said("are asked to listen") > asked + 1:
                 raise Wrong(f"after «{typed}» something started by itself: in front {front()}, and the ears were asked {ears_said('are asked to listen') - asked} times")
@@ -12682,6 +12684,176 @@ def voice_themes(looks=VOICE_LOOKS):
                 scale = letters
             start_with({**first, "theme": "light", "photo": "night.png"})
             voice_english(f"voice-themes-{kind}-page")
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    return "; ".join(said)
+
+
+# The sentences of the head as a voice asks them, as Whisper writes them, with what is said before them, a capital, a comma and «?»
+# (ErrandPhrasesTest), each after the same one as an order, as voice-head has it: the lamp of the veranda, a timer of five minutes, an
+# alarm at 7:30 twice; and in English, with myGlass in English, where the lamp keeps its name. The card of each is that of its order.
+VOICE_ASKED = (("Accendi la luce della veranda.", "Ehi, mi accendi la luce della veranda?", "lamp"),
+               ("Attiva un timer di cinque minuti.", "Ok, fammi un timer di cinque minuti.", "timer"),
+               ("Sveglia alle 7:30.", "Senti, mi metti la sveglia alle 7:30?", "alarm"),
+               ("Svegliami alle 7:30.", "Allora, svegliami alle sette e trenta, va bene?", "alarm"))
+VOICE_ASKED_EN = (("Turn on luce veranda.", "Hey, can you turn on luce veranda?", "lamp"),
+                  ("Set a timer for five minutes.", "So, can you set a timer for five minutes?", "timer"),
+                  ("Set an alarm for seven thirty.", "Hey, could you wake me up at seven thirty, please?", "alarm"))
+ALARM_EN = "New alarm"
+# The pictures of those cards: light over a dark photo, and with letters twice as large over the photo, as head-themes has it. Dark, as
+# the welcome leaves it, voice-ways has them: the same sentences are heard there.
+VOICE_WAYS_LOOKS = (("light-on-a-dark-photo", "light", "night.png", 1.0), ("letters-200", "light", "night.png", 2.0))
+
+
+def note_row():
+    """What the row of a note says first on the screen, in Italian or in English, as who has the screen read hears it: «Scrivi “…” in
+    Note», or what it knows before a touch, «Troppo lungo per Note»; None where there is none."""
+    return next((n for names, _ in screen() for n in names if n.startswith(("Scrivi “", "Write “", "Troppo lungo per ", "Too long for "))), None)
+
+
+def heard_card(sentence, kind, pill=None, name=None):
+    """[sentence] said by the ears of the friend in the empty search, opened from its button, as Whisper writes it: it comes in the
+    field as typed, without the full stop, and has the card of [kind] at once, as typed: the lamp of the veranda with its verb, a timer
+    of five minutes, which the clock of the emulators sets, an alarm at 7:30; and nothing starts by itself. With the [pill] of the search
+    where it is on the Home, all of it in English. With a [name], the picture of the card by that name, as it comes: the caret blinks at
+    the end of the words, and a picture taken when two in a row are the same would wait for it in vain, some thirty seconds each time
+    (voice-ways-themes, 29 December 2026). What the card says to who has the screen read."""
+    speak, clear, verb, timer, alarm = (SPEAK_EN, CLEAR_EN, "Turn on", TIMER_EN, ALARM_EN) if pill else (SPEAK, CLEAR, "Accendi", TIMER, ALARM)
+    if pill:
+        go(lambda: touch("keyevent", "KEYCODE_HOME"), SEARCH_EN, within=20)
+        search_door(SPEAK_EN, touch_it=lambda: touch("swipe", *centre(pill) * 2, 60), field=FIELD_EN, clear=CLEAR_EN)
+    else:
+        home()
+        search_door(SPEAK)
+    typed = sentence[:-1] if sentence.endswith(".") else sentence
+    ears_say(sentence, step=1000)
+    asked, gave = ears_said("are asked to listen"), ears_said("give the")
+    for _ in range(2):
+        tap(speak)
+        if until(lambda: ears_said("are asked to listen") > asked, 10):
+            break
+    else:
+        raise Wrong(f"a touch on {speak} did not ask the phone to listen. On the screen: {words()}")
+    if not until(lambda: ears_said("give the") > gave, len(sentence.split()) + 20):
+        raise Unseen(f"the ears of the friend were to say «{sentence}», and did not")
+    # The looks may miss the words while the caret blinks: with Android 15 they did for twenty seconds, and the one that said what was
+    # on the screen had them (29 December 2026). One more look says whether they are missing.
+    there = lambda: find(typed) and find(clear)
+    if not on_screen(there, 20) and still_missing(there, f"after «{sentence}»") or typed != sentence and find(sentence):
+        raise Wrong(f"the ears said «{sentence}», and the field does not have «{typed}», without the full stop. On the screen: {words()}")
+    if kind == "lamp":
+        card = lambda: find(f"{verb}, {LAMP}") and (f"{verb}, {LAMP}", find(f"{verb}, {LAMP}"))
+    elif kind == "timer":
+        card = lambda: (clock_said(timer) or ("",))[0].startswith(f"{timer}: 5 minut") and clock_said(timer)
+    else:
+        card = lambda: "7:30" in (clock_said(alarm) or ("",))[0] and clock_said(alarm)
+    # What the card says, as the look that found it saw it: the next look may come while the caret blinks, and find nothing.
+    got = []
+    shown = lambda: got.append(card()) or got[-1]
+    if not on_screen(shown, 20) and still_missing(shown, f"after «{sentence}»"):
+        raise Wrong(f"«{typed}», as the ears said it, has no card of {kind}. On the screen: {words()}")
+    # A sentence of the house is no note, as a timer and an alarm are none: the web right under its card (Writes.kt, mayJot).
+    if kind == "lamp" and note_row():
+        raise Wrong(f"«{typed}», as the ears said it, has the row of a note under its card: {note_row()!r}")
+    if name:
+        as_it_comes(name, 3)
+    if front() != APP or ears_said("are asked to listen") > asked + 1:
+        raise Wrong(f"after «{typed}» something started by itself: in front {front()}, and the ears were asked {ears_said('are asked to listen') - asked} times")
+    return got[-1][0]
+
+
+def asked_in():
+    """The language that myGlass asked the ears of the friend to listen in the last time, as they say it in the log: a tag, «it-IT»."""
+    told = re.findall(rf"The ears are asked to listen by {re.escape(APP)}, in ([\w-]+):", adb("shell", "logcat", "-d", "-s", "Friend"))
+    return told[-1] if told else None
+
+
+def ways_in(language, do):
+    """[do] with myGlass in this [language], given where the pill of the search is on the Home: touched there, as «Search» is also the
+    name of Android's own search app. Then myGlass in Italian again. What [do] gives."""
+    told = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+    home()
+    pill = find("Cerca")
+    if not pill:
+        raise Unseen(f"the Home has no pill of the search. On the screen: {words()}")
+    told(language)
+    try:
+        # «Locales for … for user 0 are [es-ES]»: what is between the brackets.
+        given = adb("shell", f"cmd locale get-app-locales {APP} --user 0").rpartition("[")[2]
+        if language not in given:
+            raise Unseen(f"Android did not give myGlass {language}: [{given.strip()}")
+        if not wait(SEARCH_EN, within=40):
+            raise Unseen(f"in {language} the Home did not come back in English. On the screen: {words()}")
+        done = do(pill)
+    finally:
+        touch("keyevent", "KEYCODE_HOME")
+        told("it-IT")
+    if not wait("Cerca", within=40):
+        home()
+    return done
+
+
+def voice_language():
+    """The ears are asked to listen in the language in which myGlass speaks, with the country of the phone, as the friend says in its
+    log (Hears.kt, listeningIn in Hearing.kt): it-IT with myGlass in Italian, en-US in English, and in Spanish, which myGlass does not
+    speak, in English, whose texts it has then, with or without a country. Each time a sentence as a voice asks it, which has its card."""
+    said = []
+    card = heard_card(*VOICE_ASKED[0][1:])
+    if asked_in() != "it-IT":
+        raise Wrong(f"with myGlass in Italian the ears were asked to listen in {asked_in()}, and not in it-IT")
+    said.append(f"it-IT: in {asked_in()}, {card!r}")
+    for language, wanted in (("en-US", "en-US"), ("es-ES", r"en(-[A-Z]{2})?")):
+        card = ways_in(language, lambda pill: heard_card(*VOICE_ASKED_EN[0][1:], pill))
+        if not re.fullmatch(wanted, asked_in() or ""):
+            raise Wrong(f"with myGlass in {language} the ears were asked to listen in {asked_in()}, and not in {wanted}")
+        said.append(f"{language}: in {asked_in()}, {card!r}")
+    return "; ".join(said)
+
+
+def voice_ways():
+    """Each sentence of the head as a voice asks it has the card of the same one as an order, word for word, and nothing starts by
+    itself: those of VOICE_ASKED in Italian, and of VOICE_ASKED_EN with myGlass in English. Pictures of those that voice-ways-themes
+    has under its looks, dark, as the welcome leaves it."""
+    said, wrong = [], []
+
+    def both(sentences, pill=None):
+        for at, (order, asked, kind) in enumerate(sentences):
+            name = f"voice-ways-dark{'-english' if pill else ''}-{kind}" if at < 3 else None
+            first, then = heard_card(order, kind, pill), heard_card(asked, kind, pill, name)
+            (said if then == first else wrong).append(f"«{asked}»: {then!r}" + ("" if then == first else f", and «{order}»: {first!r}"))
+
+    both(VOICE_ASKED)
+    ways_in("en-US", lambda pill: both(VOICE_ASKED_EN, pill))
+    if wrong:
+        raise Wrong(f"as a voice asks them, their card is not that of the order: {'; '.join(wrong)}")
+    return "; ".join(said)
+
+
+def voice_ways_themes(looks=VOICE_WAYS_LOOKS):
+    """Pictures, to be looked at: the cards of the lamp of the veranda with Accendi in the accent, of a timer of five minutes and of an
+    alarm at 7:30, of sentences as a voice asks them, under each of the [looks], in Italian and with myGlass in English. What the cards
+    say to who has the screen read."""
+    put_photos()
+    first, larger, said = settings(), "settings put system font_scale {}", []
+
+    def pictures(name, sentences, pill=None):
+        for _, asked, kind in sentences:
+            card = heard_card(asked, kind, pill, f"voice-ways-{name}{'-english' if pill else ''}-{kind}")
+            said.append(f"{name}{' english' if pill else ''} {kind}: {card!r}")
+
+    try:
+        scale = 1.0
+        for name, id, behind, letters in looks:
+            if letters != scale:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+                scale = letters
+            start_with({**first, "theme": id, "photo": behind})
+            pictures(name, VOICE_ASKED[:3])
+            ways_in("en-US", lambda pill: pictures(name, VOICE_ASKED_EN, pill))
     finally:
         adb("shell", larger.format(1.0))
         time.sleep(3)
@@ -24068,7 +24240,7 @@ STEPS = [
     ("voice-listens", "a touch on the sign of the microphone, right before that of the page, and the phone listens: the sign in the accent says Smetti di ascoltare, the field Ti ascolto and then the words so far; those of the sentence are in the field as typed, with the row of a note, and nothing happens by itself until a touch on that row writes it", voice_listens),
     ("voice-typing", "letters typed while it listens stop it at the first one, and count: what the ears were still to say never comes", voice_typing),
     # Here and not in voice-more, which would take longer than a group is meant to with the 17.
-    ("voice-head", "six sentences of the head as Whisper writes them, with the full stop, come in the field without it and have their card: the lamp of the veranda with Accendi, an alarm at 7:30 in numbers, in words and in English, a timer of five minutes, and with the clock of the phone at 23 an alarm at 3, Stanotte; nothing starts by itself", voice_head),
+    ("voice-head", "six sentences of the head as Whisper writes them, with the full stop, come in the field without it and have their card: the lamp of the veranda with Accendi, and no row of a note under it, an alarm at 7:30 in numbers, in words and in English, a timer of five minutes, and with the clock of the phone at 23 an alarm at 3, Stanotte; nothing starts by itself", voice_head),
     # Here too, for the same reason.
     ("voice-brief", "with letters twice as large, what the empty field says of a sentence that brought nothing is whole, in a few words, with no «…», 411 dp wide and 360 dp wide: Non va, Senza lingua, Riprova, Non sente where the friend has no microphone, and in English Try again; and the page says all of it under Voce beside Apri, of Non sente and Non va, and in English 360 dp wide of No answer", voice_brief),
     # The last one: it is about all that was heard before it.
@@ -24082,6 +24254,15 @@ STEPS = [
     ("voice-more-quiet", "nor is anything of them there after those sentences", voice_quiet),
     group("voice-seen", OPENED, A_JOT, VOICE_ON),
     ("voice-themes", "pictures of the top of the page of the search with the voice on, of the empty field with the sign of the microphone over the apps opened more and the recent searches, of the search while it listens, of the words so far and of those of the sentence, as Whisper writes them, with the row of a note: light over a dark photo, dark, Carta, and with letters twice as large; over the dark photo and with letters twice as large also the list of the apps pulled up, with the sign in its empty field and while it listens there; the page in English from its top", voice_themes),
+    # The sentences of the head as a voice asks them, and the language that the recognition is asked to listen in; their pictures in a
+    # group of their own, as with them this one would take longer than a group is meant to.
+    group("voice-said", OPENED, A_JOT, VOICE_ON),
+    ("voice-language", "the ears are asked to listen in the language in which myGlass speaks, with the country of the phone: it-IT in Italian, en-US in English, and in Spanish, which myGlass does not speak, in English; each time a sentence as a voice asks it has its card", voice_language),
+    ("voice-ways", "sentences of the head as a voice asks them, as Whisper writes them, with what is said before them, a comma and «?», have the card of the same one as an order, word for word, and nothing starts by itself: the lamp of the veranda, with no row of a note under it, a timer of five minutes and an alarm at 7:30 twice, and in English the lamp, the timer and the alarm; with pictures of them in Scuro", voice_ways),
+    # The last one: it is about all that was heard before it.
+    ("voice-said-quiet", "nothing of what the ears said is in what myGlass wrote in the log, nor in its files but in that of the recent searches, and of the sound nothing anywhere", voice_quiet),
+    group("voice-said-seen", OPENED, A_JOT, VOICE_ON),
+    ("voice-ways-themes", "pictures of the cards of the lamp of the veranda with Accendi in the accent, of a timer and of an alarm, of sentences as a voice asks them: light over a dark photo, and with letters twice as large over the photo, in Italian and in English", voice_ways_themes),
     # Everything together: the same words reach the music apps, the notes, a new event and the web, and the calendar has what they
     # find. The pictures are in more groups: in one they would take longer than a group is meant to.
     group("together", OPENED, PAST_EVENTS, TOGETHER_READY),

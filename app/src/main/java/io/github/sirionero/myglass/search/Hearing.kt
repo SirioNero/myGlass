@@ -54,10 +54,13 @@ internal enum class Unheard {
      */
     Deaf,
 
-    /** It doesn't know the language that it listens in, its own or the phone's: that is not among its own, and nothing is to be downloaded. Another one may. */
+    /**
+     * It doesn't know the language that it is asked to listen in, the one in which myGlass speaks ([listeningIn]): that is not among its
+     * own, and nothing is to be downloaded. Another one may.
+     */
     Foreign,
 
-    /** It has the language that it listens in, but not yet downloaded: that is done in the app itself. */
+    /** It has the language that it is asked to listen in, but not yet downloaded: that is done in the app itself. */
     NoLanguage,
     ;
 
@@ -230,6 +233,20 @@ internal fun recognition(chosen: String?, offered: Map<String, String>): Recogni
     if (offered.isEmpty()) return null
     val which = chosen?.takeIf { it in offered } ?: offered.keys.singleOrNull()
     return Recognition(which?.let(offered::get), which?.substringBefore('/'))
+}
+
+/**
+ * The language that the recognition is asked to listen in, as a tag of BCP 47: the one in which myGlass speaks, that of its [texts]
+ * ("it", "en"), which Android chose from the [locales] of its configuration, those of the phone or the one chosen for myGlass alone in
+ * Android's settings; with the country of the first of them in that language, as the phone has it, «it-IT», «en-GB», and nothing else
+ * of it. Where none of them is in that language, as on a phone in Spanish, of which myGlass has no texts, it speaks English: the
+ * language alone. So Whisper hears in it, and not in the one of its own settings (WhisperRecognitionService, which takes only what is
+ * before the «-»), and Google's own is told which one it is to have downloaded.
+ */
+internal fun listeningIn(texts: String, locales: List<Locale>): String {
+    val language = Locale.forLanguageTag(texts).language
+    val country = locales.firstOrNull { it.language == language }?.country.orEmpty()
+    return if (country.isEmpty()) language else "$language-$country"
 }
 
 /** Whether the field has the sign of the microphone: the voice turned on, the microphone allowed by Android, and something that listens. */

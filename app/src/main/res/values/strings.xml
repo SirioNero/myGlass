@@ -481,7 +481,7 @@
         <item quantity="other">%1$d years ago</item>
     </plurals>
     <string name="why">Why?</string>
-    <!-- The language of these texts, in which the names of the days and of the months beside them are written: never another one. -->
+    <!-- The language of these texts, in which the names of the days and of the months beside them are written, and in which the ears ask the recognition to listen (Ears.kt): never another one. -->
     <string name="events_language">en</string>
     <string name="search_clear">Clear</string>
     <string name="search_options_open">Search settings</string>

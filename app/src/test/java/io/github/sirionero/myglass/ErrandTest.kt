@@ -312,10 +312,16 @@ class ErrandTest {
             "puoi comprare una sveglia alle 15?" to "-", "mi svegli Anna alle 7?" to "-", "can you wake Anna at 7" to "-",
             "svegliare alle 7" to "-",
         )
-        // Who is asked to wake: what it asks is not sure, and nothing; nor where «wake» wakes nobody, whose 6 is of the afternoon.
+        // Who asks to be woken, of whom wakes them, as «svegliami»: «mi svegli alle 7?», «ci svegli alle 7?», and as it is asked of what
+        // sets it, «mi fai la sveglia alle 7?».
         check(
-            "mi svegli alle 7?" to "-", "mi svegli tra 20 minuti?" to "-", "ci svegli alle 7?" to "-", "could you wake the kids at 7?" to "-",
-            "mi fai la sveglia alle 7?" to "-", "can you wake at 6" to "-", "can you wake at 7" to "-",
+            "mi svegli alle 7?" to "alarm 2026-12-29 07:00", "mi svegli tra 20 minuti?" to "alarm 2026-12-28 22:20", "ci svegli alle 7?" to "alarm 2026-12-29 07:00",
+            "mi fai la sveglia alle 7?" to "alarm 2026-12-29 07:00", "Mi svegli alle 6?" to "alarm 2026-12-29 06:00",
+        )
+        // Who is asked to wake somebody else: what it asks is not sure, and nothing; nor where «wake» wakes nobody, whose 6 is of the
+        // afternoon; nor «ti svegli», which asks whether somebody wakes.
+        check(
+            "could you wake the kids at 7?" to "-", "can you wake at 6" to "-", "can you wake at 7" to "-", "ti svegli alle 7?" to "-",
         )
         // Two orders, as they are asked too.
         check("accendi la luce e mi metti la sveglia alle 7" to "-", "spegni la tv e mi imposti un timer di 10 minuti" to "-")
