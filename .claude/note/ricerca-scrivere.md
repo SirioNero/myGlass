@@ -341,8 +341,8 @@
   mezzo al più le parole gentili e quelle che dicono che è più o meno allora (`closes`, `ROUGHLY`: «tra un'ora e venti», «…e venti,
   grazie», «…e venti per favore», «in an hour and twenty please», «…e venti circa», «…e venti più o meno», «…e venti ok», «in an hour
   and twenty or so»; le seconde restano nel titolo, come dopo «e mezza»: «chiamare Luca tra un'ora e venti circa» è «Chiamare Luca
-  circa» alle 23:20, revisione del 29 dicembre 2026); se no niente, che dopo può venire di tutto: «cena tra un'ora e tre amici» era «Cena amici» alle 23:03, «chiamare Luca
-  tra 1 ora e 1 secondo» «Chiamare Luca secondo», «tra un'ora e 20 30» «Chiamare Luca 30» (revisione del 29 dicembre 2026). Così
+  circa» alle 23:20); se no niente, che dopo può venire di tutto: «cena tra un'ora e tre amici» era «Cena amici» alle 23:03, «chiamare
+  Luca tra 1 ora e 1 secondo» «Chiamare Luca secondo», «tra un'ora e 20 30» «Chiamare Luca 30» (revisione del 29 dicembre 2026). Così
   anche «tra un'ora e venti chiamare Luca» e «riunione domani alle 10 per un'ora e venti con Marco» non leggono più i venti minuti
   (la seconda resta un impegno alle 10 col suo titolo intero); con la virgola sì, «per un'ora e venti, con Marco». I quarti d'ora come
   `quantity` legge il resto: in italiano dopo «tra» e «fra», in inglese dopo «in», tutti e due dopo «per» e «for». «in un quarto
