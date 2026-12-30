@@ -574,11 +574,14 @@
     da scaricare sotto di lei sono quante erano (`few`). Chi arriva tardi resta sotto a tutto. La proposta «Fanne una nota» resta
     fra le proposte. La riga c'è per due parole o più senza un'app o un
     conto in cima (`writes`), e solo con un posto scelto; per un elenco, solo se la fonte non ha detto di non avere le note
-    (`Gate`). Non c'è, e nemmeno «Fanne una nota», dove la testa della voce ha capito una frase della casa, come sotto un timer e
-    una sveglia (`mayJot` in `Writes.kt`, dalle sole parole e con la lettera: niente si sposta quando la casa risponde): sotto «Ehi,
-    mi accendi la luce della veranda?» c'era «Troppo lungo per Note», un no a quello che nessuno ha chiesto, e ora sotto la luce
-    viene il web (il direttore artistico, 29 dicembre 2026). Resta per una cosa da fare scritta come si scrive una nota, col verbo
-    all'infinito in testa: «aprire un conto in banca», «chiudere il gas prima di uscire», che la testa legge come la casa. Le sue parole sono gli stati di `JotRow`, un `when` senza `else` per ogni risposta: «Scrivo…», «Scritta in Note»
+    (`Gate`). Non c'è, e nemmeno «Fanne una nota», dove la testa della voce ha capito una frase della casa e Casa è accesa, come
+    sotto un timer e una sveglia (`mayJot` in `Writes.kt`, dalle sole parole e con la lettera: niente si sposta quando la casa
+    risponde): sotto «Ehi, mi accendi la luce della veranda?» c'era «Troppo lungo per Note», un no a quello che nessuno ha chiesto, e
+    ora sotto la luce viene il web (il direttore artistico, 29 dicembre 2026); così anche sotto «Chiudi gli occhi», una canzone. Con
+    Casa spenta nessuna riga della casa può venire, e la riga resta: «Chiudi gli occhi», «Chiudi la valigia», «Close the deal» la
+    perdevano senza niente al suo posto (revisione del 29 dicembre 2026). Resta anche per una cosa da fare scritta come si scrive una
+    nota, col verbo all'infinito in testa, anche dopo quello che una voce dice prima (`firstAsked` in `Errand.kt`): «aprire un conto in
+    banca», «chiudere il gas prima di uscire», «Ehi, aprire un conto», che la testa legge come la casa; e sotto «dov'è». Le sue parole sono gli stati di `JotRow`, un `when` senza `else` per ogni risposta: «Scrivo…», «Scritta in Note»
     con le parole e «Annulla», «Tolgo…», «Tolta dall’elenco», e «Forse scritta» (o tolta) dove non si sa, col segno del forse
     e sotto dove guardare, «Controlla l’elenco in Home Assistant» (l'elenco è lì: la fonte, Plancia, è la porta; dopo un Annulla
     arrivato tardi «Troppo tardi: toglila in Home Assistant»; «in Home Assistant» non va a capo, U+00A0. Misurate con PIL, al 100%
