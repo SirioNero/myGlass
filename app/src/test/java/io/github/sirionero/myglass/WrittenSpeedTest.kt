@@ -51,8 +51,8 @@ class WrittenSpeedTest {
     fun `texts made to be read slowly take a time that grows as they do`() {
         val pieces = listOf(
             "alle ", "dalle 9 ", "dal 3 al ", "1/", "12:", "3-", "e mezza ", "meno un quarto ", "ogni lunedì e ", "il martedì e il ",
-            "lunedì, ", "domani ", "tra due ore ", "per due ore ", "Ruby ", "Friday ", "next ", "the 3rd of ", "via ", "🎂", "\u202B",
-            "\u200D", "  ", "a.", "x", "9", "ْ", "e̊",
+            "lunedì, ", "domani ", "tra due ore ", "tra due ore e venti ", "per due ore ", "Ruby ", "Friday ", "next ", "the 3rd of ",
+            "via ", "🎂", "\u202B", "\u200D", "  ", "a.", "x", "9", "ْ", "e̊",
         )
         val words = listOf(
             "alle", "dalle", "e", "mezza", "meno", "un", "quarto", "il", "la", "lunedì", "domani", "ogni", "tra", "due", "ore", "3", "12/1",
@@ -69,18 +69,19 @@ class WrittenSpeedTest {
             assertTrue("«${text.take(30)}…»: $took ms", took < 2_000)
         }
         println("written: ${texts.size} texts of 100000 letters, the slowest in %.0f ms".format(Locale.ROOT, slowest))
-        // What is left after a day is gone through once too: ten times as long is about ten times the time («domani - - - …»).
-        for (piece in listOf("- ", ", ")) {
-            val short = "domani " + piece.repeat(10_000 / piece.length)
-            val long = "domani " + piece.repeat(100_000 / piece.length)
+        // What is left after a day is gone through once too: ten times as long is about ten times the time («domani - - - …»). So is
+        // where what is said ends after the minutes of the hours, found once for all of them («tra due ore e venti …», with no sign).
+        for ((first, piece) in listOf("domani " to "- ", "domani " to ", ", "" to "tra due ore e venti ")) {
+            val short = first + piece.repeat(10_000 / piece.length)
+            val long = first + piece.repeat(100_000 / piece.length)
             repeat(3) {
                 time(short, Int.MAX_VALUE, times = 1)
                 time(long, Int.MAX_VALUE, times = 1)
             }
             val once = time(short, Int.MAX_VALUE)
             val ten = time(long, Int.MAX_VALUE)
-            println("written: «domani $piece…» of 10000 letters in %.1f ms, of 100000 in %.1f ms".format(Locale.ROOT, once, ten))
-            assertTrue("«domani $piece…»: $once ms, ten times as long $ten ms", ten < 30 * once + 50)
+            println("written: «$first$piece…» of 10000 letters in %.1f ms, of 100000 in %.1f ms".format(Locale.ROOT, once, ten))
+            assertTrue("«$first$piece…»: $once ms, ten times as long $ten ms", ten < 30 * once + 50)
         }
     }
 }
