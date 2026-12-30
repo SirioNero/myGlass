@@ -81,7 +81,7 @@ class HeldWordsTest {
         // Held to the numbers after it too, «“055 123 4567”» was one piece of 206 dp at 200%, and Android broke it inside a number; and a
         // number of more than four digits held to its word, «3331234567 domani”» was 284. Counted from the last point, «“333.123.4567
         // domani”» was 308, and the end of a word, «“COVID-19 sintomi”», 257, «“dell'11 settembre”» 242; of five digits «“10000
-        // chilometri”» would be 245, and held to a long word «“2026 compleanno”» was 265 and «“1/1/26 capodanno”» 258. A number with
+        // chilometri”» would be 245, and held to a long word «“2026 compleanno”» was 264 and «“1/1/26 capodanno”» 258. A number with
         // the sign of its unit, «“1.500.000 €”», is 182, and with a sign of money before it «“€ 1.500.000» 170. The column of a row as
         // above; under «Scritta in Note» what was written, all of it, with its letters smaller.
         val column = 320f - 2 * 12f - 2 * 6f - 2 * 16f - 40f - 12f

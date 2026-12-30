@@ -760,8 +760,8 @@ internal fun String.quoted(): String = short().numbersHeld()
  * widest is «“nell'8 settembre”», 237. Five digits are already too many: «“10000 chilometri”» would be 245.
  * Nor to a long word: only to one of ten letters at the most, and only where number, space and word are [HELD_MOST] signs at the
  * most (30 December 2026). Held, «17 aggiornamento”» of «android 17 aggiornamento» was 247 dp, «18:40 prenotazione”» 266, «“2026
- * compleanno”» 265 and «“1/1/26 capodanno”» 258, and on a phone 360 dp wide Android broke them inside the word; now the widest of
- * eleven thousand sentences is «“2026 novembre”», 233, and «300 chilometri» goes on to the next line between its words, as «2026
+ * compleanno”» 264 and «“1/1/26 capodanno”» 258, and on a phone 360 dp wide Android broke them inside the word; now the widest of
+ * eleven thousand sentences is «“300 pagamento”», 234, and «300 chilometri» goes on to the next line between its words, as «2026
  * compleanno» does. The count begins at the digit: after an apostrophe «“dell'8 compleanno”» is still 267, but nobody writes so.
  * And a number keeps the sign of its unit after it, however long it is ([NUMBER_AND_SIGN]): apart, at 200% «Cerca “affitto 750 / € al
  * mese” sul web» began a line with «€» on a phone 411 dp wide; held, the widest is «“1.500.000 €”», 182 dp. A sign of money before it,

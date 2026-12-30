@@ -206,9 +206,9 @@
   su un telefono da 360 dp Android li spezzava dentro una parola. Con una cifra il più largo è «“nell'8 settembre”», 237. Il prezzo:
   «l'11 settembre» può andare a capo fra le due parole, come «COVID-19 / sintomi».
   E la parola dopo di dieci lettere al più (il direttore artistico, 30 dicembre 2026), con numero, spazio e parola di 13 segni al più
-  (`HELD_MOST`): legati, «17 aggiornamento”» di «android 17 aggiornamento» era 247 dp, «“2026 compleanno”» 265 e «“1/1/26 capodanno”»
+  (`HELD_MOST`): legati, «17 aggiornamento”» di «android 17 aggiornamento» era 247 dp, «“2026 compleanno”» 264 e «“1/1/26 capodanno”»
   258, e a 360 dp Android li spezzava dentro la parola, «Cerca “android / 17 aggiornam / ento” sul web». Ora, su undicimila frasi
-  provate, il pezzo legato più largo è «“2026 novembre”», 233 dp; con 14 segni «“300 compleanno”» sarebbe 248. Il prezzo: «300
+  provate, il pezzo legato più largo è «“300 pagamento”», 234 dp; con 14 segni «“300 compleanno”» sarebbe 248. Il prezzo: «300
   chilometri» e «15:00 dentista» vanno a capo fra le due parole, e ci stanno lo stesso. Il conto comincia dalla cifra: dopo un
   apostrofo «“dell'8 compleanno”» resta legato, 267 dp, ma non si scrive così; «dell'8 dicembre» (228) e «nell'8 settembre» (237)
   ci stanno.
