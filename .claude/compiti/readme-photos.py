@@ -1,7 +1,7 @@
 """readme-photos.py run [--sheet sheet.png]: makes every picture of the two pages of the README again, all of docs/screenshots.
 
 [run] is a folder with what a run of the Preview leaves on its branch, with variant release and the six groups of the pictures
-of the page, on a branch that has them (try/page-shots for 0.8.0, feature/page-1.0 for 1.0.0), with Android 17:
+of the page, on a branch that has them (try/page-shots for 0.8.0, main from 1.0.0), with Android 17:
   only=readme-search-en readme-search-it readme-house-en readme-house-it readme-home-en readme-home-it, api=37.0
 To have it, where git does not look for files to commit:
   mkdir -p previews/release && git fetch origin ci/preview-<branch> && git archive FETCH_HEAD | tar -x -C previews/release

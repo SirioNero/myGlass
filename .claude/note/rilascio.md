@@ -55,4 +55,5 @@
 - Caratteri: Inter (OFL, `licenses/Inter-OFL.txt`), ridotti a latino, greco e cirillico con `pyftsubset`.
 - **La pagina su GitHub**: `README.md` in inglese e `README.it.md` in italiano, uguali in quello che dicono (`BinksTest` legge i due). Le
   novità di una versione vanno nella sua Release (`docs/releases/`); sulla pagina si cambia solo quello che non è più vero, nelle due lingue.
-  Le foto: Preview della release coi gruppi `readme-…` di `try/page-shots`, unito a un ramo nato dal tag, Android 17; poi `readme-photos.py`.
+  Le foto: Preview della release coi sei gruppi `readme-…` di `.github/preview-release.py` (partono solo col loro nome; frasi e dati in
+  `PAGE_SAYS`) su un ramo col codice da taggare, Android 17; poi `readme-photos.py`. Cosa fa ogni gruppo: `prove-controlli.md`.
