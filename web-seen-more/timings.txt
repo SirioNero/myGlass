@@ -1,0 +1,9 @@
+web-seen-more
+     76 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the friend is installed, and is a store that looks for words, turned on from the shell
+      1 s  before its checks, the friend's ears are the recognition of the phone, and the voice of the search is on and allowed, by the short way
+    173 s  web-themes-english
+      4 s  the logs, at the end
+    217 s  all of web-seen-more: 983 s before the 1200 s after which no other check starts
