@@ -18,8 +18,9 @@
 - Si lancia con `gh api -X POST repos/SirioNero/myGlass/actions/workflows/preview.yml/dispatches -f ref=<ramo>`; per
   i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
   `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti tranne quelli che scaricano
-  qualcosa, le app vere (`apps…`) e un browser (`browser`), e `memory-collections`, che partono solo col loro nome:
-  `BY_NAME` in `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
+  qualcosa, le app vere (`apps…`) e un browser (`browser`), `memory-collections` e i sei delle foto della pagina su GitHub
+  (`readme-…`, `rilascio.md`), che partono solo col loro nome: `BY_NAME` in `preview-release.py`). Un nome che non c'è ferma
+  la corsa subito, e dice quali ci sono.
 - Le foto del debug sono in undici gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
   release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata, con «Tieni la ricerca» su «No»
   (`search.json` scritto dopo l'installazione): una ricerca chiusa con qualcosa scritto tornerebbe nella foto dopo, quella
@@ -155,7 +156,9 @@
   con la sua posizione, e con `house-untold` nessuno dice dove si trova. Con `house-slow` risponde quasi quanto myGlass
   aspetta e non ha niente finché non le si chiede di guardare: così l'elenco arriva dopo le altre righe. Con `house-before`
   è come le fonti prima delle stanze e delle persone, la Plancia pubblicata: le colonne di allora, nessuno che ci vive,
-  niente `where`, e nessuna risposta a `lights`. E apre `geo:`:
+  niente `where`, e nessuna risposta a `lights`. Con `house-shown` è la casa delle foto della pagina su GitHub (`readme-search-…` e `readme-house-…`),
+  nella lingua dell'amica, inglese o italiano: una cucina con la lampada dell'isola, due casse che suonano e un termometro che
+  non si scalda, altre stanze, e chi è in palestra; e nel log dice anche a quanto è stata portata una luce. E apre `geo:`:
   negli emulatori non c'è una mappa, e la freccia di una persona ne vuole una. Per questo, dove è installata, myGlass la conta
   tra le mappe (`AppKind.Maps`), e così l'estranea e l'impostora. Apre anche un impegno (`vnd.android.cursor.item/event`) e
   dice quale e da quando a quando: il calendario degli emulatori ci cade, e `events-open` lo spegne.

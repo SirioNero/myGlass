@@ -1347,3 +1347,22 @@
     file: `browser-screens.txt` (cosa c'era sullo schermo a ogni passo), `browser-*-browser.txt` (cosa ha chiesto alle
     pagine, e cosa ne ha scritto Android), `browser-*-given.png` (il disegno che ha dato). In Chromium 153 la voce del menu
     è "Install and create shortcut", non più "Add to Home screen". Provato il 25 e il 26 dicembre 2026 con Android 15 e 17.
+  - `readme-search-en` e `readme-search-it`, `readme-house-en` e `readme-house-it`, `readme-home-en` e `readme-home-it`,
+    anche loro solo col loro nome: le foto della pagina su GitHub (`rilascio.md`), un gruppo per lingua. Si lanciano tutti e
+    sei in una corsa, con Android 17, e `.claude/compiti/readme-photos.py` le taglia da lì. Il telefono è alle 09:41 di
+    lunedì 28 dicembre 2026, con la batteria piena e senza le app dell'emulatore che non vanno nelle foto (`PAGE_GONE`);
+    quello che la ricerca trova è inventato, con le frasi di ogni lingua, in `PAGE_SAYS`. `page-search-en` e `page-search-it`
+    (sotto Chiaro sei ricerche lettera per lettera, dal campo vuoto a tutta la ricerca, `readme-search-<lingua>-…`; poi la
+    voce, con l'amica come riconoscimento del telefono: il campo col microfono, quello che ascolta e la frase sentita con la
+    scheda del timer, `readme-voice-<lingua>-1…3`), `page-house-en` e `page-house-it` (sotto Scuro la plancia della cucina
+    con la lampada tenuta e portata al 20%, e chi è fuori: `readme-house-<lingua>`, `readme-people-<lingua>`), `page-home-en`
+    e `page-home-it` (la prima Home nei nove temi, `readme-home-<tema>-<lingua>`). Foto fatte e mai giudicate: l'esito dice
+    cosa c'è e di quale versione, e le foto si guardano tagliate, nel foglio di `readme-photos.py --sheet`: ognuna accanto
+    alla stessa dell'altra lingua, e delle quattro che si muovono (`search-*`, `voice-*`) ogni fotogramma, con sotto il suo
+    posto («3 of 17»; il campo vuoto delle ricerche, che torna, c'è una volta sola). Ognuna si scatta
+    col cursore spento: se è acceso in ogni sguardo per tutto il tempo che la foto aspetta (20 s; 30 l'ultima di una ricerca,
+    4 il campo che ascolta) il controllo è `not seen` («the caret was there in each picture of …»), e allora si rifà solo
+    quel job, nella stessa corsa (`gh api -X POST repos/SirioNero/myGlass/actions/jobs/<id>/rerun`): `publish` rifà i
+    risultati con tutti e sei, dove una corsa nuova di un gruppo solo li riscriverebbe con lui solo. Il 30 dicembre 2026
+    (corsa 52673819048) `readme-search-it` è stato `not seen` su «cuci», e rifatto è passato; con la 17 i gruppi sono durati
+    342 e 463 s (`search`), 163 e 181 (`house`), 192 e 154 (`home`).

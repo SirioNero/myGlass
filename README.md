@@ -24,7 +24,7 @@
 ## One search
 
 <p align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/search-en-still.webp"><img src="docs/screenshots/search-en.webp" width="400" alt="Six searches one after the other: cal finds two apps, a contact and two files; kitchen brings that room of the house; tomorrow brings tomorrow's events; pier finds two messages; 3.5 km in miles gives 2.1748 mi; headphones finds the Bluetooth page"></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/search-en-still.webp"><img src="docs/screenshots/search-en.webp" width="400" alt="Six searches one after the other: cal finds two apps, a contact and two files; kitchen brings that room of the house; tomorrow brings a birthday that lasts all day, then tomorrow's events with their hours; pier finds two messages; 3.5 km in miles gives 2.1748 mi; headphones finds the Bluetooth page"></picture>
 </p>
 
 <p align="center"><i>Six searches, as they come on the phone. Names and data are invented.</i></p>
@@ -39,7 +39,7 @@ calendar, or a note in a list of your house.
 |---|---|
 | `cal` | Calendar among the apps, a contact whose name starts that way with buttons to text and call, the files named that way |
 | `kitchen` | That room of your Home Assistant, with Plancia: its lights, its music, everything in it |
-| `tomorrow` | Tomorrow's events: the first one with its time, its place and an arrow for the way there |
+| `tomorrow` | Tomorrow's events: what lasts all day in one line, then the first one with its time, its place and an arrow for the way there |
 | `dentist` | The next event with that name; a line opens the past ones, and when none is to come the last one is there, marked *Past* |
 | `dentist on Tuesday at 3pm` | A new event, already filled in: a tap opens it in your calendar, and you save it there |
 | `buy milk` | A note, for a list of your Home Assistant or for your notes app |
@@ -47,7 +47,7 @@ calendar, or a note in a list of your house.
 | `3.5 km in miles` | 3.5 km = 2.1748 mi |
 | `15% of 80` | 12 |
 | `headphones` | The Bluetooth page of Android's settings |
-| the title of a song | The song among your files, and a row for each music app you turn on: Spotify opens on its results, others answer right here, in the search |
+| the title of a song | The song among your files, and a row for each music app you turn on: Spotify opens on its results, others answer right here, in the search. With myCar, each of its services has a row, that of its app if the phone has it: a tap hands the words to myCar, which looks for them on the web page of that service |
 | an app you don't have | Apps to download, from the list of F-Droid that myGlass carries inside |
 | anything, then a tap | The first results from Wikipedia: *Show results from the web* |
 
@@ -62,6 +62,30 @@ video app; when you tap the row of a new event or of a note, which hands it to y
 your house; or when you tap *Show results from the web*, which sends it to Wikipedia. Looking for apps to download
 asks F-Droid nothing.
 
+## Say it, or type it
+
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/voice-en-still.webp"><img src="docs/screenshots/voice-en.webp" width="400" alt="The search with a microphone in its field. A tap on it, and the field says I’m listening; then the field has the words Set a timer for 10 minutes, and a card says New timer, 10 minutes, Start it with Clock"></picture>
+</p>
+
+<p align="center"><i>Speak, and the words appear in the field. Nothing starts until you tap the card.</i></p>
+
+The search also understands four sentences, typed or said the way you speak. A light turns on or off only with your
+finger, and a timer starts or an alarm is set only with a tap on its card: never with Go.
+
+| You say or type | You get |
+|---|---|
+| `where is Ginevra` | Where she is, if she lives in your house: the zone, since when, an arrow for the way there |
+| `turn on the kitchen light` | That light, with *Turn on* in the accent colour |
+| `set a timer for 10 minutes` | A card: a tap starts it with your clock app |
+| `wake me up at 7` | A card: a tap sets it with your clock app, for the next 7:00 |
+
+The voice is off at first: turn it on at the top of the search settings, and only then does Android ask for the
+microphone. Then tap the microphone in the field and say a sentence: its words are written as if you typed them. It
+needs an app that writes what you say, chosen in Android's settings, as myGlass has none of its own: the sound goes
+only to that app, one sentence at a time, and only the words reach myGlass. If the app that listens doesn't answer
+myGlass, or lacks the language, the search says so, and in the search settings *Open* takes you where to fix it.
+
 ## Your house, from the search
 
 With [Plancia](https://github.com/SirioNero/Plancia) on the phone, once you turn the house on in both apps, the search
@@ -69,18 +93,18 @@ knows your Home Assistant.
 
 <p align="center">
   <img src="docs/screenshots/house-en.webp" width="400" alt="The word kitchen brings the room: a bar for its lights, one for its music playing, a tile for each thing, and the island lamp, held, with its own bar at 20%"><br>
-  <img src="docs/screenshots/people-en.webp" width="400" alt="Ginevra among the people: at the gym for 2 hours, with an arrow for the way there">
+  <img src="docs/screenshots/people-en.webp" width="400" alt="The question where is Ginevra, and the house's answer: at the gym for 2 hours, with an arrow for the way there">
 </p>
 
-<p align="center"><i>The kitchen, with a light going down; and who is out. The house is invented.</i></p>
+<p align="center"><i>The kitchen, with a light going down; and where Ginevra is. The house is invented.</i></p>
 
 - **Type the name of a thing**, a light, a blind or a sensor: it comes and says how it is, with a button for what can be
   done from there.
 - **Type the name of a room** and the room comes: a bar for its lights, which a tap turns on or off and a finger
   sideways makes brighter or dimmer; a bar for its music, with the volume and the pause; a tile for everything else.
 - **Hold a light that dims**, and it gets a bar of its own.
-- **Type the name of someone who lives there**: at home or away, since when, the zone, and an arrow that opens your
-  map, if you allow it in Plancia.
+- **Type the name of someone who lives there**, or ask “where is Ginevra”: at home or away, since when, the zone, and
+  an arrow that opens your map, if you allow it in Plancia.
 - **Some things never have a button**: doors, gates, garages, locks and alarms. Plugs, climate, scenes, scripts and
   buttons want a second tap, and only if you allow them in Plancia.
 - **Write a note and tap a list**: the shopping, the things to do, any list of your Home Assistant that you allow in
@@ -160,10 +184,13 @@ search engine or with the one you write in the search settings: myGlass has none
 services; for a store that doesn't take them, they are copied, to paste there. With myCar, a tap on *Search “…” in* one
 of its services hands the words to myCar, which looks for them on the web page of that service. With Plancia, a command
 for your house, or a note that you write in one of its lists, goes to Plancia, which sends it to your Home Assistant;
-the rest of what you type stays here. A new event goes to your calendar app, and a note to your notes app, when you tap
-its row. The arrow of a person or of an event hands that place to your maps app. Nothing else leaves the phone.
+the rest of what you type stays here. A new event goes to your calendar app, and a note to your notes app, when you
+tap its row. A timer or an alarm goes to your clock app, only how long or what time, when you tap its card. The arrow
+of a person or of an event hands that place to your maps app. With the voice on, the sound goes only to the app that
+listens, chosen in Android's settings, which writes the words in the search: myGlass keeps nothing of the sound, and
+what happens to it there is up to that app. Nothing else leaves the phone.
 
-Five permissions stay off until you turn on what needs them:
+Six permissions stay off until you turn on what needs them:
 
 - *All files access*: to find files by their name, and songs also by who made them.
 - *Contacts*.
@@ -172,12 +199,14 @@ Five permissions stay off until you turn on what needs them:
 - *SMS*, which Android calls "send and view": myGlass only reads them, and only while you search.
 - *Notification access*: for the messages in them, which myGlass only reads, and only while you search; for the dots on
   the icons, and there it only counts them; for the *Now playing* widget, which reads none of them.
+- *Microphone*: only with *Voice* on, so that the app that listens can hear you for the search.
 
 Everything else works without them. The things of your house ask Android for nothing: you allow them in Plancia. One
 more, *access hidden profiles*, Android gives without asking, and only to the Home of the phone: it is there to show the
-private space. Two more come with the app and ask nothing: *request delete packages*, for *Uninstall* in the menu of an
-app, where Android asks you each time; and, on GrapheneOS, *Sensors*, for *Light that follows you* in Look: without it
-the light on the glass stays still.
+private space. Four more come with the app and ask nothing: network access, only for *Show results from the web*, as
+above; *request delete packages*, for *Uninstall* in the menu of an app, where Android asks you each time; *set an
+alarm*, for the card of a timer or an alarm, which gives your clock app only the numbers; and, on GrapheneOS,
+*Sensors*, for *Light that follows you* in Look: without it the light on the glass stays still.
 
 ## What Android does not allow
 
@@ -187,8 +216,8 @@ screen goes off, and only you can switch the phone between light and dark mode.
 
 ## Status
 
-An early version: every one is tried on emulators with Android 15 and 17, and then used on a real phone with
-GrapheneOS. Made with the help of Claude.
+Every version is tried on emulators with Android 15 and 17, and then used on a real phone with GrapheneOS. Made with
+the help of Claude.
 
 ## Make it yours
 
