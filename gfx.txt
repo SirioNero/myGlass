@@ -1,0 +1,469 @@
+--- themes ---
+Applications Graphics Acceleration Info:
+Uptime: 533281 Realtime: 533281
+
+** Graphics info for pid 2620 [io.github.sirionero.myglass.dev] **
+
+Stats since: 68987259309ns
+Total frames rendered: 963
+Janky frames: 960 (99.69%)
+Janky frames (legacy): 963 (100.00%)
+50th percentile: 250ms
+90th percentile: 650ms
+95th percentile: 850ms
+99th percentile: 1250ms
+Number Missed Vsync: 487
+Number High input latency: 6
+Number Slow UI thread: 585
+Number Slow bitmap uploads: 57
+Number Slow issue draw commands: 958
+Number Frame deadline missed: 960
+Number Frame deadline missed (legacy): 960
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=1 31ms=0 32ms=0 34ms=3 36ms=0 38ms=2 40ms=0 42ms=0 44ms=0 46ms=0 48ms=8 53ms=6 57ms=3 61ms=2 65ms=15 69ms=11 73ms=4 77ms=4 81ms=13 85ms=15 89ms=5 93ms=5 97ms=4 101ms=36 105ms=7 109ms=5 113ms=7 117ms=22 121ms=11 125ms=6 129ms=5 133ms=23 150ms=168 200ms=84 250ms=79 300ms=86 350ms=75 400ms=55 450ms=28 500ms=17 550ms=15 600ms=13 650ms=24 700ms=15 750ms=23 800ms=6 850ms=11 900ms=7 950ms=8 1000ms=1 1050ms=5 1100ms=1 1150ms=5 1200ms=2 1250ms=3 1300ms=0 1350ms=2 1400ms=2 1450ms=2 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=1 1750ms=0 1800ms=0 1850ms=0 1900ms=1 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=1 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=1 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=1 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=1 18ms=0 19ms=0 20ms=0 21ms=0 22ms=1 23ms=1 24ms=1 25ms=1 4950ms=956
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 5.15 MB (1 entry)
+  Glyph Count: 956 
+Total CPU memory usage:
+  5404543 bytes, 5.15 MB (0.00 bytes is purgeable)
+GPU Caches:
+--- library ---
+Applications Graphics Acceleration Info:
+Uptime: 1083160 Realtime: 1083160
+
+** Graphics info for pid 9547 [io.github.sirionero.myglass.dev] **
+
+Stats since: 1081104741378ns
+Total frames rendered: 3
+Janky frames: 3 (100.00%)
+Janky frames (legacy): 3 (100.00%)
+50th percentile: 650ms
+90th percentile: 2400ms
+95th percentile: 2400ms
+99th percentile: 2400ms
+Number Missed Vsync: 2
+Number High input latency: 0
+Number Slow UI thread: 3
+Number Slow bitmap uploads: 1
+Number Slow issue draw commands: 3
+Number Frame deadline missed: 3
+Number Frame deadline missed (legacy): 3
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=0 32ms=0 34ms=0 36ms=0 38ms=0 40ms=0 42ms=0 44ms=0 46ms=0 48ms=0 53ms=0 57ms=0 61ms=0 65ms=0 69ms=0 73ms=0 77ms=0 81ms=0 85ms=0 89ms=0 93ms=0 97ms=0 101ms=0 105ms=0 109ms=0 113ms=0 117ms=0 121ms=0 125ms=0 129ms=0 133ms=0 150ms=0 200ms=0 250ms=0 300ms=0 350ms=1 400ms=0 450ms=0 500ms=0 550ms=0 600ms=0 650ms=1 700ms=0 750ms=0 800ms=0 850ms=0 900ms=0 950ms=0 1000ms=0 1050ms=0 1100ms=0 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=1 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=3
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 53.34 KB (1 entry)
+  Glyph Count: 27 
+Total CPU memory usage:
+  54619 bytes, 53.34 KB (0.00 bytes is purgeable)
+GPU Caches:
+--- look ---
+Applications Graphics Acceleration Info:
+Uptime: 652264 Realtime: 652264
+
+** Graphics info for pid 6609 [io.github.sirionero.myglass.dev] **
+
+Stats since: 650233658526ns
+Total frames rendered: 3
+Janky frames: 3 (100.00%)
+Janky frames (legacy): 3 (100.00%)
+50th percentile: 500ms
+90th percentile: 1250ms
+95th percentile: 1250ms
+99th percentile: 1250ms
+Number Missed Vsync: 1
+Number High input latency: 0
+Number Slow UI thread: 3
+Number Slow bitmap uploads: 2
+Number Slow issue draw commands: 3
+Number Frame deadline missed: 3
+Number Frame deadline missed (legacy): 3
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=0 32ms=0 34ms=0 36ms=0 38ms=0 40ms=0 42ms=0 44ms=0 46ms=0 48ms=0 53ms=0 57ms=0 61ms=0 65ms=0 69ms=0 73ms=0 77ms=0 81ms=0 85ms=0 89ms=0 93ms=0 97ms=0 101ms=0 105ms=0 109ms=0 113ms=0 117ms=0 121ms=0 125ms=0 129ms=0 133ms=0 150ms=0 200ms=0 250ms=1 300ms=0 350ms=0 400ms=0 450ms=0 500ms=1 550ms=0 600ms=0 650ms=0 700ms=0 750ms=0 800ms=0 850ms=0 900ms=0 950ms=0 1000ms=0 1050ms=0 1100ms=0 1150ms=0 1200ms=0 1250ms=1 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=3
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 74.63 KB (1 entry)
+  Glyph Count: 27 
+Total CPU memory usage:
+  76423 bytes, 74.63 KB (0.00 bytes is purgeable)
+GPU Caches:
+--- whole ---
+Applications Graphics Acceleration Info:
+Uptime: 768214 Realtime: 768214
+
+** Graphics info for pid 7339 [io.github.sirionero.myglass.dev] **
+
+Stats since: 548163324075ns
+Total frames rendered: 442
+Janky frames: 437 (98.87%)
+Janky frames (legacy): 442 (100.00%)
+50th percentile: 150ms
+90th percentile: 450ms
+95th percentile: 600ms
+99th percentile: 1050ms
+Number Missed Vsync: 231
+Number High input latency: 6
+Number Slow UI thread: 244
+Number Slow bitmap uploads: 18
+Number Slow issue draw commands: 437
+Number Frame deadline missed: 437
+Number Frame deadline missed (legacy): 441
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=0 32ms=2 34ms=5 36ms=0 38ms=0 40ms=1 42ms=1 44ms=1 46ms=0 48ms=18 53ms=7 57ms=3 61ms=5 65ms=12 69ms=12 73ms=6 77ms=7 81ms=7 85ms=13 89ms=8 93ms=2 97ms=9 101ms=7 105ms=11 109ms=10 113ms=10 117ms=14 121ms=5 125ms=12 129ms=12 133ms=9 150ms=78 200ms=47 250ms=23 300ms=19 350ms=12 400ms=8 450ms=6 500ms=9 550ms=5 600ms=7 650ms=5 700ms=4 750ms=3 800ms=0 850ms=0 900ms=0 950ms=2 1000ms=0 1050ms=1 1100ms=1 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=1 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=1 2400ms=0 2450ms=1 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=1 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=441
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 2 (stopped = 1)
+CPU Caches:
+  Glyph Cache: 1.69 MB (1 entry)
+  Glyph Count: 233 
+Total CPU memory usage:
+  1769796 bytes, 1.69 MB (0.00 bytes is purgeable)
+GPU Caches:
+--- turned ---
+Applications Graphics Acceleration Info:
+Uptime: 861356 Realtime: 861356
+
+** Graphics info for pid 6849 [io.github.sirionero.myglass.dev] **
+
+Stats since: 798408961093ns
+Total frames rendered: 114
+Janky frames: 114 (100.00%)
+Janky frames (legacy): 114 (100.00%)
+50th percentile: 150ms
+90th percentile: 350ms
+95th percentile: 600ms
+99th percentile: 1850ms
+Number Missed Vsync: 44
+Number High input latency: 0
+Number Slow UI thread: 68
+Number Slow bitmap uploads: 7
+Number Slow issue draw commands: 114
+Number Frame deadline missed: 114
+Number Frame deadline missed (legacy): 114
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=1 27ms=0 28ms=0 29ms=0 30ms=0 31ms=0 32ms=0 34ms=0 36ms=2 38ms=1 40ms=0 42ms=0 44ms=0 46ms=0 48ms=5 53ms=4 57ms=1 61ms=0 65ms=11 69ms=1 73ms=5 77ms=1 81ms=2 85ms=4 89ms=0 93ms=1 97ms=3 101ms=2 105ms=1 109ms=0 113ms=1 117ms=1 121ms=1 125ms=1 129ms=1 133ms=2 150ms=24 200ms=9 250ms=12 300ms=4 350ms=3 400ms=2 450ms=2 500ms=0 550ms=0 600ms=1 650ms=1 700ms=1 750ms=0 800ms=1 850ms=0 900ms=0 950ms=0 1000ms=0 1050ms=0 1100ms=0 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=1 1900ms=0 1950ms=0 2000ms=1 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=1 25ms=0 4950ms=113
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 641.71 KB (1 entry)
+  Glyph Count: 91 
+Total CPU memory usage:
+  657112 bytes, 641.71 KB (0.00 bytes is purgeable)
+GPU Caches:
+--- veiled ---
+Applications Graphics Acceleration Info:
+Uptime: 351920 Realtime: 351920
+
+** Graphics info for pid 4149 [io.github.sirionero.myglass.dev] **
+
+Stats since: 350081890748ns
+Total frames rendered: 3
+Janky frames: 3 (100.00%)
+Janky frames (legacy): 3 (100.00%)
+50th percentile: 700ms
+90th percentile: 2050ms
+95th percentile: 2050ms
+99th percentile: 2050ms
+Number Missed Vsync: 2
+Number High input latency: 0
+Number Slow UI thread: 3
+Number Slow bitmap uploads: 1
+Number Slow issue draw commands: 3
+Number Frame deadline missed: 3
+Number Frame deadline missed (legacy): 3
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=0 32ms=0 34ms=0 36ms=0 38ms=0 40ms=0 42ms=0 44ms=0 46ms=0 48ms=0 53ms=0 57ms=0 61ms=0 65ms=0 69ms=0 73ms=0 77ms=0 81ms=0 85ms=0 89ms=0 93ms=0 97ms=0 101ms=0 105ms=0 109ms=0 113ms=0 117ms=0 121ms=0 125ms=0 129ms=0 133ms=0 150ms=0 200ms=0 250ms=0 300ms=1 350ms=0 400ms=0 450ms=0 500ms=0 550ms=0 600ms=0 650ms=0 700ms=1 750ms=0 800ms=0 850ms=0 900ms=0 950ms=0 1000ms=0 1050ms=0 1100ms=0 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=1 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=3
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 53.34 KB (1 entry)
+  Glyph Count: 27 
+Total CPU memory usage:
+  54619 bytes, 53.34 KB (0.00 bytes is purgeable)
+GPU Caches:
+--- phone ---
+Applications Graphics Acceleration Info:
+Uptime: 575091 Realtime: 575091
+
+** Graphics info for pid 2621 [io.github.sirionero.myglass.dev] **
+
+Stats since: 66353908975ns
+Total frames rendered: 461
+Janky frames: 457 (99.13%)
+Janky frames (legacy): 461 (100.00%)
+50th percentile: 150ms
+90th percentile: 400ms
+95th percentile: 550ms
+99th percentile: 950ms
+Number Missed Vsync: 154
+Number High input latency: 7
+Number Slow UI thread: 246
+Number Slow bitmap uploads: 26
+Number Slow issue draw commands: 457
+Number Frame deadline missed: 457
+Number Frame deadline missed (legacy): 458
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=1 32ms=3 34ms=0 36ms=0 38ms=0 40ms=0 42ms=0 44ms=3 46ms=0 48ms=17 53ms=5 57ms=5 61ms=3 65ms=10 69ms=10 73ms=6 77ms=3 81ms=14 85ms=4 89ms=6 93ms=5 97ms=5 101ms=12 105ms=6 109ms=7 113ms=8 117ms=18 121ms=7 125ms=6 129ms=8 133ms=11 150ms=83 200ms=57 250ms=43 300ms=26 350ms=14 400ms=17 450ms=5 500ms=7 550ms=3 600ms=6 650ms=6 700ms=1 750ms=2 800ms=0 850ms=1 900ms=2 950ms=1 1000ms=0 1050ms=2 1100ms=1 1150ms=1 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=1 18ms=0 19ms=0 20ms=0 21ms=0 22ms=1 23ms=0 24ms=0 25ms=0 4950ms=459
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 1.38 MB (1 entry)
+  Glyph Count: 230 
+Total CPU memory usage:
+  1447648 bytes, 1.38 MB (0.00 bytes is purgeable)
+GPU Caches:
+--- web ---
+Applications Graphics Acceleration Info:
+Uptime: 370218 Realtime: 370218
+
+** Graphics info for pid 4622 [io.github.sirionero.myglass.dev] **
+GraphicBufferAllocator buffers:
+        Handle |        Size |     W (Stride) x H | Layers |   Format |      Usage | Requestor
+Total allocated by GraphicBufferAllocator (estimate): 0.00 KB
+GoldfishAllocator::dumpDebugInfo is not implemented
+Profile data in ms:
+
+View hierarchy:
+
+
+Total ViewRootImpl   : 0
+Total attached Views : 0
+Total RenderNode     : 0,00 kB (used) / 0,00 kB (capacity)
+
+--- playing ---
+Applications Graphics Acceleration Info:
+Uptime: 617496 Realtime: 617496
+
+** Graphics info for pid 4863 [io.github.sirionero.myglass.dev] **
+
+Stats since: 465455903225ns
+Total frames rendered: 433
+Janky frames: 428 (98.85%)
+Janky frames (legacy): 433 (100.00%)
+50th percentile: 150ms
+90th percentile: 550ms
+95th percentile: 750ms
+99th percentile: 1350ms
+Number Missed Vsync: 324
+Number High input latency: 8
+Number Slow UI thread: 311
+Number Slow bitmap uploads: 16
+Number Slow issue draw commands: 428
+Number Frame deadline missed: 428
+Number Frame deadline missed (legacy): 430
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=1 29ms=0 30ms=0 31ms=0 32ms=0 34ms=0 36ms=0 38ms=0 40ms=0 42ms=0 44ms=0 46ms=0 48ms=6 53ms=3 57ms=2 61ms=2 65ms=7 69ms=14 73ms=4 77ms=2 81ms=7 85ms=6 89ms=2 93ms=2 97ms=2 101ms=2 105ms=2 109ms=2 113ms=3 117ms=5 121ms=6 125ms=8 129ms=11 133ms=3 150ms=150 200ms=31 250ms=31 300ms=37 350ms=10 400ms=5 450ms=9 500ms=13 550ms=9 600ms=5 650ms=4 700ms=3 750ms=6 800ms=3 850ms=0 900ms=0 950ms=1 1000ms=1 1050ms=0 1100ms=0 1150ms=3 1200ms=0 1250ms=1 1300ms=1 1350ms=4 1400ms=0 1450ms=0 1500ms=1 1550ms=1 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=1 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=1 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=1 15ms=0 16ms=0 17ms=0 18ms=0 19ms=1 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=431
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 1.38 MB (1 entry)
+  Glyph Count: 185 
+Total CPU memory usage:
+  1445656 bytes, 1.38 MB (0.00 bytes is purgeable)
+GPU Caches:
+--- agenda ---
+Applications Graphics Acceleration Info:
+Uptime: 800150 Realtime: 800150
+
+** Graphics info for pid 6708 [io.github.sirionero.myglass.dev] **
+
+Stats since: 650495984262ns
+Total frames rendered: 386
+Janky frames: 382 (98.96%)
+Janky frames (legacy): 386 (100.00%)
+50th percentile: 150ms
+90th percentile: 600ms
+95th percentile: 800ms
+99th percentile: 1250ms
+Number Missed Vsync: 272
+Number High input latency: 7
+Number Slow UI thread: 272
+Number Slow bitmap uploads: 27
+Number Slow issue draw commands: 382
+Number Frame deadline missed: 382
+Number Frame deadline missed (legacy): 383
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=0 32ms=0 34ms=0 36ms=0 38ms=0 40ms=0 42ms=0 44ms=0 46ms=0 48ms=1 53ms=0 57ms=2 61ms=1 65ms=18 69ms=5 73ms=1 77ms=1 81ms=9 85ms=4 89ms=2 93ms=1 97ms=5 101ms=4 105ms=2 109ms=2 113ms=1 117ms=2 121ms=5 125ms=6 129ms=3 133ms=2 150ms=178 200ms=27 250ms=8 300ms=6 350ms=14 400ms=18 450ms=7 500ms=7 550ms=4 600ms=7 650ms=5 700ms=6 750ms=2 800ms=2 850ms=2 900ms=0 950ms=1 1000ms=3 1050ms=2 1100ms=2 1150ms=1 1200ms=3 1250ms=1 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=1 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=1 2000ms=1 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=1 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=385
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 756.82 KB (1 entry)
+  Glyph Count: 107 
+Total CPU memory usage:
+  774987 bytes, 756.82 KB (0.00 bytes is purgeable)
+GPU Caches:
+--- days ---
+Applications Graphics Acceleration Info:
+Uptime: 593539 Realtime: 593539
+
+** Graphics info for pid 5979 [io.github.sirionero.myglass.dev] **
+
+Stats since: 569167832240ns
+Total frames rendered: 27
+Janky frames: 27 (100.00%)
+Janky frames (legacy): 27 (100.00%)
+50th percentile: 2100ms
+90th percentile: 2350ms
+95th percentile: 2500ms
+99th percentile: 3000ms
+Number Missed Vsync: 23
+Number High input latency: 0
+Number Slow UI thread: 27
+Number Slow bitmap uploads: 4
+Number Slow issue draw commands: 27
+Number Frame deadline missed: 27
+Number Frame deadline missed (legacy): 27
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=0 32ms=0 34ms=0 36ms=0 38ms=0 40ms=0 42ms=0 44ms=0 46ms=0 48ms=0 53ms=0 57ms=0 61ms=0 65ms=0 69ms=0 73ms=0 77ms=0 81ms=0 85ms=0 89ms=0 93ms=0 97ms=0 101ms=0 105ms=0 109ms=0 113ms=0 117ms=0 121ms=0 125ms=0 129ms=0 133ms=0 150ms=0 200ms=1 250ms=0 300ms=1 350ms=1 400ms=1 450ms=1 500ms=0 550ms=1 600ms=0 650ms=0 700ms=0 750ms=0 800ms=1 850ms=0 900ms=0 950ms=0 1000ms=1 1050ms=0 1100ms=0 1150ms=0 1200ms=1 1250ms=0 1300ms=0 1350ms=1 1400ms=1 1450ms=0 1500ms=2 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=1 2150ms=0 2200ms=3 2250ms=4 2300ms=3 2350ms=1 2400ms=0 2450ms=0 2500ms=1 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=1 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=27
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 280.24 KB (1 entry)
+  Glyph Count: 96 
+Total CPU memory usage:
+  286968 bytes, 280.24 KB (0.00 bytes is purgeable)
+GPU Caches:
+--- family ---
+Applications Graphics Acceleration Info:
+Uptime: 247620 Realtime: 247620
+
+** Graphics info for pid 2666 [io.github.sirionero.myglass.dev] **
+
+Stats since: 95365501782ns
+Total frames rendered: 205
+Janky frames: 203 (99.02%)
+Janky frames (legacy): 205 (100.00%)
+50th percentile: 450ms
+90th percentile: 950ms
+95th percentile: 1100ms
+99th percentile: 1400ms
+Number Missed Vsync: 104
+Number High input latency: 4
+Number Slow UI thread: 149
+Number Slow bitmap uploads: 12
+Number Slow issue draw commands: 203
+Number Frame deadline missed: 203
+Number Frame deadline missed (legacy): 203
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=0 32ms=0 34ms=0 36ms=0 38ms=0 40ms=0 42ms=0 44ms=0 46ms=0 48ms=1 53ms=0 57ms=0 61ms=0 65ms=2 69ms=1 73ms=0 77ms=0 81ms=2 85ms=0 89ms=1 93ms=0 97ms=1 101ms=2 105ms=0 109ms=2 113ms=0 117ms=0 121ms=0 125ms=1 129ms=0 133ms=1 150ms=10 200ms=9 250ms=9 300ms=12 350ms=17 400ms=21 450ms=27 500ms=11 550ms=6 600ms=6 650ms=8 700ms=3 750ms=10 800ms=5 850ms=5 900ms=9 950ms=5 1000ms=6 1050ms=1 1100ms=2 1150ms=2 1200ms=1 1250ms=1 1300ms=2 1350ms=0 1400ms=1 1450ms=1 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=1 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=205
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 811.35 KB (1 entry)
+  Glyph Count: 106 
+Total CPU memory usage:
+  830826 bytes, 811.35 KB (0.00 bytes is purgeable)
+GPU Caches:

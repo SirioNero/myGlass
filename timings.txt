@@ -1,0 +1,14 @@
+    496 s  themes, 63 pictures, after 78 s for the emulator to be made and started
+   1051 s  library, 103 pictures, after 80 s for the emulator to be made and started
+    625 s  look, 51 pictures, after 68 s for the emulator to be made and started
+    733 s  whole, 91 pictures, after 70 s for the emulator to be made and started
+    836 s  turned, 77 pictures, after 69 s for the emulator to be made and started
+    319 s  veiled, 22 pictures, after 71 s for the emulator to be made and started
+    555 s  phone, 50 pictures, after 64 s for the emulator to be made and started
+    341 s  web, 30 pictures, after 70 s for the emulator to be made and started
+    584 s  playing, 47 pictures, after 78 s for the emulator to be made and started
+    758 s  agenda, 49 pictures, after 77 s for the emulator to be made and started
+    557 s  days, 40 pictures, after 81 s for the emulator to be made and started
+    219 s  family, 16 pictures, after 85 s for the emulator to be made and started
+
+   1462 s  the whole run, from the start of the build to the publishing of this
