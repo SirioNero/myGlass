@@ -1,0 +1,10 @@
+jot-more
+     80 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     43 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      2 s  before its checks, the friend is installed with a house that writes notes, which is on, and notes go to its list Note
+    168 s  jot-app
+    262 s  jot-copy
+      4 s  jot-more-quiet
+      6 s  the logs, at the end
+    512 s  all of jot-more: 688 s before the 1200 s after which no other check starts

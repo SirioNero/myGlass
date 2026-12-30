@@ -1,0 +1,11 @@
+car-songs-seen
+     74 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, Scuro chosen in the welcome, and the welcome closed
+      0 s  before its checks, the friend is installed as myCar, with its door
+      1 s  before its checks, the friend is installed, and opened to be a music app
+      9 s  before its checks, the card of myCar comes on the still Home, and its yes is said
+    223 s  car-seen
+     54 s  car-page-english
+      3 s  the logs, at the end
+    331 s  all of car-songs-seen: 869 s before the 1200 s after which no other check starts
