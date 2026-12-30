@@ -151,6 +151,108 @@ class ErrandPhrasesTest {
     )
 
     @Test
+    fun `as a voice asks them, with what it says before them`() = check(
+        listOf(
+            // The house: what a voice says before it, «Ehi», «Ok», «Senti», «Allora», «Hey», «So», and how it is asked.
+            "Ehi, accendi la luce in cucina" to "On luce in cucina", "Ehi, accendi la luce in cucina." to "On luce in cucina", "Ok, spegni la tv" to "Off tv",
+            "Ok, spegni la tv." to "Off tv", "Okay, apri le tapparelle." to "Open tapparelle", "Senti, chiudi la tenda." to "Close tenda",
+            "Allora, accendi la lampada del salotto." to "On lampada del salotto", "Dai, spegni tutto." to "Off tutto",
+            "Puoi accendere la luce in cucina?" to "On luce in cucina", "Potresti spegnere la luce?" to "Off luce", "Mi puoi accendere la luce?" to "On luce",
+            "Mi potresti aprire il garage?" to "Open garage", "Ci puoi spegnere la tv?" to "Off tv", "Mi accendi la luce in cucina?" to "On luce in cucina",
+            "Mi spegni la tv?" to "Off tv", "Mi apri la porta?" to "Open porta", "Ci chiudi le persiane?" to "Close persiane", "Ehi, mi accendi la luce?" to "On luce",
+            "Puoi per favore spegnere la luce?" to "Off luce", "Hey, turn on the kitchen light" to "On kitchen light", "Hey, turn on the kitchen light." to "On kitchen light",
+            "Can you turn off the TV?" to "Off TV", "Could you switch on the lamp?" to "On lamp", "Could you please turn the porch light off?" to "Off porch light",
+            "Would you open the blinds?" to "Open blinds", "Ok, close the curtains." to "Close curtains", "So, turn off the lights." to "Off lights",
+            // Where somebody is.
+            "Senti, dov'è Anna?" to "where Anna", "Sai dov'è Anna?" to "where Anna", "Mi dici dov'è Anna?" to "where Anna", "Dimmi dov'è Anna" to "where Anna",
+            "Dimmi dov'è Anna." to "where Anna", "Mi sai dire dove si trova Luca?" to "where Luca", "Sapresti dirmi dov'è la nonna?" to "where nonna",
+            "Puoi dirmi dove sta Marco?" to "where Marco", "Ehi, dov'è Sara?" to "where Sara", "Ok, dov'è il gatto?" to "where gatto",
+            "Could you tell me where Anna is?" to "where Anna", "Do you know where Anna is?" to "where Anna", "Can you tell me where the kid is?" to "where kid",
+            "Tell me where Luca is." to "where Luca", "Do you know where is Anna?" to "where Anna", "Hey, where is Anna?" to "where Anna", "So, where's Luca?" to "where Luca",
+            "Ehi, per favore, dov'è Anna?" to "where Anna", "Senti, per favore, mi dici dov'è Anna?" to "where Anna",
+            // A timer.
+            "Fammi un timer di 10 minuti" to "timer 600", "Fammi un timer di 10 minuti." to "timer 600", "Mi fai un timer di 5 minuti?" to "timer 300",
+            "Mi faresti un timer di 3 minuti?" to "timer 180", "Mi metteresti un timer di 10 minuti?" to "timer 600", "Crea un timer di 10 minuti." to "timer 600",
+            "Nuovo timer di 10 minuti." to "timer 600", "Vorrei un timer di 10 minuti." to "timer 600", "Allora, timer di 10 minuti." to "timer 600",
+            "Ehi, metti un timer di 5 minuti." to "timer 300", "Ok, set a timer for 10 minutes" to "timer 600", "Hey, set a timer for 10 minutes." to "timer 600",
+            "I need a timer for 10 minutes" to "timer 600", "I'd like a timer for 5 minutes." to "timer 300", "Can I get a timer for 10 minutes?" to "timer 600",
+            "Make a timer for 10 minutes." to "timer 600", "New timer for 10 minutes." to "timer 600", "No, timer di 10 minuti." to "timer 600",
+            // An alarm.
+            "Mi metti la sveglia alle 7?" to "alarm 2026-12-29 07:00", "Mettimi la sveglia alle 7" to "alarm 2026-12-29 07:00", "Vorrei una sveglia alle 7" to "alarm 2026-12-29 07:00",
+            "Svegliami alle 7, per favore." to "alarm 2026-12-29 07:00", "Mi serve una sveglia alle 7." to "alarm 2026-12-29 07:00", "Voglio la sveglia alle 7." to "alarm 2026-12-29 07:00",
+            "Wake me up at 7, please." to "alarm 2026-12-29 07:00", "I need an alarm at 7" to "alarm 2026-12-29 07:00", "I'd like an alarm at 7" to "alarm 2026-12-29 07:00",
+            "Can I get an alarm at 7?" to "alarm 2026-12-29 07:00", "Ci fai una sveglia nuova alle 6?" to "alarm 2026-12-29 06:00",
+            "Mi faresti una sveglia nuova alle 6?" to "alarm 2026-12-29 06:00", "Ci faresti una sveglia nuova alle 6?" to "alarm 2026-12-29 06:00",
+            // With no verb, after a sign.
+            "Sì, sveglia alle 7." to "alarm 2026-12-29 07:00", "No, sveglia alle 7." to "alarm 2026-12-29 07:00", "Allora, la sveglia alle 7." to "alarm 2026-12-29 07:00",
+            "Hey, alarm at 7." to "alarm 2026-12-29 07:00", "Ok, allora, sveglia alle 7." to "alarm 2026-12-29 07:00",
+            // Or after what is said for kindness, which is no word of what is said: it keeps them apart as a sign does.
+            "Sì grazie sveglia alle 7" to "alarm 2026-12-29 07:00", "Ehi per favore sveglia alle 7" to "alarm 2026-12-29 07:00",
+            "Hey please alarm at 7" to "alarm 2026-12-29 07:00", "Sì grazie timer di 10 minuti" to "timer 600",
+        ),
+    )
+
+    @Test
+    fun `an alarm asked as the reviews of the clock asked it`() = check(
+        listOf(
+            // With a word before and a piece after, as a voice says it.
+            "Allora, svegliami alle 7." to "alarm 2026-12-29 07:00", "Ehi, svegliami alle 7." to "alarm 2026-12-29 07:00", "Senti, svegliami alle 7." to "alarm 2026-12-29 07:00",
+            "Dai, svegliami alle 7." to "alarm 2026-12-29 07:00", "Va bene, svegliami alle 7." to "alarm 2026-12-29 07:00", "Ok allora svegliami alle 7." to "alarm 2026-12-29 07:00",
+            "No, svegliami alle 8." to "alarm 2026-12-29 08:00", "Allora, svegliami domani alle 7." to "alarm 2026-12-29 07:00",
+            "Svegliami alle 7, va bene?" to "alarm 2026-12-29 07:00", "Svegliami alle 7 allora." to "alarm 2026-12-29 07:00", "Hey, wake me up at 7." to "alarm 2026-12-29 07:00",
+            "So, wake me up at 7." to "alarm 2026-12-29 07:00", "Well, wake me up at 7." to "alarm 2026-12-29 07:00", "Alright, wake me up at 7." to "alarm 2026-12-29 07:00",
+            "Um, set an alarm for 7." to "alarm 2026-12-29 07:00", "Yes, set an alarm for 7." to "alarm 2026-12-29 07:00",
+            // Asked of who wakes, and as it would be.
+            "Mi svegli alle 7?" to "alarm 2026-12-29 07:00", "Ci svegli alle 7?" to "alarm 2026-12-29 07:00", "Mi metteresti la sveglia alle 7?" to "alarm 2026-12-29 07:00",
+            "Mi imposteresti una sveglia alle 7?" to "alarm 2026-12-29 07:00", "Mi faresti la sveglia alle 7?" to "alarm 2026-12-29 07:00",
+            "Mi sveglieresti alle 7?" to "alarm 2026-12-29 07:00", "Ci sveglieresti alle 6?" to "alarm 2026-12-29 06:00", "Mi fai la sveglia alle 7?" to "alarm 2026-12-29 07:00",
+            "Metteresti la sveglia alle 7?" to "alarm 2026-12-29 07:00",
+            // With another verb, or new.
+            "Nuova sveglia alle 7." to "alarm 2026-12-29 07:00", "Crea una sveglia alle 7." to "alarm 2026-12-29 07:00", "Aggiungi una sveglia alle 7." to "alarm 2026-12-29 07:00",
+            "Fissa la sveglia alle 7." to "alarm 2026-12-29 07:00", "Fammi la sveglia alle 7." to "alarm 2026-12-29 07:00", "Programmami la sveglia alle 7." to "alarm 2026-12-29 07:00",
+            "Imposta una nuova sveglia alle 7." to "alarm 2026-12-29 07:00", "New alarm at 7." to "alarm 2026-12-29 07:00", "Create an alarm for 7 a.m." to "alarm 2026-12-29 07:00",
+            "Add an alarm at 7." to "alarm 2026-12-29 07:00", "Make an alarm for 7am." to "alarm 2026-12-29 07:00", "svegliarci alle 6" to "alarm 2026-12-29 06:00",
+            // From now, with quarters of an hour, and the minutes after the hours.
+            "Svegliami tra un quarto d'ora." to "alarm 2026-12-28 22:15", "Wake me up in a quarter of an hour." to "alarm 2026-12-28 22:15",
+            "Svegliami tra un'ora e un quarto." to "alarm 2026-12-28 23:15", "Wake me up in an hour and a quarter." to "alarm 2026-12-28 23:15",
+            "Svegliami tra 1 ora e 20 minuti." to "alarm 2026-12-28 23:20", "Svegliami tra tre quarti d'ora." to "alarm 2026-12-28 22:45",
+            // And that it is about then, as an event is read after the minutes: «circa», «più o meno», «or so».
+            "Svegliami tra un'ora e venti circa." to "alarm 2026-12-28 23:20", "Svegliami alle 7 circa." to "alarm 2026-12-29 07:00",
+            "Svegliami alle 7 più o meno." to "alarm 2026-12-29 07:00", "Wake me up at 7 or so." to "alarm 2026-12-29 07:00",
+            // What the clock can't say, or is no alarm: nothing.
+            "Mamma, svegliami alle 7." to "-", "Mom, wake me up at 7." to "-", "Svegliami alle 7 che ho il treno." to "-", "Mi svegli per la riunione alle 7?" to "-",
+            "Mi fai la sveglia per la palestra alle 7?" to "-", "Ci svegli per la cena alle 7?" to "-", "Can you please wake Anna at 7?" to "-",
+            "Could you please wake the kids at 7?" to "-", "ti svegli alle 7?" to "-", "mi fai una torta alle 7?" to "-", "svegliami Luca alle 6" to "-",
+            "sveglia Anna alle 7" to "-", "Comprare una sveglia nuova alle 15" to "-", "Riparare la sveglia domani alle 15" to "-",
+            "Ricordami di puntare la sveglia alle 22" to "-", "Buy an alarm clock tomorrow at 3pm" to "-", "Hey Siri, set an alarm for 7." to "-",
+        ),
+        least = 40,
+    )
+
+    @Test
+    fun `what a voice says before them is what was said where none of the four follows it`() = check(
+        listOf(
+            // Alone, or before something else: a song, an app, a contact or a thing of the house may be called so, and is looked for as ever.
+            "Ehi" to "-", "Senti" to "-", "Ok" to "-", "Okay" to "-", "Hey" to "-", "Hey Jude" to "-", "Dimmi" to "-", "Sai" to "-", "Ok Go" to "-",
+            "Ok Google" to "-", "Senti chi parla" to "-", "Dimmi di sì" to "-", "Sai che ore sono?" to "-", "Mi metti in contatto con Anna" to "-", "Ehi tu" to "-",
+            "Ok Google, accendi la luce" to "-", "Mi dici" to "-", "Do you know" to "-",
+            // Who is called so, and what of the house.
+            "dov'è Ok?" to "where Ok", "dov'è Senti?" to "where Senti", "where is Sai" to "where Sai", "accendi Ehi" to "On Ehi", "accendi Senti" to "On Senti",
+            "Ok, dov'è Ok?" to "where Ok", "Senti, dov'è Senti?" to "where Senti", "spegni Hey Jude" to "Off Hey Jude",
+            // Two orders, as they are asked too.
+            "Puoi accendere la luce e spegnere la tv?" to "-", "Mi accendi la luce e mi spegni la tv?" to "-", "Ehi, accendi la luce e spegni la tv" to "-",
+            "Sai dov'è Anna e accendi la luce" to "-",
+            // Before an alarm or a timer with no verb, without a sign: words of what is said.
+            "Si sveglia alle 7" to "-", "No sveglia alle 7" to "-", "Senti la sveglia alle 7?" to "-", "Ecco la sveglia alle 7" to "-",
+            "No timer di 10 minuti" to "-", "Sì sveglia alle 7" to "-", "Allora sveglia alle 7" to "-", "Hey alarm at 7" to "-",
+            "Allora timer di 10 minuti" to "-",
+            // So a second one after a sign, without one after it: «Ok, no sveglia alle 7», «Sì, si sveglia alle 7» are no alarm either.
+            "Ok, allora sveglia alle 7" to "-", "Ok, no sveglia alle 7" to "-", "Sì, si sveglia alle 7" to "-",
+        ),
+        least = 25,
+    )
+
+    @Test
     fun `what looks like one of them and is not, asks nothing`() = check(
         listOf(
             // Alone: the search of always, the actions of the clock among them.
@@ -165,7 +267,7 @@ class ErrandPhrasesTest {
             "sveglia giovedì alle 7" to "-", "sveglia ogni giorno alle 7" to "-", "comprare una sveglia domani alle 15" to "-", "sveglia Anna alle 7" to "-",
             "sveglia la nonna alle 7" to "-", "sveglia per la palestra alle 7" to "-", "sveglia Anna alle 7 grazie" to "-", "timer forno alle 8" to "-",
             "sveglia per i miei alle 7" to "-", "mi metti la sveglia per Anna alle 7?" to "-", "puoi comprare una sveglia alle 15?" to "-",
-            "Mi svegli alle 7?" to "-", "Can you wake Anna at 7?" to "-", "Mi fai la sveglia alle 7?" to "-",
+            "Can you wake Anna at 7?" to "-", "Ti svegli alle 7?" to "-",
             // Two orders.
             "accendi la luce e spegni la tv" to "-", "dov'è Anna e accendi la luce" to "-",
             // What Whisper and espeak made of the words: nothing.

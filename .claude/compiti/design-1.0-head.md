@@ -9,7 +9,8 @@ Nomi inventati; quello vero dell'utente mai (`[nome]`). **Già nella 0.9.0**: ni
 
 - **Aggiunge, non toglie.** Una frase capita cerca la sua X anche nella fonte che nomina, come se X fosse scritta da sola (prima quello
   che trova X, poi la frase intera, senza doppi); il resto è la ricerca di oggi, così una frase presa male («Dov'è l'amore», una
-  canzone) non perde niente. Toglie solo la scheda di timer e sveglia, certa dalle parole come un conto.
+  canzone) non perde niente. Toglie solo la scheda di timer e sveglia, certa dalle parole come un conto, e con Casa accesa la riga della
+  nota sotto una frase della casa (sotto, «Cosa resta uguale»).
 - **Niente parte da solo**: lo fa un dito sulla sua riga, mai Vai, che con una tastiera che detta arriva senza che nessuno guardi. Prima
   del tocco non esce niente; dopo, all'orologio vanno solo numeri.
 - Si legge con `wordsOf`: maiuscole, accenti, apostrofi e segni in fondo («.», «?», «!») non contano, né «per favore», «grazie»,
@@ -132,7 +133,11 @@ Luce cucina», stanza e stato).
 ## Cosa resta uguale, e chi vince
 
 - «dove», «apri», «accendi», «timer», «sveglia» da soli: la ricerca di oggi. L'app «Dove» si trova scrivendo «dove»; con «dove Anna»
-  resta solo se la frase intera la trova, come oggi. Canzoni e titoli («Chiudi gli occhi»): «Da ascoltare» e la nota restano.
+  resta solo se la frase intera la trova, come oggi. Canzoni e titoli («Chiudi gli occhi»): «Da ascoltare» resta, subito sotto quello
+  che il telefono trova; la riga della nota e «Fanne una nota» no, come sotto ogni frase della casa che la testa capisce (`mayJot` in
+  `Writes.kt`; il direttore artistico, 29 dicembre 2026). Restano con l'infinito in testa, come si scrive una cosa da fare («aprire un
+  conto in banca»), e sotto «dov'è». Con Casa spenta nessuna riga della casa può venire, e una frase presa così non perde niente:
+  sotto «Chiudi gli occhi» e «Chiudi la valigia» la riga della nota e «Fanne una nota» restano (revisione del 29 dicembre 2026).
 - **«sveglia Anna alle 7» è un impegno**: «Nuovo impegno: Sveglia Anna, martedì 29, alle 07:00». Vince la scheda che porta tutte le
   parole: quella dell'orologio non può dire «Anna», e una scheda che lascia cadere una parola mente un po'. Così `Written.alarm` guarda
   anche la parola dopo quella della sveglia, saltati gli articoli: un nome («Anna», «la nonna») è chi va svegliato, ed è un impegno; una

@@ -12,6 +12,8 @@ import android.speech.RecognitionService
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
+import io.github.sirionero.myglass.R
+import java.util.Locale
 
 /** Where Android writes which recognition it has chosen. It lets every app read it (`@Readable` in Settings.java), and no app write it. */
 private const val CHOSEN = "voice_recognition_service"
@@ -106,13 +108,15 @@ internal class Ears(private val context: Context) {
 
             override fun onEvent(eventType: Int, params: Bundle?) {}
         })
+        val locales = context.resources.configuration.locales
         val asked = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            // On the phone, where it can: the network is not asked for, and the language is the one it was told in its own settings.
-            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-            .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
+        for ((name, value) in asking(context.packageName, context.getString(R.string.events_language), List(locales.size()) { locales[it] })) {
+            when (value) {
+                is Boolean -> asked.putExtra(name, value)
+                is Int -> asked.putExtra(name, value)
+                else -> asked.putExtra(name, value.toString())
+            }
+        }
         runCatching { ears.startListening(asked) }.onFailure {
             Log.w("myGlass", "The phone was asked to listen in vain: ${it.javaClass.simpleName}")
             over = true
@@ -127,3 +131,18 @@ internal class Ears(private val context: Context) {
         }
     }
 }
+
+/**
+ * What the ears ask of the recognition for each sentence, as the extras of its Intent: free text, with the words so far, and one answer;
+ * on the phone, where it can, with no network asked for; who asks, the [app]; and in which language: the one in which myGlass speaks,
+ * of its [texts] and of the [locales] of its configuration ([listeningIn]), not the one of the recognition's own settings. Nothing
+ * else: which languages it prefers, and only those, are for the question of its languages (ACTION_GET_LANGUAGE_DETAILS), not for this.
+ */
+internal fun asking(app: String, texts: String, locales: List<Locale>): Map<String, Any> = mapOf(
+    RecognizerIntent.EXTRA_LANGUAGE_MODEL to RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
+    RecognizerIntent.EXTRA_PARTIAL_RESULTS to true,
+    RecognizerIntent.EXTRA_PREFER_OFFLINE to true,
+    RecognizerIntent.EXTRA_MAX_RESULTS to 1,
+    RecognizerIntent.EXTRA_CALLING_PACKAGE to app,
+    RecognizerIntent.EXTRA_LANGUAGE to listeningIn(texts, locales),
+)
