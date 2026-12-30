@@ -156,7 +156,9 @@
   con la sua posizione, e con `house-untold` nessuno dice dove si trova. Con `house-slow` risponde quasi quanto myGlass
   aspetta e non ha niente finché non le si chiede di guardare: così l'elenco arriva dopo le altre righe. Con `house-before`
   è come le fonti prima delle stanze e delle persone, la Plancia pubblicata: le colonne di allora, nessuno che ci vive,
-  niente `where`, e nessuna risposta a `lights`. E apre `geo:`:
+  niente `where`, e nessuna risposta a `lights`. Con `house-shown` è la casa delle foto della pagina su GitHub (`readme-house-…`),
+  nella lingua dell'amica, inglese o italiano: una cucina con la lampada dell'isola, due casse che suonano e un termometro che
+  non si scalda, altre stanze, e chi è in palestra; e nel log dice anche a quanto è stata portata una luce. E apre `geo:`:
   negli emulatori non c'è una mappa, e la freccia di una persona ne vuole una. Per questo, dove è installata, myGlass la conta
   tra le mappe (`AppKind.Maps`), e così l'estranea e l'impostora. Apre anche un impegno (`vnd.android.cursor.item/event`) e
   dice quale e da quando a quando: il calendario degli emulatori ci cade, e `events-open` lo spegne.
