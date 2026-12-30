@@ -181,6 +181,31 @@
   di una casa su due. Quelle parole, e quello che hanno sotto, vanno a capo a righe pari (`even` in `Results.kt`,
   `LineBreak.Heading`, come `Detail` delle pagine), e così il titolo e la riga sotto di `ListenRow` e delle proposte: dal 130% in su
   «Android» restava solo sotto «Lo permetti nella pagina di», e già al 100% «in Musica» sotto una riga di myCar.
+  Quello che si è scritto, fra le virgolette delle righe che lo ripetono (il web, uno store, «Da ascoltare», una nota, «Manda “…” a
+  Wikipedia»), ha 24 segni al più (`short` in `Results.kt`, con `RowWordsTest`): si taglia dove finisce una parola, coi «…» attaccati
+  all'ultima, che li porta con sé a capo. Tagliato dove finiva il posto, «set me a timer for 10 m…» si leggeva come metri.
+  Mai dopo una parolina (`NEVER_LAST`: articoli, preposizioni, «e», «o», e in inglese “the”, “of”, “for”…), che se ne va anche lei
+  finché restano 12 segni: «Accendi la luce della…», «Mettimi un timer di un…», «Sveglia alle sette e…» erano frasi lasciate a metà,
+  e al 100% «Cerca “Accendi la / luce della…” sul web» andava su due righe; ora «Accendi la luce…», «Mettimi un timer…», «Sveglia
+  alle sette…». Un numero resta, o «alle 15» perderebbe l'ora: “set me a timer for 10…”, «sveglia alle 7 e 30…». Dove ne
+  resterebbero meno di 12 segni, come prima di una parola lunghissima, si taglia dove finisce il posto, mai fra le due metà di un
+  segno che ne è due, come un'emoji (restava un segno rotto). Quello che finisce già con «…», un punto, una virgola, un punto e
+  virgola o i due punti ha solo i «…» del taglio: «aspetta… aspetta……».
+  E un numero di quattro cifre al più (ore, minuti, quantità, anni) va a capo con la parola di lettere dopo, come nelle schede degli
+  impegni (`quoted`, con `numbersHeld`, che fa anche la riga sotto «Scritta in Note»): al 200% «Cerca “timer 10 / minuti” sul web».
+  Mai con un altro numero (`numbersKept` di `Plan.kt` lo fa, per le schede): legato, «“055 123 4567”» era 206 dp al 200%, più dei 200
+  della colonna del telefono più stretto, e Android lo spezzava dentro un numero; «IT60 X054 2811 1010…» su ogni telefono. Né uno più
+  lungo: un numero di telefono senza spazi, «chiama 3331234567 domani», legato era un pezzo di 284 dp, e da solo il numero ne fa 166
+  (`HeldWordsTest`).
+  Cambia solo dove si va a capo: si cerca, e si manda, quello che si è scritto. I controlli
+  fanno lo stesso in `quoted` di `preview-release.py`; le foto al 200% di queste righe, con uno store, sono in `web-seen` e
+  `web-seen-more` (`prove-controlli.md`).
+  «Mostra risultati dal web» ha «dal\u00A0web» legato, “Show results from\u00A0the\u00A0web”: al 200% «web» restava da solo sotto.
+  Le file legate delle frasi provate (un timer, una sveglia, numeri di telefono con e senza spazi, un IBAN, «Mostra risultati dal
+  web») stanno nella colonna di una riga del telefono più stretto (320 dp: 200 di colonna, a 28 dp; `HeldWordsTest`). Un numero con
+  una parola lunga può non starci: «“300 chilometri”» fa 216 dp, e Android lo spezza dove finisce la riga; da 360 dp (240 di
+  colonna) sta.
+  Quello che sente chi si fa leggere lo schermo (`find_web_ask_said`) non va a capo, ed è com'era: i controlli toccano quello.
 - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Sono
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro
   vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta. Quello che sta su una tessera (i segni, i tasti di

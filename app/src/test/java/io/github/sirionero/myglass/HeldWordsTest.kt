@@ -4,6 +4,8 @@ import io.github.sirionero.myglass.search.FindRow
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.StateWords
 import io.github.sirionero.myglass.search.Switched
+import io.github.sirionero.myglass.search.numbersHeld
+import io.github.sirionero.myglass.search.quoted
 import io.github.sirionero.myglass.search.stateOf
 import io.github.sirionero.myglass.ui.besideWords
 import org.junit.Assert.assertTrue
@@ -35,7 +37,10 @@ class HeldWordsTest {
      */
     private val largest = 25.5f
 
-    private fun wide(text: String): Float = TextLayout(text, font, drawn).advance / 1000f * largest
+    /** And those of the title of a row (16 sp): 28 dp. */
+    private val largestTitle = 28f
+
+    private fun wide(text: String, size: Float = largest): Float = TextLayout(text, font, drawn).advance / 1000f * size
 
     private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())
         .associate { it.groupValues[1] to it.groupValues[2].replace("\\u00A0", "\u00A0") }
@@ -56,6 +61,34 @@ class HeldWordsTest {
             for (run in runs) assertTrue("$folder: «$run» is ${wide(run)} dp, the line $line", wide(run) <= line)
             // The label of the web goes on between its halves, and nowhere else.
             assertTrue("$folder: $runs", halves.joinToString(" ") in runs.joinToString(" "))
+        }
+    }
+
+    @Test
+    fun `the row that asks the web never leaves «web» alone, and its words held together fit in it on the narrowest phone`() {
+        // At 200% «Mostra risultati dal / web» and «Show results from the / web». The words of a row begin after its mark: 320 dp, less
+        // the field's 12 at each side, the pane's 6, the row's 16, the mark and the 12 after it.
+        val column = 320f - 2 * 12f - 2 * 6f - 2 * 16f - 40f - 12f
+        for ((folder, end) in listOf("values" to "from\u00A0the\u00A0web", "values-it" to "dal\u00A0web")) {
+            val runs = runs(texts(folder).getValue("find_web_ask"))
+            assertTrue("$folder: $runs", runs.last() == end)
+            for (run in runs) assertTrue("$folder: «$run» is ${wide(run, largestTitle)} dp, the column $column", wide(run, largestTitle) <= column)
+        }
+    }
+
+    @Test
+    fun `what a row says back of what was written holds a number to a word, and what it holds fits in it on the narrowest phone`() {
+        // Held to the numbers after it too, «“055 123 4567”» was one piece of 206 dp at 200%, and Android broke it inside a number; and a
+        // number of more than four digits held to its word, «3331234567 domani”» was 284. The column of a row as above; under «Scritta in
+        // Note» what was written, all of it, with its letters smaller.
+        val column = 320f - 2 * 12f - 2 * 6f - 2 * 16f - 40f - 12f
+        val typed = listOf(
+            "timer 10 minuti", "sveglia alle 7 e 30 domani", "055 123 4567", "chiama 055 123 4567 domani", "IT60 X054 2811 1010 0000 0123 456",
+            "chiama 3331234567 domani", "3331234567 idraulico",
+        )
+        for (said in typed) {
+            for (run in runs("“${said.quoted()}”")) assertTrue("«$run» of «$said» is ${wide(run, largestTitle)} dp, the column $column", wide(run, largestTitle) <= column)
+            for (run in runs(said.numbersHeld())) assertTrue("«$run» of «$said» is ${wide(run)} dp, the column $column", wide(run) <= column)
         }
     }
 

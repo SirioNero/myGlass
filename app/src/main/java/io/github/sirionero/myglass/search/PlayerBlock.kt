@@ -124,7 +124,7 @@ internal fun ListenRow(
     val car = app.car
     // The name that Android gives myCar, which asks its service.
     val via = remember(car) { Family.there?.car?.value?.label ?: "myCar" }
-    val title = stringResource(R.string.find_listen_in, words.short(), app.label)
+    val title = stringResource(R.string.find_listen_in, words.quoted(), app.label)
     val here = when {
         car != null && app.medium == Medium.Music -> stringResource(R.string.find_player_answers_car, via)
         car != null -> stringResource(R.string.find_video_answers_car, via)

@@ -12,8 +12,11 @@ import io.github.sirionero.myglass.search.Tags
 import io.github.sirionero.myglass.search.Thing
 import io.github.sirionero.myglass.search.ThingKind
 import io.github.sirionero.myglass.search.WebSearch
+import io.github.sirionero.myglass.search.numbersHeld
 import io.github.sirionero.myglass.search.offerLines
+import io.github.sirionero.myglass.search.quoted
 import io.github.sirionero.myglass.search.saysWhatItDoes
+import io.github.sirionero.myglass.search.short
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -48,6 +51,68 @@ class RowWordsTest {
             Found.Somebody(Thing("person.bianca", "Bianca", ThingKind.Person, how = How.Home), null),
         )
         for (one in named) assertFalse("$one", one.saysWhatItDoes)
+    }
+
+    @Test
+    fun `what a row says back of what was written is cut between two words, with the «…» on the last one`() {
+        // As the voice brings them: whole sentences, longer than the room between the quotes. Cut where the room ended, «set me a
+        // timer for 10 m…» read as metres.
+        assertEquals("set me a timer for 10…", "set me a timer for 10 minutes".short())
+        assertEquals("lavare bene il tappeto…", "lavare bene il tappeto del salotto".short())
+        // One word longer than the room, or after a short one, is cut where the room ends: by its spaces nothing would be left.
+        assertEquals("supercalifragilistiches…", "supercalifragilistichespiralidoso".short())
+        assertEquals("canta supercalifragilis…", "canta supercalifragilistichespiralidoso".short())
+        // What has room is as it was written.
+        assertEquals("dentista domani alle 15", "dentista domani alle 15".short())
+        for (said in listOf("set me a timer for 10 minutes", "accendi la luce della veranda", "lavare bene il tappeto del salotto").map { it.short() }) {
+            assertTrue(said, said.length <= 24 && said.endsWith("…") && !said.dropLast(1).last().isWhitespace())
+        }
+    }
+
+    @Test
+    fun `nor is it cut after a little word, while enough is left`() {
+        // «Accendi la luce della…», «Mettimi un timer di un…», «Attiva un timer di…», «Sveglia alle sette e…»: sentences left halfway,
+        // and at 100% «Cerca “Accendi la / luce della…” sul web» went on to a second line.
+        assertEquals("Accendi la luce…", "Accendi la luce della veranda".short())
+        assertEquals("Mettimi un timer…", "Mettimi un timer di un quarto d'ora".short())
+        assertEquals("Attiva un timer…", "Attiva un timer di cinque minuti".short())
+        assertEquals("Sveglia alle sette…", "Sveglia alle sette e trenta".short())
+        assertEquals("Turn on the light…", "Turn on the light of the porch".short())
+        // A number stays: «alle 15» would lose its hour.
+        assertEquals("set me a timer for 10…", "set me a timer for 10 minutes".short())
+        assertEquals("sveglia alle 7 e 30…", "sveglia alle 7 e 30 domani mattina".short())
+        // Where less than 12 signs would be left, it is cut as it was.
+        assertEquals("Apri la tv del…", "Apri la tv del soggiorno grande".short())
+    }
+
+    @Test
+    fun `a cut never leaves half of a sign, nor two stops`() {
+        // An emoji is two of the signs of a string: cut between them, what was left of the last one was a broken sign.
+        assertEquals("ciao${"😀".repeat(9)}…", "ciao${"😀".repeat(10)} mondo".short())
+        // What ends with its own «…», or with a stop, has only the one of the cut.
+        assertEquals("aspetta… aspetta…", "aspetta… aspetta… aspetta… sì".short())
+        assertEquals("aspetta... aspetta…", "aspetta... aspetta... aspetta... sì".short())
+        assertEquals("Accendi la luce rossa…", "Accendi la luce rossa, poi la tv".short())
+    }
+
+    @Test
+    fun `between the quotes a number goes on to the next line with the word after it`() {
+        // At 200% «Cerca “timer 10 / minuti” sul web» and «“timer 1 / ora e 30”».
+        assertEquals("timer 10\u00A0minuti", "timer 10 minuti".quoted())
+        assertEquals("timer 1\u00A0ora e 30", "timer 1 ora e 30".quoted())
+        assertEquals("a timer for 5\u00A0minutes", "a timer for 5 minutes".quoted())
+        // Cut first, where a word ends: what is held is what is said.
+        assertEquals("sveglia alle 7\u00A0e 30…", "sveglia alle 7 e 30 domani mattina".quoted())
+        assertEquals("set me a timer for 10…", "set me a timer for 10 minutes".quoted())
+        assertEquals("dentista domani alle 15", "dentista domani alle 15".quoted())
+        assertEquals("monte bianco", "monte bianco".quoted())
+        // Never to another number: «“055 123 4567”», held, was wider than a row at 200%, and Android broke it inside a number.
+        assertEquals("055 123 4567", "055 123 4567".quoted())
+        assertEquals("chiama 055 123 4567\u00A0domani", "chiama 055 123 4567 domani".numbersHeld())
+        // Only one of four digits at the most, as an hour, an amount or a year: «“3331234567 domani”», held, was wider than a row too.
+        assertEquals("chiama 3331234567 domani", "chiama 3331234567 domani".quoted())
+        assertEquals("15:00\u00A0domani", "15:00 domani".quoted())
+        assertEquals("1500\u00A0euro", "1500 euro".quoted())
     }
 
     private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())

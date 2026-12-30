@@ -660,7 +660,7 @@ private fun FoundRow(
             val web = one.with ?: search.web
             val chosen by search.choices.now.collectAsStateWithLifecycle()
             val engine = remember(chosen.engine) { SearchEngine.read(chosen.engine) }?.takeIf { web?.browses == true }
-            val title = if (one.with == null) stringResource(R.string.find_on_web, one.typed.short()) else stringResource(R.string.find_search_with, one.with.name)
+            val title = if (one.with == null) stringResource(R.string.find_on_web, one.typed.quoted()) else stringResource(R.string.find_search_with, one.with.name)
             if (web == null || engine == null && !web.asks) {
                 Touched(searching, one, best, title, stringResource(R.string.find_web_pick_engine), stringResource(R.string.find_web_pick_engine_does)) {
                     if (web == null) MarkTile(Mark.Globe, bare) else BrowserMark(web.app, apps, bare)
@@ -681,7 +681,7 @@ private fun FoundRow(
         is Found.Listen -> ListenRow(searching, one, sight.calm, extent, apps, unfolded, unfold)
         is Found.InStore -> {
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
-            Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
+            Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.quoted(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
         }
         // Under the apps opened more, and never here.
         is Found.Again -> {}
@@ -694,8 +694,68 @@ internal fun AppMark(app: AppEntry, bare: Boolean) = AppIcon(app, MARK, flat = t
 
 private val NoTile = { 0f }
 
-/** So that the name of who looks for it is still seen after it. */
-internal fun String.short(): String = if (length <= 24) this else take(23).trimEnd() + "…"
+/**
+ * What was written, as a row says it back between its quotes: so that the name of who looks for it is still seen after it, it has
+ * [SAID_MOST] signs at the most. It is cut where a word ends, with the «…» on the last one, which takes it along to the next line:
+ * cut where the room ended, «set me a timer for 10 m…» read as metres. Not after a little word ([NEVER_LAST]), which goes too as
+ * long as [SAID_LEAST] signs are left: «Accendi la luce della…» and «Mettimi un timer di un…» read as sentences left halfway, and
+ * made the row longer. A number stays, or «alle 15» would lose its hour. Where a cut between two words would leave less than
+ * [SAID_LEAST], as before a very long word, it is cut where the room ends, never between the two halves of a sign that is two, as
+ * an emoji is. What ends with a stop of its own has only the «…»: «aspetta… aspetta……».
+ */
+internal fun String.short(): String {
+    if (length <= SAID_MOST) return this
+    // The last sign of the room may be the space that ends a word.
+    var end = take(SAID_MOST).lastIndexOf(' ')
+    if (end < SAID_LEAST) {
+        end = SAID_MOST - 1
+        if (this[end - 1].isHighSurrogate()) end--
+    } else {
+        while (true) {
+            val kept = take(end).trimEnd()
+            val space = kept.lastIndexOf(' ')
+            if (space < 0 || kept.substring(space + 1).lowercase() !in NEVER_LAST || kept.take(space).trimEnd().length < SAID_LEAST) break
+            end = space
+        }
+    }
+    return take(end).trimEnd { it.isWhitespace() || it in STOPS } + "…"
+}
+
+/** How many signs of what was written a row says back at the most, its «…» with them; and how many it says at the least where it cuts. */
+private const val SAID_MOST = 24
+private const val SAID_LEAST = 12
+
+/**
+ * The little words after which what a row says back is not cut: articles, prepositions, «e» and «o» (29 December 2026). Not the
+ * LITTLE_WORDS of Written.kt, which are more: those are for who reads a title.
+ */
+private val NEVER_LAST = setOf(
+    "il", "lo", "la", "i", "gli", "le", "un", "uno", "una",
+    "di", "a", "da", "in", "con", "su", "per", "tra", "fra", "e", "ed", "o",
+    "del", "dello", "della", "dei", "degli", "delle", "al", "allo", "alla", "ai", "agli", "alle", "dal", "dalla", "nel", "nella", "sul", "sulla",
+    "the", "a", "an", "of", "for", "to", "in", "on", "at", "by", "with", "from", "and", "or",
+)
+
+/** What a cut leaves out before its «…»: «luce,…» and «aspetta……» had two stops. */
+private val STOPS = setOf('…', '.', ',', ';', ':')
+
+/**
+ * What was written, between the quotes of a row that says it back: [short], and with a number held to the word after it
+ * ([numbersHeld]). At 200% «Cerca “timer 10 / minuti” sul web» and «“timer 1 / ora e 30”» went on to the next line between the two.
+ * Only how it goes on to the next line: what is looked for, or sent, is what was written.
+ */
+internal fun String.quoted(): String = short().numbersHeld()
+
+/**
+ * What was written with a number held to the word of letters after it, as on the card of an event ([numbersKept]), and never to
+ * another number: held together, «“055 123 4567”» was 206 dp at 200%, wider than a row of the narrowest phone, and Android broke it
+ * inside a number; «IT60 X054 2811 1010…» on every phone. Only a number of four digits at the most, as hours, minutes, amounts and
+ * years are: in «“chiama 3331234567 domani”» the number and its word were one piece of 284 dp at 200%, and alone the number is 166.
+ * So the row of a note says what was written under «Scritta in Note».
+ */
+internal fun String.numbersHeld(): String = replace(NUMBER_AND_WORD, "\$1\u00A0")
+
+private val NUMBER_AND_WORD = Regex("""(?<!\d)(\d{1,4}) (?=\p{L})""")
 
 private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/") || song != null
 

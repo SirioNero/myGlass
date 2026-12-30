@@ -5844,10 +5844,35 @@ PERSON, NUMBER = "Calogero Prova", "055 123456"
 TEXT, INSIDE, PHOTO_FILE = "Calcolo bolletta.txt", "Acqua e luce di gennaio", "Calendario scuola.png"
 
 
+# The little words after which what a row says back is not cut (NEVER_LAST in search/Results.kt).
+NEVER_LAST = {"il", "lo", "la", "i", "gli", "le", "un", "uno", "una", "di", "a", "da", "in", "con", "su", "per", "tra", "fra", "e", "ed",
+                "o", "del", "dello", "della", "dei", "degli", "delle", "al", "allo", "alla", "ai", "agli", "alle", "dal", "dalla", "nel",
+                "nella", "sul", "sulla", "the", "an", "of", "for", "to", "on", "at", "by", "with", "from", "and", "or"}
+
+
+def quoted(typed):
+    """What was typed, between the quotes of a row that says it back (quoted in search/Results.kt): 24 signs at the most, cut where a
+    word ends but before a very long one, and not after a little word while 12 signs are left; with only the «…» of the cut at its end,
+    and a number of four digits at the most held to the word of letters after it, never to another number."""
+    if len(typed) > 24:
+        end = typed[:24].rfind(" ")
+        if end < 12:
+            end = 23
+        else:
+            while True:
+                kept = typed[:end].rstrip()
+                space = kept.rfind(" ")
+                if space < 0 or kept[space + 1:].lower() not in NEVER_LAST or len(kept[:space].rstrip()) < 12:
+                    break
+                end = space
+        typed = re.sub(r"[\s….,;:]+$", "", typed[:end]) + "…"
+    return re.sub(r"(?<![0-9])([0-9]{1,4}) (?=[^\W\d_])", r"\1" + "\u00a0", typed)
+
+
 def on_web(typed):
     """The row that looks for these words on the web: there is one. Its title is over it only where it is not the first. «web» is
     never alone on its last line."""
-    return f"Cerca “{typed}” sul\u00a0web"
+    return f"Cerca “{quoted(typed)}” sul\u00a0web"
 
 
 # What no app, no page and no file is called: only the web can have it.
@@ -6385,6 +6410,156 @@ def web_engine():
         raise Wrong(f"with the field emptied, the page does not say that the row has nowhere to look. On the screen: {words()}")
     picture("web-engine-emptied")
     return f"saved, said on the page and on the row, opened in {browser()} as {began.split('dat=')[1].split()[0]}, and taken away again; no bytes for myGlass"
+
+
+# The rows that say back what was said, with letters twice as large: the web, a store and the row that asks the web, of words that end
+# with a number and its unit and of a sentence longer than the field and than what a row says back of it, as a recognition gives them,
+# in lower case and with no full stop: the voice brings them at once, where to type them would take minutes. The emulators have no
+# store: the friend is one, by an alias of it that only this group turns on (a_store). Under the light theme over a dark photo and under
+# the dark one, in Italian and in English (29 December 2026).
+STORE_NAME = "Friend"
+WEB_LOOKS = (("letters-200", "light", "night.png"), ("dark-200", "dark", None))
+WEB_SAID = {"": (("number", "timer 10 minuti"), ("long", "accendi la luce della veranda")),
+            "english": (("number", "timer for 10 minutes"), ("long", "set me a timer for 10 minutes"))}
+WEB_ROWS = {"": ("Cerca “{}” sul\u00a0web", "Cerca “{}” in\u00a0" + STORE_NAME, FROM_WEB),
+            "english": ("Search “{}” on\u00a0the\u00a0web", "Search “{}” in\u00a0" + STORE_NAME, "Show results from the web: sends the text to Wikipedia")}
+
+
+def a_store():
+    """The friend on the phone, and among the stores of the search one that looks for the words it is given (search/Stores.kt). The
+    search reads the stores as it starts."""
+    put_app(FRIEND, "the friend")
+    adb("shell", "pm", "enable", f"{FRIENDLY}/.Store")
+
+
+def web_heard(tongue, sentence, pill, name):
+    """The search opened from its [pill] on the Home, and this [sentence] said after a touch on the sign of the microphone: the rows that
+    say it back, each as it must, without the keyboard, when the picture [name] is taken. What they say of it."""
+    field, clear, speak = (FIELD_EN, CLEAR_EN, SPEAK_EN) if tongue else (FIELD, CLEAR, SPEAK)
+    search_door(speak, touch_it=lambda: touch("swipe", *centre(pill) * 2, 60), field=field, clear=clear)
+    ears_say(sentence, step=1000)
+    asked, gave = ears_said("are asked to listen"), ears_said("give the")
+    for _ in range(2):
+        tap(speak)
+        if until(lambda: ears_said("are asked to listen") > asked, 10):
+            break
+    else:
+        raise Wrong(f"a touch on {speak} did not ask the phone to listen. On the screen: {words()}")
+    if not until(lambda: ears_said("give the") > gave, len(sentence.split()) + 20):
+        raise Unseen(f"the ears of the friend were to say «{sentence}», and did not")
+    # With letters twice as large the screen may be read again later than field_of waits for (head_english): with Android 17 the
+    # field had the sentence and its X 20 s after the ears said it, at the look right after (29 December 2026). Without the
+    # keyboard and its caret the screen is at rest sooner.
+    on_screen(lambda: find(sentence) or find(clear), 40)
+    begin_to_scroll(field_of(sentence, clear))
+    if not wait(sentence, clear, within=15):
+        raise Wrong(f"the ears said «{sentence}», and the field does not have it. On the screen: {words()}")
+    web, store, ask = (row.format(quoted(sentence)) for row in WEB_ROWS[tongue])
+    if not wait(web, store, ask, within=15):
+        bring(ask)
+    if not wait(web, store, ask, within=15):
+        raise Wrong(f"under «{sentence}» the rows of the web, of the store and the one that asks the web are not {web!r}, {store!r} and {ask!r}. On the screen: {words()}")
+    picture(name)
+    return quoted(sentence)
+
+
+def web_themes(tongue):
+    """Pictures, to be looked at, with letters twice as large: the field, and the rows of the web, of a store and the one that asks the
+    web, under words that end with a number and its unit, held together, and under a sentence longer than the field, where the words fade
+    at its start and are not cut, and than what the rows say back, cut where a word ends and not after a little word; «web» not alone on
+    its line. Under the light theme over a dark photo and under the dark one, in Italian or in English ([tongue]), where the pill of the
+    search is touched where it is in Italian: «Search» is also the name of Android's own search app, on the Home."""
+    language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+    put_photos()
+    first, larger, said = settings(), "settings put system font_scale {}", []
+    adb("shell", larger.format(2.0))
+    time.sleep(3)
+    try:
+        home()
+        pill = find("Cerca")
+        if not pill:
+            raise Unseen(f"the Home has no pill of the search. On the screen: {words()}")
+        if tongue:
+            language("en-US")
+        for name, theme, behind in WEB_LOOKS:
+            start_with({**first, "theme": theme, "photo": behind})
+            if not wait(SEARCH_EN if tongue else "Cerca", within=40):
+                raise Unseen(f"under {name}{' in English' if tongue else ''} the Home did not come back. On the screen: {words()}")
+            for kind, sentence in WEB_SAID[tongue]:
+                shown = web_heard(tongue, sentence, pill, f"web-themes-{name}{'-' + tongue if tongue else ''}-{kind}")
+                said.append(f"{name}: «{sentence}» as «{shown}»")
+                touch("keyevent", "KEYCODE_HOME")
+    finally:
+        language("it-IT")
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        if not wait("Cerca", within=40):
+            home()
+    return "; ".join(said)
+
+
+def inked(box):
+    """How much of each column of a box is not its ground: in each row the ground is its middle colour, as words leave most of it."""
+    rows = pixels(box)
+    wide, out = len(rows[0]) // 4, [0] * (len(rows[0]) // 4)
+    for row in rows:
+        ground = sorted(bytes(row[at:at + 3]) for at in range(0, len(row), 4))[wide // 2]
+        for x in range(wide):
+            out[x] += max(abs(row[x * 4 + i] - ground[i]) for i in range(3))
+    return out
+
+
+def moved_by(before, after, most, start):
+    """How far what is [inked] in a box went along, at most [most] points either way: where [after] differs least from [before] moved so far.
+    The first [start] points of each are left out."""
+    def apart(by):
+        at = range(max(start, start + by), min(len(after), len(before) + by))
+        return sum(abs(after[x] - before[x - by]) for x in at) / max(1, len(at))
+    return min(range(-most, most + 1), key=apart)
+
+
+def web_lens():
+    """A touch on the lens of the field, where a sentence longer than it goes on before it, with letters twice as large: the caret goes
+    where the words begin to be seen, and they stay where they are, or go on by less than a letter, as in Compose's field, as far as
+    what was hidden of the first one. Cut only where it was drawn, the field took the letters hidden before its line for seen: the caret
+    went to one of them, and at each touch the words jumped on as far as the finger was from where they began, some 20 dp (29 December
+    2026). Two touches, as the first may only bring the keyboard. How far the words moved, between the lens and the X; pictures before
+    and after, web-lens-before and web-lens-after."""
+    first, larger = settings(), "settings put system font_scale {}"
+    adb("shell", larger.format(2.0))
+    time.sleep(3)
+    try:
+        start_with(first)
+        if not wait("Cerca", within=40):
+            raise Unseen(f"with letters twice as large the Home did not come back. On the screen: {words()}")
+        sentence = dict(WEB_SAID[""])["long"]
+        web_heard("", sentence, find("Cerca"), "web-lens-before")
+        left, top, right, bottom = field_of(sentence)
+        middle, per = (top + bottom) // 2, dp(100) / 100
+        # The words, between the lens and the X: on glass 20 dp in, after the lens, 19 dp half as large again with these letters, and 9;
+        # and 6 dp and a finger before the end. Their line; where they fade at the start, or the caret comes there, is left out.
+        box = left + dp(58), middle - dp(12), right - dp(54), middle + dp(12)
+        before = inked(box)
+        if sum(before) < len(before) * 255:
+            raise Unseen(f"the field has no words between its lens and its X, at {box}. On the screen: {words()}")
+        for _ in range(2):
+            touch("tap", left + dp(34), middle)
+            time.sleep(2)
+        if not until(writing, 10):
+            raise Unseen(f"a touch on the lens did not bring the keyboard: it did not reach the field. On the screen: {words()}")
+        time.sleep(2)
+        moved = moved_by(before, inked(box), dp(60), dp(24))
+        picture("web-lens-after")
+        if abs(moved) > dp(12):
+            raise Wrong(f"after two touches on the lens the words of «{sentence}» moved by {moved / per:.0f} dp")
+        return f"after two touches on the lens the words of «{sentence}» moved by {moved / per:.0f} dp"
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        if not wait("Cerca", within=40):
+            home()
 
 
 def search_downloads():
@@ -15017,12 +15192,12 @@ NOTE_LIST = {"list": "todo.note", "title": "Note", "name": "Note", "longest": 30
 
 def jot_row(text=JOT, line="Elenco di casa, con Friend", to="Note"):
     """The row that writes these words in that place, as who has the screen read hears it: where they go, and what is under it."""
-    return f"Scrivi “{text}” in\u00a0{to}. {line}"
+    return f"Scrivi “{quoted(text)}” in\u00a0{to}. {line}"
 
 
 def undo_of(text):
     """Annulla on the row that has written these words, as who has the screen read hears it."""
-    return f"Annulla: togli “{text}” da Note"
+    return f"Annulla: togli “{quoted(text)}” da Note"
 
 
 def notes_asked():
@@ -15755,7 +15930,7 @@ BAD_WINDS = {"player-wrong": "scirocco", "player-silent": "tramontana", "player-
 def send_to(typed):
     """The row of the friend under the results, that looks for these words inside it, by what it says; and what a touch on it is
     for, which is the same: each music app that is on has a row of its own, under «Da ascoltare»."""
-    row = f"Cerca “{typed}” in\u00a0{PLAYER_NAME}"
+    row = f"Cerca “{quoted(typed)}” in\u00a0{PLAYER_NAME}"
     return row, row
 
 
@@ -16438,7 +16613,7 @@ BROWSER_ROLE = "android.app.role.BROWSER"
 
 def car_row(name, typed=WIND):
     """The row of a service of myCar, or of the app that is it, for these words: as the row of a music app."""
-    return f"Cerca “{typed}” in\u00a0{name}"
+    return f"Cerca “{quoted(typed)}” in\u00a0{name}"
 
 
 def car_all(name):
@@ -17209,7 +17384,7 @@ def car_wait_seen():
     first, larger, missing, late, pills, scale = settings(), "settings put system font_scale {}", [], [], {}, 1.0
     language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
     italian = "", send_to(GIVES_UP)[0], car_asking(PLAYER_NAME), car_no_answer(PLAYER_NAME), car_all(PLAYER_NAME)
-    english = "-english", f"Search “{GIVES_UP}” in\u00a0{PLAYER_NAME}", CAR_ASKING_EN, CAR_NO_ANSWER_EN, CAR_ALL_EN
+    english = "-english", f"Search “{quoted(GIVES_UP)}” in\u00a0{PLAYER_NAME}", CAR_ASKING_EN, CAR_NO_ANSWER_EN, CAR_ALL_EN
     put_photos()
     try:
         for tongue, row, asking, gone, results in (italian, english):
@@ -23226,7 +23401,7 @@ def together_order():
     new event. Go on the keyboard sends the words to nobody: no music app is asked, no line is written, nothing opens. A touch on the row of the friend asks the friend alone, and its songs come under it; one on the note writes it once, asks
     no music app and opens nothing."""
     opens_empty("With two music apps, the notes and the calendar on")
-    rows = [f"Cerca “{TOGETHER}” in\u00a0{PLAYER_NAME}", f"Cerca “{TOGETHER}” in\u00a0{STRANGER_NAME}"]
+    rows = [f"Cerca “{quoted(TOGETHER)}” in\u00a0{PLAYER_NAME}", f"Cerca “{quoted(TOGETHER)}” in\u00a0{STRANGER_NAME}"]
     note, written = jot_row(TOGETHER), f"Scritta in Note. {TOGETHER}"
     from_recent(TOGETHER)
     keyboard_up(TOGETHER)
@@ -23282,7 +23457,7 @@ def together_kept():
     from_recent(TOGETHER_FOUND)
     field = field_of(TOGETHER_FOUND)
     begin_to_scroll(field)
-    over, opened, row = past_row(4), past_row(4, open=True), f"Cerca “{TOGETHER_FOUND}” in\u00a0{STRANGER_NAME}"
+    over, opened, row = past_row(4), past_row(4, open=True), f"Cerca “{quoted(TOGETHER_FOUND)}” in\u00a0{STRANGER_NAME}"
     if not wait(over, within=20):
         raise Wrong(f"«{TOGETHER_FOUND}» has not the row of the four events over. On the screen: {words()}")
     time.sleep(1)
@@ -23548,7 +23723,7 @@ def together_new_note():
     from_recent(typed)
     begin_to_scroll(field_of(typed))
     over = past_row(2)
-    note = lambda: next((box for names, box in screen() if len(box) == 4 and any(n.startswith(f"Scrivi “{typed}”") for n in names)), None)
+    note = lambda: next((box for names, box in screen() if len(box) == 4 and any(n.startswith(f"Scrivi “{quoted(typed)}”") for n in names)), None)
     if not on_screen(lambda: find(IN_EVENTS) and find(over) and note(), 20):
         if not find(IN_EVENTS) or not find(over):
             raise Unseen(f"«cena sabato» has not the events with the row of those over, or the screen could not be read. On the screen: {words()}")
@@ -23592,6 +23767,7 @@ A_FRIEND = "the friend is installed, and tells Android about its conversations",
 MESSAGES_ON = "text messages come, the friend writes, and the search looks in both, allowed from the shell", messages_on
 A_PERSON = "somebody is put in the address book, with a number", a_person
 A_HOUSE = "the friend is installed with a house, which is on", a_house
+A_STORE = "the friend is installed, and is a store that looks for words, turned on from the shell", a_store
 A_CAR = "the friend is installed as myCar, with its door", lambda: a_car()
 A_JOT_HOUSE = "the friend is installed with a house that writes notes, which is on", a_jot_house
 A_JOT = "the friend is installed with a house that writes notes, which is on, and notes go to its list Note", a_jot
@@ -23750,6 +23926,13 @@ STEPS = [
     ("web-letter", "a letter more takes them away, and the row asks again without sending anything", web_letter),
     ("web-offline", "with airplane mode on, the block says that the phone can't reach the internet", web_offline),
     ("web-engine", "a search engine written by hand is saved, the row opens the browser on it with the words, and emptied it is no more", web_engine),
+    # With letters twice as large, the rows that say back what was said, and the field: pictures, which take the time of a group, and
+    # with Android 17 near ten minutes in two languages (29 December 2026); so one for each.
+    group("web-seen", OPENED, A_STORE, VOICE_ON),
+    ("web-themes", "with letters twice as large, light over a dark photo and dark: the field and the rows of the web, of a store and the one that asks the web, of «timer 10 minuti» and of a sentence longer than the field, as the voice gives them, say them back with the number held to its unit, cut where a word ends and not after a little word", lambda: web_themes("")),
+    ("web-lens", "with letters twice as large, two touches on the lens of the field, where a sentence longer than it goes on before it, leave its words where they are", web_lens),
+    group("web-seen-more", OPENED, A_STORE, VOICE_ON),
+    ("web-themes-english", "the same in English, of «timer for 10 minutes» and of a sentence longer than the field", lambda: web_themes("english")),
     group("focus", OPENED),
     ("focus-open", "the search opened with a touch, or two, or one as soon as the Home is back, or pulled down, has its field, the keyboard and the apps opened more; what is found has the apps over the rest", focus_open),
     ("focus-close", "Back, the Home button, a touch outside and a finger that pulls it down close it, and the Home is as it was; with something written the keyboard goes first", focus_close),

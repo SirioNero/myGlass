@@ -244,6 +244,24 @@
     `not seen` e non `FAIL`. Provato il 27 dicembre 2026 (b7e604de) con Android 15 e 17, `search web browser`: 23 `ok` su
     23 in tutte e due; `web-quiet` 0 byte; Cromite 153 riceve le parole dal suo `IntentDispatcher` e mostra il suo foglio
     con la ricerca nel motore che ha (Ecosia su Android 15, Brave Search su 17).
+  - `web-seen` e `web-seen-more`: `web-themes` in italiano e `web-themes-english` in inglese, foto da guardare coi caratteri al
+    200%, sotto Chiaro sopra una foto scura (`letters-200`) e sotto Scuro (`dark-200`): il campo e le righe del web, di uno store e
+    quella che chiede i risultati del web, per «timer 10 minuti» (`number`; in inglese «timer for 10 minutes») e per «accendi la
+    luce della veranda» (`long`; «set me a timer for 10 minutes»), più lunga del campo e dei 24 segni che una riga ripete (foto
+    `web-themes-<aspetto>[-english]-<cosa>`). Le due lingue insieme erano 381 s con Android 15, e con la 17 a 570 s mancava ancora
+    l'ultima frase: per questo due gruppi (29 dicembre 2026), che con la 17 hanno messo 272 s e 240 s. Le frasi le dà la voce, le orecchie dell'amica (`VOICE_ON`), in
+    minuscolo e senza punto come un riconoscimento che non è Whisper: scritte lettera per lettera porterebbero il gruppo oltre. Gli
+    emulatori non hanno store: l'amica lo è per un suo alias, `.Store` (`market://search`), spento finché `a_store` non lo accende
+    con `pm enable`, e la riga dice «Cerca “…” in Friend». Il controllo vuole le tre righe con le parole come le ripete `quoted`
+    (un numero di quattro cifre al più legato alla parola di lettere dopo, mai a un altro numero; il taglio dove una parola finisce,
+    non dopo una parolina, con solo i «…» del taglio); che il campo sfumi invece di tagliare lo dice la foto.
+    Dopo, in `web-seen`, `web-lens`: coi caratteri al 200% la voce dice «accendi la luce della veranda», e due tocchi sulla lente
+    del campo devono lasciare le parole dov'erano, o spostarle meno di 12 dp (Compose stesso le porta avanti di quanto era nascosto
+    della prima lettera, meno di mezza). Dove le parole stanno, fra la lente e la X, `inked` dice quanto ogni colonna non è del fondo
+    (in ogni riga il colore di mezzo) e `moved_by` trova lo spostamento, entro 60 dp, dopo il quale le due misure si somigliano di
+    più; i primi 24 dp, dove sfumano o arriva il cursore, restano fuori. Con le parole tagliate solo nel disegno saltavano avanti a
+    ogni tocco di quanto il dito era lontano dal loro inizio (29 dicembre 2026). Foto `web-lens-before` e `web-lens-after`; se la
+    tastiera non arriva, il campo non è stato toccato: non visto.
   - `focus`, la ricerca in focus: `focus-open` (toccando "Cerca", anche due volte in fretta, o appena la Home è di
     nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e nessun'altra app; un'app trovata
     sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza
