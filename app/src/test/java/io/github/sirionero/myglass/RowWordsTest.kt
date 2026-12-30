@@ -131,6 +131,15 @@ class RowWordsTest {
         assertEquals("anni '80\u00A0musica", "anni '80 musica".quoted())
     }
 
+    @Test
+    fun `between the quotes a number goes on to the next line with the sign of its unit`() {
+        // Apart, at 200% «Cerca “affitto 750 / € al mese” sul web» began a line with «€» on a phone 411 dp wide. A long number too.
+        assertEquals("affitto 750\u00A0€ al mese", "affitto 750 € al mese".quoted())
+        assertEquals("sconto 20\u00A0% scarpe", "sconto 20 % scarpe".quoted())
+        assertEquals("forno 180\u00A0°C", "forno 180 °C".quoted())
+        assertEquals("mutuo 150.000\u00A0€ tasso", "mutuo 150.000 € tasso".quoted())
+    }
+
     private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())
         .associate { it.groupValues[1] to it.groupValues[2].replace("\\'", "'") }
 

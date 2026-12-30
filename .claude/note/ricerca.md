@@ -205,14 +205,16 @@
   Android sono un pezzo solo come «COVID-19» (con ' e con ’): legati, «“dell'11 settembre”» era 242 dp e «“nell'800 musicisti”» 256, e
   su un telefono da 360 dp Android li spezzava dentro una parola. Con una cifra il più largo è «“nell'8 settembre”», 237. Il prezzo:
   «l'11 settembre» può andare a capo fra le due parole, come «COVID-19 / sintomi».
+  Il segno della sua unità, «50 €», «20 %», «180 °C», va a capo col numero, anche lungo (`NUMBER_AND_SIGN`): staccato, al 200% «Cerca
+  “affitto 750 / € al mese” sul web» cominciava una riga con «€» già a 411 dp; legato, il pezzo più largo è «“1.500.000 €”», 182 dp.
   Cambia solo dove si va a capo: si cerca, e si manda, quello che si è scritto. I controlli
   fanno lo stesso in `quoted` di `preview-release.py`; le foto al 200% di queste righe, con uno store, sono in `web-seen` e
   `web-seen-more` (`prove-controlli.md`).
   «Mostra risultati dal web» ha «dal\u00A0web» legato, “Show results from\u00A0the\u00A0web”: al 200% «web» restava da solo sotto.
   Le file legate delle frasi provate (un timer, una sveglia, numeri di telefono con e senza spazi o coi punti, un IBAN, un milione e
-  mezzo, «COVID-19», «dell'11 settembre», «Mostra risultati dal web») stanno nella colonna di una riga del telefono più stretto (320
-  dp: 200 di colonna, a 28 dp; `HeldWordsTest`). Un numero con una parola lunga può non starci: «“300 chilometri”» fa 216 dp, e
-  Android lo spezza dove finisce la riga; da 360 dp (240 di colonna) sta.
+  mezzo, «COVID-19», «dell'11 settembre», un affitto e una casa in euro, «Mostra risultati dal web») stanno nella colonna di una riga
+  del telefono più stretto (320 dp: 200 di colonna, a 28 dp; `HeldWordsTest`). Un numero con una parola lunga può non starci:
+  «“300 chilometri”» fa 216 dp, e Android lo spezza dove finisce la riga; da 360 dp (240 di colonna) sta.
   Quello che sente chi si fa leggere lo schermo (`find_web_ask_said`) non va a capo, ed è com'era: i controlli toccano quello.
 - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo della Home. Sono
   larghi quanto il dock (`FIELD_SIDE`), e quello che hanno dentro comincia dove cominciano le icone. Dentro non c'è altro

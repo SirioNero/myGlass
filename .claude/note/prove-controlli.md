@@ -254,8 +254,9 @@
     emulatori non hanno store: l'amica lo è per un suo alias, `.Store` (`market://search`), spento finché `a_store` non lo accende
     con `pm enable`, e la riga dice «Cerca “…” in Friend». Il controllo vuole le tre righe con le parole come le ripete `quoted`
     (un numero di quattro cifre al più, contate tutte, e che non sia la fine di una parola, tranne una cifra sola dopo un apostrofo,
-    «dell'8 marzo», legato alla parola di lettere dopo, mai a un altro numero; il taglio dove una parola finisce, non dopo una parolina,
-    con solo i «…» del taglio); che il campo sfumi invece di tagliare lo dice la foto.
+    «dell'8 marzo», legato alla parola di lettere dopo, mai a un altro numero; un numero di qualunque lunghezza col segno della sua unità
+    dopo, «750 €», «20 %», «180 °C», che staccato al 200% cominciava una riga già a 411 dp; il taglio dove una parola finisce, non dopo
+    una parolina, con solo i «…» del taglio); che il campo sfumi invece di tagliare lo dice la foto.
     Dopo, in `web-seen`, `web-lens`: coi caratteri al 200% la voce dice «accendi la luce della veranda», e due tocchi sulla lente
     del campo devono lasciare le parole dov'erano, o spostarle meno di 12 dp (Compose stesso le porta avanti di quanto era nascosto
     della prima lettera, meno di mezza). Dove le parole stanno, fra la lente e la X, `inked` dice quanto ogni colonna non è del fondo
