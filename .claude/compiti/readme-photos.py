@@ -6,15 +6,17 @@ of the page, on a branch that has them (try/page-shots for 0.8.0, main from 1.0.
 To have it, where git does not look for files to commit:
   mkdir -p previews/release && git fetch origin ci/preview-<branch> && git archive FETCH_HEAD | tar -x -C previews/release
 Where a picture is not there, or its size or its clock is not the right one, this says which it is and writes nothing. [sheet]
-has them all as they are written, with their names: to be looked at together, before they go to the page. Wants Pillow."""
+has them all as they are written, with each frame of those that move, and their names: to be looked at together, before they go
+to the page. Wants Pillow."""
 import argparse
 import io
 import json
 import sys
+from itertools import zip_longest
 from pathlib import Path
 from statistics import StatisticsError, correlation
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageSequence
 
 OUT = Path(__file__).resolve().parents[2] / "docs" / "screenshots"
 SCREEN, ON_PAGE = (1080, 2400), (720, 1600)
@@ -138,16 +140,31 @@ def board_end(screen, said):
 
 
 def sheet(made):
-    """Those that were [made], each in a row with the other language, on white as the page is by day."""
-    shown = [Image.open(io.BytesIO(data)).convert("RGBA") for data in made.values()]
-    for picture in shown:
+    """Those that were [made], each beside the same one of the other language, on white as the page is by day, with its name under
+    it. Of one that moves each frame is there, and under it where it comes, of how many: a frame that comes again is there once,
+    with each place where it comes, as the empty field of the searches."""
+    tiles = {}
+    for file, data in made.items():
+        with Image.open(io.BytesIO(data)) as picture:
+            count, frames = getattr(picture, "n_frames", 1), {}
+            for at, frame in enumerate(ImageSequence.Iterator(picture), 1):
+                frame = frame.convert("RGBA")
+                frames.setdefault(frame.tobytes(), (frame, []))[1].append(at)
+        tiles[file] = [(frame, file if count == 1 else f"{file}: {', '.join(map(str, places))} of {count}")
+                       for frame, places in frames.values()]
+    # The two languages of one: their names without the language are the same.
+    languages = {}
+    for file, its in tiles.items():
+        languages.setdefault("-".join(part for part in file.split("-") if part not in LANGUAGES), []).append(its)
+    shown = [tile for both in languages.values() for pair in zip_longest(*both) for tile in pair if tile]
+    for picture, _ in shown:
         picture.thumbnail((900, 900))
     rows = -(-len(shown) // 4)
-    whole, name = Image.new("RGB", (4 * 940 + 20, rows * 960 + 20), "white"), ImageFont.load_default(24)
-    for at, (file, picture) in enumerate(zip(made, shown)):
+    whole, letters = Image.new("RGB", (4 * 940 + 20, rows * 960 + 20), "white"), ImageFont.load_default(24)
+    for at, (picture, name) in enumerate(shown):
         x, y = 20 + at % 4 * 940, 20 + at // 4 * 960
         whole.paste(picture, (x, y), picture)
-        ImageDraw.Draw(whole).text((x + picture.width / 2, y + picture.height + 8), file, "black", name, "ma")
+        ImageDraw.Draw(whole).text((x + picture.width / 2, y + picture.height + 8), name, "black", letters, "ma")
     return whole
 
 

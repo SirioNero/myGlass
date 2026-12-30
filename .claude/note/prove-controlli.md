@@ -1357,7 +1357,9 @@
     scheda del timer, `readme-voice-<lingua>-1…3`), `page-house-en` e `page-house-it` (sotto Scuro la plancia della cucina
     con la lampada tenuta e portata al 20%, e chi è fuori: `readme-house-<lingua>`, `readme-people-<lingua>`), `page-home-en`
     e `page-home-it` (la prima Home nei nove temi, `readme-home-<tema>-<lingua>`). Foto fatte e mai giudicate: l'esito dice
-    cosa c'è e di quale versione, e le foto si guardano tagliate, nel foglio di `readme-photos.py --sheet`. Ognuna si scatta
+    cosa c'è e di quale versione, e le foto si guardano tagliate, nel foglio di `readme-photos.py --sheet`: ognuna accanto
+    alla stessa dell'altra lingua, e delle quattro che si muovono (`search-*`, `voice-*`) ogni fotogramma, con sotto il suo
+    posto («3 of 17»; il campo vuoto delle ricerche, che torna, c'è una volta sola). Ognuna si scatta
     col cursore spento: se è acceso in ogni sguardo per tutto il tempo che la foto aspetta (20 s; 30 l'ultima di una ricerca,
     4 il campo che ascolta) il controllo è `not seen` («the caret was there in each picture of …»), e allora si rifà solo
     quel job, nella stessa corsa (`gh api -X POST repos/SirioNero/myGlass/actions/jobs/<id>/rerun`): `publish` rifà i
