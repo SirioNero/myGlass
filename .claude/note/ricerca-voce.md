@@ -139,6 +139,15 @@ watching», con qualunque maiuscola e coi segni in fondo (`UNSAID` e `unsaid` in
 alla frase vanno via, e da sole sono una frase senza parole, «Non ho capito»; così anche «...», e quello che non ha né lettere
 né cifre. Restano quelle che si possono dire, «Grazie.», «Thank you.», «you», e una parola che solo finisce così.
 
+La virgola dopo quello che una voce dice prima la scrive Whisper («Ehi, accendi la luce in cucina»), ma non sempre arriva. Davanti a
+una sveglia o a un timer detti senza verbo quelle parole vanno solo con un segno dopo, o con una parola gentile, che della frase non
+è: senza restano parole della frase, che è un impegno, come «Si sveglia alle 7» (revisione del 29 dicembre 2026). Così «Sì sveglia
+alle 7», «Allora sveglia alle 7», «Hey alarm at 7» sono un impegno alle 07:00 («Sì sveglia»); «Sì grazie sveglia alle 7», «Ehi per
+favore sveglia alle 7», «Hey please alarm at 7» la sveglia. Una seconda dopo la virgola vuole anche lei il suo segno: «Ok, allora,
+sveglia alle 7» è la sveglia, «Ok, allora sveglia alle 7» l'impegno «Ok, allora sveglia». Contarla senza segno farebbe una sveglia
+anche di «Ok, no sveglia alle 7» e di «Sì, si sveglia alle 7». Col verbo non c'è niente di questo: «Ok allora svegliami alle 7» è la
+sveglia. Le regole sono in `ricerca-scrivere.md` (`openingOf` in `Errand.kt`), le frasi in `ErrandPhrasesTest`.
+
 ## La lingua chiesta al riconoscimento
 
 myGlass chiede al riconoscimento di ascoltare nella lingua in cui parla (29 dicembre 2026): quella dei suoi testi,

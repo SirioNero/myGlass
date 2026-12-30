@@ -155,7 +155,11 @@
   in `unopened`): «Sì, sveglia alle 7», «No, sveglia alle 7», «Allora, la sveglia alle 7», «Allora, timer di 10 minuti» sono la
   sveglia e il timer; senza, sono parole della frase, e un impegno: «Si sveglia alle 7» (qualcuno si sveglia), «No sveglia alle 7»,
   «Senti la sveglia alle 7?», «Ecco la sveglia alle 7» (revisione del 29 dicembre 2026; prima davano la sveglia). Così anche
-  «Allora sveglia alle 7» e «Allora timer di 10 minuti» senza virgola non sono più niente dell'orologio; col verbo resta tutto com'era
+  «Allora sveglia alle 7» e «Allora timer di 10 minuti» senza virgola non sono più niente dell'orologio. Le parole gentili dopo
+  quello che una voce dice prima lo staccano come un segno, perché non sono parole della frase: «Sì grazie sveglia alle 7», «Ehi per
+  favore sveglia alle 7», «Hey please alarm at 7» sono la sveglia. Una seconda parola di quelle, dopo una con la virgola, va solo con
+  un segno anche lei: «Ok, allora, sveglia alle 7» è la sveglia, «Ok, allora sveglia alle 7» l'impegno «Ok, allora sveglia», come
+  «Ok, no sveglia alle 7» e «Sì, si sveglia alle 7», che una sveglia non sono (`ricerca-voce.md`); col verbo resta tutto com'era
   («Allora svegliami alle 7», «No, svegliami alle 8»), e «ok» e «okay» non contano dovunque in una sveglia e in un timer (`KIND`: «Ok
   sveglia alle 7» è la sveglia). Come si chiedono: la casa con «puoi», «potresti», «mi/ci puoi», «mi/ci
   potresti», «can/could/would/will you» davanti al verbo all'infinito o com'è («Puoi accendere la luce in cucina?», «Potresti
@@ -286,7 +290,9 @@
   con una parola che è un impegno da sola, dopo che sveglia («Mi svegli per la riunione alle 7?», «Mi fai la sveglia per la palestra
   alle 7?», «Ci svegli per la cena alle 7?»). Le parole che una voce dice prima e dopo non fanno un impegno (`unopened` in `Errand.kt`,
   `OPENINGS` e `CLOSINGS`): «Allora, svegliami alle 7», «Va bene, svegliami alle 7», «Svegliami alle 7, va bene?», «Svegliami alle 7
-  allora», «Hey, wake me up at 7» sono la sveglia; «Mamma, svegliami alle 7», «Ehi Luca, svegliami alle 7», «Mom, wake me up at 7»
+  allora», «Hey, wake me up at 7» sono la sveglia, e così, dopo, che è più o meno allora: «Svegliami alle 7 circa», «Svegliami alle 7
+  più o meno», «Svegliami tra un'ora e venti circa», «Wake me up at 7 or so» (revisione del 29 dicembre 2026; prima la prima era «Nuovo
+  impegno: Svegliami circa», e la terza niente); «Mamma, svegliami alle 7», «Ehi Luca, svegliami alle 7», «Mom, wake me up at 7»
   (detta a un altro, prima della virgola) e «Svegliami alle 7 che ho il treno» (`BECAUSE`: il perché) nessuna scheda e nessun
   impegno. Restano impegni «ti svegli alle 7?», «mi fai una torta alle 7?», «svegliami Luca alle 6», «sveglia Anna alle 7»,
   «Comprare una sveglia nuova alle 15», «Riparare la sveglia domani alle 15», «Ricordami di puntare la sveglia alle 22», «Buy an
@@ -332,8 +338,10 @@
   quarto» durava un'ora. Dove dopo le ore «e» porta quello che potrebbero essere i loro minuti e non lo è («cena tra un'ora e 20
   persone», «tra un'ora e un po'», «tra un'ora e 90 minuti»), niente: meglio che una scheda con l'ora sbagliata. Un numero da solo
   dopo «e» è dei minuti solo dove chiude quello che si dice, alla fine o prima di un segno che non è di soldi né di un conto, con in
-  mezzo al più le parole gentili (`closes`: «tra un'ora e venti», «…e venti, grazie», «…e venti per favore», «in an hour and twenty
-  please»); se no niente, che dopo può venire di tutto: «cena tra un'ora e tre amici» era «Cena amici» alle 23:03, «chiamare Luca
+  mezzo al più le parole gentili e quelle che dicono che è più o meno allora (`closes`, `ROUGHLY`: «tra un'ora e venti», «…e venti,
+  grazie», «…e venti per favore», «in an hour and twenty please», «…e venti circa», «…e venti più o meno», «…e venti ok», «in an hour
+  and twenty or so»; le seconde restano nel titolo, come dopo «e mezza»: «chiamare Luca tra un'ora e venti circa» è «Chiamare Luca
+  circa» alle 23:20, revisione del 29 dicembre 2026); se no niente, che dopo può venire di tutto: «cena tra un'ora e tre amici» era «Cena amici» alle 23:03, «chiamare Luca
   tra 1 ora e 1 secondo» «Chiamare Luca secondo», «tra un'ora e 20 30» «Chiamare Luca 30» (revisione del 29 dicembre 2026). Così
   anche «tra un'ora e venti chiamare Luca» e «riunione domani alle 10 per un'ora e venti con Marco» non leggono più i venti minuti
   (la seconda resta un impegno alle 10 col suo titolo intero); con la virgola sì, «per un'ora e venti, con Marco». I quarti d'ora come
@@ -470,7 +478,10 @@
 - Una lettura sola, dal primo pezzo all'ultimo, ognuno guardato per pochi pezzi avanti, senza espressioni regolari. Sulla
   macchina dei test una lettera prende 0,003 ms in mezzo e 0,01 al massimo, 200 segni 0,04 ms; una trentina di testi da centomila
   segni fatti apposta (le parole che fanno guardare avanti, ripetute) meno di 100 ms l'uno. Anche il titolo si fa in una volta:
-  «domani - - - …» lungo dieci volte prende circa dieci volte il tempo (`WrittenSpeedTest`). Sul telefono non è misurato.
+  «domani - - - …» lungo dieci volte prende circa dieci volte il tempo (`WrittenSpeedTest`). Così dove finisce quello che si dice
+  dopo i minuti delle ore (`closes`): si trova una volta per tutti i pezzi, da ogni tratto di parole indietro, e «tra due ore e venti …»
+  senza segni lungo dieci volte prende circa dieci volte il tempo, dove rileggendo il resto a ogni numero ne prendeva una quarantina
+  (revisione del 29 dicembre 2026). Sul telefono non è misurato.
 
 ## Cosa sbaglia, e si sa
 
