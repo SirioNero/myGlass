@@ -150,8 +150,13 @@ private val OPENINGS = listOf(listOf("va", "bene"), listOf("all", "right")) + (
     "ehi ehy hey ok okay senti ascolta allora dai bene ecco ciao scusa perfetto si no ehm eh so well alright yes hi listen um uh"
     ).split(' ').map { listOf(it) }
 
-/** What a voice says after an alarm, beside what is said for kindness: «svegliami alle 7, va bene?», «svegliami alle 7 allora». */
-private val CLOSINGS = listOf(listOf("va", "bene"), listOf("all", "right")) + "allora dai ok okay eh then alright".split(' ').map { listOf(it) }
+/**
+ * What a voice says after an alarm, beside what is said for kindness: «svegliami alle 7, va bene?», «svegliami alle 7 allora»; and that
+ * it is about then, «svegliami tra un'ora e venti circa», «più o meno», «wake me up at 7 or so», as Written.kt reads them after the
+ * minutes.
+ */
+private val CLOSINGS = listOf(listOf("va", "bene"), listOf("all", "right"), listOf("piu", "o", "meno"), listOf("or", "so")) +
+    "allora dai ok okay eh then alright circa".split(' ').map { listOf(it) }
 
 /** How many of the first of [words], each as it is compared ([plain]), are what a voice says before what it asks ([OPENINGS]); never all. */
 private fun <T> opening(words: List<T>, plain: (T) -> String): Int {

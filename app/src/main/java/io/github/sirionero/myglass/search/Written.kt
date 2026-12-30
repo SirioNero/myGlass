@@ -336,6 +336,12 @@ private val SUFFIXES = setOf("am", "pm", "st", "nd", "rd", "th", "h", "min")
 private val MONEY = setOf("€", "$", "£", "¥", "₹", "¢")
 private val MATH = setOf("×", "*", "+", "=", "^", "÷", "%", "‰", "#")
 
+/**
+ * What may end what is said after the minutes of the hours, beside what is said for kindness: that it is about so much, «tra un'ora e
+ * venti circa», «più o meno», «an hour and twenty or so», and «ok», «okay», as a voice ends what it asks. They stay in the title.
+ */
+private val ROUGHLY = listOf(listOf("circa"), listOf("piu", "o", "meno"), listOf("or", "so"), listOf("ok"), listOf("okay"))
+
 /** What a number that is not an hour nor a day is followed by: «15 euro», «3 persone», «2 kg», «15 minuti». */
 private val UNIT_WORDS = (
     "euro eur euros dollari dollaro dollars dollar usd sterline pounds gbp chf franchi " +
@@ -893,27 +899,65 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean, alarm: Boolea
         if (minutes != minutes.toInt().toDouble() || minutes < 1 || minutes > 59) return null
         val unit = word(n.next)?.let { UNITS_IT[it] ?: UNITS_EN[it] }
         if (unit == Stretch.Minute) return Read(minutes, n.next + 1)
-        // «un'ora e venti», «an hour and twenty»: alone, where it ends what is said ([closes]), «tra un'ora e venti, grazie»; not of
-        // something else, «e 20 persone», «e tre amici», «e 1 secondo», «e 20 30»; nor an article, «un'ora e un po'».
+        // «un'ora e venti», «an hour and twenty»: alone, where it ends what is said ([closes]), «tra un'ora e venti, grazie», «tra
+        // un'ora e venti circa»; not of something else, «e 20 persone», «e tre amici», «e 1 secondo», «e 20 30»; nor an article, «un'ora
+        // e un po'».
         return if (unit == null && word(k) !in ONE && closes(n.next)) Read(minutes, n.next) else null
     }
 
     /**
      * Whether what is said ends at [k]: at the end, or at a sign that is not of money or of a sum, with nothing between but what is
-     * said for kindness ([politeAtEnd]), «grazie», «per favore».
+     * said for kindness ([politeAtEnd]), «grazie», «per favore», and that it is about so much, «circa», «più o meno», «or so», or «ok»
+     * ([ROUGHLY]), which stay in the title, as after «e mezza». Found for all the pieces the first time it is asked ([closed]).
      */
     private fun closes(k: Int): Boolean {
         var end = k
         while (word(end) != null) end++
         val after = t.getOrNull(end)
         if (after != null && (after.kind != Shape.Sign || after.plain in MONEY || after.plain in MATH)) return false
-        var words = (k until end).map { t[it].plain }
-        while (words.isNotEmpty()) {
-            val kind = politeAtEnd(words)
-            if (kind == 0) return false
-            words = words.dropLast(kind)
-        }
+        var at = end
+        while (at > k) { val kind = closing(k, at); if (kind == 0) return false; at -= kind }
         return true
+    }
+
+    /** [closes] of each piece, and of the end: null until it is asked. */
+    private var closed: BooleanArray? = null
+
+    /**
+     * [closes] of each piece, and of the end, from the end back: each stretch of words is gone through once, from its last word, and
+     * not again for each number in it, «tra due ore e venti tra due ore e venti …» (WrittenSpeedTest).
+     */
+    private fun closedFromTheEnd(): BooleanArray {
+        val out = BooleanArray(t.size + 1)
+        // [end] is what comes right after a stretch of words: the end, or a piece that is not a word.
+        var end = t.size
+        while (end >= 0) {
+            var start = end
+            while (start > 0 && t[start - 1].kind == Shape.Word) start--
+            val after = t.getOrNull(end)
+            if (after == null || (after.kind == Shape.Sign && after.plain !in MONEY && after.plain !in MATH)) {
+                var at = end
+                out[at] = true
+                while (at > start) {
+                    val kind = closing(start, at)
+                    if (kind == 0) break
+                    at -= kind
+                    out[at] = true
+                }
+            }
+            end = start - 1
+        }
+        return out
+    }
+
+    /** How many of the words from [from] until [to] may end what is said ([closes]), at their end: the longest, or none. */
+    private fun closing(from: Int, to: Int): Int {
+        val words = object : AbstractList<String>() {
+            override val size = to - from
+            override fun get(index: Int) = t[from + index].plain
+        }
+        val rough = ROUGHLY.maxOf { one -> if (one.size <= words.size && one.indices.all { words[words.size - one.size + it] == one[it] }) one.size else 0 }
+        return maxOf(politeAtEnd(words), rough)
     }
 
     /** So many minutes, hours, days, weeks, months or years: «due ore», «mezz'ora», «1h30», «1,5 ore», «an hour and a half». */

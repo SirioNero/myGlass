@@ -502,6 +502,13 @@ class WrittenTest {
         assertEquals("chiamare Luca | 2026-12-28 23:20", writtenLine("chiamare Luca tra un'ora e venti per favore", at))
         assertEquals("Chiamare Luca | 2026-12-28 23:20", writtenLine("Chiamare Luca tra un'ora e venti, grazie.", at))
         assertEquals("call Sam | 2026-12-28 23:20", writtenLine("call Sam in an hour and twenty please", at))
+        // So that it is about then, and «ok», as a voice ends what it asks: they stay in the title, as after «e mezza».
+        assertEquals("chiamare Luca circa | 2026-12-28 23:20", writtenLine("chiamare Luca tra un'ora e venti circa", at))
+        assertEquals("chiamare Luca più o meno | 2026-12-28 23:20", writtenLine("chiamare Luca tra un'ora e venti più o meno", at))
+        assertEquals("chiamare Luca ok | 2026-12-28 23:20", writtenLine("chiamare Luca tra un'ora e venti ok", at))
+        assertEquals("Chiamare Luca circa | 2026-12-28 23:20", writtenLine("Chiamare Luca tra un'ora e venti circa, grazie.", at))
+        assertEquals("call Sam or so | 2026-12-28 23:20", writtenLine("call Sam in an hour and twenty or so", at))
+        assertEquals("chiamare Luca circa | 2026-12-28 23:30", writtenLine("chiamare Luca tra un'ora e mezza circa", at))
         assertEquals("chiamare Luca | 2026-12-29 00:15", writtenLine("chiamare Luca tra due ore e un quarto", at))
         assertEquals("chiamare Luca | 2026-12-29 00:45", writtenLine("chiamare Luca tra 2 ore e tre quarti", at))
         assertEquals("chiamare Luca | 2026-12-28 23:01", writtenLine("chiamare Luca tra un'ora e un minuto", at))
@@ -526,7 +533,8 @@ class WrittenTest {
         for (typed in listOf(
             "cena tra un'ora e 20 persone", "chiamare Luca tra un'ora e 3 giorni", "chiamare Luca tra un'ora e 90 minuti", "chiamare Luca tra un'ora e un po'",
             "chiamare Luca tra un'ora e una telefonata", "cena tra un'ora e tre amici", "dinner in an hour and two friends",
-            "chiamare Luca tra 1 ora e 1 secondo", "chiamare Luca tra un'ora e 20 30", "cena tra un'ora e 20 €",
+            "chiamare Luca tra 1 ora e 1 secondo", "chiamare Luca tra un'ora e 20 30", "cena tra un'ora e 20 €", "chiamare Luca tra un'ora e 20 + 5",
+            "chiamare Luca tra un'ora e venti circa per la cena", "cena tra un'ora e venti circa persone",
         ))
             assertEquals(typed, "-", writtenLine(typed, at))
         // As before: the half, and the hours alone.

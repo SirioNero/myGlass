@@ -185,7 +185,10 @@ class ErrandPhrasesTest {
             "Mi faresti una sveglia nuova alle 6?" to "alarm 2026-12-29 06:00", "Ci faresti una sveglia nuova alle 6?" to "alarm 2026-12-29 06:00",
             // With no verb, after a sign.
             "Sì, sveglia alle 7." to "alarm 2026-12-29 07:00", "No, sveglia alle 7." to "alarm 2026-12-29 07:00", "Allora, la sveglia alle 7." to "alarm 2026-12-29 07:00",
-            "Hey, alarm at 7." to "alarm 2026-12-29 07:00",
+            "Hey, alarm at 7." to "alarm 2026-12-29 07:00", "Ok, allora, sveglia alle 7." to "alarm 2026-12-29 07:00",
+            // Or after what is said for kindness, which is no word of what is said: it keeps them apart as a sign does.
+            "Sì grazie sveglia alle 7" to "alarm 2026-12-29 07:00", "Ehi per favore sveglia alle 7" to "alarm 2026-12-29 07:00",
+            "Hey please alarm at 7" to "alarm 2026-12-29 07:00", "Sì grazie timer di 10 minuti" to "timer 600",
         ),
     )
 
@@ -213,6 +216,9 @@ class ErrandPhrasesTest {
             "Svegliami tra un quarto d'ora." to "alarm 2026-12-28 22:15", "Wake me up in a quarter of an hour." to "alarm 2026-12-28 22:15",
             "Svegliami tra un'ora e un quarto." to "alarm 2026-12-28 23:15", "Wake me up in an hour and a quarter." to "alarm 2026-12-28 23:15",
             "Svegliami tra 1 ora e 20 minuti." to "alarm 2026-12-28 23:20", "Svegliami tra tre quarti d'ora." to "alarm 2026-12-28 22:45",
+            // And that it is about then, as an event is read after the minutes: «circa», «più o meno», «or so».
+            "Svegliami tra un'ora e venti circa." to "alarm 2026-12-28 23:20", "Svegliami alle 7 circa." to "alarm 2026-12-29 07:00",
+            "Svegliami alle 7 più o meno." to "alarm 2026-12-29 07:00", "Wake me up at 7 or so." to "alarm 2026-12-29 07:00",
             // What the clock can't say, or is no alarm: nothing.
             "Mamma, svegliami alle 7." to "-", "Mom, wake me up at 7." to "-", "Svegliami alle 7 che ho il treno." to "-", "Mi svegli per la riunione alle 7?" to "-",
             "Mi fai la sveglia per la palestra alle 7?" to "-", "Ci svegli per la cena alle 7?" to "-", "Can you please wake Anna at 7?" to "-",
@@ -238,7 +244,10 @@ class ErrandPhrasesTest {
             "Sai dov'è Anna e accendi la luce" to "-",
             // Before an alarm or a timer with no verb, without a sign: words of what is said.
             "Si sveglia alle 7" to "-", "No sveglia alle 7" to "-", "Senti la sveglia alle 7?" to "-", "Ecco la sveglia alle 7" to "-",
-            "No timer di 10 minuti" to "-",
+            "No timer di 10 minuti" to "-", "Sì sveglia alle 7" to "-", "Allora sveglia alle 7" to "-", "Hey alarm at 7" to "-",
+            "Allora timer di 10 minuti" to "-",
+            // So a second one after a sign, without one after it: «Ok, no sveglia alle 7», «Sì, si sveglia alle 7» are no alarm either.
+            "Ok, allora sveglia alle 7" to "-", "Ok, no sveglia alle 7" to "-", "Sì, si sveglia alle 7" to "-",
         ),
         least = 25,
     )
