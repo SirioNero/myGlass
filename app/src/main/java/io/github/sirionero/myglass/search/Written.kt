@@ -336,6 +336,12 @@ private val SUFFIXES = setOf("am", "pm", "st", "nd", "rd", "th", "h", "min")
 private val MONEY = setOf("€", "$", "£", "¥", "₹", "¢")
 private val MATH = setOf("×", "*", "+", "=", "^", "÷", "%", "‰", "#")
 
+/**
+ * What may end what is said after the minutes of the hours, beside what is said for kindness: that it is about so much, «tra un'ora e
+ * venti circa», «più o meno», «an hour and twenty or so», and «ok», «okay», as a voice ends what it asks. They stay in the title.
+ */
+private val ROUGHLY = listOf(listOf("circa"), listOf("piu", "o", "meno"), listOf("or", "so"), listOf("ok"), listOf("okay"))
+
 /** What a number that is not an hour nor a day is followed by: «15 euro», «3 persone», «2 kg», «15 minuti». */
 private val UNIT_WORDS = (
     "euro eur euros dollari dollaro dollars dollar usd sterline pounds gbp chf franchi " +
@@ -836,7 +842,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean, alarm: Boolea
             "in" -> true
             else -> return null
         }
-        val amount = quantity(i + 1, english) ?: return null
+        val amount = amount(i + 1, english) ?: return null
         val (unit, count) = amount.value
         val whole = count.toInt()
         if (unit >= Stretch.Day && count != whole.toDouble()) return null
@@ -854,7 +860,7 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean, alarm: Boolea
     // How long: «per due ore», «per un'ora e mezza», «per tre giorni», «for 30 minutes».
     private fun lasting(i: Int): Match? {
         if (!isWord(i, "per") && !isWord(i, "for")) return null
-        val amount = quantity(i + 1, english = null) ?: return null
+        val amount = amount(i + 1, english = null) ?: return null
         val (unit, count) = amount.value
         val whole = count.toInt()
         val bit = when (unit) {
@@ -866,6 +872,86 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean, alarm: Boolea
         }
         if (bit.minutes <= 0 && bit.days <= 0) return null
         return Match(amount.next, bit, strong = false)
+    }
+
+    /**
+     * How long, from now or for an event ([later], [lasting]): a [quantity], and after its hours their minutes, or quarters of one,
+     * «un'ora e un quarto», «2 ore e tre quarti», «1 ora e 20 minuti», «un'ora e venti», «an hour and twenty minutes», «an hour and a
+     * quarter»; or quarters of an hour alone, «un quarto d'ora», «tre quarti d'ora», «a quarter of an hour». Where «e» or «and» after
+     * the hours is followed by what could be their minutes and is not read, nothing: never a card with the wrong hour, and «e 20
+     * persone» in its title.
+     */
+    private fun amount(j: Int, english: Boolean?): Read<Pair<Stretch, Double>>? {
+        quarters(j, english)?.let { return Read(Stretch.Minute to it.value.first, it.next) }
+        val amount = quantity(j, english) ?: return null
+        val (unit, hours) = amount.value
+        val k = amount.next
+        if (unit != Stretch.Hour || hours != hours.toInt().toDouble() || !wordIn(k, AND)) return amount
+        minutesAfter(k + 1)?.let { return Read(Stretch.Minute to hours * 60 + it.value, it.next) }
+        return if (count(k + 1) != null || wordIn(k + 1, QUARTERS)) null else amount
+    }
+
+    /** The minutes after the hours, from [k], after «e» or «and»: «un quarto», «tre quarti», «20 minuti», «twenty minutes», «venti» alone. */
+    private fun minutesAfter(k: Int): Read<Double>? {
+        quartersAfter(k, 3600L)?.let { return Read(it.value.first, it.next) }
+        val n = count(k) ?: return null
+        val minutes = n.value
+        if (minutes != minutes.toInt().toDouble() || minutes < 1 || minutes > 59) return null
+        val unit = word(n.next)?.let { UNITS_IT[it] ?: UNITS_EN[it] }
+        if (unit == Stretch.Minute) return Read(minutes, n.next + 1)
+        // «un'ora e venti», «an hour and twenty»: alone, where it ends what is said ([closes]), «tra un'ora e venti, grazie», «tra
+        // un'ora e venti circa»; not of something else, «e 20 persone», «e tre amici», «e 1 secondo», «e 20 30»; nor an article, «un'ora
+        // e un po'».
+        return if (unit == null && word(k) !in ONE && closes(n.next)) Read(minutes, n.next) else null
+    }
+
+    /**
+     * Whether what is said ends at [k]: at the end, or at a sign that is not of money or of a sum, with nothing between but what is
+     * said for kindness ([politeAtEnd]), «grazie», «per favore», and that it is about so much, «circa», «più o meno», «or so», or «ok»
+     * ([ROUGHLY]), which stay in the title, as after «e mezza». Found for all the pieces the first time it is asked ([closed]).
+     */
+    private fun closes(k: Int): Boolean = (closed ?: closedFromTheEnd().also { closed = it })[k]
+
+    /** [closes] of each piece, and of the end: null until it is asked. */
+    private var closed: BooleanArray? = null
+
+    /**
+     * [closes] of each piece, and of the end, from the end back: each stretch of words is gone through once, from its last word, and
+     * not again for each number in it, «tra due ore e venti tra due ore e venti …» (WrittenSpeedTest).
+     */
+    private fun closedFromTheEnd(): BooleanArray {
+        val out = BooleanArray(t.size + 1)
+        // [end] is what comes right after a stretch of words: the end, or a piece that is not a word.
+        var end = t.size
+        while (end >= 0) {
+            var start = end
+            while (start > 0 && t[start - 1].kind == Shape.Word) start--
+            val after = t.getOrNull(end)
+            if (after == null || (after.kind == Shape.Sign && after.plain !in MONEY && after.plain !in MATH)) {
+                var at = end
+                out[at] = true
+                while (at > start) {
+                    val kind = closing(start, at)
+                    if (kind == 0) break
+                    at -= kind
+                    out[at] = true
+                }
+            }
+            end = start - 1
+        }
+        return out
+    }
+
+    /** How many of the words from [from] until [to] may end what is said ([closes]), at their end: the longest, or none. */
+    private fun closing(from: Int, to: Int): Int {
+        val words = object : AbstractList<String>() {
+            override val size = to - from
+            override fun get(index: Int) = t[from + index].plain
+        }
+        val rough = ROUGHLY.maxOf { one ->
+            if (one.size <= words.size && one.indices.all { words[words.size - one.size + it] == one[it] }) one.size else 0
+        }
+        return maxOf(politeAtEnd(words), rough)
     }
 
     /** So many minutes, hours, days, weeks, months or years: «due ore», «mezz'ora», «1h30», «1,5 ore», «an hour and a half». */
@@ -943,15 +1029,19 @@ private class Reading(val t: List<Token>, val monthFirst: Boolean, alarm: Boolea
         return Read(amount.value.second to unit, amount.next)
     }
 
-    /** «un quarto d'ora», «tre quarti d'ora», «a quarter of an hour», «a quarter hour». */
-    private fun quarters(k: Int): Read<Pair<Double, Long>>? {
+    /**
+     * «un quarto d'ora», «tre quarti d'ora», «a quarter of an hour», «a quarter hour»: in Italian, in English, or in either where
+     * [english] is null, as [quantity] has them. After «in», which is English, «in un quarto d'ora» is how long something takes, «faccio i
+     * compiti in un quarto d'ora», and when is it from now nothing.
+     */
+    private fun quarters(k: Int, english: Boolean? = null): Read<Pair<Double, Long>>? {
         val n = count(k)
         val at = if (n != null && wordIn(n.next, QUARTERS)) n.next else if (wordIn(k, QUARTERS)) k else return null
         val many = if (at == k) 1.0 else n!!.value
         val next = when {
-            (isWord(at + 1, "d") || isWord(at + 1, "di")) && isWord(at + 2, "ora") -> at + 3
-            isWord(at + 1, "of") && wordIn(at + 2, ONE) && isWord(at + 3, "hour") -> at + 4
-            isWord(at + 1, "hour") -> at + 2
+            english != true && (isWord(at + 1, "d") || isWord(at + 1, "di")) && isWord(at + 2, "ora") -> at + 3
+            english != false && isWord(at + 1, "of") && wordIn(at + 2, ONE) && isWord(at + 3, "hour") -> at + 4
+            english != false && isWord(at + 1, "hour") -> at + 2
             else -> return null
         }
         return Read(many * 15 to 60L, next)
@@ -2276,10 +2366,10 @@ private fun hint(t: List<Token>, taken: BooleanArray): Part? {
  * Whether the words of the title leave early: «volo», «treno», «sveglia», «flight»; «wake» where it wakes somebody ([WOKEN]), and
  * «sveglie», «alarms» where all the title is of an alarm ([ALARMS_EARLY]), with the words that say how early ([EARLY_ALARM]), for whom
  * and whose, and as it is asked ([asked]): «metti le sveglie molto presto alle 6», «set up alarms at 6», «set my alarms at 5», «can you
- * set alarms at 6».
+ * set alarms at 6». So does who asks to be woken, «mi svegli alle 6?», «ci sveglieresti alle 6?» ([woken]).
  */
 private fun early(t: List<Token>, taken: BooleanArray): Boolean {
-    val title = t.indices.filter { !taken[it] && t[it].kind == Shape.Word }.map { t[it].plain }
+    val title = woken(t.indices.filter { !taken[it] && t[it].kind == Shape.Word }.map { t[it].plain })
     val alarmed = asked(title) { it }.all { it in ALARMS_EARLY || it in SETS || it in LITTLE || it in EARLY_ALARM || it in WOKEN || it in MINE }
     return title.indices.any { i ->
         val word = title[i]

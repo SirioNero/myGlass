@@ -190,7 +190,7 @@
     <string name="find_web_pick_engine_does">Apri le impostazioni della ricerca</string>
     <string name="find_from_web">Dal web</string>
     <string name="find_web_sources">Wikipedia</string>
-    <string name="find_web_ask">Mostra risultati dal web</string>
+    <string name="find_web_ask">Mostra risultati dal\u00A0web</string>
     <string name="find_web_ask_said">Mostra risultati dal web: manda il testo a Wikipedia</string>
     <string name="find_web_sends">Manda “%1$s” a\u00A0Wikipedia</string>
     <string name="find_web_asking">Chiedo a Wikipedia…</string>
@@ -486,7 +486,7 @@
         <item quantity="other">%1$d anni fa</item>
     </plurals>
     <string name="why">Perché?</string>
-    <!-- The language of these texts, in which the names of the days and of the months beside them are written: never another one. -->
+    <!-- The language of these texts, in which the names of the days and of the months beside them are written, and in which the ears ask the recognition to listen (Ears.kt): never another one. -->
     <string name="events_language">it</string>
     <string name="search_clear">Cancella</string>
     <string name="search_options_open">Impostazioni della ricerca</string>

@@ -45,24 +45,32 @@ import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -70,8 +78,14 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.node.DrawModifierNode
@@ -96,6 +110,8 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -117,6 +133,7 @@ import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.theme.FROM_PHOTO
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.writingOn
+import kotlin.math.roundToInt
 
 @Composable
 fun Say(
@@ -817,6 +834,7 @@ fun Field(
     val ground = if (onGlass) Modifier else Modifier.clip(RoundedCornerShape(16.dp)).background(theme.ink.copy(alpha = QUIET))
     // What is chosen in it has the colour of the caret, as its handles: the search chooses all its words when it opens again.
     val chosen = remember(theme.accent) { TextSelectionColors(handleColor = theme.accent, backgroundColor = theme.accent.copy(alpha = 0.4f)) }
+    val line = remember { WordsLine() }
     CompositionLocalProvider(LocalTextSelectionColors provides chosen) {
         BasicTextField(
             value,
@@ -827,6 +845,7 @@ fun Field(
             singleLine = single,
             keyboardOptions = keyboard,
             keyboardActions = actions,
+            onTextLayout = { line.laid.value = it },
             decorationBox = { inner ->
                 val more = if (onGlass) FIELD_ROUND else 0.dp
                 Row(Modifier.padding(start = FIELD_END + more, top = 13.dp, end = if (signs == null) FIELD_END + more else more, bottom = 13.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -836,7 +855,7 @@ fun Field(
                     }
                     Box(Modifier.weight(1f).then(words)) {
                         if (value.text.isEmpty()) Hint(hint, brief, if (listening) Modifier else Modifier.padding(start = FIELD_HINT))
-                        inner()
+                        if (single) OneLine(value.selection, line, inner) else inner()
                     }
                     signs?.invoke()
                 }
@@ -860,6 +879,131 @@ private fun Hint(hint: String, brief: String, modifier: Modifier) {
         val one = (if (fits) said.first() else said.last()).measure(room.copy(minWidth = 0, minHeight = 0))
         layout(one.width, one.height) { one.place(0, 0) }
     }
+}
+
+/**
+ * The words of a [Field] on one line. Longer than the line, they go so far that the caret is always seen, as Compose's field moves
+ * them; here, where it is known how much of them is hidden at each end, they fade away there (WordsLine). Compose's field is given
+ * all the room its words want, and doesn't move them: a finger can't drag them aside any more, and a caret taken to an end brings
+ * the words after it, as before. What is hidden is cut where they are laid too, and not only where they are drawn: Compose's field
+ * takes a touch to the part of its words that is seen, and cut only where drawn, they were all seen for it. A touch on the lens
+ * took the caret to a letter hidden before the line, and at each one the words jumped on as far as the finger was from where they
+ * began (29 December 2026).
+ */
+@Composable
+private fun OneLine(selection: TextRange, line: WordsLine, inner: @Composable () -> Unit) {
+    val most = with(LocalDensity.current) { Type.Body.fontSize.toPx() } * FIELD_FADE
+    Layout(inner, Modifier.clipToBounds().drawWithCache {
+        val layer = Paint()
+        onDrawWithContent {
+            val ltr = layoutDirection == LayoutDirection.Ltr
+            val left = if (ltr) line.before.floatValue else line.after.floatValue
+            val right = if (ltr) line.after.floatValue else line.before.floatValue
+            clipRect(left, 0f, size.width - right, size.height) { this@onDrawWithContent.drawContent() }
+            if (left > 0f) fadingAside(0f, left, listOf(Color.Transparent, Color.Black), layer)
+            if (right > 0f) fadingAside(size.width - right, size.width, listOf(Color.Black, Color.Transparent), layer)
+        }
+    }, remember(selection, line, most) { WordsPolicy(selection, line, most) })
+}
+
+/**
+ * How the words of a [Field] on one line are laid: as in Compose's field, they have all the room they want only when they want more
+ * than there is. What the line asks for is what they ask, and only laying them out moves them.
+ */
+private class WordsPolicy(private val selection: TextRange, private val line: WordsLine, private val most: Float) : MeasurePolicy {
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
+        val words = measurables.first()
+        val room = constraints.maxWidth
+        val long = constraints.hasBoundedWidth && words.maxIntrinsicWidth(constraints.maxHeight) >= room
+        val all = words.measure(if (long) constraints.copy(maxWidth = Constraints.Infinity) else constraints)
+        val seen = minOf(all.width, room).coerceAtLeast(constraints.minWidth)
+        val follows = line.follow(selection)
+        val thick = 2.dp.roundToPx()
+        val laid = line.laid.value
+        if (laid == null) {
+            line.place(0f, 0f, 0f, all.width, all.width, thick, most)
+        } else {
+            // From the start of the line, which is on the right of right-to-left words.
+            val wide = all.width.toFloat()
+            val x = laid.getCursorRect(follows.coerceIn(0, laid.layoutInput.text.length)).left
+            val rtl = layoutDirection == LayoutDirection.Rtl
+            val caret = if (rtl) wide - x - thick else x
+            val first = if (rtl) wide - laid.getLineRight(0) else laid.getLineLeft(0)
+            val last = if (rtl) wide - laid.getLineLeft(0) else laid.getLineRight(0)
+            line.place(caret, first, last, all.width, seen, thick, most)
+        }
+        return layout(seen, all.height) { all.placeRelative(-line.offset.roundToInt(), 0) }
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int) = measurables.first().minIntrinsicWidth(height)
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int) = measurables.first().maxIntrinsicWidth(height)
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int) = measurables.first().minIntrinsicHeight(width)
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int) = measurables.first().maxIntrinsicHeight(width)
+}
+
+/** How far the words of a [Field] on one line fade at an end where they go on, at the most: so many times as large as they are. */
+private const val FIELD_FADE = 0.75f
+
+/** Until then, so many times as far as what is hidden at that end. */
+private const val FADE_GROWS = 4f
+
+/**
+ * Where the words [laid] in a [Field] on one line are: how far they are moved toward its start, so that the caret is seen, and how
+ * far they fade at each end where they go on, [before] it and [after] it. Four times as far as is hidden there ([FADE_GROWS]),
+ * never more than [FIELD_FADE] of a letter, and never over the caret: a letter there fades instead of being cut, and none fades, all
+ * at once, when the words begin to go on. Cut, at 200% the first letter was half of one: «ıccendi luce veranda»; with a fade as long
+ * as what was hidden, 6 dp of it, what was left of that «a» still read so, only lighter. At 200% the fade is whole, 21 dp, once a
+ * little more than 5 dp are hidden.
+ */
+internal class WordsLine {
+    val laid = mutableStateOf<TextLayoutResult?>(null)
+    var offset = 0f
+        private set
+    val before = mutableFloatStateOf(0f)
+    val after = mutableFloatStateOf(0f)
+
+    /** What was chosen before, and the end of it that the words follow. */
+    private var was = TextRange.Zero
+    private var follows = 0
+
+    /** The end of what is chosen that the words follow: the one that changed last, as in Compose's field. */
+    fun follow(selection: TextRange): Int {
+        follows = when {
+            selection.start != was.start -> selection.start
+            selection.end != was.end -> selection.end
+            else -> follows
+        }
+        was = selection
+        return follows
+    }
+
+    /** All in pixels from the start of the line: the words are [wide], from [first] to [last], [seen] of them; the caret is [thick] at [caret]. */
+    fun place(caret: Float, first: Float, last: Float, wide: Int, seen: Int, thick: Int, most: Float) {
+        if (wide <= seen) {
+            offset = 0f
+            before.floatValue = 0f
+            after.floatValue = 0f
+            return
+        }
+        // All of the caret is seen, its end first.
+        offset += when {
+            caret + thick > offset + seen -> caret + thick - offset - seen
+            caret < offset -> caret - offset
+            else -> 0f
+        }
+        offset = offset.coerceIn(0f, (wide - seen).toFloat())
+        before.floatValue = minOf(FADE_GROWS * (offset - first), most, caret - offset).coerceAtLeast(0f)
+        after.floatValue = minOf(FADE_GROWS * (last - offset - seen), most, offset + seen - caret - thick).coerceAtLeast(0f)
+    }
+}
+
+/** What is drawn between [from] and [to], seen as much as the first and the last of [seen] say, from one to the other. */
+private fun ContentDrawScope.fadingAside(from: Float, to: Float, seen: List<Color>, layer: Paint) {
+    val strip = Rect(from, 0f, to, size.height)
+    drawIntoCanvas { it.saveLayer(strip, layer) }
+    clipRect(from, 0f, to, size.height) { this@fadingAside.drawContent() }
+    drawRect(Brush.horizontalGradient(seen, from, to), strip.topLeft, strip.size, blendMode = BlendMode.DstIn)
+    drawIntoCanvas { it.restore() }
 }
 
 /**

@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import io.github.sirionero.myglass.home.FIELD_SIDE
 import io.github.sirionero.myglass.search.Hearing
@@ -14,11 +15,13 @@ import io.github.sirionero.myglass.search.Recognition
 import io.github.sirionero.myglass.search.SPEECH_TIMEOUT
 import io.github.sirionero.myglass.search.TOO_MANY_REQUESTS
 import io.github.sirionero.myglass.search.Unheard
+import io.github.sirionero.myglass.search.asking
 import io.github.sirionero.myglass.search.ended
 import io.github.sirionero.myglass.search.failed
 import io.github.sirionero.myglass.search.hears
 import io.github.sirionero.myglass.search.lastWords
 import io.github.sirionero.myglass.search.left
+import io.github.sirionero.myglass.search.listeningIn
 import io.github.sirionero.myglass.search.loudness
 import io.github.sirionero.myglass.search.notAllowed
 import io.github.sirionero.myglass.search.opened
@@ -46,6 +49,7 @@ import java.awt.font.FontRenderContext
 import java.awt.font.TextAttribute
 import java.awt.font.TextLayout
 import java.io.File
+import java.util.Locale
 
 /**
  * The ears of the search (Hearing.kt): when they listen, when they stop, what of what they hear is shown and what is written, and
@@ -301,6 +305,45 @@ class HearingTest {
         assertEquals(SpeechRecognizer.ERROR_TOO_MANY_REQUESTS, TOO_MANY_REQUESTS)
         assertEquals(SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, LANGUAGE_NOT_SUPPORTED)
         assertEquals(SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE, LANGUAGE_UNAVAILABLE)
+    }
+
+    @Test
+    fun `the recognition is asked to listen in the language in which myGlass speaks, with the country of the phone`() {
+        fun asked(texts: String, vararg locales: String) = listeningIn(texts, locales.map(Locale::forLanguageTag))
+        // A phone in Italian, or Italian chosen for myGlass alone in Android's settings, which comes before the phone's languages.
+        assertEquals("it-IT", asked("it", "it-IT"))
+        assertEquals("it-IT", asked("it", "it-IT", "en-US"))
+        // Of the languages of the phone the first in that of the texts, as Android chose them: here after Spanish, which myGlass has not.
+        assertEquals("it-CH", asked("it", "es-ES", "it-CH"))
+        assertEquals("it-CH", asked("it", "it-CH", "it-IT"))
+        // Of what Android 14 keeps beside the language, the units and the first day of the week (Regional preferences), only the country.
+        assertEquals("it-IT", asked("it", "it-IT-u-fw-mon-mu-celsius"))
+        // Chosen with no country, with none.
+        assertEquals("it", asked("it", "it"))
+        // In English, as the phone has it, British or American.
+        assertEquals("en-GB", asked("en", "en-GB"))
+        assertEquals("en-US", asked("en", "en-US", "it-IT"))
+        assertEquals("en-US", asked("en", "es-ES", "en-US"))
+        // A language that myGlass has not: there it speaks English, and so its ears listen, whatever the phone's.
+        assertEquals("en", asked("en", "es-ES"))
+        assertEquals("en", asked("en", "de-DE", "fr-FR"))
+        assertEquals("en", asked("en"))
+    }
+
+    @Test
+    fun `of each sentence the recognition is asked free text, the words so far, one answer, on the phone, the language, and nothing more`() {
+        val app = "io.github.sirionero.myglass"
+        val asked = mapOf(
+            RecognizerIntent.EXTRA_LANGUAGE_MODEL to RecognizerIntent.LANGUAGE_MODEL_FREE_FORM, RecognizerIntent.EXTRA_PARTIAL_RESULTS to true,
+            RecognizerIntent.EXTRA_PREFER_OFFLINE to true, RecognizerIntent.EXTRA_MAX_RESULTS to 1, RecognizerIntent.EXTRA_CALLING_PACKAGE to app,
+        )
+        assertEquals(asked + (RecognizerIntent.EXTRA_LANGUAGE to "it-IT"), asking(app, "it", listOf(Locale.ITALY, Locale.US)))
+        assertEquals(asked + (RecognizerIntent.EXTRA_LANGUAGE to "en-GB"), asking(app, "en", listOf(Locale.UK)))
+        assertEquals(asked + (RecognizerIntent.EXTRA_LANGUAGE to "en"), asking(app, "en", listOf(Locale.forLanguageTag("es-ES"))))
+        // All of it is what the Intent carries: Ears.kt puts nothing else in it, and the language is that of the texts it shows.
+        val ears = File("src/main/java/io/github/sirionero/myglass/search/Ears.kt").readText()
+        assertTrue("asking(context.packageName, context.getString(R.string.events_language), " in ears)
+        assertFalse("putExtra(RecognizerIntent." in ears)
     }
 
     @Test

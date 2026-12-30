@@ -110,7 +110,7 @@ internal fun FromWebRow(searching: Searching, one: Found.FromWeb, sight: InSight
         }
         is WebNow.Empty -> Column {
             WebHeading()
-            Say(stringResource(R.string.find_web_nothing, one.typed.short()), Type.Body, LocalTheme.current.soft, Modifier.padding(horizontal = ROW_SIDE, vertical = 14.dp))
+            Say(stringResource(R.string.find_web_nothing, one.typed.quoted()), Type.Body, LocalTheme.current.soft, Modifier.padding(horizontal = ROW_SIDE, vertical = 14.dp))
         }
         is WebNow.Silent -> Column {
             WebHeading()
@@ -160,7 +160,7 @@ private fun AskRow(searching: Searching, one: Found.FromWeb, calm: Calm, waits: 
         Column(Modifier.weight(1f).clearAndSetSemantics { }, Arrangement.spacedBy(1.dp)) {
             // What it does, and to whom it sends the words, all of it: the row grows (Found.saysWhatItDoes).
             Say(stringResource(R.string.find_web_ask), Type.Body, if (waits) theme.ink.copy(alpha = WAITS) else theme.ink)
-            Say(if (waits) asking else stringResource(R.string.find_web_sends, typed.short()), Type.Small, theme.soft)
+            Say(if (waits) asking else stringResource(R.string.find_web_sends, typed.quoted()), Type.Small, theme.soft)
         }
     }
 }

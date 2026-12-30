@@ -244,6 +244,24 @@
     `not seen` e non `FAIL`. Provato il 27 dicembre 2026 (b7e604de) con Android 15 e 17, `search web browser`: 23 `ok` su
     23 in tutte e due; `web-quiet` 0 byte; Cromite 153 riceve le parole dal suo `IntentDispatcher` e mostra il suo foglio
     con la ricerca nel motore che ha (Ecosia su Android 15, Brave Search su 17).
+  - `web-seen` e `web-seen-more`: `web-themes` in italiano e `web-themes-english` in inglese, foto da guardare coi caratteri al
+    200%, sotto Chiaro sopra una foto scura (`letters-200`) e sotto Scuro (`dark-200`): il campo e le righe del web, di uno store e
+    quella che chiede i risultati del web, per «timer 10 minuti» (`number`; in inglese «timer for 10 minutes») e per «accendi la
+    luce della veranda» (`long`; «set me a timer for 10 minutes»), più lunga del campo e dei 24 segni che una riga ripete (foto
+    `web-themes-<aspetto>[-english]-<cosa>`). Le due lingue insieme erano 381 s con Android 15, e con la 17 a 570 s mancava ancora
+    l'ultima frase: per questo due gruppi (29 dicembre 2026), che con la 17 hanno messo 272 s e 240 s. Le frasi le dà la voce, le orecchie dell'amica (`VOICE_ON`), in
+    minuscolo e senza punto come un riconoscimento che non è Whisper: scritte lettera per lettera porterebbero il gruppo oltre. Gli
+    emulatori non hanno store: l'amica lo è per un suo alias, `.Store` (`market://search`), spento finché `a_store` non lo accende
+    con `pm enable`, e la riga dice «Cerca “…” in Friend». Il controllo vuole le tre righe con le parole come le ripete `quoted`
+    (un numero di quattro cifre al più legato alla parola di lettere dopo, mai a un altro numero; il taglio dove una parola finisce,
+    non dopo una parolina, con solo i «…» del taglio); che il campo sfumi invece di tagliare lo dice la foto.
+    Dopo, in `web-seen`, `web-lens`: coi caratteri al 200% la voce dice «accendi la luce della veranda», e due tocchi sulla lente
+    del campo devono lasciare le parole dov'erano, o spostarle meno di 12 dp (Compose stesso le porta avanti di quanto era nascosto
+    della prima lettera, meno di mezza). Dove le parole stanno, fra la lente e la X, `inked` dice quanto ogni colonna non è del fondo
+    (in ogni riga il colore di mezzo) e `moved_by` trova lo spostamento, entro 60 dp, dopo il quale le due misure si somigliano di
+    più; i primi 24 dp, dove sfumano o arriva il cursore, restano fuori. Con le parole tagliate solo nel disegno saltavano avanti a
+    ogni tocco di quanto il dito era lontano dal loro inizio (29 dicembre 2026). Foto `web-lens-before` e `web-lens-after`; se la
+    tastiera non arriva, il campo non è stato toccato: non visto.
   - `focus`, la ricerca in focus: `focus-open` (toccando "Cerca", anche due volte in fretta, o appena la Home è di
     nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e nessun'altra app; un'app trovata
     sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza
@@ -836,7 +854,8 @@
     scrive), `voice-typing` (mentre ascolta si scrive «qwz»: all'amica arriva la cancellazione, nel campo c'è quello che si è
     scritto con il web, e passata tutta la frase le sue parole non arrivano, foto `voice-typing-stopped`), `voice-head` (qui e non in
     `voice-more`, che con la 17 passerebbe i 720 s di `ROOM`: sei frasi della testa come le scrive Whisper, col punto, `HEARD_CARDS`:
-    nel campo senza il punto, e ognuna con la sua scheda, la luce della veranda con «Accendi», la sveglia alle 7:30 in cifre, in
+    nel campo senza il punto, e ognuna con la sua scheda, la luce della veranda con «Accendi» e sotto nessuna riga della nota
+    (`note_row`: né «Scrivi “…”» né «Troppo lungo per Note», in inglese «Write “…”», «Too long for»), la sveglia alle 7:30 in cifre, in
     lettere e in inglese («Set an alarm for seven thirty.»), il timer di cinque minuti con l'orologio dell'emulatore, e per ultima,
     con l'orologio del telefono alle 23 come in `head-night`, «Svegliami alle 3.», «Stanotte, alle 03:00», poi la Home e l'orologio
     di Roma; foto `voice-head-<lamp|alarm|alarm-words|timer|alarm-english|alarm-night>`; niente parte da solo), `voice-brief` (qui per
@@ -884,6 +903,27 @@
     200% anche l'elenco delle app tirato su, col segno nel suo campo vuoto, `list`, e mentre ascolta lì, `list-listening`). L'amica dice la nota
     come la scrive Whisper, «Comprare il latte.»: nel campo e nella riga il punto non c'è. Poi la pagina in inglese dalla cima,
     sotto Chiaro sopra la foto scura, coi caratteri al 200% e come sono (`voice-themes-english-200-page`, `voice-themes-english-page`).
+  - `voice-said`, con la voce accesa per la via corta come `voice-more`: le frasi della testa come le chiede una voce, e la lingua
+    in cui il riconoscimento è chiesto di ascoltare. `heard_card` fa dire all'amica una frase come la scrive Whisper, dalla
+    ricerca vuota aperta dal suo tasto (in inglese toccata dov'è la pillola in italiano, `ways_in`): nel campo com'è, senza il punto
+    finale, la sua scheda subito, sotto quella della luce nessuna riga della nota (`note_row`), e niente parte da solo.
+    `voice-language` (l'amica scrive nel log solo l'etichetta della lingua,
+    `EXTRA_LANGUAGE`, `asked_in`: con myGlass in italiano «it-IT», con myGlass in inglese «en-US», e in spagnolo, che myGlass non
+    parla, inglese, con o senza paese, «en» o «en-US»: ogni volta con una frase chiesta, «Ehi, mi accendi la luce della veranda?» e
+    «Hey, can you turn on luce veranda?», che ha la sua scheda; se Android non dà a myGlass lo spagnolo, `not seen`), `voice-ways`
+    (ogni frase di `VOICE_ASKED` e, con myGlass in inglese, di `VOICE_ASKED_EN`, detta dopo la stessa come ordine, ha la sua scheda
+    parola per parola, quella che sente chi si fa leggere lo schermo: «Ehi, mi accendi la luce della veranda?», «Ok, fammi un timer
+    di cinque minuti.», «Senti, mi metti la sveglia alle 7:30?», «Allora, svegliami alle sette e trenta, va bene?», «Hey, can you
+    turn on luce veranda?», «So, can you set a timer for five minutes?», «Hey, could you wake me up at seven thirty, please?»; delle
+    prime tre e di quelle in inglese la foto sotto Scuro, come lo lascia il benvenuto, `voice-ways-dark-<lamp|timer|alarm>` e le
+    stesse con `-english`), `voice-said-quiet` (come `voice-quiet`).
+  - `voice-said-seen`: `voice-ways-themes`, le stesse foto sopra una foto scura sotto Chiaro e coi caratteri al 200% sopra la foto,
+    `voice-ways-<aspetto>-<lamp|timer|alarm>` e con `-english`. In un gruppo suo, perché con `voice-said` passerebbe i 720 s di
+    `ROOM`. Le foto sono prese come vengono (`as_it_comes`, tre secondi dopo la scheda): il cursore lampeggia alla fine delle parole,
+    e `picture`, che aspetta due schermi uguali, l'aspettava invano, una trentina di secondi a foto (con Android 17 il gruppo, allora
+    anche con Scuro, prendeva 1108 s); e se gli sguardi non trovano le parole nel campo, o la scheda, uno in più dice se mancano
+    (`still_missing`): con Android 15 per venti secondi non le avevano trovate, e quello che diceva cosa c'era sullo schermo le aveva
+    (29 dicembre 2026).
   - `together`, tutto insieme nella ricerca: l'amica è una casa che scrive nell'elenco Note e un'app di musica, lo straniero
     (`stranger`, che la build fa anche per questi gruppi) un'altra app di musica che trova cinque canzoni, tutte e due accese per
     la via corta; il calendario ha il dentista di domani e quattro passati (`PAST_EVENTS`); le quattro app della Home sono le più

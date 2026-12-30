@@ -229,6 +229,22 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- The store that it may be, for the row of the search that looks for the words in one (search/Stores.kt): the emulators
+             have none. There is none until a check turns it on (pm enable). -->
+        <activity-alias
+            android:name=".Store"
+            android:enabled="false"
+            android:exported="true"
+            android:targetActivity=".FriendActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:host="search"
+                    android:scheme="market" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- The ears of the phone that it may be (Hears.kt), for the voice of the search: they hear nothing, and say what a check
              told them. There are none until a check turns them on (pm enable) and chooses them in Android's settings. -->
         <service

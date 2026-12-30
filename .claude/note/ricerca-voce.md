@@ -17,8 +17,8 @@ orecchio per myGlass: non ha un servizio di riconoscimento (`RecognitionService`
   (`voice_recognition_service`, che Android lascia leggere; dentro `runCatching`), e il nome della sua app (`told`, 40 segni).
   Chi ascolta si chiede lontano dal main thread (`Looks` in `Voice.kt`, con `Dispatchers.IO`): il binder del package manager e i nomi
   delle app, che la prima volta si leggono dalle loro risorse, non stanno nel fotogramma in cui la ricerca o la Home si muovono.
-  Una frase: `RecognizerIntent` a testo libero, parole a metà, una sola risposta, `PREFER_OFFLINE`, e niente lingua (decide il
-  riconoscimento). `onBufferReceived` è vuoto: il suono non arriva mai a myGlass, che riceve solo testo. Nel log solo il numero
+  Una frase: `RecognizerIntent` a testo libero, parole a metà, una sola risposta, `PREFER_OFFLINE`, e la lingua in cui myGlass
+  parla (`EXTRA_LANGUAGE`, sotto: `asking` in `Ears.kt`, `listeningIn` in `Hearing.kt`). `onBufferReceived` è vuoto: il suono non arriva mai a myGlass, che riceve solo testo. Nel log solo il numero
   dell'errore. `HearingTest` guarda che `android.speech`, `AudioRecord` e `MediaRecorder` non siano in nessun altro file.
 - `search/Voice.kt`: lo stato in Compose (`rememberVoice`), il segno (`VoiceSigns`), quello che dice il campo vuoto (`hint`,
   `brief`). `home/Library.kt` lo chiama: `opened` quando la ricerca si apre (con `back` se torna da una pagina di Android, come
@@ -139,14 +139,57 @@ watching», con qualunque maiuscola e coi segni in fondo (`UNSAID` e `unsaid` in
 alla frase vanno via, e da sole sono una frase senza parole, «Non ho capito»; così anche «...», e quello che non ha né lettere
 né cifre. Restano quelle che si possono dire, «Grazie.», «Thank you.», «you», e una parola che solo finisce così.
 
+La virgola dopo quello che una voce dice prima la scrive Whisper («Ehi, accendi la luce in cucina»), ma non sempre arriva. Davanti a
+una sveglia o a un timer detti senza verbo quelle parole vanno solo con un segno dopo, o con una parola gentile, che della frase non
+è: senza restano parole della frase, che è un impegno, come «Si sveglia alle 7» (revisione del 29 dicembre 2026). Così «Sì sveglia
+alle 7», «Allora sveglia alle 7», «Hey alarm at 7» sono un impegno alle 07:00 («Sì sveglia»); «Sì grazie sveglia alle 7», «Ehi per
+favore sveglia alle 7», «Hey please alarm at 7» la sveglia. Una seconda dopo la virgola vuole anche lei il suo segno: «Ok, allora,
+sveglia alle 7» è la sveglia, «Ok, allora sveglia alle 7» l'impegno «Ok, allora sveglia». Contarla senza segno farebbe una sveglia
+anche di «Ok, no sveglia alle 7» e di «Sì, si sveglia alle 7». Col verbo non c'è niente di questo: «Ok allora svegliami alle 7» è la
+sveglia. Le regole sono in `ricerca-scrivere.md` (`openingOf` in `Errand.kt`), le frasi in `ErrandPhrasesTest`.
+
+## La lingua chiesta al riconoscimento
+
+myGlass chiede al riconoscimento di ascoltare nella lingua in cui parla (29 dicembre 2026): quella dei suoi testi,
+`events_language` in `values/` e `values-it/` («en», «it»), che è quella del telefono o quella scelta per myGlass nelle
+impostazioni di Android, e dove myGlass non la parla l'inglese, perché i suoi testi sono allora in inglese. Gli dice un'etichetta
+BCP 47 (`EXTRA_LANGUAGE`), la lingua col paese della prima lingua del telefono che è quella: «it-IT» con il telefono in italiano,
+«it-CH» in Svizzera, «en-GB» con il telefono in inglese britannico; senza paese la lingua da sola, «it», «en» (`listeningIn`, provata
+in `HearingTest`, con quello che si chiede di ogni frase, `asking`). La pagina e il campo non cambiano. Perché: Whisper, che sul
+telefono di GrapheneOS è il riconoscimento, di suo ascolta nella lingua delle sue impostazioni, che di partenza è «auto», indovinata
+dal suono di ogni frase; detta la lingua non la deve indovinare, e scrive in quella. Chi ha scelto lì un'altra lingua è sentito da
+myGlass nella lingua di myGlass, che parla italiano e inglese: per l'altra delle due la si sceglie per myGlass, nelle impostazioni
+di Android (la lingua dell'app).
+
+- **Whisper** (letto in `WhisperRecognitionService.java` di whisperIME, versione 4.0, commit `7b12ff47`, righe 54–79; non visto su
+  un telefono): legge `EXTRA_LANGUAGE`, ne prende la parte prima del trattino (o del trattino basso) in minuscolo, «it», e la usa al
+  posto della lingua delle sue impostazioni; il paese non gli serve. Una lingua che il modello non conosce diventa il gettone -1, e
+  allora la indovina come con «auto»: mai l'errore 12. Il modello solo inglese (`whisper-tiny.en`) la lascia stare e scrive in
+  inglese, e così un modello che non è uno dei suoi multilingue. Senza modello scaricato dice il 13, come prima.
+- **Il riconoscimento di Google** (chiuso: dalla documentazione di Android e da quello che ne scrive chi lo usa, non provato):
+  `EXTRA_LANGUAGE` è un'etichetta BCP 47; con `EXTRA_PREFER_OFFLINE` usa solo il riconoscimento sul telefono, e solo con il
+  pacchetto di quella lingua scaricato. Se la lingua c'è ma non è scaricata dice il 13 (`ERROR_LANGUAGE_UNAVAILABLE`, «la lingua
+  è supportata ma non disponibile, per esempio non ancora scaricata»), se non la conosce il 12 (`ERROR_LANGUAGE_NOT_SUPPORTED`).
+  Le frasi delle orecchie restano vere, e ora sono più precise, perché «questa lingua» è quella di myGlass: del 13 «All’app che
+  ascolta manca questa lingua: aprila e scaricala.», del 12 «L’app che ascolta non conosce questa lingua: scegline un’altra in
+  “Input vocale”», cioè un'altra app che ascolta. Non provato: se con una lingua senza paese («it») il riconoscimento di Google sul
+  telefono faccia lo stesso; myGlass gli dà il paese dove il telefono ne ha uno in quella lingua.
+- **Non servono** `EXTRA_LANGUAGE_PREFERENCE` né `EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE`: sono di `ACTION_GET_LANGUAGE_DETAILS`, la
+  domanda a un riconoscimento di quali lingue ha (la prima è la risposta, la lingua preferita da chi lo usa; la seconda chiede solo
+  quella), non di una frase. Nemmeno `EXTRA_ENABLE_LANGUAGE_DETECTION` (Android 14), che lascerebbe al riconoscimento indovinare la
+  lingua: è quello che si evita.
+
+Fonti: developer.android.com/reference/android/speech/RecognizerIntent e /SpeechRecognizer (gli extra e gli errori 12 e 13);
+github.com/woheller69/whisperIME, `app/src/main/java/com/whispertflite/WhisperRecognitionService.java` a `7b12ff47`.
+
 ## Whisper, dal suo sorgente
 
 Letto in `WhisperRecognitionService.java` (whisperIME, 29 dicembre 2026), non visto su un telefono: quando comincia a registrare
 dice `beginningOfSpeech` e `rmsChanged(10)`, poi niente fino al silenzio, quando dice `rmsChanged(-20)` e scrive, con un suo avviso
 «Processing» in basso; a parole scritte dice `endOfSpeech` e subito dopo `results`, senza parole a metà. Così il segno resta grande
 (il volume al massimo) finché registra, e torna com'è mentre scrive; uno stato «Scrivo…» su `onEndOfSpeech` con Whisper non si
-vedrebbe mai, e non c'è. Senza il microfono, suo o di myGlass, dice l'errore 9 (myGlass chiede ad Android quale dei due manca), nel silenzio il 6, e la lingua è quella delle sue impostazioni:
-myGlass non gliela dice (niente `EXTRA_LANGUAGE`). Il modello è `small` (307 MB) o `base` (108 MB), scelto lì.
+vedrebbe mai, e non c'è. Senza il microfono, suo o di myGlass, dice l'errore 9 (myGlass chiede ad Android quale dei due manca), nel silenzio il 6, e la lingua è
+quella che myGlass gli chiede (`EXTRA_LANGUAGE`, sopra). Il modello è `small` (307 MB) o `base` (108 MB), scelto lì.
 Di una frase che il suo VAD ha preso per voce e che scrive vuota (un rumore) non dice più niente, né `results` né un errore:
 `onResultReceived` risponde solo a un testo che non è vuoto, e il 6 viene solo se il VAD non ha mai sentito voce. Il suo
 «Processing» intanto si rimostra da solo finché il `cancel` non scarica il modello. Per questo c'è il tetto di un minuto (sopra).
@@ -160,8 +203,9 @@ come le scrivono i riconoscimenti, col punto, il punto di domanda e gli apostrof
 non sente niente e dice di ogni frase quello che il controllo le ha detto col `Writer` (`hears`: le parole, quanto dura ognuna,
 l'errore con cui finire), una parola in più a ogni passo e poi tutte; si accende con `pm enable` e si sceglie con
 `settings put secure voice_recognition_service`; detto `MUTE` (-1) al posto di un errore, finito il suono non dice più niente, come
-Whisper di una frase scritta vuota. I gruppi `voice`, `voice-more` e `voice-seen` (`prove-controlli.md`), verdi con
-Android 15 e 17 il 29 dicembre 2026. Lì si è visto anche quello che fa Android: la sua domanda per il microfono ha tre risposte
+Whisper di una frase scritta vuota; nel log dice anche in che lingua è chiesta di ascoltare, solo l'etichetta. I gruppi `voice`,
+`voice-more` e `voice-seen` (`prove-controlli.md`), verdi con Android 15 e 17 il 29 dicembre 2026; `voice-said` e `voice-said-seen`
+per la lingua chiesta e le frasi come le chiede una voce. Lì si è visto anche quello che fa Android: la sua domanda per il microfono ha tre risposte
 (sugli emulatori, in inglese: «While using the app», «Only this time», «Don't allow»); mentre il riconoscimento ascolta per
 myGlass, in alto c'è il segno verde del microfono, di Android; il riconoscimento scelto si legge da `voice_recognition_service`
 (con quello dello straniero la pagina dice Stranger); e dopo il `destroy` di una frase Android lascia andare il riconoscimento

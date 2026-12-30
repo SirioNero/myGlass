@@ -111,7 +111,10 @@
     come se fosse scritta da sola, prima, e poi quello che trovano tutte le parole, senza doppi (`ofHouse(…, also)`); della
     stanza vince quella di X. «dov'è | dove è | dove si trova | dove sta | dove X», «where is | where's | where X» cerca X tra
     chi vive in casa e tra i contatti, prima di quello che trovano tutte le parole (`livesFor`). Aggiungono, non tolgono: una
-    frase presa male («Dov'è l'amore», una canzone) trova quello di sempre.
+    frase presa male («Dov'è l'amore», una canzone) trova quello di sempre. Tolgono solo la riga della nota, come la scheda di un
+    timer, e solo con Casa accesa: sotto una frase della casa non serve, e diceva «Troppo lungo per Note» (`mayJot` in `Writes.kt`,
+    `ricerca.md`). Con Casa spenta, dove nessuna riga della casa può venire («Chiudi gli occhi», «Chiudi la valigia»), o con il
+    verbo all'infinito in testa, anche dopo quello che una voce dice prima («aprire un conto in banca», «Ehi, aprire un conto»), resta.
   - **Una sola riga ha il tasto del verbo chiesto nell'accento** (`theme.own.accent`, la parola in `onAccent`, come «Conferma»):
     la prima, nell'ordine in cui le righe sono, il cui tasto dice quel verbo adesso; ce l'ha finché lo dice, e non passa a
     un'altra, nemmeno a una che arriva prima di lei (`accentOf` e `Accent` in `Errand.kt`, che `HouseRow` segna in un

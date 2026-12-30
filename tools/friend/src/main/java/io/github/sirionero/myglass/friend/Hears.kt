@@ -40,8 +40,8 @@ internal fun Context.hears(intent: Intent) {
  * The ears of the phone, as the recognition that Android's settings choose would be (Whisper, on GrapheneOS), for the voice of the
  * search: these hear nothing. Of each sentence they say what a check told them ([hears]): one word more each step, as louder and softer
  * sound, then all the words; or else, at the end, the error that they were told, or nothing at all ([MUTE]); with no words and no error,
- * the silence. Asked to stop they say what they had, and asked to cancel they say no more. In the log only that they were asked and how
- * it ended, never a word.
+ * the silence. Asked to stop they say what they had, and asked to cancel they say no more. In the log only that they were asked, in
+ * which language, and how it ended, never a word.
  * There are none until a check turns them on (pm enable) and chooses them in Android's settings (voice_recognition_service).
  */
 class Hears : RecognitionService() {
@@ -58,7 +58,9 @@ class Hears : RecognitionService() {
         val step = told.getLong(STEP, 700)
         // With no words and no error, the silence: as a real one, it says so once it has waited.
         val error = told.getInt(ERROR, 0).let { if (it == 0 && words.isEmpty()) SpeechRecognizer.ERROR_SPEECH_TIMEOUT else it }
-        Log.i("Friend", "The ears are asked to listen by ${intent.getStringExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE) ?: "somebody"}: ${words.size} words, then ${when (error) { 0 -> "the end"; MUTE -> "nothing"; else -> "error $error" }}")
+        // The language that it is asked to listen in: only its tag, as Whisper reads it (EXTRA_LANGUAGE), for a check to see.
+        val language = intent.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE) ?: "no language"
+        Log.i("Friend", "The ears are asked to listen by ${intent.getStringExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE) ?: "somebody"}, in $language: ${words.size} words, then ${when (error) { 0 -> "the end"; MUTE -> "nothing"; else -> "error $error" }}")
         said = emptyList()
         // Who is busy says so at once.
         if (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) return end(listener, error)

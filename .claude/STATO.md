@@ -30,9 +30,9 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
      modi di dire si scrivono dopo che l'orologio e le orecchie sono in `main`, perché toccano i loro file.
 3. **I lavori che aspettano**: `compiti/next-1.0.md`, cinque, in ordine (la voce per prima). Quello che è rimasto di piccolo è in `compiti/after-0.9.md`.
 
-### Le squadre di adesso (29 dicembre, 18:45 UTC)
+### Le squadre di adesso (30 dicembre, 02:00 UTC)
 
-Tre, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti). Nessuna unisce in `main`: lo fa il coordinatore.
+Una al lavoro, i ritocchi, sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti). Nessuna unisce in `main`: lo fa il coordinatore.
 - **La testa della voce** (`feature/voice-words`, next-1.0 n. 1): **in `main`** (8aef702d, 29 dicembre 08:37 UTC; Build 52483302969 verde), con
   `SET_ALARM`. Prima: Build 52474795424 verde e Preview 52475644049 (15) e 52475646726 (17) con 17 ok a 5dd27888, riletta e guardata tre volte.
 - **Timer e sveglie come si dicono** (`feature/voice-clock`, da `main` 8aef702d): **in `main`** (0bdac633, 29 dicembre 18:44 UTC): la sveglia
@@ -42,14 +42,30 @@ Tre, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` og
   le scrive Whisper, con la loro scheda e mai un impegno accanto. Prima: unito con le orecchie (625e57e6: in `HeldWordsTest` le due parti intere),
   Build 52580243795 verde e Preview 52580402264 (15) e 52580414358 (17) con 35 ok a 1060eea3; con i gruppi delle orecchie a 27cc981d, 52565249185
   (45 ok) e 52565252772 (44 ok, e `voice-themes` di nuovo da solo, 52571234720: ok); riletto e guardato cinque volte: «si può unire».
-- **La voce in italiano** (`feature/voice-italian`, da `main` 0bdac633; wf_06e455ec-a0e): la lingua detta al riconoscimento (`EXTRA_LANGUAGE`);
-  i modi di dire come «Puoi accendere…», «Mi metti la sveglia…», «Ehi, …»; i punti delle ultime riletture dell'orologio (domande al condizionale,
-  «Nuova sveglia alle 7», «tra un'ora e un quarto», «Allora, svegliami alle 7.» che oggi dà un impegno).
+- **La voce in italiano** (`feature/voice-italian`, da `main` 0bdac633; wf_06e455ec-a0e): **in `main`** (7ed64f98, 30 dicembre 01:57 UTC):
+  la lingua detta al riconoscimento (`EXTRA_LANGUAGE`, «it-IT», «en-US»); quello che una voce dice prima («Ehi», «Senti», «Ok», «Hey») e le
+  domande («Mi accendi…?», «Sai dov'è…?»); i minuti dopo le ore solo dove chiudono la frase, o prima di «circa» e delle parole gentili; i quarti
+  italiani non dopo «in»; la riga della nota tolta sotto una frase della casa capita dalla testa solo con la casa accesa. Prima: a 3a366cf4 (e306239d
+  ha solo una nota in più), con `main` dentro, Build 52644994095 verde e Preview 52644682297 (15) e 52649114072 (17) con 45 ok; riletta e
+  guardata tre volte: «si può unire». Il punto 5 resta com'è («Allora sveglia alle 7» senza virgola è un impegno; il direttore artistico: va
+  bene). I tre punti facoltativi del revisore sono in «Per dopo».
 - **I ritocchi dei risultati al 200%** (`feature/results-touches`, da `main` 15303901; wf_e52b6c4b-901), dal direttore artistico dell'orologio:
-  il numero legato alla sua unità nelle righe che ripetono quello che è scritto; il taglio di `short()` all'ultimo spazio; la prima lettera del
-  campo intera al 200%; «web» non da solo in «Mostra risultati dal web».
-- **La pagina su GitHub per la 1.0** (`feature/page-1.0`, n. 4; wf_6018dd26-553): il direttore artistico ha scelto le foto; la corsa finale dei
-  gruppi `readme-…` è con `main` e le orecchie, senza l'orologio (non era ancora in `main` dopo tre ore). Le foto finali si rifanno con la 1.0.
+  il numero legato alla sua unità nelle righe che ripetono quello che è scritto; il taglio di `short()` all'ultimo spazio; al 200% l'inizio
+  del campo che sfuma (il direttore artistico ha scelto il bordo che sfuma, non la prima lettera intera); «web» non da solo in «Mostra risultati
+  dal web». Riletti e guardati due volte: «si può unire» tutti e due; nell'ultimo giro un numero lungo resta legato alla parola dopo solo fino a
+  quattro cifre (bad6909f). Poi ci va `main` con la voce in italiano (una riga di `Results.kt` è di tutti e due, senza conflitti), e di nuovo
+  Build e Preview (15 e 17) prima di unirli.
+- **La pagina su GitHub per la 1.0** (`feature/page-1.0`, n. 4; wf_6018dd26-553 e wf_407dde7e-502): **pronta** a 712a2190, riletta e guardata
+  tre volte: «si può unire». Le foto vengono dalla Preview 52589424101 (17) a ba04aaf8, con `main` 38617a4c (orecchie e orologio): sei gruppi
+  `readme-…` ok; Build 52610782014 verde. Entra in `main` con la 1.0, dopo la voce in italiano e i ritocchi: allora le foto si rifanno (i sei
+  gruppi con Android 17, poi `readme-photos.py`; forse «cuc» → «cuci» in `PAGE_SAYS`), così la riga del web non taglia più a metà parola.
+  Senza più «Una delle prime versioni» (sì dell'utente, qui sotto).
+- **Le note della 1.0** (`design/notes-1.0`, da `main` 52a2e4e7; wf_0b63a3a9-381; sui rami `design/**` la Build non parte): `docs/releases/v1.0.0.md`
+  a 7d55ec39, in italiano e in inglese come la 0.9.0, rilette contro il codice e guardate tre volte: «si può pubblicare». Restano tre ritocchi
+  piccoli per l'ultimo giro: «Mi spegni la tv?» → «Mi spegni la luce?» (una tv di Plancia ha solo «Riproduci» e «Pausa»); il sì nella scheda
+  «Ho trovato myCar» per i brani; nella riga «Tutto il giorno» solo quello che dura un giorno o più. Le frasi che vengono dai due rami al lavoro si
+  riguardano quando sono in `main` (righe 3/27, 5/29 e 14/38 dalla voce in italiano; 17/41 e 18/42 dai ritocchi, con la prima lettera del campo
+  di 8952ec2c, che nessuna foto mostra ancora). Il file va su `release/v1.0.0` da quel ramo.
 - **Le orecchie** (`feature/voice-ears`, nato da `feature/voice-words`, n. 2): **in `main`** (6fa3ebbb, 29 dicembre 16:20 UTC): il microfono
   nel campo, `RECORD_AUDIO` chiesto solo accendendo «Voce», «Come cerchi» in cima alla pagina «Ricerca», l'amica che finge di sentire; cosa fare
   con gli errori 9 (anche quando è l'app che ascolta a non avere il microfono), 12 e 13, con «Apri» che porta dove si sistema («Language &
@@ -66,8 +82,13 @@ Tre, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` og
   Build 52493571441 verde). Prima: 46 gruppi verdi a ea20c061 (178 ok con 15 e con 17), 27 a 4c2ad185, e Preview 52484763709 (15) e 52484779168 (17)
   a 84a0f988; riletta e guardata tre volte. La scheda in Chiaro sopra una foto scura è chiara, come dice il §2 del disegno (la tavola la mostrava
   scura): il direttore artistico l'ha tenuta così.
-**L'ordine.** In `main` le orecchie (6fa3ebbb) e poi l'orologio (0bdac633). Ora lavorano insieme la voce in italiano, i ritocchi e la pagina
-su GitHub, su file diversi; ognuna entra quando è riletta e guardata. Poi la 1.0.0: una Preview intera su tutto, le note, la Release a mano.
+**L'ordine.** In `main` le orecchie (6fa3ebbb), l'orologio (0bdac633) e la voce in italiano (7ed64f98). Ora finiscono i ritocchi: entrano con
+`main` dentro e le corse rifatte. La pagina su GitHub e le note sono pronte sui loro rami. Poi la 1.0.0: le note riguardate sul codice unito, le foto della
+pagina rifatte e la pagina in `main`, `release/v1.0.0` con una Preview intera su tutto, la Release a mano, e il link all'utente.
+
+**Risposta dell'utente, 29 dicembre 20:15 UTC** («Sì, toglila» a «Con la 1.0, tolgo "Una delle prime versioni" dalla pagina su GitHub?»): in
+«A che punto è» la pagina dice «Ogni versione si prova su telefoni virtuali con Android 15 e 17, poi si usa su un telefono vero con GrapheneOS.
+Fatto con l'aiuto di Claude.», e così in inglese.
 
 **Risposte dell'utente, 29 dicembre 06:00 UTC** («Ok» a «Giornate piene e sveglia di notte: va bene come ti consiglio?»):
 - **La sveglia di notte**: con 1, 2 o 3 e niente che dica mattina o pomeriggio, la sveglia prende **la prima che viene**, le 3 o le 15: «svegliami
@@ -199,6 +220,10 @@ minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
 
 ## Per dopo
 
+- Dalla voce in italiano (30 dicembre, il revisore): `WrittenSpeedTest` tiene appena (una `closes()` che riscorre il resto senza copie lo passa);
+  dopo «e venti» le parole che chiudono una sveglia non chiudono i minuti («Svegliami tra un'ora e venti allora» non dà niente, nessuna scheda
+  sbagliata); senza virgola una parola gentile dopo «circa», con «Timer e sveglie» spento, dà «Nuovo impegno: Svegliami circa grazie». Sul
+  telefono vero: che Whisper, ora che gli si chiede l'italiano, scriva in italiano anche con «auto» nelle sue impostazioni.
 - Dalla pagina «Ricerca» (29 dicembre): al 200% i titoli e gli artisti dei brani si tagliano con «…»; una foto della pagina chiusa al 200% su uno
   schermo stretto (`wm density` 500 e 540, cioè 345 e 320 dp) per vedere i casi che oggi si calcolano; in codice, un nome tenuto unito che non entra
   nella sua riga lasciato libero invece che spezzato dentro una parola; «Scrivi le note in» con un nome di 9-10 lettere a 320 dp.
@@ -224,6 +249,11 @@ minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
   non vedeva niente su un emulatore lento), da solo di nuovo ok. Oltre i 720 s: con 15 `plan` 756 s, `head-house` 783 s, `head` 769 s,
   `head-seen-more` 777 s; con 17 `head-seen-more` 742 s. La scheda inglese di notte («Tonight, at 3:00 AM») non ha una foto. «TMoble», l'app
   della SIM dell'emulatore, a volte compare nella Home con 15. I rami `feature/voice-clock-17-try` e il suo `ci/…` si possono cancellare.
+
+- Dalla pagina su GitHub (29 dicembre): in inglese la ricerca scrive la data «Tuesday 29 December» (`events/Events.kt` 387 e 395, «EEEE d
+  MMMM» fisso), mentre la Home scrive «MONDAY DECEMBER 28». Nel campo, «Cerca app e altro» comincia circa 3 dp più a destra del testo scritto;
+  nell'animazione della voce il testo si sposta un poco tra il primo e il secondo fotogramma (c'era già nella 0.8.0). I rami
+  `feature/page-1.0-try` e il suo `ci/…` si possono cancellare.
 
 - `house-on` su Android 17 conta un aggiornamento in più su una macchina lenta. I gruppi `search` (fino a 889 s), `sources-seen` (821 s),
   `house-trust` (728 s), `apps-widgets` e `apps-sizes` passano i 720 s di `ROOM`. La descrizione di `only` in `preview.yml` non nomina i
