@@ -751,15 +751,17 @@ internal fun String.quoted(): String = short().numbersHeld()
  * another number: held together, «“055 123 4567”» was 206 dp at 200%, wider than a row of the narrowest phone, and Android broke it
  * inside a number; «IT60 X054 2811 1010…» on every phone. Only a number of four digits at the most, as hours, minutes, amounts and
  * years are, all of them counted, those before a point, a comma, a colon, a slash or a dash too (15:00, 1.500, 7.30, 30/12, 2-3), with
- * its minus (-5 gradi); and never the end of a word. A longer number, or a word, is one piece for Android already: held, it and the
- * word after it were one piece of 284 dp at 200% in «“chiama 3331234567 domani”» (alone the number is 166), of 351 in «“555-123-4567
- * tomorrow”» and of 308 in «“333.123.4567 domani”» (alone 203 and 191), of 257 in «“COVID-19 sintomi”». Five digits are already too
- * many: «“10000 chilometri”» would be 245, wider than a row of a phone 360 dp wide. So the row of a note says what was written under
- * «Scritta in Note».
+ * its minus (-5 gradi); and never the end of a word, but one digit after a letter and an apostrophe («l'8 marzo», «dell'8 marzo»). A
+ * longer number, or a word, is one piece for Android already: held, it and the word after it were one piece of 284 dp at 200% in
+ * «“chiama 3331234567 domani”» (alone the number is 166), of 351 in «“555-123-4567 tomorrow”» and of 308 in «“333.123.4567 domani”»
+ * (alone 203 and 191), of 257 in «“COVID-19 sintomi”», of 242 in «“dell'11 settembre”» and of 256 in «“nell'800 musicisti”»: wider
+ * than a row of a phone 360 dp wide, 240, and Android broke them inside the number or a word. With one digit after an apostrophe the
+ * widest is «“nell'8 settembre”», 237. Five digits are already too many: «“10000 chilometri”» would be 245. So the row of a note says
+ * what was written under «Scritta in Note».
  */
 internal fun String.numbersHeld(): String = replace(NUMBER_AND_WORD, "\$1\u00A0")
 
-private val NUMBER_AND_WORD = Regex("""(?<![\p{L}\d.,:/-])(-?\d(?:[.,:/-]?\d){0,3}) (?=\p{L})""")
+private val NUMBER_AND_WORD = Regex("""(?<![\p{L}\d.,:/-])((?<=\p{L}['’])\d|(?<!\p{L}['’])-?\d(?:[.,:/-]?\d){0,3}) (?=\p{L})""")
 
 private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/") || song != null
 

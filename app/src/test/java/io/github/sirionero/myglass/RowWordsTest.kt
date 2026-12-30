@@ -122,6 +122,13 @@ class RowWordsTest {
         assertEquals("€1.250\u00A0affitto", "€1.250 affitto".quoted())
         assertEquals("il 2-3\u00A0maggio", "il 2-3 maggio".quoted())
         assertEquals("meteo -5\u00A0gradi", "meteo -5 gradi".quoted())
+        // After a letter and an apostrophe one digit only: «dell'11» is one piece for Android, as «COVID-19» is, and held «“dell'11
+        // settembre”» was 242 dp at 200%, wider than a row of a phone 360 dp wide.
+        assertEquals("dell'11 settembre", "dell'11 settembre".quoted())
+        assertEquals("nell’800 musicisti", "nell’800 musicisti".quoted())
+        assertEquals("festa dell'8\u00A0marzo", "festa dell'8 marzo".quoted())
+        assertEquals("l’8\u00A0dicembre", "l’8 dicembre".quoted())
+        assertEquals("anni '80\u00A0musica", "anni '80 musica".quoted())
     }
 
     private fun texts(folder: String) = Regex("""<string name="(\w+)">(.*?)</string>""").findAll(File("src/main/res/$folder/strings.xml").readText())

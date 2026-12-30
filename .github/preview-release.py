@@ -5855,7 +5855,8 @@ def quoted(typed):
     word ends but before a very long one, and not after a little word while 12 signs are left; with only the «…» of the cut at its end,
     and a number of four digits at the most held to the word of letters after it, never to another number: all its digits counted,
     those before a point, a comma, a colon, a slash or a dash too (15:00, 1.500, 30/12, 2-3), with its minus, and never the end of a
-    word: «555-123-4567 tomorrow» and «COVID-19 sintomi» are as they were typed."""
+    word, but one digit after a letter and an apostrophe: «555-123-4567 tomorrow», «COVID-19 sintomi» and «dell'11 settembre» are as
+    they were typed, «dell'8 marzo» is held."""
     if len(typed) > 24:
         end = typed[:24].rfind(" ")
         if end < 12:
@@ -5868,7 +5869,8 @@ def quoted(typed):
                     break
                 end = space
         typed = re.sub(r"[\s….,;:]+$", "", typed[:end]) + "…"
-    return re.sub(r"(?<![^\W_])(?<![.,:/-])(-?[0-9](?:[.,:/-]?[0-9]){0,3}) (?=[^\W\d_])", r"\1" + "\u00a0", typed)
+    return re.sub(r"(?<![^\W_])(?<![.,:/-])((?<=[^\W\d_]['’])[0-9]|(?<![^\W\d_]['’])-?[0-9](?:[.,:/-]?[0-9]){0,3}) (?=[^\W\d_])",
+                  r"\1" + "\u00a0", typed)
 
 
 def on_web(typed):
