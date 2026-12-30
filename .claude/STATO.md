@@ -30,9 +30,10 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
      modi di dire si scrivono dopo che l'orologio e le orecchie sono in `main`, perché toccano i loro file.
 3. **I lavori che aspettano**: `compiti/next-1.0.md`, cinque, in ordine (la voce per prima). Quello che è rimasto di piccolo è in `compiti/after-0.9.md`.
 
-### Le squadre di adesso (30 dicembre, 02:00 UTC)
+### Le squadre di adesso (30 dicembre, 04:10 UTC)
 
-Una al lavoro, i ritocchi, sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti). Nessuna unisce in `main`: lo fa il coordinatore.
+Tre al lavoro, ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti): i numeri coi trattini, le foto finali
+della pagina e l'ultimo passo sulle note. Nessuna unisce in `main`: lo fa il coordinatore.
 - **La testa della voce** (`feature/voice-words`, next-1.0 n. 1): **in `main`** (8aef702d, 29 dicembre 08:37 UTC; Build 52483302969 verde), con
   `SET_ALARM`. Prima: Build 52474795424 verde e Preview 52475644049 (15) e 52475646726 (17) con 17 ok a 5dd27888, riletta e guardata tre volte.
 - **Timer e sveglie come si dicono** (`feature/voice-clock`, da `main` 8aef702d): **in `main`** (0bdac633, 29 dicembre 18:44 UTC): la sveglia
@@ -49,23 +50,29 @@ Una al lavoro, i ritocchi, sul suo ramo (Workflow; il lavoro non spinto va su `c
   ha solo una nota in più), con `main` dentro, Build 52644994095 verde e Preview 52644682297 (15) e 52649114072 (17) con 45 ok; riletta e
   guardata tre volte: «si può unire». Il punto 5 resta com'è («Allora sveglia alle 7» senza virgola è un impegno; il direttore artistico: va
   bene). I tre punti facoltativi del revisore sono in «Per dopo».
-- **I ritocchi dei risultati al 200%** (`feature/results-touches`, da `main` 15303901; wf_e52b6c4b-901), dal direttore artistico dell'orologio:
-  il numero legato alla sua unità nelle righe che ripetono quello che è scritto; il taglio di `short()` all'ultimo spazio; al 200% l'inizio
-  del campo che sfuma (il direttore artistico ha scelto il bordo che sfuma, non la prima lettera intera); «web» non da solo in «Mostra risultati
-  dal web». Riletti e guardati due volte: «si può unire» tutti e due; nell'ultimo giro un numero lungo resta legato alla parola dopo solo fino a
-  quattro cifre (bad6909f). Poi ci va `main` con la voce in italiano (una riga di `Results.kt` è di tutti e due, senza conflitti), e di nuovo
-  Build e Preview (15 e 17) prima di unirli.
+- **I ritocchi dei risultati al 200%** (`feature/results-touches`, da `main` 15303901; wf_e52b6c4b-901): **in `main`** (f9cba3c2, 30 dicembre
+  04:09 UTC): il numero legato alla sua unità nelle righe che ripetono quello che è scritto; il taglio di `short()` all'ultimo spazio; al 200%
+  l'inizio del campo che sfuma (il direttore artistico ha scelto il bordo che sfuma, non la prima lettera intera); «web» non da solo in «Mostra
+  risultati dal web». Prima: a 2bbe4ca4, con `main` cf34db01 dentro (la voce in italiano), Build 52660483377 verde e Preview 52661370864 (15) e
+  52661380655 (17) con 161 ok; i gruppi della voce in italiano che mancavano (`voice-more`, `voice-said`, `voice-said-seen`, sui gemelli di
+  `feature/voice-italian` portati a 2bbe4ca4) 52673290062 (15) e 52673292609 (17) con 10 ok; riletti e guardati tre volte: «si può unire».
+- **I numeri coi trattini** (`feature/results-touches` di nuovo, da `main` f9cba3c2; wf_4288af91-0d7): l'ultimo punto del revisore, che non
+  fermava l'unione ma viene dai ritocchi. Un numero coi trattini o coi punti («555-123-4567 tomorrow», «333.123.4567 domani») o una parola che
+  finisce con cifre («COVID-19 sintomi») resta legato alla parola dopo, e al 200% non sta in nessuna riga. Con la regola del revisore si lega
+  solo un numero intero di cinque segni al più («15:00 domani», «1500 euro», «ore 7.30 sveglia»). Rientra in `main` prima della 1.0.
 - **La pagina su GitHub per la 1.0** (`feature/page-1.0`, n. 4; wf_6018dd26-553 e wf_407dde7e-502): **pronta** a 712a2190, riletta e guardata
   tre volte: «si può unire». Le foto vengono dalla Preview 52589424101 (17) a ba04aaf8, con `main` 38617a4c (orecchie e orologio): sei gruppi
   `readme-…` ok; Build 52610782014 verde. Entra in `main` con la 1.0, dopo la voce in italiano e i ritocchi: allora le foto si rifanno (i sei
   gruppi con Android 17, poi `readme-photos.py`; forse «cuc» → «cuci» in `PAGE_SAYS`), così la riga del web non taglia più a metà parola.
-  Senza più «Una delle prime versioni» (sì dell'utente, qui sotto).
+  Senza più «Una delle prime versioni» (sì dell'utente, qui sotto). **Le foto finali** (wf_081392e6-d01): il ramo prende il codice della 1.0
+  (2bbe4ca4), poi la Preview dei sei gruppi con Android 17, `readme-photos.py`, «cuc» o «cuci», e di nuovo rilette e guardate.
 - **Le note della 1.0** (`design/notes-1.0`, da `main` 52a2e4e7; wf_0b63a3a9-381; sui rami `design/**` la Build non parte): `docs/releases/v1.0.0.md`
   a 7d55ec39, in italiano e in inglese come la 0.9.0, rilette contro il codice e guardate tre volte: «si può pubblicare». Restano tre ritocchi
   piccoli per l'ultimo giro: «Mi spegni la tv?» → «Mi spegni la luce?» (una tv di Plancia ha solo «Riproduci» e «Pausa»); il sì nella scheda
   «Ho trovato myCar» per i brani; nella riga «Tutto il giorno» solo quello che dura un giorno o più. Le frasi che vengono dai due rami al lavoro si
   riguardano quando sono in `main` (righe 3/27, 5/29 e 14/38 dalla voce in italiano; 17/41 e 18/42 dai ritocchi, con la prima lettera del campo
-  di 8952ec2c, che nessuna foto mostra ancora). Il file va su `release/v1.0.0` da quel ramo.
+  di 8952ec2c, che nessuna foto mostra ancora). Il file va su `release/v1.0.0` da quel ramo. **L'ultimo passo** (wf_05ddd9bc-1f0), sul codice
+  di 2bbe4ca4: i tre ritocchi, le frasi dei due rami e il campo che sfuma (non più «la prima lettera intera»).
 - **Le orecchie** (`feature/voice-ears`, nato da `feature/voice-words`, n. 2): **in `main`** (6fa3ebbb, 29 dicembre 16:20 UTC): il microfono
   nel campo, `RECORD_AUDIO` chiesto solo accendendo «Voce», «Come cerchi» in cima alla pagina «Ricerca», l'amica che finge di sentire; cosa fare
   con gli errori 9 (anche quando è l'app che ascolta a non avere il microfono), 12 e 13, con «Apri» che porta dove si sistema («Language &
@@ -82,9 +89,9 @@ Una al lavoro, i ritocchi, sul suo ramo (Workflow; il lavoro non spinto va su `c
   Build 52493571441 verde). Prima: 46 gruppi verdi a ea20c061 (178 ok con 15 e con 17), 27 a 4c2ad185, e Preview 52484763709 (15) e 52484779168 (17)
   a 84a0f988; riletta e guardata tre volte. La scheda in Chiaro sopra una foto scura è chiara, come dice il §2 del disegno (la tavola la mostrava
   scura): il direttore artistico l'ha tenuta così.
-**L'ordine.** In `main` le orecchie (6fa3ebbb), l'orologio (0bdac633) e la voce in italiano (7ed64f98). Ora finiscono i ritocchi: entrano con
-`main` dentro e le corse rifatte. La pagina su GitHub e le note sono pronte sui loro rami. Poi la 1.0.0: le note riguardate sul codice unito, le foto della
-pagina rifatte e la pagina in `main`, `release/v1.0.0` con una Preview intera su tutto, la Release a mano, e il link all'utente.
+**L'ordine.** In `main` le orecchie (6fa3ebbb), l'orologio (0bdac633), la voce in italiano (7ed64f98) e i ritocchi (f9cba3c2). Ora, insieme: i
+numeri coi trattini, le foto finali della pagina e l'ultimo passo sulle note. Poi la 1.0.0: i numeri e la pagina in `main`, `release/v1.0.0` con le
+note, una Preview intera su tutto (15 e 17), la Release a mano, e il link all'utente.
 
 **Risposta dell'utente, 29 dicembre 20:15 UTC** («Sì, toglila» a «Con la 1.0, tolgo "Una delle prime versioni" dalla pagina su GitHub?»): in
 «A che punto è» la pagina dice «Ogni versione si prova su telefoni virtuali con Android 15 e 17, poi si usa su un telefono vero con GrapheneOS.
