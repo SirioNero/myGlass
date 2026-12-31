@@ -28,12 +28,14 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
      Da fare nelle orecchie, dopo le due squadre: dire la lingua al riconoscimento (`EXTRA_LANGUAGE`), più modi di dire («Puoi…», «Mi metti…»,
      «Ehi…»), messaggi chiari quando non ascolta, via le frasi che Whisper inventa nel silenzio. L'utente ha detto sì (qui sotto). La lingua e i
      modi di dire si scrivono dopo che l'orologio e le orecchie sono in `main`, perché toccano i loro file.
-3. **I lavori che aspettano**: `compiti/next-1.0.md`, cinque, in ordine (la voce per prima). Quello che è rimasto di piccolo è in `compiti/after-0.9.md`.
+3. ~~I lavori che aspettano~~ (`compiti/next-1.0.md`, cinque): tutti nella 1.0.0. Quello che è rimasto di piccolo è in `compiti/after-0.9.md` e qui sotto, «Per dopo».
+4. **Quello che l'utente dice della 1.0.0** appena la usa: viene prima di tutto. Un guasto esce con una 1.0.1, da `release/v1.0.0`.
 
-### Le squadre di adesso (30 dicembre, 09:30 UTC)
+### Le squadre di adesso (31 dicembre, 12:35 UTC)
 
-Nessuna al lavoro. La 1.0.0 è pronta e il link è all'utente (qui sotto, «L'ordine»). Quando ci sono squadre, ognuna sul suo ramo (Workflow; il
-lavoro non spinto va su `ci/saved-…` ogni 8 minuti), e nessuna unisce in `main`: lo fa il coordinatore.
+Una al lavoro (wf_8ec95da1-860, uno scrive e uno rilegge): quello che la 1.0.0 pubblicata salva, per i test, su `feature/saved-1.0` (worktree
+`wf_saved10`, da `main` ee1138e1): `saved.sh v1.0.0` chiede un valore in `Saved.kt` per `voice` e `listenAtOnce`, poi la Home dalla corsa
+52962426857. Ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti), e nessuna unisce in `main`: lo fa il coordinatore.
 - **La testa della voce** (`feature/voice-words`, next-1.0 n. 1): **in `main`** (8aef702d, 29 dicembre 08:37 UTC; Build 52483302969 verde), con
   `SET_ALARM`. Prima: Build 52474795424 verde e Preview 52475644049 (15) e 52475646726 (17) con 17 ok a 5dd27888, riletta e guardata tre volte.
 - **Timer e sveglie come si dicono** (`feature/voice-clock`, da `main` 8aef702d): **in `main`** (0bdac633, 29 dicembre 18:44 UTC): la sveglia
@@ -95,7 +97,7 @@ lavoro non spinto va su `ci/saved-…` ogni 8 minuti), e nessuna unisce in `main
   a 84a0f988; riletta e guardata tre volte. La scheda in Chiaro sopra una foto scura è chiara, come dice il §2 del disegno (la tavola la mostrava
   scura): il direttore artistico l'ha tenuta così.
 **L'ordine.** In `main` tutto quello che va nella 1.0: le orecchie (6fa3ebbb), l'orologio (0bdac633), la voce in italiano (7ed64f98), i
-ritocchi (f9cba3c2), la pagina (d6214c52) e i numeri (5a3f277f e b9a89230). **La 1.0.0 è pronta** (30 dicembre, 09:30 UTC): `release/v1.0.0`
+ritocchi (f9cba3c2), la pagina (d6214c52) e i numeri (5a3f277f e b9a89230). **La 1.0.0 è uscita** (qui sotto, «Cosa è uscito»): `release/v1.0.0`
 a 4716effe, cioè d82425c8 (da `main` 5a3f277f, con `versionName` 1.0.0 e le note di 26d29fe5) più `main` b9a89230, il secondo giro sui numeri.
 - Preview intera a d82425c8. Con 15 (52697984645, su `release/v1.0.0`) 401 ok e `space-hidden` «not seen», che con Android 15 non si può
   vedere; con 17 (52697987349, sul gemello `try/v1.0.0-17`) 400 ok; `crash.txt` vuoto in tutte e due. Al primo giro quattro FAIL dell'emulatore
@@ -107,9 +109,8 @@ a 4716effe, cioè d82425c8 (da `main` 5a3f277f, con `versionName` 1.0.0 e le not
   A d82425c8 (52697989517) erano uguali tutte e 18.
 - Build 52716786767 verde e Release a mano 52716821668 verde, a 4716effe.
 
-Il link, dato all'utente il 30 dicembre alle 09:30 UTC:
-`https://github.com/SirioNero/myGlass/releases/new?tag=v1.0.0&target=release%2Fv1.0.0&title=myGlass%201.0.0`. Dopo che l'ha pubblicata:
-`check-release.sh v1.0.0`, `release/v1.0.0` in `main`, `published published-photo` su `main`, `saved.sh v1.0.0`.
+Il link è stato dato all'utente il 30 dicembre alle 09:30 UTC. Dopo la pubblicazione: `check-release.sh v1.0.0` fatto, `release/v1.0.0` in
+`main` (ee1138e1), `published published-photo` su `main` fatto (qui sotto); resta `saved.sh v1.0.0`, la squadra di adesso.
 
 **Risposta dell'utente, 29 dicembre 20:15 UTC** («Sì, toglila» a «Con la 1.0, tolgo "Una delle prime versioni" dalla pagina su GitHub?»): in
 «A che punto è» la pagina dice «Ogni versione si prova su telefoni virtuali con Android 15 e 17, poi si usa su un telefono vero con GrapheneOS.
@@ -130,6 +131,12 @@ ho scritto: va bene?»):
 
 ### Cosa è uscito
 
+- **myGlass 1.0.0**, pubblicata dall'utente il 30 dicembre alle 11:10 UTC (tag `v1.0.0` = 4716effe = `release/v1.0.0`; Release 52737688186, che ha messo
+  `myGlass.apk` e il testo di `docs/releases/v1.0.0.md`, 12.247 caratteri); detto al coordinatore il 31 dicembre alle 12:00 UTC («Pubblicata»). In `main`
+  dal 31 dicembre alle 12:11 UTC (ee1138e1, Build 52962342456 verde). `check-release.sh` senza sorprese: versionCode 10000, il certificato di sempre
+  (`e477a479…cc31`), dei permessi solo `RECORD_AUDIO` e `SET_ALARM` più della 0.9.0, i due del sì dell'utente; SHA-256 `cc50813c…609e`, lo stesso APK
+  della Release di prova 52716821668. L'aggiornamento dalla 1.0.0 pubblicata: `published published-photo` 52962426857 (`main`, Android 15) e 52962435233
+  (`try/v1.0.0-out-17`, Android 17), 7 ok ciascuna («From v1.0.0»), `crash.txt` vuoto.
 - **myGlass 0.9.0**, pubblicata dall'utente il 28 dicembre alle 18:06 UTC (`release/v0.9.0` = tag `v0.9.0` = bf1ee64c, Release 52354411850), l'APK sulla pagina alle
   18:12, in `main` dalle 18:07 (9211150c). `check-release.sh` senza sorprese: versionCode 900, certificato di sempre, gli stessi permessi della 0.8.1, e lo
   SHA-256 è quello dell'APK provato prima (`20f70095…6639`). Cosa c'è: `docs/releases/v0.9.0.md`. Le due prove intere (346 e 344 giusti) senza un errore.
@@ -280,6 +287,11 @@ minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
   nell'animazione della voce il testo si sposta un poco tra il primo e il secondo fotogramma (c'era già nella 0.8.0). I rami
   `feature/page-1.0-try` e il suo `ci/…` si possono cancellare.
 
+- Dai ritocchi dei risultati e dai numeri (30 dicembre; nella 1.0.0 non fermavano niente): dentro le virgolette una parolina può restare a fine
+  riga («Scrivi “comprare il / latte” in Note», c'era già al 100%); una parola con l'apostrofo dopo un numero non si tiene («alle 17
+  dall'ortopedico»); in «rata 350 € 24 mesi» il segno dopo il numero si lega anche al numero dopo; al 200%, quando la riga di Note vuole quattro
+  righe, «in Note» sparisce dal titolo; un numero corto prima di una parola lunga non entra a 320 dp («“300 chilometri”», scritto in
+  `ricerca.md`); «10.000 passi» non si tiene più. Sul telefono vero: l'inizio del campo che sfuma mentre le parole scorrono.
 - `house-on` su Android 17 conta un aggiornamento in più su una macchina lenta. I gruppi `search` (fino a 889 s), `sources-seen` (821 s),
   `house-trust` (728 s), `apps-widgets` e `apps-sizes` passano i 720 s di `ROOM`. La descrizione di `only` in `preview.yml` non nomina i
   gruppi nuovi. `whole_card()` può passare oltre il punto cercato, e `system-colours` resta «not seen».
