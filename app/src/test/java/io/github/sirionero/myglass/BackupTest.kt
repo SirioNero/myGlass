@@ -88,6 +88,9 @@ class BackupTest {
     /** And with where notes go, how long a search is kept and for how many days the recent ones stay, which came with the 0.9.0. */
     private val noted = players.copy(notes = "org.example.notes", keep = 15, recent = 30)
 
+    /** And with the voice of the search on, and listening as soon as the search opens, which came with the 1.0.0. */
+    private val heard = noted.copy(voice = true, listenAtOnce = true)
+
     @Before
     fun photos() {
         for ((at, name) in listOf("a.webp", "b.webp", "c.webp", "other.webp").withIndex()) File(phone, name).writeBytes(Random(at).nextBytes(40_000 + at))
@@ -180,7 +183,7 @@ class BackupTest {
             val copy = read(file, BuildConfig.VERSION_CODE)
             val saved = readSettings(published().getValue(version)).settings
             assertEquals(version, saved, copy.settings)
-            assertEquals(version, when (version) { "0.4.0", "0.5.0", "0.6.0" -> looks; "0.7.0" -> engine; "0.8.0", "0.8.1" -> players; else -> noted }, copy.search)
+            assertEquals(version, when (version) { "0.4.0", "0.5.0", "0.6.0" -> looks; "0.7.0" -> engine; "0.8.0", "0.8.1" -> players; "0.9.0" -> noted; else -> heard }, copy.search)
             assertEquals(version, made to "0", copy.made to copy.profile)
             // On a phone that has all of it: the apps of the two profiles, the widgets, and what the apps had put on the Home.
             val (pins, apps) = saved.home.apps.partition(::isPin)
