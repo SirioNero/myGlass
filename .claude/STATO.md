@@ -31,11 +31,10 @@ cambia si cambia, e la storia sta in git (la 0.7 fino a e151306c, la 0.8 a 68e93
 3. ~~I lavori che aspettano~~ (`compiti/next-1.0.md`, cinque): tutti nella 1.0.0. Quello che è rimasto di piccolo è in `compiti/after-0.9.md` e qui sotto, «Per dopo».
 4. **Quello che l'utente dice della 1.0.0** appena la usa: viene prima di tutto. Un guasto esce con una 1.0.1, da `release/v1.0.0`.
 
-### Le squadre di adesso (31 dicembre, 12:35 UTC)
+### Le squadre di adesso (31 dicembre, 12:55 UTC)
 
-Una al lavoro (wf_8ec95da1-860, uno scrive e uno rilegge): quello che la 1.0.0 pubblicata salva, per i test, su `feature/saved-1.0` (worktree
-`wf_saved10`, da `main` ee1138e1): `saved.sh v1.0.0` chiede un valore in `Saved.kt` per `voice` e `listenAtOnce`, poi la Home dalla corsa
-52962426857. Ognuna sul suo ramo (Workflow; il lavoro non spinto va su `ci/saved-…` ogni 8 minuti), e nessuna unisce in `main`: lo fa il coordinatore.
+Nessuna al lavoro: la 1.0.0 è uscita e chiusa (qui sotto, «Cosa è uscito»). Quando ci sono squadre, ognuna sul suo ramo (Workflow; il lavoro non
+spinto va su `ci/saved-…` ogni 8 minuti), e nessuna unisce in `main`: lo fa il coordinatore.
 - **La testa della voce** (`feature/voice-words`, next-1.0 n. 1): **in `main`** (8aef702d, 29 dicembre 08:37 UTC; Build 52483302969 verde), con
   `SET_ALARM`. Prima: Build 52474795424 verde e Preview 52475644049 (15) e 52475646726 (17) con 17 ok a 5dd27888, riletta e guardata tre volte.
 - **Timer e sveglie come si dicono** (`feature/voice-clock`, da `main` 8aef702d): **in `main`** (0bdac633, 29 dicembre 18:44 UTC): la sveglia
@@ -110,7 +109,7 @@ a 4716effe, cioè d82425c8 (da `main` 5a3f277f, con `versionName` 1.0.0 e le not
 - Build 52716786767 verde e Release a mano 52716821668 verde, a 4716effe.
 
 Il link è stato dato all'utente il 30 dicembre alle 09:30 UTC. Dopo la pubblicazione: `check-release.sh v1.0.0` fatto, `release/v1.0.0` in
-`main` (ee1138e1), `published published-photo` su `main` fatto (qui sotto); resta `saved.sh v1.0.0`, la squadra di adesso.
+`main` (ee1138e1), `published published-photo` su `main` fatto, `saved.sh v1.0.0` in `main` (qui sotto, «Cosa è uscito»).
 
 **Risposta dell'utente, 29 dicembre 20:15 UTC** («Sì, toglila» a «Con la 1.0, tolgo "Una delle prime versioni" dalla pagina su GitHub?»): in
 «A che punto è» la pagina dice «Ogni versione si prova su telefoni virtuali con Android 15 e 17, poi si usa su un telefono vero con GrapheneOS.
@@ -136,7 +135,11 @@ ho scritto: va bene?»):
   dal 31 dicembre alle 12:11 UTC (ee1138e1, Build 52962342456 verde). `check-release.sh` senza sorprese: versionCode 10000, il certificato di sempre
   (`e477a479…cc31`), dei permessi solo `RECORD_AUDIO` e `SET_ALARM` più della 0.9.0, i due del sì dell'utente; SHA-256 `cc50813c…609e`, lo stesso APK
   della Release di prova 52716821668. L'aggiornamento dalla 1.0.0 pubblicata: `published published-photo` 52962426857 (`main`, Android 15) e 52962435233
-  (`try/v1.0.0-out-17`, Android 17), 7 ok ciascuna («From v1.0.0»), `crash.txt` vuoto.
+  (`try/v1.0.0-out-17`, Android 17), 7 ok ciascuna («From v1.0.0»), `crash.txt` vuoto. Quello che la 1.0.0 salva, per i test: `feature/saved-1.0`
+  in `main` (973cecd4, 31 dicembre 12:50 UTC; Build 52965478857 verde a 30e7ee8f, 1830 test), coi valori di `voice` e `listenAtOnce` in `Saved.kt`,
+  la Home dalla corsa su `main` e `BackupTest` che sa che una copia della 1.0.0 porta la voce e «ascolta subito». Riletto da chi non l'ha scritto
+  (wf_8ec95da1-860), che ha rifatto i quattro file uguali al byte. Da una copia su un altro telefono la voce torna accesa, ma Android chiede di
+  nuovo il microfono.
 - **myGlass 0.9.0**, pubblicata dall'utente il 28 dicembre alle 18:06 UTC (`release/v0.9.0` = tag `v0.9.0` = bf1ee64c, Release 52354411850), l'APK sulla pagina alle
   18:12, in `main` dalle 18:07 (9211150c). `check-release.sh` senza sorprese: versionCode 900, certificato di sempre, gli stessi permessi della 0.8.1, e lo
   SHA-256 è quello dell'APK provato prima (`20f70095…6639`). Cosa c'è: `docs/releases/v0.9.0.md`. Le due prove intere (346 e 344 giusti) senza un errore.
@@ -292,6 +295,8 @@ minuti e mezzo per compilare tutta l'app e fare quattro classi di test.
   dall'ortopedico»); in «rata 350 € 24 mesi» il segno dopo il numero si lega anche al numero dopo; al 200%, quando la riga di Note vuole quattro
   righe, «in Note» sparisce dal titolo; un numero corto prima di una parola lunga non entra a 320 dp («“300 chilometri”», scritto in
   `ricerca.md`); «10.000 passi» non si tiene più. Sul telefono vero: l'inizio del campo che sfuma mentre le parole scorrono.
+- In `Saved.kt` i gruppi nuovi della ricerca non hanno un valore diverso da quello con cui cominciano (Plan, Listen, Watch e Jot della 0.9.0, Clock
+  della 1.0.0): se li si vuole coperti, `.with(Group.Clock, false)` in `Saved.kt` e in `BackupTest` (`heard`), e si rifà lo zip con `saved.sh`.
 - `house-on` su Android 17 conta un aggiornamento in più su una macchina lenta. I gruppi `search` (fino a 889 s), `sources-seen` (821 s),
   `house-trust` (728 s), `apps-widgets` e `apps-sizes` passano i 720 s di `ROOM`. La descrizione di `only` in `preview.yml` non nomina i
   gruppi nuovi. `whole_card()` può passare oltre il punto cercato, e `system-colours` resta «not seen».
