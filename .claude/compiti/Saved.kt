@@ -134,7 +134,7 @@ private fun settings(readyMade: Map<String, WidgetSpec>) = Settings(
 
 private val looks = Choices(
     quiet = setOf("People"), store = "org.fdroid.fdroid", engine = "https://searx.example.org/search?q=%s", players = setOf("org.example.radio"),
-    notes = "org.example.notes", keep = 15, recent = 30,
+    notes = "org.example.notes", keep = 15, recent = 30, voice = true, listenAtOnce = true,
 )
     .with(Group.Files, true).with(Group.Events, true).with(Group.Web, false)
 
